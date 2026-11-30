@@ -56,7 +56,7 @@ const BOARDS = {
               "Cell cycle, mitosis stages and mitotic index (root tip squash, core practical 6)",
               "Meiosis and how it creates variation (independent assortment, crossing over)",
               "Gamete structure and fertilisation in mammals and flowering plants",
-              "Gene linkage and sex linkage",
+              "Gene loci and linkage (sex linkage recap from Unit 1)",
               "Stem cells (totipotent, pluripotent), their uses and the ethical debate",
               "Differentiation through differential gene expression and transcription factors",
               "How genotype and environment both shape phenotype; polygenic, continuous variation",

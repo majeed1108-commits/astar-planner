@@ -522,13 +522,15 @@ Object.assign(LESSONS, {
     notes: [
       "Eukaryotic cells (animals, plants, fungi) have a nucleus and membrane-bound organelles.",
       "Nucleus: contains DNA as chromatin; nucleolus makes ribosomes; nuclear envelope has pores for mRNA to leave.",
-      "Mitochondria: site of aerobic respiration, make ATP. Double membrane, inner membrane folded into cristae.",
+      "Mitochondria: site of the link reaction, Krebs cycle and oxidative phosphorylation (the aerobic stages of respiration), making most of the cell's ATP. Double membrane, inner membrane folded into cristae.",
       "Rough endoplasmic reticulum (RER): ribosomes on its surface make proteins, which are transported inside it. Smooth ER: makes and processes lipids.",
       "Golgi apparatus: modifies and packages proteins (e.g. adds carbohydrate) into vesicles. Lysosomes: vesicles of digestive enzymes. Centrioles: form the spindle in animal cell division.",
       "Ribosomes: 80S in eukaryotes (cytoplasm and RER), site of protein synthesis.",
-      "Prokaryotic cells (bacteria) have no nucleus. They have a circular DNA molecule free in the cytoplasm, plasmids, 70S ribosomes, a cell wall (peptidoglycan), and may have a capsule, flagella and pili. They have no membrane-bound organelles."
+      "Prokaryotic cells (bacteria) have no nucleus. They have a circular DNA molecule free in the cytoplasm, plasmids, 70S ribosomes, a cell wall (peptidoglycan), and may have a capsule, flagella and pili. They have no membrane-bound organelles.",
+      "Smooth endoplasmic reticulum (SER) has no ribosomes. It makes and processes lipids, such as phospholipids and steroids.",
+      "You must be able to recognise these organelles in electron micrographs: nucleus (large, double membrane with pores, dark nucleolus), mitochondria (double membrane, folded cristae), RER (flattened sacs studded with dots, the ribosomes), Golgi (stack of curved flattened sacs with vesicles at the edges), lysosomes (small dark round vesicles), and centrioles (two short cylinders at right angles)."
     ],
-    terms: ["eukaryotic", "prokaryotic", "nucleolus", "cristae", "RER", "SER", "Golgi apparatus", "lysosome", "centriole", "70S / 80S ribosomes", "plasmid"],
+    terms: ["eukaryotic", "prokaryotic", "nucleolus", "cristae", "RER", "SER", "Golgi apparatus", "lysosome", "centriole", "70S / 80S ribosomes", "plasmid", "smooth endoplasmic reticulum", "electron micrograph"],
     examiner: ["no nucleus, DNA free in cytoplasm", "circular DNA / plasmids", "70S ribosomes (smaller)", "no membrane-bound organelles", "cell wall of peptidoglycan"],
     mistake: "Saying prokaryotes have no DNA or no ribosomes. They have both: circular DNA and smaller 70S ribosomes.",
     questions: [
@@ -625,7 +627,8 @@ Object.assign(LESSONS, {
       "Mammal fertilisation: the acrosome reaction releases enzymes that digest the zona pellucida. The sperm membrane fuses with the egg membrane.",
       "The cortical reaction: cortical granules release enzymes that harden the zona pellucida, stopping more sperm entering (preventing polyspermy). The sperm nucleus fuses with the egg nucleus.",
       "Flowering plants: a pollen grain lands on the stigma and grows a pollen tube down the style, controlled by the tube nucleus and digesting its way with enzymes. Two male nuclei travel down.",
-      "Double fertilisation: one male nucleus fuses with the egg nucleus to make the diploid zygote; the other fuses with two polar nuclei to make the triploid endosperm (food store)."
+      "Double fertilisation: one male nucleus fuses with the egg nucleus to make the diploid zygote; the other fuses with two polar nuclei to make the triploid endosperm (food store).",
+      "Recommended practical: investigate factors (such as sucrose concentration or temperature) that affect pollen tube growth, by germinating pollen on a slide in sucrose solution and measuring tube length with a graticule."
     ],
     terms: ["acrosome", "zona pellucida", "acrosome reaction", "cortical reaction", "polyspermy", "pollen tube", "double fertilisation", "endosperm"],
     examiner: ["acrosome releases enzymes / digests zona pellucida", "cortical granules", "zona pellucida hardens", "prevents entry of more sperm", "one nucleus fuses with egg, one with polar nuclei"],
@@ -638,15 +641,16 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t3.6": {
-    title: "Linkage and sex linkage",
+    title: "Gene loci and linkage",
     notes: [
-      "Genes on the same chromosome are linked. They tend to be inherited together unless crossing over separates them, so expected ratios are changed.",
+      "A locus is the position of a gene on a chromosome. Genes at loci on the same chromosome are linked: they tend to be inherited together, because they do not assort independently in meiosis. Crossing over in prophase I can separate them, producing recombinant offspring, so the expected ratios change.",
       "Sex is determined by sex chromosomes: XX female, XY male. The Y chromosome is small and carries few genes.",
       "Sex-linked genes are on the X chromosome with no matching allele on the Y. Write genotypes as X^H X^h, X^h Y and so on.",
       "Males have only one X, so a single recessive X-linked allele is expressed. This is why conditions like haemophilia and red-green colour blindness are more common in males.",
-      "A carrier female (X^H X^h) has a 50% chance of passing the recessive allele to each child. Fathers pass their X to all daughters and never to sons."
+      "A carrier female (X^H X^h) has a 50% chance of passing the recessive allele to each child. Fathers pass their X to all daughters and never to sons.",
+      "Sex linkage is part of Unit 1 (with monohybrid inheritance). It is kept here as a recap, because sex-linked genes are a special case of linkage: they are all linked on the X chromosome."
     ],
-    terms: ["linkage", "sex chromosomes", "sex linkage", "X-linked", "carrier", "haemophilia"],
+    terms: ["linkage", "sex chromosomes", "sex linkage", "X-linked", "carrier", "haemophilia", "locus", "linked genes", "recombinant"],
     examiner: ["gene on X chromosome", "no corresponding allele on Y", "males have only one X so recessive allele expressed", "genotypes written with X and Y"],
     mistake: "Writing sex-linked genotypes like Hh. You must show the X and Y, e.g. X^H Y.",
     questions: [
@@ -663,9 +667,10 @@ Object.assign(LESSONS, {
       "Totipotent cells (e.g. the first few cells of an embryo) can become any cell type, including placenta. Pluripotent cells (e.g. embryonic stem cells from a blastocyst) can become almost any body cell. Multipotent adult stem cells can form a limited range.",
       "Induced pluripotent stem cells (iPS cells) are made by reprogramming adult cells with transcription factors.",
       "Uses: replacing damaged tissue (e.g. in Parkinson's disease, spinal injuries, type 1 diabetes), research, and testing drugs.",
-      "Ethical issues: obtaining embryonic stem cells destroys an embryo, which some people believe has a right to life. Other concerns: risk of rejection, risk of tumours, consent. Society decides through regulatory bodies, which consider scientific and ethical opinion."
+      "Ethical issues: obtaining embryonic stem cells destroys an embryo, which some people believe has a right to life. Other concerns: risk of rejection, risk of tumours, consent. Society decides through regulatory bodies, which consider scientific and ethical opinion.",
+      "Early embryo stages: after fertilisation the zygote divides to form a solid ball of cells (the morula), whose cells are totipotent. It then becomes a hollow ball (the blastocyst); the inner cell mass of the blastocyst is the source of pluripotent embryonic stem cells."
     ],
-    terms: ["stem cell", "totipotent", "pluripotent", "multipotent", "blastocyst", "induced pluripotent stem cell", "differentiation"],
+    terms: ["stem cell", "totipotent", "pluripotent", "multipotent", "blastocyst", "induced pluripotent stem cell", "differentiation", "morula", "inner cell mass"],
     examiner: ["undifferentiated", "can divide and differentiate into many / all cell types", "embryo destroyed", "regulatory authorities / licences", "risk of rejection / tumours"],
     mistake: "Confusing totipotent and pluripotent. Totipotent cells can also make placenta and extra-embryonic tissue.",
     questions: [
@@ -699,16 +704,19 @@ Object.assign(LESSONS, {
       "Discontinuous variation: distinct categories (e.g. blood group), usually controlled by one or two genes with little environmental effect.",
       "Continuous variation: a range of values (e.g. height, skin colour), usually polygenic (many genes) and affected by the environment. It gives a normal distribution.",
       "Examples of environmental effects: diet affects height; light affects plant growth (chlorosis when grown in the dark or without magnesium); temperature affects fur colour in Himalayan rabbits.",
-      "Twin studies help separate genetic and environmental effects: identical twins reared apart share genes but not environment."
+      "Twin studies help separate genetic and environmental effects: identical twins reared apart share genes but not environment.",
+      "Multiple alleles: some genes have more than two alleles in the population, although each person carries only two. The ABO blood group gene has three alleles (Iᴬ, Iᴮ and Iᴼ); Iᴬ and Iᴮ are codominant and both are dominant to Iᴼ. Polygenic characteristics, affected by the environment as well, give continuous variation."
     ],
-    terms: ["phenotype", "genotype", "polygenic", "continuous variation", "discontinuous variation", "normal distribution", "twin studies"],
+    terms: ["phenotype", "genotype", "polygenic", "continuous variation", "discontinuous variation", "normal distribution", "twin studies", "multiple alleles", "codominance"],
     examiner: ["many genes / polygenic", "environment also affects phenotype", "range of values / normal distribution", "identical twins have the same genotype"],
     mistake: "Claiming a characteristic is 'only genetic' or 'only environmental' when the data shows both contribute.",
     questions: [
       { q: "Height in humans shows continuous variation. Explain why.", marks: 3,
         ms: ["controlled by many genes / polygenic", "each with small additive effects", "also affected by environment, e.g. diet", "so gives a range of values / no distinct categories"] },
       { q: "Explain why studies of identical twins raised apart are useful.", marks: 2,
-        ms: ["identical twins have the same genotype", "so differences between them must be due to the environment"] }
+        ms: ["identical twins have the same genotype", "so differences between them must be due to the environment"] },
+      { q: "A woman with blood group A (genotype IᴬIᴼ) and a man with blood group B (IᴮIᴼ) have a child. Give the possible blood groups of the child and their probabilities.", marks: 3,
+        ms: ["gametes Iᴬ, Iᴼ and Iᴮ, Iᴼ", "offspring IᴬIᴮ, IᴬIᴼ, IᴮIᴼ, IᴼIᴼ", "AB, A, B and O, each 0.25 / 1 in 4"] }
     ]
   },
 
@@ -777,9 +785,10 @@ Object.assign(LESSONS, {
       "Starch is made of α-glucose. Amylose has 1,4 bonds and coils into a helix; amylopectin also has 1,6 branches. It is a compact, insoluble energy store.",
       "Cellulose is made of β-glucose joined by 1,4 glycosidic bonds. Alternate glucose units are flipped, so the chain is straight, not coiled.",
       "Hydrogen bonds form between parallel cellulose chains, making microfibrils. Many microfibrils form fibres with very high tensile strength.",
-      "The microfibrils are laid down in layers at different angles in the cell wall, adding strength in many directions."
+      "The microfibrils are laid down in layers at different angles in the cell wall, adding strength in many directions.",
+      "Secondary thickening: xylem vessels and sclerenchyma fibres lay down extra layers of cellulose microfibrils, impregnated with lignin, inside the primary cell wall. This makes the walls thicker, stronger and rigid, giving these tissues the tensile strength that makes plant fibres useful to humans (e.g. for rope and textiles)."
     ],
-    terms: ["α-glucose", "β-glucose", "cellulose", "microfibril", "hydrogen bonds", "tensile strength"],
+    terms: ["α-glucose", "β-glucose", "cellulose", "microfibril", "hydrogen bonds", "tensile strength", "secondary thickening", "lignin"],
     examiner: ["β-glucose", "alternate molecules inverted / flipped", "straight unbranched chains", "hydrogen bonds between chains", "microfibrils give strength"],
     mistake: "Saying cellulose is branched or coiled. It is straight and unbranched, which is what lets chains lie side by side.",
     questions: [
@@ -797,9 +806,10 @@ Object.assign(LESSONS, {
       "Sclerenchyma fibres are dead cells with very thick lignified walls. They support the plant.",
       "Core practical 7: use a light microscope to make plan diagrams of transverse sections of roots, stems and leaves, and draw a few cells (such as xylem vessels) in detail. Cut very thin sections with a sharp blade, or use prepared slides. Stain to show lignin: acidified phloroglucinol stains lignified walls red-pink (toluidine blue stains them blue-green), so xylem and sclerenchyma stand out.",
       "Where the tissues are: in a dicot stem the vascular bundles form a ring near the edge, with xylem on the inside, phloem on the outside and a cap of sclerenchyma fibres outside the phloem. In a root the xylem forms a central star (X shape) with phloem between its arms. In a leaf the main vascular bundle is in the midrib, with xylem towards the upper surface.",
-      "A plan diagram shows the outlines of tissues only, not individual cells. Use clear, single, sharp lines with no shading, keep the proportions right and label each tissue. A detailed drawing shows a few cells, with the correct wall thickness."
+      "A plan diagram shows the outlines of tissues only, not individual cells. Use clear, single, sharp lines with no shading, keep the proportions right and label each tissue. A detailed drawing shows a few cells, with the correct wall thickness.",
+      "Translocation is the movement of solutes such as sucrose and amino acids through the phloem, from sources (e.g. leaves) to sinks (e.g. roots, fruits, growing points)."
     ],
-    terms: ["xylem", "phloem", "lignin", "sieve tube element", "sieve plate", "companion cell", "sclerenchyma", "vascular bundle"],
+    terms: ["xylem", "phloem", "lignin", "sieve tube element", "sieve plate", "companion cell", "sclerenchyma", "vascular bundle", "translocation", "source", "sink"],
     examiner: ["dead, hollow, no end walls", "lignin for strength / support / waterproof", "pits allow lateral movement", "companion cells provide ATP", "sieve plates"],
     mistake: "Saying xylem carries sugar or phloem carries water. Xylem: water and minerals up. Phloem: sugars and amino acids, both directions.",
     questions: [
@@ -1194,10 +1204,12 @@ Object.assign(LESSONS, {
     title: "Ecosystems, succession and sampling",
     notes: [
       "An ecosystem includes all the organisms (community) and the abiotic factors in an area. A population is all individuals of one species in an area.",
+      "Definitions: a population is all the organisms of one species in a habitat at the same time; a community is all the populations of different species in a habitat; a habitat is the place where an organism lives; an ecosystem is the community together with the non-living (abiotic) parts of its environment.",
       "Abiotic factors: non-living, e.g. light, temperature, water, pH, soil nutrients. Biotic factors: living, e.g. competition, predation, disease.",
       "Succession: change in a community over time. Primary succession starts on bare ground. Pioneer species (e.g. lichens) colonise, break down rock and add organic matter when they die, forming soil. Conditions change, new species outcompete earlier ones, and diversity increases until a stable climax community forms.",
       "Sampling: use random quadrats (coordinates from a random number generator) to compare areas, and a transect (quadrats along a line) to study change across a gradient.",
-      "Measure abundance by percentage cover or counting individuals. Measure abiotic factors with light meters, thermometers, pH probes or soil moisture meters at each quadrat."
+      "Measure abundance by percentage cover or counting individuals. Measure abiotic factors with light meters, thermometers, pH probes or soil moisture meters at each quadrat.",
+      "Niche and distribution: each species can only live where conditions suit its niche (its role and the range of biotic and abiotic conditions it can tolerate). So the niche explains where a species is found and how abundant it is, and why two species competing for the same niche cannot coexist for long."
     ],
     terms: ["ecosystem", "community", "population", "abiotic", "biotic", "succession", "pioneer species", "climax community", "quadrat", "transect"],
     examiner: ["random coordinates to avoid bias", "transect for a gradient / change across an area", "pioneer species change conditions", "species better adapted outcompete earlier ones", "diversity increases"],
@@ -1233,7 +1245,7 @@ Object.assign(LESSONS, {
     notes: [
       "Carbon dioxide is removed from the air by photosynthesis and returned by respiration of plants, animals and decomposers.",
       "Carbon is also stored in fossil fuels, wood and oceans. Combustion of fossil fuels releases carbon locked away for millions of years.",
-      "The greenhouse effect: greenhouse gases (CO2, methane, water vapour) absorb infrared radiation reflected from the Earth's surface and re-radiate it, warming the atmosphere.",
+      "The greenhouse effect: the Earth's surface absorbs sunlight and emits infrared radiation. Greenhouse gases (CO2, methane, water vapour) absorb this infrared and re-radiate it, some back towards the Earth, warming the atmosphere.",
       "Human activities increasing greenhouse gases: burning fossil fuels, deforestation (less photosynthesis, and burning releases CO2), rice farming and cattle (methane).",
       "Reducing CO2: renewable energy, reforestation, biofuels (carbon neutral in theory), and carbon capture."
     ],
@@ -1410,12 +1422,13 @@ Object.assign(LESSONS, {
   "bio-t6.4": {
     title: "Non-specific defences",
     notes: [
-      "Barriers: skin (keratin, tough outer layer, with sebum and skin flora), mucous membranes that trap pathogens, stomach acid, and lysozyme in tears and saliva, which breaks down bacterial cell walls.",
+      "Barriers: skin (keratin, a tough outer layer, with sebum and skin flora), mucous membranes that trap pathogens, stomach acid that kills most microbes, harmless gut and skin flora that outcompete pathogens, and lysozyme in tears and saliva, which breaks down bacterial cell walls.",
       "Inflammation: damaged cells and mast cells release histamine. Arterioles dilate (more blood, redness, heat) and capillaries become more permeable, so fluid and white cells enter the tissue (swelling).",
       "Phagocytosis: neutrophils and macrophages engulf pathogens into a vesicle (phagosome). Lysosomes fuse with it and their enzymes digest the pathogen.",
       "Macrophages then present antigens from the pathogen on their surface (antigen-presenting cells), linking to the specific response.",
       "Interferon: virus-infected cells release interferon, which stops viruses replicating in nearby cells.",
-      "Fever: raised body temperature slows pathogen reproduction and speeds up the immune response."
+      "Fever: raised body temperature slows pathogen reproduction and speeds up the immune response.",
+      "Main routes in: the gas exchange surfaces (droplets breathed in, e.g. TB), the digestive system (contaminated food and water), cuts and breaks in the skin, and the reproductive system (sexually transmitted, e.g. HIV)."
     ],
     terms: ["non-specific", "lysozyme", "inflammation", "histamine", "phagocytosis", "phagosome", "lysosome", "interferon", "antigen-presenting cell"],
     examiner: ["histamine causes vasodilation and increased capillary permeability", "phagocyte engulfs pathogen", "lysosome fuses / enzymes digest", "interferon inhibits viral replication", "lysozyme breaks down cell walls"],
@@ -1474,7 +1487,8 @@ Object.assign(LESSONS, {
       "Resistance: random mutation gives a bacterium an allele for resistance. When antibiotics are used, non-resistant bacteria die; resistant ones survive and reproduce, passing on the allele (natural selection). Resistance genes on plasmids can also spread between bacteria.",
       "Hospital-acquired infections (e.g. MRSA, C. difficile) spread easily where many sick people and antibiotics are concentrated.",
       "Reducing spread: hand washing, isolating patients, cleaning, and prescribing antibiotics only when needed and finishing courses.",
-      "Core practical 14: effect of antibiotics on bacterial growth uses antibiotic-soaked discs on an agar lawn; larger zones of inhibition mean more effective antibiotics."
+      "Core practical 14: effect of antibiotics on bacterial growth uses antibiotic-soaked discs on an agar lawn; larger zones of inhibition mean more effective antibiotics.",
+      "Hospitals follow codes of practice that came from the rise in hospital-acquired infections: rules on prescribing antibiotics (only when needed, the narrowest effective antibiotic, completing courses) and on infection control (hand hygiene, isolating infected patients, cleaning and screening)."
     ],
     terms: ["bactericidal", "bacteriostatic", "antibiotic resistance", "mutation", "plasmid", "MRSA", "hospital-acquired infection"],
     examiner: ["mutation gives resistance allele", "antibiotic acts as a selection pressure", "resistant bacteria survive and reproduce", "allele frequency increases", "plasmids transferred between bacteria"],
@@ -1492,9 +1506,10 @@ Object.assign(LESSONS, {
       "Hosts evolve defences, and pathogens evolve ways around them. Each side acts as a selection pressure on the other.",
       "Pathogen strategies: antigenic variation (changing surface antigens, e.g. influenza and HIV), so memory cells no longer recognise them; hiding inside host cells (e.g. TB inside macrophages); suppressing the immune system (HIV kills T helper cells).",
       "Host adaptations: varied immune genes in the population, so some individuals resist new strains.",
-      "Antigenic variation is why new flu vaccines are needed each year."
+      "Antigenic variation is why new flu vaccines are needed each year.",
+      "Examples of pathogens evading the immune system: HIV infects and kills the T helper cells that coordinate the response, and its antigens change rapidly; Mycobacterium tuberculosis survives inside macrophages and is walled off in tubercles, hidden from antibodies. Hosts in turn evolve better recognition and a wider variety of immune genes, which is evidence for an evolutionary race."
     ],
-    terms: ["evolutionary race", "antigenic variation", "selection pressure", "co-evolution"],
+    terms: ["evolutionary race", "antigenic variation", "selection pressure", "co-evolution", "evade"],
     examiner: ["antigens change so memory cells / antibodies no longer complementary", "pathogen hides inside host cells", "HIV destroys T helper cells"],
     mistake: "Thinking vaccines stop working because the person loses memory cells. Usually the pathogen's antigens have changed.",
     questions: [
@@ -1598,7 +1613,7 @@ Object.assign(LESSONS, {
       "A nerve impulse causes calcium ions to be released from the sarcoplasmic reticulum.",
       "Calcium ions bind to troponin, which moves tropomyosin away from the myosin-binding sites on actin.",
       "Myosin heads bind to actin, forming cross-bridges. The heads tilt (power stroke), pulling actin towards the centre of the sarcomere, and ADP and Pi are released.",
-      "ATP binds to the myosin head, causing it to detach. ATP is hydrolysed, and the head returns to its original position ready to bind again.",
+      "ATP binds to the myosin head, causing it to detach from actin. The myosin head acts as an ATPase: it hydrolyses ATP to ADP and Pi, and the energy released returns (re-cocks) the head to its original position, ready to bind again.",
       "During contraction, the sarcomere, I band and H zone shorten; the A band stays the same length.",
       "Slow twitch fibres: many mitochondria, much myoglobin, good blood supply, aerobic, resist fatigue (endurance). Fast twitch: fewer mitochondria, more anaerobic, contract fast and powerfully but tire quickly.",
       "Skeleton and movement: muscles can only pull (contract), so they work in antagonistic pairs, e.g. biceps (flexor) bends the elbow and triceps (extensor) straightens it. Tendons join muscle to bone and do not stretch, so the pull is transmitted. Ligaments join bone to bone at joints and hold them together. Synovial joints allow movement."
@@ -1683,9 +1698,10 @@ Object.assign(LESSONS, {
       "Selective reabsorption in the proximal convoluted tubule: all glucose and amino acids and much water and ions are reabsorbed. Cells have microvilli and many mitochondria for active transport (co-transport with sodium).",
       "Loop of Henle: the ascending limb actively pumps sodium and chloride ions out into the medulla, lowering its water potential. Water leaves the descending limb by osmosis. This lets the kidney make concentrated urine.",
       "ADH (antidiuretic hormone): when blood water potential is low, osmoreceptors in the hypothalamus detect it and the posterior pituitary releases ADH. ADH makes the collecting duct walls more permeable to water (aquaporins inserted), so more water is reabsorbed and urine is more concentrated.",
-      "Urea is made in the liver. Excess amino acids cannot be stored, so the amino group is removed (deamination) to form ammonia, which is converted into less toxic urea. The rest of the molecule is used in respiration or stored."
+      "Urea is made in the liver. Excess amino acids cannot be stored, so the amino group is removed (deamination) to form ammonia, which is converted into less toxic urea. The rest of the molecule is used in respiration or stored.",
+      "The loop of Henle is a countercurrent multiplier: fluid flows down the descending limb and up the ascending limb in opposite directions, and the ions pumped out of the ascending limb build up an increasingly concentrated medulla deeper down. This lets water be reabsorbed from the collecting duct by osmosis all the way along it."
     ],
-    terms: ["nephron", "glomerulus", "Bowman's capsule", "ultrafiltration", "selective reabsorption", "proximal convoluted tubule", "loop of Henle", "collecting duct", "ADH", "aquaporins", "osmoreceptors", "deamination", "urea"],
+    terms: ["nephron", "glomerulus", "Bowman's capsule", "ultrafiltration", "selective reabsorption", "proximal convoluted tubule", "loop of Henle", "collecting duct", "ADH", "aquaporins", "osmoreceptors", "deamination", "urea", "countercurrent multiplier"],
     examiner: ["efferent arteriole narrower so high hydrostatic pressure", "small molecules filtered, proteins remain", "glucose reabsorbed by active transport / co-transport", "low water potential in medulla", "ADH increases permeability of collecting duct, aquaporins"],
     mistake: "Saying ADH makes you produce more urine. ADH means 'anti-diuretic': it reduces urine volume.",
     questions: [
@@ -1808,9 +1824,10 @@ Object.assign(LESSONS, {
       "Pfr is the active form. It affects transcription of genes, controlling germination, flowering (photoperiodism) and stem growth.",
       "Auxins such as IAA are made in shoot tips and diffuse down the shoot. They increase cell elongation in shoots by loosening cell walls (acidifying them).",
       "Phototropism: light on one side causes auxin to move to the shaded side. Cells there elongate more, so the shoot bends towards the light.",
-      "In roots, high auxin concentration inhibits elongation, so roots bend the other way in gravitropism."
+      "In roots, high auxin concentration inhibits elongation, so roots bend the other way in gravitropism.",
+      "Gibberellins are plant growth regulators that cause stem elongation and trigger seed germination. Like Pfr, they act by changing gene transcription: in germinating cereal grains they switch on the genes for amylase (see core practical 18)."
     ],
-    terms: ["phytochrome", "Pr", "Pfr", "photoperiodism", "auxin", "IAA", "cell elongation", "phototropism"],
+    terms: ["phytochrome", "Pr", "Pfr", "photoperiodism", "auxin", "IAA", "cell elongation", "phototropism", "gibberellin"],
     examiner: ["Pr converted to Pfr by red light", "Pfr is the active form", "auxin moves to the shaded side", "cells on shaded side elongate more", "shoot bends towards light"],
     mistake: "Saying light destroys auxin on the lit side. In the model you need for exams, auxin is redistributed to the shaded side.",
     questions: [
@@ -2033,7 +2050,7 @@ Object.assign(LESSONS, {
     title: "Statistical tests",
     notes: [
       "Use a statistical test to decide whether results are significant or could be due to chance. State a null hypothesis: there is no difference / no correlation / no association.",
-      "Choosing a test: Spearman's rank correlation for a relationship between two variables. Student's t-test for a difference between two means. Chi-squared for observed vs expected frequencies (e.g. genetics ratios, or categories).",
+      "Choosing a test (the specification names three: chi-squared, Student's t-test and a correlation coefficient): a correlation coefficient, usually Spearman's rank, for a relationship between two variables; Student's t-test for a difference between two means; chi-squared for observed vs expected frequencies (e.g. genetic ratios or categories).",
       "Compare the calculated value with the critical value at p = 0.05 with the correct degrees of freedom (or number of pairs).",
       "If the calculated value is greater than the critical value, reject the null hypothesis: the result is significant (less than 5% probability it is due to chance). If less, accept the null hypothesis.",
       "Standard deviation shows the spread of data around the mean. If error bars of ±2 standard deviations overlap, a difference may not be significant.",

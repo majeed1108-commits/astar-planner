@@ -43,7 +43,8 @@ Object.assign(LESSONS, {
       "State symbols: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water.",
       "Ionic equations show only the species that react. Split soluble ionic compounds (aq) into ions, then cancel the spectator ions that appear unchanged on both sides.",
       "Examples: neutralisation H⁺(aq) + OH⁻(aq) → H2O(l). Precipitation of silver chloride: Ag⁺(aq) + Cl⁻(aq) → AgCl(s).",
-      "Solids, liquids, gases and weak acids are not split into ions."
+      "Solids, liquids, gases and weak acids are not split into ions.",
+      "Write ionic equations for simple test-tube reactions: displacement (Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)), acid reactions (H⁺(aq) + OH⁻(aq) → H2O(l); CO3²⁻(s) + 2H⁺(aq) → CO2(g) + H2O(l)) and precipitation (Ag⁺(aq) + Cl⁻(aq) → AgCl(s)). Leave out spectator ions and include state symbols."
     ],
     terms: ["balanced equation", "state symbols", "ionic equation", "spectator ions", "precipitate"],
     examiner: ["correct formulae", "balanced", "state symbols where asked", "spectator ions removed", "charges balance"],
@@ -51,7 +52,10 @@ Object.assign(LESSONS, {
     questions: [
       { q: "Write the ionic equation, with state symbols, for the reaction of barium chloride solution with sodium sulfate solution.", marks: 2,
         ms: ["Ba²⁺(aq) + SO4²⁻(aq) → BaSO4(s)", "correct state symbols"] },
-      { q: "Balance: Al + O2 → Al2O3", marks: 1, ms: ["4Al + 3O2 → 2Al2O3"] }
+      { q: "Balance: Al + O2 → Al2O3", marks: 1,
+        ms: ["4Al + 3O2 → 2Al2O3"] },
+      { q: "Write the ionic equation, with state symbols, for the reaction of aqueous barium chloride with aqueous sodium sulfate.", marks: 2,
+        ms: ["Ba²⁺(aq) + SO4²⁻(aq) → BaSO4(s)", "correct state symbols, with spectator ions (Na⁺, Cl⁻) left out"] }
     ]
   },
   "chem-amounts.3": {
@@ -79,7 +83,8 @@ Object.assign(LESSONS, {
       "Concentration in g dm⁻³ = mol dm⁻³ × molar mass.",
       "Titration method: use a pipette for the solution in the flask, a burette for the other solution, add an indicator, add until the colour changes (end point). Repeat until you get concordant titres (within 0.10 cm³) and average them.",
       "Calculation: moles of the known solution = conc × volume; use the equation ratio; then find the unknown concentration.",
-      "ppm (parts per million) is used for very small concentrations: mass of solute ÷ mass of solution × 10⁶."
+      "ppm (parts per million) is used for very small concentrations: mass of solute ÷ mass of solution × 10⁶.",
+      "Parts per million (ppm) for gases are usually by volume: ppm = (volume of the gas ÷ total volume of the mixture) × 10⁶. For example, 0.04% CO2 in air is 400 ppm."
     ],
     terms: ["concentration", "titre", "concordant", "end point", "pipette", "burette", "ppm"],
     examiner: ["convert cm³ to dm³", "mean of concordant titres", "use mole ratio from equation", "answer with units and sensible significant figures"],
@@ -161,13 +166,15 @@ Object.assign(LESSONS, {
       "Factors: nuclear charge (more protons, more attraction), distance of the electron from the nucleus (further, less attraction), and shielding by inner electrons.",
       "Successive ionisation energies of one element increase each time. A big jump shows an electron is being removed from a new shell closer to the nucleus; this gives evidence for shells and tells you the group.",
       "Down a group, first IE decreases: the outer electron is further away and more shielded, despite more protons.",
-      "Across a period, first IE generally increases: more protons, similar shielding. Dips: between Group 2 and 3 (electron in a higher-energy p sub-shell, e.g. Be to B) and between Group 5 and 6 (paired electrons in the same p orbital repel, e.g. N to O)."
+      "Across a period, first IE generally increases: more protons, similar shielding. Dips: between Group 2 and 3 (electron in a higher-energy p sub-shell, e.g. Be to B) and between Group 5 and 6 (paired electrons in the same p orbital repel, e.g. N to O).",
+      "Every ionisation energy is endothermic (positive ΔH), because energy must be supplied to pull an electron away from the attraction of the nucleus."
     ],
     terms: ["first ionisation energy", "successive ionisation energies", "shielding", "nuclear charge", "sub-shell"],
     examiner: ["gaseous atoms", "one mole", "outer electron further from nucleus / more shielding", "electron in p sub-shell higher in energy", "repulsion between paired electrons"],
     mistake: "Leaving out the state symbol (g) in the ionisation equation. It is required for the mark.",
     questions: [
-      { q: "Write an equation for the second ionisation energy of calcium.", marks: 1, ms: ["Ca⁺(g) → Ca²⁺(g) + e⁻"] },
+      { q: "Write an equation for the second ionisation energy of calcium.", marks: 1,
+        ms: ["Ca⁺(g) → Ca²⁺(g) + e⁻"] },
       { q: "Explain why the first ionisation energy of oxygen is lower than that of nitrogen.", marks: 2,
         ms: ["oxygen has a pair of electrons in one 2p orbital", "repulsion between the paired electrons makes one easier to remove"] }
     ]
@@ -180,9 +187,10 @@ Object.assign(LESSONS, {
       "Filling order: 1s 2s 2p 3s 3p 4s 3d 4p. Electrons occupy orbitals in a sub-shell singly before pairing (Hund's rule).",
       "Exceptions: chromium is [Ar] 3d⁵ 4s¹ and copper is [Ar] 3d¹⁰ 4s¹.",
       "When transition metals form ions, 4s electrons are lost before 3d, e.g. Fe²⁺ is [Ar] 3d⁶.",
-      "Blocks of the periodic table: s-block (Groups 1–2), p-block (3–0), d-block (transition metals)."
+      "Blocks of the periodic table: s-block (Groups 1–2), p-block (3–0), d-block (transition metals).",
+      "Electrons-in-boxes notation: each box is an orbital holding up to two electrons drawn as opposite arrows (opposite spins). In a sub-shell, electrons fill boxes singly before pairing (e.g. nitrogen 2p: three single arrows)."
     ],
-    terms: ["orbital", "sub-shell", "s / p / d", "spin pairing", "Hund's rule", "electron configuration", "s-, p-, d-block"],
+    terms: ["orbital", "sub-shell", "s / p / d", "spin pairing", "Hund's rule", "electron configuration", "s-, p-, d-block", "electrons-in-boxes"],
     examiner: ["correct order of filling", "4s removed before 3d", "Cr and Cu exceptions", "maximum two electrons per orbital, opposite spins"],
     mistake: "Removing 3d electrons first when forming transition metal ions. The 4s electrons go first.",
     questions: [
@@ -219,7 +227,8 @@ Object.assign(LESSONS, {
       "Ionic radius: positive ions are smaller than their atoms (lost a shell). Negative ions are larger (more electron repulsion). In an isoelectronic series (same number of electrons, e.g. N³⁻, O²⁻, F⁻, Na⁺, Mg²⁺, Al³⁺), radius decreases as nuclear charge increases.",
       "Ionic radius increases down a group (more shells).",
       "Evidence for ions: electrolysis (coloured ions move to electrodes, e.g. copper chromate experiment) and electron density maps.",
-      "Properties: high melting points (strong attraction in all directions), conduct when molten or dissolved (ions free to move), brittle."
+      "Properties: high melting points (strong attraction in all directions), conduct when molten or dissolved (ions free to move), brittle.",
+      "Evidence for ionic bonding: electron density maps from X-ray diffraction show almost spherical, separate regions of electron density around each ion with almost zero density between them. Ionic compounds also conduct when molten or dissolved, and coloured ions migrate in electrolysis."
     ],
     terms: ["ionic bond", "electrostatic attraction", "giant ionic lattice", "isoelectronic", "ionic radius", "electron density map"],
     examiner: ["strong electrostatic attraction between oppositely charged ions", "ions free to move when molten / dissolved", "more protons attract same number of electrons more strongly"],
@@ -256,7 +265,8 @@ Object.assign(LESSONS, {
       "2 bonding pairs: linear, 180° (CO2, BeCl2). 3: trigonal planar, 120° (BF3). 4: tetrahedral, 109.5° (CH4). 5: trigonal bipyramidal, 90° and 120° (PCl5). 6: octahedral, 90° (SF6).",
       "With lone pairs: NH3 (3 bonding, 1 lone) is pyramidal, 107°. H2O (2 bonding, 2 lone) is bent, 104.5°.",
       "Count electron pairs: valence electrons of the central atom + one per bonded atom (for single bonds), adjust for charge, divide by 2. Double bonds count as one region.",
-      "Always state the number of bonding and lone pairs, that they repel equally / lone pairs repel more, and the shape and angle."
+      "Always state the number of bonding and lone pairs, that they repel equally / lone pairs repel more, and the shape and angle.",
+      "More examples to learn: BCl3 trigonal planar 120° (three bonding pairs, no lone pairs); NH4⁺ tetrahedral 109.5° (four bonding pairs); C2H4 trigonal planar about each carbon, about 120° (a double bond counts as one region of electron density)."
     ],
     terms: ["electron-pair repulsion", "bonding pair", "lone pair", "linear", "trigonal planar", "tetrahedral", "pyramidal", "bent", "octahedral"],
     examiner: ["number of bonding pairs and lone pairs", "pairs repel to be as far apart as possible", "lone pairs repel more than bonding pairs", "shape name and bond angle"],
@@ -264,7 +274,8 @@ Object.assign(LESSONS, {
     questions: [
       { q: "Predict the shape and bond angle of PH3, and explain your answer.", marks: 3,
         ms: ["3 bonding pairs and 1 lone pair", "lone pair repels more than bonding pairs / pairs repel as far apart as possible", "pyramidal, about 107°"] },
-      { q: "State the shape and bond angle of SF6.", marks: 1, ms: ["octahedral, 90°"] }
+      { q: "State the shape and bond angle of SF6.", marks: 1,
+        ms: ["octahedral, 90°"] }
     ]
   },
   "chem-bonding.3": {
@@ -276,7 +287,7 @@ Object.assign(LESSONS, {
       "A molecule with polar bonds can still be non-polar if it is symmetrical so the dipoles cancel (e.g. CO2, CCl4, BF3). Asymmetrical molecules with polar bonds are polar (e.g. H2O, NH3, CHCl3).",
       "Bonding is a spectrum from pure covalent to ionic. Large electronegativity differences give ionic character.",
       "Polarisation in ionic compounds: a cation distorts the electron cloud of a nearby anion. Polarising power is greater for small cations with a high charge (high charge density), e.g. Al³⁺, Mg²⁺. Anions are more polarisable when they are large and highly charged, e.g. I⁻.",
-      "Strong polarisation gives an ionic compound some covalent character. Evidence: the experimental lattice energy differs from the value calculated by a purely ionic model. Example: AlCl3 behaves mainly covalently because Al³⁺ is small and highly charged."
+      "Strong polarisation gives an ionic compound some covalent character (the lattice energy evidence for this is covered in Unit 4). Example: AlCl3 behaves mainly covalently because Al³⁺ is small and highly charged."
     ],
     terms: ["electronegativity", "polar bond", "dipole", "δ+ / δ−", "symmetrical", "non-polar molecule", "polarising power", "polarisability", "covalent character", "charge density"],
     examiner: ["ability to attract the bonding pair of electrons", "difference in electronegativity", "dipoles cancel because molecule is symmetrical"],
@@ -333,13 +344,15 @@ Object.assign(LESSONS, {
       "A homologous series has the same general formula and functional group, similar chemical properties, and a trend in physical properties. Each member differs by CH2.",
       "Formula types: molecular (C4H10), empirical (C2H5), structural (CH3CH2CH2CH3), displayed (all bonds shown), skeletal (lines only, carbon at each corner, H on carbon not shown), general (CnH2n+2).",
       "Naming: find the longest carbon chain (meth, eth, prop, but, pent, hex), add suffix for the functional group (-ane, -ene, -ol), number from the end that gives the lowest numbers, name branches (methyl, ethyl) and halogens (chloro, bromo) in alphabetical order.",
-      "Example: CH3CH(CH3)CH2CH3 is 2-methylbutane."
+      "Example: CH3CH(CH3)CH2CH3 is 2-methylbutane.",
+      "Cycloalkanes are saturated rings with the general formula CnH2n (the same as the alkenes), e.g. cyclohexane C6H12."
     ],
-    terms: ["homologous series", "functional group", "general formula", "displayed formula", "skeletal formula", "structural formula"],
+    terms: ["homologous series", "functional group", "general formula", "displayed formula", "skeletal formula", "structural formula", "cycloalkane"],
     examiner: ["same general formula", "differ by CH2", "same functional group / similar chemical properties", "lowest locant numbers"],
     mistake: "Choosing the wrong main chain. The longest chain may bend in a drawn structure.",
     questions: [
-      { q: "Name CH3CHBrCH(CH3)CH3.", marks: 1, ms: ["2-bromo-3-methylbutane"] },
+      { q: "Name CH3CHBrCH(CH3)CH3.", marks: 1,
+        ms: ["2-bromo-3-methylbutane"] },
       { q: "State three features of a homologous series.", marks: 3,
         ms: ["same general formula", "same functional group / similar chemical properties", "successive members differ by CH2", "gradual trend in physical properties"] }
     ]
@@ -405,9 +418,10 @@ Object.assign(LESSONS, {
       "Propagation: Cl• + CH4 → HCl + •CH3, then •CH3 + Cl2 → CH3Cl + Cl•. The radical is regenerated, so it is a chain reaction.",
       "Termination: two radicals join, e.g. Cl• + •CH3 → CH3Cl, or 2•CH3 → C2H6.",
       "Problems: further substitution gives CH2Cl2, CHCl3 and CCl4, and termination gives longer chains, so a mixture of products forms and yield of the desired product is low.",
-      "A radical is a species with an unpaired electron, shown with a dot."
+      "A radical is a species with an unpaired electron, shown with a dot.",
+      "In mechanisms, homolytic fission and the movement of single electrons are shown with half-headed curly arrows (fish-hooks). Initiation: Cl–Cl → 2Cl•, drawn with one fish-hook from the bond to each Cl."
     ],
-    terms: ["free radical", "homolytic fission", "initiation", "propagation", "termination", "UV light", "substitution"],
+    terms: ["free radical", "homolytic fission", "initiation", "propagation", "termination", "UV light", "substitution", "fish-hook arrow"],
     examiner: ["UV light", "homolytic fission", "correct propagation steps that regenerate the radical", "termination: two radicals combine", "mixture of products"],
     mistake: "Writing H• in a propagation step. In the chlorination of methane, Cl• removes H to make HCl; H• does not form.",
     questions: [
@@ -640,7 +654,8 @@ Object.assign(LESSONS, {
       "Alkanes: boiling point increases with chain length (more electrons, stronger London forces). Branched isomers boil lower (less surface contact).",
       "Hydrogen halides: HF has an unusually high boiling point because of hydrogen bonding; HCl to HI increase because of more electrons (London forces dominate).",
       "Water has a high boiling point for its size because each molecule can form two hydrogen bonds. Ice is less dense than water because hydrogen bonds hold molecules in an open lattice.",
-      "Solubility: substances dissolve when the new attractions with the solvent are similar in strength to those broken. Alcohols dissolve in water by forming hydrogen bonds; solubility falls as the hydrocarbon chain gets longer. Non-polar substances dissolve in non-polar solvents."
+      "Solubility: substances dissolve when the new attractions with the solvent are similar in strength to those broken. Alcohols dissolve in water by forming hydrogen bonds; solubility falls as the hydrocarbon chain gets longer. Non-polar substances dissolve in non-polar solvents.",
+      "Halogenoalkanes are polar but cannot form hydrogen bonds with water, so they are only slightly soluble in water. Non-polar or weakly polar substances dissolve in non-aqueous solvents that have similar intermolecular forces (like dissolves like)."
     ],
     terms: ["boiling point", "surface contact", "hydrogen bonding", "solubility", "polar solvent", "non-polar solvent"],
     examiner: ["more electrons so stronger London forces", "more energy needed to overcome", "hydrogen bonds in HF / water", "hydrogen bonds form with water"],
@@ -702,7 +717,8 @@ Object.assign(LESSONS, {
       "Thermal stability increases down Group 2. Smaller cations with a higher charge density (e.g. Mg²⁺) polarise the large carbonate or nitrate ion more, distorting its electron cloud and weakening its bonds, so it decomposes more easily.",
       "Group 1 compounds are more stable than Group 2 (lower charge, less polarising). Most Group 1 carbonates do not decompose at Bunsen temperatures (except Li2CO3). Group 1 nitrates (except LiNO3) decompose to the nitrite and oxygen: 2NaNO3 → 2NaNO2 + O2.",
       "Flame tests: dip a clean nichrome wire (cleaned in concentrated HCl) into the sample, hold in a blue flame. Li red, Na yellow-orange, K lilac, Ca orange-red (brick red), Sr red (crimson), Ba pale green.",
-      "Colours arise because heat excites electrons to higher energy levels; when they fall back, they emit light of particular frequencies."
+      "Colours arise because heat excites electrons to higher energy levels; when they fall back, they emit light of particular frequencies.",
+      "Tests for the gases given off: oxygen relights a glowing splint; nitrogen dioxide is a brown, acidic gas; carbon dioxide turns limewater milky."
     ],
     terms: ["thermal decomposition", "thermal stability", "polarisation", "charge density", "flame test"],
     examiner: ["smaller cation / higher charge density", "polarises the anion / distorts the electron cloud", "weakens bonds in the anion", "electrons excited, emit light as they return"],
@@ -721,7 +737,8 @@ Object.assign(LESSONS, {
       "Electronegativity and oxidising power decrease down the group: atoms are larger, so the incoming electron is further from the nucleus and more shielded.",
       "Displacement: a more reactive halogen oxidises halide ions of a less reactive halogen. Cl2 + 2Br⁻ → 2Cl⁻ + Br2. In water bromine is orange-yellow, iodine brown; in cyclohexane bromine is orange, iodine purple.",
       "Disproportionation of chlorine in water: Cl2 + H2O ⇌ HCl + HClO (chlorine goes from 0 to −1 and +1). Used to kill bacteria in water treatment.",
-      "With cold dilute NaOH: Cl2 + 2NaOH → NaCl + NaClO + H2O (bleach). With hot concentrated NaOH, chlorate(V) forms: 3Cl2 + 6NaOH → 5NaCl + NaClO3 + 3H2O."
+      "With cold dilute NaOH: Cl2 + 2NaOH → NaCl + NaClO + H2O (bleach). With hot concentrated NaOH, chlorate(V) forms: 3Cl2 + 6NaOH → 5NaCl + NaClO3 + 3H2O.",
+      "Predict the properties of fluorine and astatine from the trends: fluorine is a pale yellow gas and the strongest oxidising agent; astatine would be a black solid, the weakest oxidising agent, and its silver salt would be insoluble in concentrated ammonia."
     ],
     terms: ["halogen", "halide", "displacement", "oxidising power", "disproportionation", "chlorate(I)"],
     examiner: ["larger atom / more shielding so less attraction for an extra electron", "more reactive halogen displaces less reactive", "chlorine oxidised and reduced", "colours in organic solvent"],
@@ -799,7 +816,9 @@ Object.assign(LESSONS, {
       "Surface area: smaller pieces expose more particles, so more frequent collisions.",
       "Temperature: particles have more kinetic energy. The main effect is that a much greater proportion of collisions have energy ≥ Ea. Collisions are also slightly more frequent.",
       "Catalysts provide an alternative reaction pathway with a lower activation energy, so more particles have energy ≥ Ea. They are not used up. Mark the lower Ea on the Maxwell-Boltzmann graph; the curve does not change.",
-      "Catalysts are important industrially: lower temperatures and energy costs, and more sustainable processes."
+      "Catalysts are important industrially: lower temperatures and energy costs, and more sustainable processes.",
+      "A reaction profile for a reaction with an intermediate has two humps: the intermediate sits in the dip between them, and the higher hump is the overall activation energy.",
+      "Measuring rate: the initial rate is the gradient of the tangent at t = 0 on a concentration–time graph. For 'clock' or 'time to a fixed point' experiments, rate is proportional to 1/time."
     ],
     terms: ["rate of reaction", "frequency of collisions", "catalyst", "alternative pathway", "lower activation energy"],
     examiner: ["more frequent successful collisions", "greater proportion of molecules with energy ≥ Ea", "alternative route with lower activation energy", "catalyst not used up"],
@@ -956,7 +975,8 @@ Object.assign(LESSONS, {
       "Alkenes: bromine water orange to colourless.",
       "Alcohols: PCl5 gives steamy fumes of HCl; primary and secondary alcohols turn acidified dichromate from orange to green.",
       "Halogenoalkanes: warm with NaOH(aq), acidify with HNO3, add AgNO3 to see the halide precipitate.",
-      "Carboxylic acids: effervescence with sodium carbonate or hydrogencarbonate."
+      "Carboxylic acids: effervescence with sodium carbonate or hydrogencarbonate.",
+      "CP8 (analysis of some inorganic and organic unknowns) brings these tests together: flame tests, tests for gases, anions (carbonate, sulfate, halides) and cations (NH4⁺), and organic tests (bromine water, acidified dichromate, PCl5, sodium carbonate). Record observations precisely, then deduce the identity step by step."
     ],
     terms: ["flame test", "precipitate", "effervescence", "limewater", "damp litmus"],
     examiner: ["reagent, then observation with colour", "acidify with the correct acid first", "precipitate colour and solubility in ammonia"],
@@ -1038,13 +1058,15 @@ Object.assign(LESSONS, {
       "Zero order: changing [A] has no effect on rate. First order: doubling [A] doubles rate. Second order: doubling [A] multiplies rate by 4.",
       "k is the rate constant. It changes only with temperature (increases as temperature rises).",
       "Units of k: rearrange k = rate ÷ (concentration terms). Rate is mol dm⁻³ s⁻¹. First order overall: s⁻¹. Second order: dm³ mol⁻¹ s⁻¹. Third order: dm⁶ mol⁻² s⁻¹.",
-      "Rate can be measured by following a property that changes: gas volume, mass loss, colour (colorimeter), pH, conductivity, or by sampling and quenching then titrating."
+      "Rate can be measured by following a property that changes: gas volume, mass loss, colour (colorimeter), pH, conductivity, or by sampling and quenching then titrating.",
+      "Choose the technique to suit the reaction: collecting the volume of gas evolved (gas syringe), loss of mass as a gas escapes, colorimetry when a reactant or product is coloured, or titration of quenched samples."
     ],
     terms: ["rate equation", "order of reaction", "rate constant", "overall order", "continuous monitoring", "quenching"],
     examiner: ["orders found by experiment", "k depends only on temperature", "correct units of k", "doubling concentration and the effect on rate"],
     mistake: "Taking orders from the balanced equation. Orders come only from experimental data.",
     questions: [
-      { q: "rate = k[NO]²[O2]. What happens to the rate if [NO] is tripled and [O2] is halved?", marks: 1, ms: ["9 × 0.5 = 4.5 times faster"] },
+      { q: "rate = k[NO]²[O2]. What happens to the rate if [NO] is tripled and [O2] is halved?", marks: 1,
+        ms: ["9 × 0.5 = 4.5 times faster"] },
       { q: "For rate = k[A][B], the rate is 3.0 × 10⁻⁴ mol dm⁻³ s⁻¹ when [A] = 0.10 and [B] = 0.20 mol dm⁻³. Calculate k with units.", marks: 2,
         ms: ["k = 3.0 × 10⁻⁴ ÷ (0.10 × 0.20) = 0.015", "dm³ mol⁻¹ s⁻¹"] }
     ]
@@ -1078,9 +1100,10 @@ Object.assign(LESSONS, {
       "A proposed mechanism must add up to the overall equation and be consistent with the rate equation.",
       "Halogenoalkane hydrolysis: primary halogenoalkanes react by SN2 (rate = k[RX][OH⁻]): one step via a transition state. Tertiary react by SN1 (rate = k[RX]): slow step forms a carbocation, which then reacts quickly with OH⁻.",
       "Catalysts can appear in the rate equation even though they are not in the overall equation.",
-      "Iodination of propanone (acid catalyst): CH3COCH3 + I2 → CH3COCH2I + HI. The rate equation is rate = k[CH3COCH3][H⁺]. It is zero order in iodine, so iodine is not involved in the rate-determining step: it reacts in a fast step afterwards. H⁺ appears in the rate equation even though it is a catalyst."
+      "Iodination of propanone (acid catalyst): CH3COCH3 + I2 → CH3COCH2I + HI. The rate equation is rate = k[CH3COCH3][H⁺]. It is zero order in iodine, so iodine is not involved in the rate-determining step: it reacts in a fast step afterwards. H⁺ appears in the rate equation even though it is a catalyst.",
+      "Catalysts: a homogeneous catalyst is in the same phase as the reactants and works through an intermediate; a heterogeneous catalyst is in a different phase. Industrial gas reactions use solid catalysts because they provide a surface where gas molecules adsorb, bonds weaken and the reaction takes place, then products desorb. The catalyst is easily separated from the products."
     ],
-    terms: ["rate-determining step", "mechanism", "intermediate", "transition state", "SN1", "SN2"],
+    terms: ["rate-determining step", "mechanism", "intermediate", "transition state", "SN1", "SN2", "homogeneous catalyst", "heterogeneous catalyst"],
     examiner: ["species in rate equation are in / before the rate-determining step", "SN1: carbocation intermediate, first order", "SN2: one step, second order", "steps add up to overall equation"],
     mistake: "Putting a species in the slow step that is zero order in the rate equation.",
     questions: [
@@ -1118,15 +1141,20 @@ Object.assign(LESSONS, {
       "ΔS(system) = ΣS(products) − ΣS(reactants).",
       "ΔS(surroundings) = −ΔH ÷ T (ΔH in J mol⁻¹). Exothermic reactions increase the entropy of the surroundings.",
       "ΔS(total) = ΔS(system) + ΔS(surroundings). A reaction is thermodynamically feasible if ΔS(total) is positive.",
-      "Feasible does not mean fast: a reaction may have a high activation energy (kinetic stability)."
+      "Feasible does not mean fast: a reaction may have a high activation energy (kinetic stability).",
+      "Enthalpy change alone cannot predict whether a reaction happens: some endothermic changes, such as dissolving ammonium nitrate or barium hydroxide reacting with ammonium chloride, are spontaneous at room temperature.",
+      "Entropy is about the dispersal of molecules and of energy quanta: the more ways they can be arranged, the higher the entropy. A perfect crystal at 0 K has zero entropy. Natural changes go in the direction of increasing total entropy, e.g. a gas spreading through a room.",
+      "Entropy changes to explain: melting and boiling (changes of state) increase entropy; dissolving an ionic lattice usually increases it (ions dispersed) although the water around the ions becomes more ordered; a reaction that increases the number of moles, especially of gas, increases it.",
+      "Temperature and feasibility: raising T makes ΔSsurroundings (−ΔH ÷ T) smaller in size. So an endothermic reaction with a positive ΔSsystem becomes feasible above the temperature where ΔSsystem = ΔH ÷ T, i.e. T = ΔH ÷ ΔSsystem."
     ],
-    terms: ["entropy", "ΔS system", "ΔS surroundings", "ΔS total", "feasible", "kinetic stability"],
+    terms: ["entropy", "ΔS system", "ΔS surroundings", "ΔS total", "feasible", "kinetic stability", "energy quanta"],
     examiner: ["more ways of arranging particles / energy", "ΔSsurr = −ΔH/T", "convert kJ to J", "ΔStotal positive for feasibility"],
     mistake: "Forgetting to convert ΔH from kJ to J when combining with entropy in J K⁻¹ mol⁻¹.",
     questions: [
       { q: "For a reaction, ΔH = −92 kJ mol⁻¹ and ΔS(system) = −199 J K⁻¹ mol⁻¹. Calculate ΔS(total) at 298 K and state whether it is feasible.", marks: 3,
         ms: ["ΔSsurr = 92 000 ÷ 298 = +309 J K⁻¹ mol⁻¹", "ΔStotal = −199 + 309 = +110 J K⁻¹ mol⁻¹", "positive so feasible"] },
-      { q: "Predict the sign of ΔS(system) for CaCO3(s) → CaO(s) + CO2(g) and explain.", marks: 2, ms: ["positive", "a gas is formed from a solid / more ways of arranging"] }
+      { q: "Predict the sign of ΔS(system) for CaCO3(s) → CaO(s) + CO2(g) and explain.", marks: 2,
+        ms: ["positive", "a gas is formed from a solid / more ways of arranging"] }
     ]
   },
   "chem-entropy.1": {
@@ -1136,7 +1164,7 @@ Object.assign(LESSONS, {
       "Units: ΔH in kJ mol⁻¹ and ΔS in J K⁻¹ mol⁻¹, so divide ΔS by 1000 first.",
       "The temperature at which a reaction becomes feasible: set ΔG = 0, so T = ΔH ÷ ΔS.",
       "If ΔH is negative and ΔS positive, always feasible. ΔH positive and ΔS negative, never feasible. Other combinations depend on temperature.",
-      "ΔG = −RT ln K links free energy to the equilibrium constant: a very negative ΔG gives a large K.",
+      "You do not need ΔG to link feasibility to the equilibrium constant in this course: use ΔStotal = R ln K (see the equilibria lesson).",
       "In the IAL specification ΔG is optional: you can always answer feasibility questions using ΔStotal = ΔSsystem + ΔSsurroundings, where ΔSsurroundings = −ΔH ÷ T. A reaction is feasible when ΔStotal is positive. Both methods give the same answer, because ΔG = −TΔStotal.",
       "ΔStotal links to the equilibrium constant by ΔStotal = R ln K. A large positive ΔStotal means a large K."
     ],
@@ -1174,7 +1202,9 @@ Object.assign(LESSONS, {
       "This happens when a small, highly charged cation polarises (distorts) the electron cloud of a large anion.",
       "Enthalpy of hydration: energy change when one mole of gaseous ions dissolve in water to form an infinitely dilute solution (exothermic). It is more exothermic for smaller ions with higher charge.",
       "Enthalpy of solution: energy change when one mole of an ionic solid dissolves in enough water to form an infinitely dilute solution.",
-      "ΔsolH = −LE + ΣΔhydH (where LE is the lattice energy as defined for formation)."
+      "ΔsolH = −LE + ΣΔhydH (where LE is the lattice energy as defined for formation).",
+      "Hydration enthalpy and lattice energy both become more exothermic as ionic charge increases and ionic radius decreases (higher charge density, stronger attraction).",
+      "Predicting solubility: a salt dissolves when ΔStotal for dissolving is positive. This depends on ΔsolH (lattice energy against hydration enthalpies, which affects ΔSsurroundings) and on ΔSsystem. Use this to discuss Group 2 trends, e.g. the hydroxides become more soluble down the group while the sulfates become less soluble."
     ],
     terms: ["polarisation", "covalent character", "enthalpy of hydration", "enthalpy of solution"],
     examiner: ["small cation with high charge density", "distorts the anion's electron cloud", "experimental more exothermic than theoretical shows covalent character", "ΔsolH = −LE + ΣΔhydH"],
@@ -1257,9 +1287,11 @@ Object.assign(LESSONS, {
       "pKa = −log Ka. Smaller pKa = stronger acid.",
       "Pure water is neutral when [H⁺] = [OH⁻], even though its pH changes with temperature (Kw increases with temperature because ionisation is endothermic).",
       "Diluting by a factor of 10 raises the pH of a strong acid by 1, but raises the pH of a weak acid by only about 0.5, because the weak acid dissociates more as it is diluted ([H⁺] = √(Ka × c)).",
-      "You can find Ka from the pH and the mass of acid used: work out c from mass ÷ Mr ÷ volume, find [H⁺] = 10^−pH, then Ka = [H⁺]² ÷ c."
+      "You can find Ka from the pH and the mass of acid used: work out c from mass ÷ Mr ÷ volume, find [H⁺] = 10^−pH, then Ka = [H⁺]² ÷ c.",
+      "pKw = −log Kw = 14.00 at 298 K, so pH + pOH = 14.00 there.",
+      "Measuring pH of equimolar solutions shows strength: a strong acid has a lower pH than a weak acid of the same concentration, a strong base a higher pH than a weak base. Salts are not always neutral: the salt of a strong acid and weak base (e.g. NH4Cl) is acidic, and the salt of a weak acid and strong base (e.g. CH3COONa) is alkaline."
     ],
-    terms: ["pH", "Kw", "ionic product of water", "Ka", "pKa"],
+    terms: ["pH", "Kw", "ionic product of water", "Ka", "pKa", "pKw"],
     examiner: ["pH = −log[H⁺]", "[H⁺] = Kw ÷ [OH⁻]", "[H⁺] = √(Ka × c)", "two assumptions for weak acid"],
     mistake: "Treating a weak acid as fully dissociated, so pH = −log c. You must use Ka.",
     questions: [
@@ -1280,7 +1312,8 @@ Object.assign(LESSONS, {
       "pH calculation: [H⁺] = Ka × [HA] ÷ [A⁻], then pH = −log[H⁺]. When [HA] = [A⁻], pH = pKa.",
       "A buffer can also be made by partly neutralising a weak acid with a strong base.",
       "Blood is buffered by the carbonic acid / hydrogencarbonate system.",
-      "Buffers in food: weak acids and their salts (e.g. citric acid and sodium citrate) keep the pH of foods and drinks stable, which affects taste, colour and how well preservatives work."
+      "Buffers in food: weak acids and their salts (e.g. citric acid and sodium citrate) keep the pH of foods and drinks stable, which affects taste, colour and how well preservatives work.",
+      "To make a buffer of a given pH, rearrange: [HA] ÷ [A⁻] = [H⁺] ÷ Ka, where [H⁺] = 10^−pH, then choose concentrations (or amounts) in that ratio."
     ],
     terms: ["buffer", "weak acid", "conjugate base", "reservoir", "Henderson relationship"],
     examiner: ["large reservoir of HA and A⁻", "added H⁺ reacts with A⁻", "added OH⁻ reacts with HA", "ratio [HA]/[A⁻] stays nearly constant"],
@@ -1289,7 +1322,9 @@ Object.assign(LESSONS, {
       { q: "Calculate the pH of a buffer containing 0.10 mol dm⁻³ ethanoic acid and 0.20 mol dm⁻³ sodium ethanoate (Ka = 1.7 × 10⁻⁵).", marks: 2,
         ms: ["[H⁺] = 1.7 × 10⁻⁵ × 0.10 ÷ 0.20 = 8.5 × 10⁻⁶", "pH = 5.07"] },
       { q: "Explain how an ethanoic acid / ethanoate buffer resists a fall in pH when a small amount of acid is added.", marks: 2,
-        ms: ["added H⁺ reacts with CH3COO⁻ to form CH3COOH", "large reservoir of ethanoate so [H⁺] / ratio hardly changes"] }
+        ms: ["added H⁺ reacts with CH3COO⁻ to form CH3COOH", "large reservoir of ethanoate so [H⁺] / ratio hardly changes"] },
+      { q: "A buffer of pH 4.50 is needed using ethanoic acid (Ka = 1.7 × 10⁻⁵ mol dm⁻³) at 0.10 mol dm⁻³. Calculate the concentration of sodium ethanoate needed.", marks: 3,
+        ms: ["[H⁺] = 10^−4.50 = 3.16 × 10⁻⁵ mol dm⁻³", "[A⁻] = Ka × [HA] ÷ [H⁺] = 1.7 × 10⁻⁵ × 0.10 ÷ 3.16 × 10⁻⁵", "= 0.054 mol dm⁻³"] }
     ]
   },
   "chem-acids.3": {
@@ -1301,9 +1336,10 @@ Object.assign(LESSONS, {
       "Strong acid + weak base: vertical section about 3 to 7; equivalence below 7. Weak acid + weak base: no sharp vertical section, so no indicator is suitable.",
       "An indicator is suitable if its colour-change range lies within the vertical section. Phenolphthalein (about 8.2–10) suits weak acid / strong base. Methyl orange (about 3.1–4.4) suits strong acid / weak base.",
       "Enthalpy of neutralisation of weak acids is less exothermic, because energy is needed to finish dissociating the acid.",
-      "Core practical 11: find Ka of a weak acid (e.g. propanoic acid). Calibrate the pH meter, titrate the acid with NaOH to find the equivalence volume, then make a half-neutralised solution (or read the pH at half the equivalence volume). There pH = pKa, so Ka = 10^−pH."
+      "Core practical 11: find Ka of a weak acid (e.g. propanoic acid). Calibrate the pH meter, titrate the acid with NaOH to find the equivalence volume, then make a half-neutralised solution (or read the pH at half the equivalence volume). There pH = pKa, so Ka = 10^−pH.",
+      "Diprotic acids (e.g. ethanedioic acid with NaOH) or a diprotic base (e.g. sodium carbonate with HCl) give a titration curve with two steep sections, one for each proton transferred, and need twice the volume of base for full neutralisation."
     ],
-    terms: ["titration curve", "equivalence point", "vertical section", "half-neutralisation", "indicator range"],
+    terms: ["titration curve", "equivalence point", "vertical section", "half-neutralisation", "indicator range", "diprotic"],
     examiner: ["indicator range within the vertical section", "pH = pKa at half-equivalence", "weak acid ΔneutH less exothermic because energy needed to dissociate"],
     mistake: "Choosing methyl orange for weak acid / strong base. Its range is below the vertical section.",
     questions: [
@@ -1323,7 +1359,8 @@ Object.assign(LESSONS, {
       "A racemic mixture contains equal amounts of both enantiomers. It does not rotate plane-polarised light, because the rotations cancel.",
       "SN1 reactions go via a planar carbocation, which the nucleophile can attack from either side, giving a racemic mixture.",
       "SN2 reactions attack from the side opposite the leaving group, giving a single enantiomer with inverted configuration, so the product rotates plane-polarised light.",
-      "Nucleophilic addition to a C=O (planar) on an unsymmetrical aldehyde or ketone also gives a racemic mixture."
+      "Nucleophilic addition to a C=O (planar) on an unsymmetrical aldehyde or ketone also gives a racemic mixture.",
+      "The light used is plane-polarised monochromatic light (a single wavelength). Draw enantiomers in 3D, with wedge and dashed bonds, as mirror images."
     ],
     terms: ["chiral centre", "enantiomer", "optical isomer", "plane-polarised light", "racemic mixture", "inversion"],
     examiner: ["four different groups", "non-superimposable mirror images", "rotate plane-polarised light in opposite directions", "planar intermediate attacked from either side"],
@@ -1341,7 +1378,9 @@ Object.assign(LESSONS, {
       "Reduction with LiAlH4 in dry ether: aldehydes give primary alcohols; ketones give secondary alcohols.",
       "2,4-DNPH (Brady's reagent): orange precipitate with any aldehyde or ketone. The melting point of the purified derivative identifies the compound.",
       "Distinguishing aldehydes from ketones: Fehling's or Benedict's solution (blue to brick-red precipitate) and Tollens' reagent (silver mirror) are reduced by aldehydes only. Acidified dichromate turns green with aldehydes only.",
-      "Iodoform test: iodine and sodium hydroxide give a pale yellow precipitate of CHI3 with methyl ketones (CH3CO–), ethanal, and alcohols with CH3CH(OH)–."
+      "Iodoform test: iodine and sodium hydroxide give a pale yellow precipitate of CHI3 with methyl ketones (CH3CO–), ethanal, and alcohols with CH3CH(OH)–.",
+      "Name aldehydes with -al (e.g. propanal) and ketones with -one (e.g. butanone), and draw them as structural, displayed and skeletal formulae.",
+      "Physical properties: aldehyde and ketone molecules cannot hydrogen bond to each other (no O–H), so their boiling points are lower than alcohols of similar Mr. Short-chain ones are soluble in water because water molecules hydrogen bond to the lone pairs on the C=O oxygen."
     ],
     terms: ["nucleophilic addition", "hydroxynitrile", "LiAlH4", "2,4-DNPH", "Fehling's", "Tollens'", "iodoform test"],
     examiner: ["CN⁻ nucleophile attacks δ+ carbon", "curly arrows from lone pair and from C=O to O", "orange precipitate with 2,4-DNPH", "silver mirror / brick-red precipitate for aldehydes"],
@@ -1349,7 +1388,8 @@ Object.assign(LESSONS, {
     questions: [
       { q: "Describe tests to show that a compound is a ketone and not an aldehyde.", marks: 3,
         ms: ["2,4-DNPH gives orange precipitate (carbonyl present)", "Tollens' reagent: no silver mirror (or Fehling's stays blue)", "so not an aldehyde, therefore a ketone"] },
-      { q: "Name the product formed when propanone reacts with HCN, and the type of reaction.", marks: 2, ms: ["2-hydroxy-2-methylpropanenitrile", "nucleophilic addition"] }
+      { q: "Name the product formed when propanone reacts with HCN, and the type of reaction.", marks: 2,
+        ms: ["2-hydroxy-2-methylpropanenitrile", "nucleophilic addition"] }
     ]
   },
   "chem-carbonyls.2": {
@@ -1360,11 +1400,11 @@ Object.assign(LESSONS, {
       "Esterification: carboxylic acid + alcohol, heated with a concentrated sulfuric acid catalyst, reversibly forms an ester and water.",
       "Ester hydrolysis: with dilute acid (reversible) gives acid + alcohol; with NaOH (heated under reflux, goes to completion) gives the carboxylate salt + alcohol.",
       "Acyl chlorides are very reactive (no catalyst needed, steamy fumes of HCl): with water → carboxylic acid; with alcohol → ester; with ammonia → amide; with amines → N-substituted amides.",
-      "Polyesters: a diol + a dicarboxylic acid (or diacyl chloride) join by condensation polymerisation, losing water (or HCl). Polyesters can be hydrolysed, so they are biodegradable over time.",
+      "Polyesters: a diol and a dicarboxylic acid (or diacyl chloride) join by condensation polymerisation, losing water (or HCl) at each ester link. Terylene (PET) is made from benzene-1,4-dicarboxylic acid and ethane-1,2-diol. The ester links can be hydrolysed by acid or alkali.",
       "Making carboxylic acids: oxidise a primary alcohol or an aldehyde with acidified potassium dichromate(VI) under reflux, or hydrolyse a nitrile by heating with dilute acid.",
       "Carboxylic acids have higher boiling points than alcohols of similar Mr, because their molecules form hydrogen bonds (often pairing up as dimers). Short-chain acids are soluble in water because they hydrogen bond with water molecules."
     ],
-    terms: ["carboxylic acid", "ester", "esterification", "hydrolysis", "acyl chloride", "condensation polymer", "polyester"],
+    terms: ["carboxylic acid", "ester", "esterification", "hydrolysis", "acyl chloride", "condensation polymer", "polyester", "terylene"],
     examiner: ["concentrated sulfuric acid catalyst", "reversible with acid, complete with alkali", "acyl chlorides react vigorously with steamy fumes", "repeat unit with ester link"],
     mistake: "Forgetting that alkaline hydrolysis gives the carboxylate salt, not the free acid.",
     questions: [
@@ -1429,15 +1469,19 @@ Object.assign(LESSONS, {
       "Standard hydrogen electrode: hydrogen gas at 100 kPa bubbling over a platinum electrode in a solution with [H⁺] = 1.00 mol dm⁻³, at 298 K. Its E° is defined as 0.00 V.",
       "Standard conditions for half-cells: 298 K, 100 kPa for gases, 1.00 mol dm⁻³ ion solutions.",
       "A cell is made by joining two half-cells with a wire (through a high-resistance voltmeter) and a salt bridge (e.g. filter paper soaked in saturated KNO3) that lets ions move and completes the circuit.",
-      "Half-equations are written as reductions. A more positive E° means the species on the left is a stronger oxidising agent (more easily reduced)."
+      "Half-equations are written as reductions. A more positive E° means the species on the left is a stronger oxidising agent (more easily reduced).",
+      "Oxidation is loss of electrons (oxidation number increases); reduction is gain of electrons (oxidation number decreases). This applies to s-, p- and d-block elements.",
+      "A reference electrode is needed because the potential of a single half-cell cannot be measured on its own: only a difference between two half-cells can. Measuring E°: for a metal, dip it into 1.00 mol dm⁻³ of its ions; for a non-metal (e.g. Cl2/Cl⁻) or two ions of the same element (e.g. Fe³⁺/Fe²⁺, both 1.00 mol dm⁻³), use a platinum electrode. Connect to the standard hydrogen electrode with a salt bridge and a high-resistance voltmeter.",
+      "E° values are standard reduction potentials. Listed in order, they form the electrochemical series: the most negative are the strongest reducing agents, the most positive the strongest oxidising agents."
     ],
-    terms: ["half-cell", "standard electrode potential", "standard hydrogen electrode", "salt bridge", "high-resistance voltmeter"],
+    terms: ["half-cell", "standard electrode potential", "standard hydrogen electrode", "salt bridge", "high-resistance voltmeter", "electrochemical series", "reference electrode"],
     examiner: ["100 kPa H2, 1 mol dm⁻³ H⁺, 298 K, platinum electrode", "salt bridge completes circuit / allows ion movement", "high-resistance voltmeter so no current flows"],
     mistake: "Using KCl in a salt bridge for a silver half-cell. Chloride would precipitate silver ions; use KNO3.",
     questions: [
       { q: "Describe the standard hydrogen electrode.", marks: 3,
         ms: ["hydrogen gas at 100 kPa", "platinum electrode", "1.00 mol dm⁻³ H⁺ (e.g. HCl) at 298 K"] },
-      { q: "State the function of the salt bridge.", marks: 1, ms: ["completes the circuit by allowing ions to move between half-cells"] }
+      { q: "State the function of the salt bridge.", marks: 1,
+        ms: ["completes the circuit by allowing ions to move between half-cells"] }
     ]
   },
   "chem-redox2.1": {
@@ -1448,7 +1492,7 @@ Object.assign(LESSONS, {
       "A reaction is predicted to be feasible if E°cell is positive. E°cell is proportional to ΔS(total) and to ln K.",
       "A feasible reaction may not happen in practice if the activation energy is high (too slow) or if conditions are non-standard (different concentrations change E).",
       "Cell diagrams: Zn(s) | Zn²⁺(aq) || Cu²⁺(aq) | Cu(s). The oxidised half-cell goes on the left.",
-      "Disproportionation: one species is both oxidised and reduced, e.g. 2Cu⁺ → Cu + Cu²⁺. Predict it with E° values: it is feasible if E° for the reduction of the species is more positive than E° for its oxidation.",
+      "Disproportionation: one species is both oxidised and reduced, e.g. 2Cu⁺ → Cu + Cu²⁺. Find the half-equation where the species is reduced (Cu⁺ + e⁻ → Cu, E° = +0.52 V) and the one where it is formed from its oxidised form (Cu²⁺ + e⁻ → Cu⁺, E° = +0.15 V). E°cell = 0.52 − 0.15 = +0.37 V, positive, so disproportionation is feasible.",
       "Core practical 12: build half-cells in beakers (e.g. Zn in Zn²⁺, Cu in Cu²⁺), connect them with a salt bridge of filter paper soaked in potassium nitrate solution, and measure the cell voltage with a high-resistance voltmeter. Potassium nitrate is used because it does not react with the ions in the half-cells."
     ],
     terms: ["E°cell", "feasibility", "cell diagram", "non-standard conditions"],
@@ -1468,7 +1512,7 @@ Object.assign(LESSONS, {
       "Hydrogen fuel cell (alkaline): at the negative electrode H2 + 2OH⁻ → 2H2O + 2e⁻. At the positive electrode O2 + 2H2O + 4e⁻ → 4OH⁻. Overall 2H2 + O2 → 2H2O.",
       "Advantages: only water produced at the point of use; more efficient than combustion engines; quiet.",
       "Disadvantages: hydrogen is flammable and hard to store (high pressure); it is often made from fossil fuels or electrolysis using electricity from fossil fuels; fuel cells are expensive and contain catalysts such as platinum.",
-      "Alcohol fuel cells (e.g. ethanol) are also being developed for portable devices.",
+      "Fuel cells can also run on methanol and other hydrogen-rich fuels, which are easier to store than hydrogen gas.",
       "Acidic hydrogen fuel cell: at the negative electrode H2 → 2H⁺ + 2e⁻; at the positive electrode O2 + 4H⁺ + 4e⁻ → 2H2O. Overall the same as the alkaline cell: 2H2 + O2 → 2H2O."
     ],
     terms: ["fuel cell", "hydrogen fuel cell", "electrode reactions"],
@@ -1490,7 +1534,8 @@ Object.assign(LESSONS, {
       "Read the top of the meniscus in the burette, because the purple solution is hard to see through.",
       "Core practical 13b, iodine-thiosulfate titrations: an oxidising agent (e.g. Cu²⁺, IO3⁻ or ClO⁻) is added to excess potassium iodide, which releases iodine: 2Cu²⁺ + 4I⁻ → 2CuI + I2. The iodine is titrated with sodium thiosulfate: I2 + 2S2O3²⁻ → 2I⁻ + S4O6²⁻. When the brown colour fades to pale yellow, add starch (blue-black), then titrate until the blue-black colour disappears. Add the starch near the end point, otherwise iodine stays bound to it.",
       "Use these to find the percentage of iron in iron tablets or the purity of a sample.",
-      "Core practical 13a: standardise potassium manganate(VII) against iron(II) ammonium sulfate, then use it to find the iron(II) content of a sample, in dilute sulfuric acid. Overall ratio for copper by thiosulfate: 2Cu²⁺ → I2 → 2S2O3²⁻, so Cu²⁺ : S2O3²⁻ = 1 : 1."
+      "Core practical 13a: titrate a solution of iron(II) (e.g. from iron tablets or ammonium iron(II) sulfate) with potassium manganate(VII) in dilute sulfuric acid. For copper by thiosulfate (13b) the overall ratio is 2Cu²⁺ → I2 → 2S2O3²⁻, so Cu²⁺ : S2O3²⁻ = 1 : 1.",
+      "Uncertainty: combine the percentage uncertainties of the burette (two readings), pipette and any balance readings. If the difference from the expected value is bigger than the total uncertainty, the method has a systematic error and the result is less valid."
     ],
     terms: ["redox titration", "potassium manganate(VII)", "self-indicating", "end point", "mole ratio"],
     examiner: ["1 : 5 ratio", "acidified with dilute sulfuric acid", "colourless to pale pink", "read top of meniscus"],
@@ -1528,14 +1573,17 @@ Object.assign(LESSONS, {
       "A ligand is a species with a lone pair that it donates to the metal ion. Monodentate ligands (H2O, NH3, Cl⁻, CN⁻) form one bond. Bidentate ligands (ethane-1,2-diamine 'en', ethanedioate) form two. EDTA⁴⁻ is hexadentate (six bonds).",
       "Coordination number: the number of dative bonds to the metal ion.",
       "Shapes: six-coordinate complexes are octahedral (90°), e.g. [Cu(H2O)6]²⁺. Four-coordinate are usually tetrahedral (109.5°) with large ligands such as Cl⁻, e.g. [CuCl4]²⁻, or square planar, e.g. cisplatin [Pt(NH3)2Cl2]. Two-coordinate are linear, e.g. [Ag(NH3)2]⁺ (Tollens').",
-      "Complexes can show stereoisomerism: cis/trans in square planar and octahedral; optical isomers with three bidentate ligands. Cisplatin (the cis isomer) is an anticancer drug that binds to DNA."
+      "Square planar cisplatin, [Pt(NH3)2Cl2], has the two Cl ligands next to each other. It is an anticancer drug that binds to DNA. It is supplied as the pure cis isomer, not mixed with the trans isomer, which does not have the same effect.",
+      "Bidentate ethane-1,2-diamine is NH2CH2CH2NH2: each nitrogen donates a lone pair. EDTA⁴⁻ donates six lone pairs (hexadentate)."
     ],
     terms: ["complex ion", "ligand", "dative bond", "coordination number", "monodentate", "bidentate", "hexadentate", "octahedral", "tetrahedral", "square planar"],
     examiner: ["ligand donates a lone pair", "dative covalent bonds", "coordination number", "shape with bond angle"],
     mistake: "Confusing coordination number with the number of ligands. With bidentate ligands, three ligands give coordination number 6.",
     questions: [
-      { q: "State the coordination number and shape of [Cu(en)3]²⁺.", marks: 2, ms: ["6", "octahedral"] },
-      { q: "Explain why [CuCl4]²⁻ is tetrahedral but [Cu(H2O)6]²⁺ is octahedral.", marks: 1, ms: ["Cl⁻ ligands are larger, so only four fit around the Cu²⁺ ion"] }
+      { q: "State the coordination number and shape of [Cu(en)3]²⁺.", marks: 2,
+        ms: ["6", "octahedral"] },
+      { q: "Explain why [CuCl4]²⁻ is tetrahedral but [Cu(H2O)6]²⁺ is octahedral.", marks: 1,
+        ms: ["Cl⁻ ligands are larger, so only four fit around the Cu²⁺ ion"] }
     ]
   },
   "chem-tm.2": {
@@ -1566,7 +1614,10 @@ Object.assign(LESSONS, {
       "Chelate effect: replacing monodentate ligands with multidentate ones is favoured because it increases the number of particles, so entropy increases. E.g. [Cu(H2O)6]²⁺ + 3en → [Cu(en)3]²⁺ + 6H2O: 4 particles become 7, ΔS positive. ΔH is small because similar bonds are broken and made.",
       "EDTA⁴⁻ forms very stable complexes and is used to remove metal ions (water softening, treating metal poisoning).",
       "In haemoglobin, O2 binds to Fe²⁺. Carbon monoxide binds more strongly and is not easily replaced, which is why CO is toxic.",
-      "Core practical 14: prepare a transition metal complex and calculate the percentage yield. The Pearson practical guide suggests either tetraamminecopper(II) sulfate, [Cu(NH3)4]SO4·H2O (from copper(II) sulfate and aqueous ammonia, crystallised by adding ethanol), or iron(II) ethanedioate, FeC2O4·2H2O (from acidified iron(II) ammonium sulfate and ethanedioic acid)."
+      "Core practical 14: prepare a transition metal complex and calculate the percentage yield. The Pearson practical guide suggests either tetraamminecopper(II) sulfate, [Cu(NH3)4]SO4·H2O (from copper(II) sulfate and aqueous ammonia, crystallised by adding ethanol), or iron(II) ethanedioate, FeC2O4·2H2O (from acidified iron(II) ammonium sulfate and ethanedioic acid).",
+      "With ammonia, copper first forms a pale blue precipitate, [Cu(OH)2(H2O)4], which dissolves in excess ammonia to the deep blue [Cu(NH3)4(H2O)2]²⁺.",
+      "Cobalt: pink [Co(H2O)6]²⁺ + 4Cl⁻ ⇌ blue [CoCl4]²⁻ + 6H2O with concentrated HCl (octahedral to tetrahedral).",
+      "Haemoglobin is an iron(II) complex with a polydentate ligand. Carbon monoxide replaces O2 by ligand exchange and binds more strongly, so less oxygen is carried."
     ],
     terms: ["ligand exchange", "chelate effect", "multidentate", "entropy", "EDTA"],
     examiner: ["number of particles increases", "entropy increases / ΔS positive", "ΔH approximately zero", "so ΔG negative / feasible"],
@@ -1581,15 +1632,16 @@ Object.assign(LESSONS, {
   "chem-tm.4": {
     title: "Reactions of metal ions; vanadium and chromium",
     notes: [
-      "With NaOH (a few drops): Cu²⁺ blue precipitate; Fe²⁺ green precipitate (turns brown on standing in air); Fe³⁺ orange-brown precipitate; Mn²⁺ pale brown; Co²⁺ blue precipitate; Cr³⁺ grey-green precipitate that dissolves in excess NaOH to a dark green solution (amphoteric).",
+      "With NaOH (a few drops): Cu²⁺ blue precipitate; Fe²⁺ green precipitate (turns brown on standing in air); Fe³⁺ orange-brown precipitate; Co²⁺ blue precipitate (turns pink on standing); Cr³⁺ grey-green precipitate that dissolves in excess NaOH to a dark green solution (amphoteric). The Cu²⁺, Fe²⁺, Fe³⁺ and Co²⁺ precipitates do not dissolve in excess NaOH.",
       "With ammonia (a few drops) the same hydroxide precipitates form. In excess ammonia: Cu²⁺ gives a deep blue solution; Cr³⁺ dissolves (slowly) to purple [Cr(NH3)6]³⁺; Co²⁺ dissolves to give a straw-coloured solution that darkens in air.",
       "Vanadium oxidation states with zinc and acid reduce in steps: VO2⁺ (+5, yellow) → VO²⁺ (+4, blue) → V³⁺ (+3, green) → V²⁺ (+2, violet).",
-      "Chromium: dichromate Cr2O7²⁻ (+6, orange) ⇌ chromate CrO4²⁻ (yellow) on adding alkali. Cr³⁺ is green. Zinc and acid reduce Cr³⁺ to Cr²⁺ (blue), which is reoxidised by air.",
+      "Chromium: dichromate Cr2O7²⁻ (+6, orange) ⇌ chromate CrO4²⁻ (yellow) on adding alkali. Zinc and acid reduce orange dichromate(VI) to green Cr³⁺ and then to blue Cr²⁺, which is reoxidised by air.",
       "Use E° values to explain which reductions zinc can achieve.",
       "More ions with NaOH and with ammonia: Ni²⁺ gives a green precipitate with both; it dissolves in excess ammonia to give a blue/violet solution of [Ni(NH3)6]²⁺, but not in excess NaOH. Zn²⁺ gives a white precipitate with both, which dissolves in excess NaOH (amphoteric) and in excess ammonia. Mn²⁺ gives an off-white precipitate that darkens to brown in air.",
-      "Cr³⁺ to chromate: warm with hydrogen peroxide in alkaline solution to oxidise green Cr³⁺ (as [Cr(OH)6]³⁻) to yellow chromate(VI), CrO4²⁻. Adding acid then gives orange dichromate(VI): 2CrO4²⁻ + 2H⁺ ⇌ Cr2O7²⁻ + H2O."
+      "Cr³⁺ to chromate: warm with hydrogen peroxide in alkaline solution to oxidise green Cr³⁺ (as [Cr(OH)6]³⁻) to yellow chromate(VI), CrO4²⁻. Adding acid then gives orange dichromate(VI): 2CrO4²⁻ + 2H⁺ ⇌ Cr2O7²⁻ + H2O.",
+      "Ionic equations: deprotonation by OH⁻ or NH3, e.g. [Cr(H2O)6]³⁺ + 3OH⁻ → [Cr(OH)3(H2O)3] + 3H2O and [Cu(H2O)6]²⁺ + 2NH3 → [Cu(OH)2(H2O)4] + 2NH4⁺. Amphoteric: [Cr(OH)3(H2O)3] + 3OH⁻ → [Cr(OH)6]³⁻ + 3H2O. Ligand exchange in excess ammonia: [Cr(H2O)6]³⁺ + 6NH3 → [Cr(NH3)6]³⁺ + 6H2O."
     ],
-    terms: ["hydroxide precipitate", "amphoteric", "excess ammonia", "vanadium oxidation states", "dichromate", "chromate"],
+    terms: ["hydroxide precipitate", "amphoteric", "excess ammonia", "vanadium oxidation states", "dichromate", "chromate", "deprotonation"],
     examiner: ["correct colours of precipitates and solutions", "dissolves in excess", "zinc reduces in steps", "E° used to justify feasibility"],
     mistake: "Writing 'blue solution' when a precipitate forms. Say 'blue precipitate' and, if it dissolves, what the solution looks like.",
     questions: [
@@ -1625,7 +1677,8 @@ Object.assign(LESSONS, {
       "Kekulé proposed a ring of alternating single and double C–C bonds.",
       "Evidence against Kekulé: (1) all C–C bond lengths are equal (X-ray diffraction), between single and double bond lengths. (2) The enthalpy of hydrogenation is −208 kJ mol⁻¹, much less exothermic than the −360 expected for three C=C bonds (3 × −120), so benzene is about 152 kJ mol⁻¹ more stable. (3) Benzene does not decolourise bromine water and prefers substitution to addition.",
       "Delocalised model: each carbon uses three electrons in σ bonds; the fourth is in a p orbital. The p orbitals overlap sideways to form a ring of delocalised π electrons above and below the plane of the ring.",
-      "This delocalisation gives extra stability, so benzene keeps its ring by undergoing substitution rather than addition."
+      "This delocalisation gives extra stability, so benzene keeps its ring by undergoing substitution rather than addition.",
+      "Infrared evidence: the IR spectrum of benzene does not show the C=C absorption typical of an alkene; its ring absorptions differ, as expected for delocalised bonds."
     ],
     terms: ["Kekulé structure", "delocalised", "π system", "enthalpy of hydrogenation", "stability"],
     examiner: ["all bond lengths equal", "hydrogenation less exothermic than expected", "p orbitals overlap to form delocalised ring", "substitution preserves the stable ring"],
@@ -1683,7 +1736,9 @@ Object.assign(LESSONS, {
       "Base strength: aliphatic amines are stronger bases than ammonia because alkyl groups push electron density onto the nitrogen (positive inductive effect). Phenylamine is weaker because the lone pair is partly delocalised into the ring.",
       "Preparation: halogenoalkane + excess ethanolic ammonia, heated in a sealed tube (excess reduces further substitution). Or reduce a nitrile with LiAlH4.",
       "Phenylamine: reduce nitrobenzene with tin and concentrated HCl under reflux, then add NaOH to release the free amine.",
-      "Amines react with acyl chlorides to form N-substituted amides, and with copper(II) ions to form deep blue complexes (like ammonia)."
+      "Amines react with acyl chlorides to form N-substituted amides, and with copper(II) ions to form deep blue complexes (like ammonia).",
+      "Short-chain amines such as butylamine are miscible with water because they form hydrogen bonds with water molecules. Their solutions are alkaline.",
+      "Amines react with halogenoalkanes, because the nitrogen lone pair is a nucleophile: this gives secondary and tertiary amines and quaternary ammonium salts, which is why excess ammonia is used when making a primary amine."
     ],
     terms: ["amine", "base", "lone pair", "inductive effect", "phenylamine", "nitrile reduction"],
     examiner: ["lone pair on N accepts a proton", "alkyl groups increase electron density on N", "lone pair delocalised into ring in phenylamine", "Sn and concentrated HCl"],
@@ -1691,7 +1746,8 @@ Object.assign(LESSONS, {
     questions: [
       { q: "Explain why ethylamine is a stronger base than ammonia, which is stronger than phenylamine.", marks: 3,
         ms: ["ethyl group pushes electrons onto N, making the lone pair more available", "in phenylamine the lone pair is delocalised into the ring", "less available to accept a proton"] },
-      { q: "State the reagents to convert nitrobenzene into phenylamine.", marks: 2, ms: ["tin and concentrated hydrochloric acid, heat under reflux", "then add sodium hydroxide"] }
+      { q: "State the reagents to convert nitrobenzene into phenylamine.", marks: 2,
+        ms: ["tin and concentrated hydrochloric acid, heat under reflux", "then add sodium hydroxide"] }
     ]
   },
   "chem-nitrogen.1": {
@@ -1700,14 +1756,15 @@ Object.assign(LESSONS, {
       "Amides contain the –CONH2 group (or –CONH– in N-substituted amides).",
       "Made by reacting an acyl chloride with ammonia (forming a primary amide) or with an amine (N-substituted amide). HCl is produced, which reacts with excess ammonia or amine.",
       "Polyamides form by condensation polymerisation between a dicarboxylic acid (or diacyl chloride) and a diamine. Each link is an amide (peptide) link, and water (or HCl) is lost.",
-      "Nylon-6,6 is made from hexanedioic acid and 1,6-diaminohexane. Kevlar is made from benzene-1,4-dicarboxylic acid and benzene-1,4-diamine; its flat chains and hydrogen bonds make it very strong.",
+      "Nylon-6,6 is made from hexanedioic acid (or hexanedioyl dichloride) and 1,6-diaminohexane. Nylon-6,10 uses decanedioyl dichloride and 1,6-diaminohexane, and can be pulled as a 'nylon rope' from the boundary between the two solutions.",
       "Polyamides can be hydrolysed by acid or alkali, breaking the amide links. Hydrogen bonds between chains give polyamides high strength."
     ],
     terms: ["amide", "N-substituted amide", "polyamide", "condensation polymerisation", "nylon", "Kevlar"],
     examiner: ["amide link –CONH–", "small molecule lost", "repeat unit drawn with both monomer parts", "hydrogen bonds between chains"],
     mistake: "Drawing a polyamide repeat unit with only one monomer. The repeat unit includes one diacid part and one diamine part.",
     questions: [
-      { q: "Write an equation for the reaction of ethanoyl chloride with ammonia.", marks: 1, ms: ["CH3COCl + 2NH3 → CH3CONH2 + NH4Cl (or + HCl with 1 NH3)"] },
+      { q: "Write an equation for the reaction of ethanoyl chloride with ammonia.", marks: 1,
+        ms: ["CH3COCl + 2NH3 → CH3CONH2 + NH4Cl (or + HCl with 1 NH3)"] },
       { q: "Explain why polyamides are biodegradable, unlike poly(ethene).", marks: 2,
         ms: ["amide links are polar and can be hydrolysed", "poly(ethene) has only non-polar C–C and C–H bonds"] }
     ]
@@ -1719,7 +1776,8 @@ Object.assign(LESSONS, {
       "In solution at a particular pH (the isoelectric point), they exist as zwitterions: H3N⁺–CHR–COO⁻. This explains their high melting points and solubility in water.",
       "In acid, the COO⁻ is protonated (overall positive). In alkali, the NH3⁺ loses a proton (overall negative).",
       "Two amino acids join by condensation to form a dipeptide with a peptide (amide) link, losing water. Many form a polypeptide (protein).",
-      "Proteins are hydrolysed by heating under reflux with 6 mol dm⁻³ HCl, giving amino acids. These can be separated by chromatography and located with ninhydrin (purple spots), then identified by Rf values."
+      "Proteins are hydrolysed by heating under reflux with 6 mol dm⁻³ HCl, giving amino acids. These can be separated by chromatography and located with ninhydrin (purple spots), then identified by Rf values.",
+      "Because all amino acids except glycine have a chiral carbon, their solutions rotate plane-polarised light."
     ],
     terms: ["amino acid", "zwitterion", "isoelectric point", "peptide link", "dipeptide", "hydrolysis", "ninhydrin"],
     examiner: ["zwitterion with NH3⁺ and COO⁻", "structure in acid / alkali", "condensation, water lost", "6 mol dm⁻³ HCl reflux to hydrolyse", "ninhydrin to locate"],
@@ -1820,9 +1878,11 @@ Object.assign(LESSONS, {
       "Drying: add anhydrous magnesium sulfate or calcium chloride to the organic liquid until it no longer clumps, then decant or filter.",
       "Recrystallisation (solids): dissolve in the minimum volume of hot solvent, filter hot to remove insoluble impurities, cool to crystallise, filter under reduced pressure (Buchner funnel), wash with a little cold solvent, dry.",
       "Purity: a pure solid has a sharp melting point that matches the data book value. Impurities lower the melting point and widen its range.",
-      "Steam distillation separates a volatile, water-insoluble product (e.g. an oil) from a mixture at below its boiling point. Washing: shake the organic product with water or sodium hydrogencarbonate solution in a separating funnel to remove water-soluble impurities and acid, then dry it."
+      "Steam distillation separates a volatile, water-insoluble product (e.g. an oil) from a mixture at below its boiling point. Washing: shake the organic product with water or sodium hydrogencarbonate solution in a separating funnel to remove water-soluble impurities and acid, then dry it.",
+      "Solvent extraction: shake the mixture with an immiscible solvent in which the product is more soluble, separate the layers, and repeat with fresh solvent.",
+      "Plans must include risk controls for each hazard, e.g. a fume cupboard for toxic vapours, a water bath for flammable solvents, and gloves for corrosive reagents."
     ],
-    terms: ["reflux", "distillation", "anti-bumping granules", "separating funnel", "drying agent", "recrystallisation", "Buchner filtration", "melting point"],
+    terms: ["reflux", "distillation", "anti-bumping granules", "separating funnel", "drying agent", "recrystallisation", "Buchner filtration", "melting point", "solvent extraction"],
     examiner: ["reflux prevents loss of volatile reactants", "minimum volume of hot solvent", "cool to crystallise", "wash with cold solvent", "sharp melting point close to data value"],
     mistake: "Using too much hot solvent in recrystallisation. The product then stays dissolved and yield falls.",
     questions: [
