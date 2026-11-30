@@ -1,0 +1,297 @@
+/* =======================================================================
+   A* READINESS ENGINE
+   Turns your evidence (marked answers, past papers, official results) into:
+   - mastery for every learning point and topic (0 to 1)
+   - a predicted UMS % and grade for every unit and subject, with a
+     confidence level and a likely range
+   - an A* readiness score (0 to 100)
+   - a priority for every point, used by the quiz, the plan and the Coach
+   - today's recommended actions
+
+   Ticks and self-ratings count for very little on their own: a self-rating
+   is only a weak starting guess until real answers replace it.
+   ======================================================================= */
+
+const ENGINE = {
+  recentWeight: 0.8,      // each older answer counts 0.8x the one after it
+  priorWeight: 0.5,       // a self-rating counts as half of one answer
+  priorOf: [null, 0.15, 0.4, 0.65, 0.85],   // mastery guessed from a 1-4 self-rating
+  masteredAt: 0.9,        // at or above this (and not due), a point is left alone
+  defaultABoundary: 0.72, // assumed A boundary (share of raw marks) when you don't enter one
+  paperWeight: 0.65,      // unit prediction = 65% past papers + 35% mastery, once papers exist
+  examSoonDays: 56        // within 8 weeks of an exam, timed papers are recommended
+};
+const GRADES = [["A*", 90], ["A", 80], ["B", 70], ["C", 60], ["D", 50], ["E", 40], ["U", 0]];
+
+/* ---------- Mastery of one point ---------- */
+function pointMastery(id) {
+  const h = state.history[id] || [], r = state.ratings[id] || 0;
+  if (!h.length && !r) return { m: 0, n: 0, known: false, decay: 1 };
+  let sum = 0, wsum = 0;
+  h.slice().reverse().forEach((e, k) => { const w = Math.pow(ENGINE.recentWeight, k); sum += w * e.p / 100; wsum += w; });
+  // The self-rating is only a starting guess: once real answers exist, they replace it.
+  if (r && !h.length) { sum += ENGINE.priorWeight * ENGINE.priorOf[r]; wsum += ENGINE.priorWeight; }
+  let m = sum / wsum;
+  if (!h.length) m *= 0.6;   // a rating with no answers behind it is discounted
+  // Memory fades once a review is overdue: the longer past due, the lower (never below 60% of it).
+  const s = state.srs[id];
+  let decay = 1;
+  if (s?.last) {
+    const late = daysBetween(s.last, todayStr()) - Math.max(1, s.interval || 1);
+    if (late > 0) decay = Math.max(0.6, Math.pow(0.5, late / (Math.max(1, s.interval || 1) + 14)));
+  }
+  m *= decay;
+  return { m: clamp(m, 0, 1), n: h.length, known: true, decay };
+}
+
+/* ---------- Past paper evidence ---------- */
+const unitPapers = (code) => state.papers.filter(p => p.unit === code).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+// Raw mark to UMS %, using the paper's A boundary (or a typical one if not entered).
+function paperUms(p) {
+  const raw = p.score / p.max;
+  const a = p.aBoundary ? p.aBoundary / p.max : ENGINE.defaultABoundary;
+  return rawToUms(raw, a);
+}
+function rawToUms(raw, a = ENGINE.defaultABoundary) {
+  raw = clamp(raw, 0, 1);
+  if (a >= 1) return raw >= 1 ? 100 : 80 * raw / a;
+  return raw >= a ? 80 + 20 * (raw - a) / (1 - a) : 80 * raw / a;
+}
+function gradeOf(ums) { return GRADES.find(([, min]) => ums >= min)[0]; }
+
+// What your last 3 papers say about one topic: marks per topic and "lost marks here" flags.
+function topicPaperEvidence(topicId, unitCode) {
+  const recent = unitPapers(unitCode).slice(-3);
+  let got = 0, of = 0, flags = 0;
+  recent.forEach(p => {
+    const t = p.topicMarks?.[topicId];
+    if (t && t.of > 0) { got += t.got; of += t.of; }
+    if (p.weakTopics?.includes(topicId)) flags++;
+  });
+  return { pct: of ? got / of : null, of, flags };
+}
+
+/* ---------- Topic mastery ---------- */
+function topicMastery(topic, unitCode) {
+  const ids = topic.points.map((_, i) => `${topic.id}.${i}`);
+  const pm = ids.map(pointMastery);
+  const known = pm.reduce((s, x) => s + (x.n ? 1 : x.known ? 0.25 : 0), 0);   // a self-rating alone is a quarter of the evidence
+  let m = mean(pm.map(x => x.m));          // unknown points count as 0: you haven't shown it yet
+  const paper = topicPaperEvidence(topic.id, unitCode);
+  if (paper.pct !== null) m = known ? 0.5 * m + 0.5 * paper.pct : 0.7 * paper.pct;
+  m = Math.max(0, m - Math.min(paper.flags, 2) * 0.08);
+  return { topic, unitCode, m: clamp(m, 0, 1), coverage: known / ids.length, answers: pm.reduce((s, x) => s + x.n, 0), paper };
+}
+
+/* ---------- Exams: which units you're sitting and when ---------- */
+function sittingUnits() {
+  const chosen = state.form.units || [];
+  if (chosen.length) return chosen;
+  const dated = Object.keys(state.examDates || {});
+  return dated.length ? dated : allUnits().map(u => u.code);
+}
+function examDate(code) {
+  if (state.examDates?.[code]) return state.examDates[code];
+  return (state.form.units || []).includes(code) && state.form.exam ? state.form.exam : null;
+}
+function upcomingExams() {
+  return sittingUnits().map(code => ({ code, date: examDate(code), unit: allUnits().find(u => u.code === code) }))
+    .filter(e => e.date && e.date >= todayStr() && !state.results[e.code])
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* ---------- Unit prediction ---------- */
+function unitPrediction(code) {
+  const unit = allUnits().find(u => u.code === code);
+  const topics = unit.topics.map(t => topicMastery(t, code));
+  const npts = unit.topics.reduce((s, t) => s + t.points.length, 0);
+  const mastery = topics.reduce((s, t) => s + t.m * t.topic.points.length, 0) / npts;
+  const coverage = topics.reduce((s, t) => s + t.coverage * t.topic.points.length, 0) / npts;
+  const answers = topics.reduce((s, t) => s + t.answers, 0);
+  const papers = unitPapers(code);
+  const umsList = papers.map(paperUms);
+  const trend = umsList.length >= 2 ? umsList[umsList.length - 1] - umsList[umsList.length - 2] : 0;
+  const base = { code, unit, topics, mastery, coverage, answers, papers: papers.length, trend, umsList };
+
+  if (state.results[code] !== undefined && state.results[code] !== "") {
+    const r = Number(state.results[code]);
+    return { ...base, pred: r, low: r, high: r, conf: 1, label: "Official", official: true };
+  }
+  const masteryUms = rawToUms(mastery);
+  let pred;
+  if (umsList.length) {
+    const recent = umsList.slice(-3), w = recent.map((_, i) => i + 1);   // newest counts most
+    const paperAvg = recent.reduce((s, u, i) => s + u * w[i], 0) / w.reduce((a, b) => a + b, 0);
+    pred = ENGINE.paperWeight * paperAvg + (1 - ENGINE.paperWeight) * masteryUms;
+  } else pred = masteryUms;
+  // Confidence: how much of the unit you've shown evidence on, how many papers, how many answers.
+  const conf = clamp(0.4 * coverage + 0.4 * Math.min(1, papers.length / 3) + 0.2 * Math.min(1, answers / npts), 0, 1);
+  const band = 4 + 16 * (1 - conf);
+  return { ...base, pred: clamp(pred, 0, 100), low: clamp(pred - band, 0, 100), high: clamp(pred + band, 0, 100),
+           conf, label: conf >= 0.7 ? "High" : conf >= 0.4 ? "Medium" : "Low" };
+}
+
+/* ---------- Subject prediction (IAL rules) ----------
+   Units 1, 2, 4, 5 count double; units 3 and 6 (practical) count single.
+   A* = an A overall (80%+ UMS) and 90%+ average UMS across units 4, 5 and 6. */
+function subjectPrediction(subjectKey) {
+  let units = board().subjects[subjectKey].units.map(u => unitPrediction(u.code));
+  // Units with no evidence yet are filled in from the units you do have evidence on,
+  // with a wide range and no confidence, so one untouched unit doesn't read as a U.
+  const hasEv = (u) => u.official || u.papers || u.coverage >= 0.02;
+  const ev = units.filter(hasEv);
+  if (ev.length && ev.length < units.length) {
+    const fill = ev.reduce((s, u) => s + u.pred * umsWeight(u.code), 0) / ev.reduce((s, u) => s + umsWeight(u.code), 0);
+    units = units.map(u => hasEv(u) ? u : { ...u, pred: fill, low: Math.max(0, fill - 25), high: Math.min(100, fill + 12), conf: 0, label: "Low", estimated: true });
+  }
+  const wavg = (list, key) => list.reduce((s, u) => s + u[key] * umsWeight(u.code), 0) / list.reduce((s, u) => s + umsWeight(u.code), 0);
+  const a2 = units.filter(u => isA2(u.code));
+  const grade = (overall, a2avg) => overall >= 80 ? (a2avg >= 90 ? "A*" : "A") : gradeOf(overall);
+  const overall = wavg(units, "pred"), a2avg = wavg(a2, "pred");
+  const conf = mean(units.map(u => u.conf));
+  return {
+    subjectKey, name: board().subjects[subjectKey].name, units, overall, a2: a2avg,
+    grade: grade(overall, a2avg),
+    gradeLow: grade(wavg(units, "low"), wavg(a2, "low")),
+    gradeHigh: grade(wavg(units, "high"), wavg(a2, "high")),
+    conf, label: conf >= 0.7 ? "High" : conf >= 0.4 ? "Medium" : "Low",
+    noEvidence: units.every(u => u.coverage < 0.02 && !u.papers && !u.official)
+  };
+}
+
+/* ---------- A* readiness (0-100) ----------
+   For each unit: 0 at a grade E (40% UMS), 100 at the A* target
+   (90% for A2 units, which the A* rule needs, and 80% for AS units).
+   Weighted like the real qualification. */
+function unitReadiness(u) {
+  const target = isA2(u.code) ? 90 : 80;
+  return clamp((u.pred - 40) / (target - 40), 0, 1);
+}
+function readiness(subjectKey = null) {
+  const keys = subjectKey ? [subjectKey] : Object.keys(board().subjects);
+  const units = keys.flatMap(k => board().subjects[k].units.map(u => unitPrediction(u.code)));
+  const wsum = units.reduce((s, u) => s + umsWeight(u.code), 0);
+  return Math.round(units.reduce((s, u) => s + unitReadiness(u) * umsWeight(u.code), 0) / wsum * 100);
+}
+// Keep one readiness reading per day for the trend graph.
+function logReadiness() {
+  state.readinessLog[todayStr()] = Object.fromEntries([["overall", readiness()], ...Object.keys(board().subjects).map(k => [k, readiness(k)])]);
+}
+
+/* ---------- Priority of each point ----------
+   priority = (1 - mastery) x exam urgency  +  overdue review  +  weak in papers
+   Mastered points that aren't due are nearly switched off, so you don't over-revise. */
+function urgency(code) {
+  if (state.results[code] !== undefined && state.results[code] !== "") return 0;
+  const d = examDate(code);
+  if (!d) return 1;
+  const days = daysBetween(todayStr(), d);
+  if (days < 0) return 0.05;
+  return 1 + 2 * clamp(1 - days / 120, 0, 1);
+}
+function pointPriority(p, cache = {}) {
+  const pm = pointMastery(p.id);
+  const u = cache[p.unit.code] ??= urgency(p.unit.code);
+  if (u === 0) return 0;
+  const due = isDue(p.id) ? 0.5 + Math.min(overdueDays(p.id), 14) * 0.03 : 0;
+  const paper = topicPaperEvidence(p.topic.id, p.unit.code);
+  const paperBoost = paper.flags ? 0.3 : paper.pct !== null && paper.pct < 0.7 ? 0.3 * (1 - paper.pct) : 0;
+  const learn = pm.known ? 1 - pm.m : 0.7;       // a point you've never touched is a strong but not top need
+  const base = learn * u + due + paperBoost;
+  if (pm.known && pm.m >= ENGINE.masteredAt && !due) return base * 0.05;
+  return base;
+}
+function rankedPoints({ subjectKey = null, unitCode = null, topicId = null, onlyWithLessons = false } = {}) {
+  const cache = {};
+  return allPoints()
+    .filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode) &&
+                 (!topicId || p.topic.id === topicId) && (!onlyWithLessons || LESSONS[p.id]))
+    .map(p => ({ ...p, priority: pointPriority(p, cache), mastery: pointMastery(p.id) }))
+    .sort((a, b) => b.priority - a.priority);
+}
+
+/* ---------- Weakest topics (with some evidence) ---------- */
+function weakestTopics(n = 5, subjectKey = null) {
+  return allUnits().filter(u => (!subjectKey || u.subjectKey === subjectKey) && urgency(u.code) > 0)
+    .flatMap(u => u.topics.map(t => ({ ...topicMastery(t, u.code), unit: u })))
+    .filter(t => t.coverage > 0 || t.paper.pct !== null || t.paper.flags)
+    .sort((a, b) => a.m - b.m).slice(0, n);
+}
+
+/* ---------- Mistakes: points you scored under 65% on in the last 2 days ---------- */
+function recentMistakes(days = 2) {
+  const since = addDays(todayStr(), -days);
+  return Object.entries(state.history)
+    .filter(([id, h]) => LESSONS[id] && pointInfo(id) && h.some(e => e.d >= since && e.d < todayStr() && e.p < 65))
+    .map(([id]) => id);
+}
+const dueIds = () => allPoints().filter(p => LESSONS[p.id] && isDue(p.id) && urgency(p.unit.code) > 0).map(p => p.id);
+
+/* ---------- Today's recommended actions ----------
+   Each action: { key, icon, title, detail, minutes, run: {...} }. `run` says
+   what the button does (a quiz, a lesson or a page). Finished actions are ticked. */
+function recommendedActions() {
+  const actions = [], today = todayStr(), doneToday = sumActivity(today);
+  const exams = upcomingExams(), next = exams[0];
+
+  // 1. Reviews that are due.
+  const due = dueIds();
+  if (due.length) actions.push({ key: "due", icon: "review", title: `Clear ${Math.min(due.length, 15)} due review${due.length === 1 ? "" : "s"}`,
+    detail: `${due.length} point${due.length === 1 ? " is" : "s are"} due. Reviewing on time locks them into long-term memory.`,
+    minutes: Math.min(due.length, 15) * 2, run: { type: "quiz", mode: "due", length: Math.min(due.length, 15) } });
+
+  // 2. Yesterday's mistakes.
+  const mistakes = recentMistakes();
+  if (mistakes.length) actions.push({ key: "mistakes", icon: "redo", title: `Redo ${Math.min(mistakes.length, 8)} recent mistake${mistakes.length === 1 ? "" : "s"}`,
+    detail: "Questions you scored under 65% on in the last two days. Fixing them now stops the same marks slipping in the exam.",
+    minutes: Math.min(mistakes.length, 8) * 3, run: { type: "quiz", mode: "mistakes", length: Math.min(mistakes.length, 8) } });
+
+  // 3. The weakest topic in the unit with the nearest exam (or overall).
+  const focusUnit = next?.code;
+  const weak = (focusUnit && weakestTopics(60).find(t => t.unitCode === focusUnit)) || weakestTopics(1)[0];
+  if (weak) {
+    const firstWeak = rankedPoints({ topicId: weak.topic.id, onlyWithLessons: true })[0];
+    actions.push({ key: "weak:" + weak.topic.id, icon: "target", title: `Revise your weakest area: ${weak.topic.title}`,
+      detail: `${weak.unitCode} · mastery ${pct(weak.m)}%${next ? ` · exam in ${daysBetween(today, next.date)} days` : ""}. Read the lesson, then answer its questions.`,
+      minutes: 25, run: firstWeak ? { type: "lesson", id: firstWeak.id, topicId: weak.topic.id } : { type: "quiz", topicId: weak.topic.id, length: 5 } });
+  }
+
+  // 4. Exam questions towards your daily goal.
+  const left = Math.max(0, state.goals.daily - doneToday.questions);
+  const n = clamp(left || 5, 3, 20);
+  actions.push({ key: "exam", icon: "bolt", title: `Attempt ${n} exam question${n === 1 ? "" : "s"}`,
+    detail: left ? `Picked from your highest-priority points. ${doneToday.questions} of ${state.goals.daily} done today.` : "Daily goal met. These are a bonus round on your weakest points.",
+    minutes: n * 3, run: { type: "quiz", mode: "exam", length: n }, done: left === 0 && doneToday.questions > 0 });
+
+  // 5. One timed question, or a full timed paper when an exam is close.
+  const recentPaper = next && state.papers.some(p => p.unit === next.code && p.date && daysBetween(p.date, today) < 7);
+  if (next && daysBetween(today, next.date) <= ENGINE.examSoonDays && !recentPaper) {
+    actions.push({ key: "paper:" + next.code, icon: "timer", title: `Sit a timed ${next.code} paper`,
+      detail: `Exam in ${daysBetween(today, next.date)} days. Download a paper from Pearson, sit it in one go, mark it, and log it with topic marks.`,
+      minutes: 105, run: { type: "page", tab: "practice", view: "papers" } });
+  } else {
+    actions.push({ key: "timed", icon: "timer", title: "One timed exam question",
+      detail: "A longer question under exam timing (about 1.3 minutes per mark). Builds speed and calm.",
+      minutes: 8, run: { type: "quiz", mode: "timed", length: 1 } });
+  }
+
+  // 6. Coverage gap: a unit with an exam where most points have no evidence.
+  if (next) {
+    const u = unitPrediction(next.code);
+    const fresh = rankedPoints({ unitCode: next.code, onlyWithLessons: true }).find(p => !p.mastery.known);
+    if (u.coverage < 0.6 && fresh && !actions.some(a => a.run.id === fresh.id))
+      actions.push({ key: "new:" + fresh.id, icon: "book", title: `Start something new: ${LESSONS[fresh.id].title}`,
+        detail: `You've shown evidence on ${pct(u.coverage)}% of ${next.code}. The prediction gets sharper as this rises.`,
+        minutes: 20, run: { type: "lesson", id: fresh.id } });
+  }
+
+  const done = state.coachDone?.date === today ? state.coachDone.keys : [];
+  actions.forEach(a => { if (done.includes(a.key)) a.done = true; });
+  return actions;
+}
+function markActionDone(key) {
+  if (!key) return;
+  if (state.coachDone?.date !== todayStr()) state.coachDone = { date: todayStr(), keys: [] };
+  if (!state.coachDone.keys.includes(key)) state.coachDone.keys.push(key);
+}

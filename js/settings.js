@@ -1,0 +1,127 @@
+/* =======================================================================
+   SETTINGS: goals, theme, backup and restore, snapshots, privacy.
+   ======================================================================= */
+const APP_VERSION = "3.0";
+
+function hasProgress() {
+  return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
+}
+function backupNotice() {
+  if (!hasProgress()) return "";
+  const days = state.lastBackup ? daysBetween(state.lastBackup, todayStr()) : null;
+  if (days !== null && days < 14) return "";
+  return `<div class="card notice"><div><strong>${days === null ? "You haven't made a backup yet" : `Last backup ${days} days ago`}</strong>
+    <p class="muted">Your progress lives only on this phone. A backup file keeps it safe if the phone is lost or reset.</p></div>
+    <button class="btn" data-backup="1">Download backup</button></div>`;
+}
+
+function downloadBackup() {
+  state.lastBackup = todayStr(); save();
+  const blob = new Blob([JSON.stringify({ app: "astar-coach", version: APP_VERSION, exported: new Date().toISOString(), data: state }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `astar-coach-backup-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Backup downloaded. Keep it somewhere safe, like Google Drive.");
+}
+
+// Accept v3 backups ({ app, data }) and older plain-state backups.
+function parseBackup(text) {
+  let raw;
+  try { raw = JSON.parse(text); } catch { throw new Error("That file isn't a backup (it couldn't be read)."); }
+  const data = raw && raw.app === "astar-coach" ? raw.data : raw;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("That file isn't a backup from this app.");
+  const known = ["ratings", "history", "papers", "activity", "srs", "scores", "plan"];
+  if (!known.some(k => k in data)) throw new Error("That file doesn't contain any progress from this app.");
+  if (data.papers && !Array.isArray(data.papers)) throw new Error("The papers in that backup are damaged.");
+  return data;
+}
+function backupSummary(d) {
+  const answers = Object.values(d.history || {}).reduce((s, h) => s + (h?.length || 0), 0) || Object.keys(d.scores || {}).length;
+  const days = Object.keys(d.activity || {}).length;
+  return `${plural(answers, "marked answer")}, ${plural((d.papers || []).length, "paper")}, ${plural(Object.keys(d.ratings || {}).length, "rated point")}, ${plural(days, "active day")}`;
+}
+
+let pendingImport = null;
+function renderSettings() {
+  const snaps = snapshots();
+  $("settings").innerHTML = `
+    <div class="card"><h3>Goals</h3>
+      <div class="row">
+        <div><label for="goal-daily">Questions per day</label><input type="number" inputmode="numeric" id="goal-daily" min="1" max="200" class="num" value="${state.goals.daily}"></div>
+        <div><label for="goal-papers">Past papers per week</label><input type="number" inputmode="numeric" id="goal-papers" min="0" max="20" class="num" value="${state.goals.weeklyPapers}"></div>
+      </div></div>
+    <div class="card"><h3>Appearance</h3>
+      <div class="seg theme-seg" role="radiogroup" aria-label="Theme">${[["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) =>
+        `<button role="radio" data-theme-choice="${v}" aria-checked="${state.theme === v}">${l}</button>`).join("")}</div></div>
+    <div class="card"><h3>Backup and restore</h3>
+      <p class="muted">Everything is stored on this device only. ${state.lastBackup ? `Last backup: ${niceDate(state.lastBackup)}.` : "No backup yet."}</p>
+      <div class="row">
+        <button class="btn primary" data-backup="1">Download backup</button>
+        <label class="btn" for="import">Restore from file</label><input type="file" id="import" accept=".json,application/json" class="sr-only">
+      </div>
+      <div id="import-preview"></div>
+      <h4>Automatic snapshots</h4>
+      <p class="muted">The app keeps a copy of your data each day (last 5), and before every restore. Use these to undo a mistake.</p>
+      ${snaps.length ? `<ul class="list">${snaps.map((s, i) => {
+        let d = {}; try { d = JSON.parse(s.data); } catch {}
+        return `<li><span>${niceDate(s.date)} <span class="muted">${new Date(s.time).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })} · ${escapeHtml(s.reason)}<br>${backupSummary(d)}</span></span><button class="chip-btn" data-snap="${i}">Restore</button></li>`;
+      }).join("")}</ul>` : '<p class="muted">The first snapshot is taken today.</p>'}
+    </div>
+    <div class="card"><h3>Privacy</h3>
+      <p>${icon("shield", 18)} No account, no tracking, no adverts. Your answers, marks and results never leave this phone unless you download a backup yourself. The app only goes online to update itself, and when you open a Pearson link.</p></div>
+    <div class="card"><h3>About</h3>
+      <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL Biology (YBI11) and Chemistry (YCH11). Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
+      <button class="btn danger" id="reset">Clear all my data</button></div>`;
+}
+
+function applyTheme() {
+  if (state.theme === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = state.theme;
+}
+
+function restoreData(data, reason) {
+  takeSnapshot("before " + reason, true);
+  state = migrate(data);
+  save();
+  toast("Restored. Reloading…");
+  setTimeout(() => location.reload(), 700);
+}
+
+function initSettings() {
+  const root = $("settings");
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-backup]")) downloadBackup(); });
+  root.addEventListener("change", async (e) => {
+    const t = e.target;
+    if (t.id === "goal-daily") { state.goals.daily = clamp(Math.round(Number(t.value)) || 10, 1, 200); t.value = state.goals.daily; save(); toast("Goal saved."); }
+    if (t.id === "goal-papers") { state.goals.weeklyPapers = clamp(Math.round(Number(t.value)) || 0, 0, 20); t.value = state.goals.weeklyPapers; save(); toast("Goal saved."); }
+    if (t.id === "import") {
+      const file = t.files[0]; t.value = "";
+      if (!file) return;
+      try {
+        pendingImport = parseBackup(await file.text());
+        $("import-preview").innerHTML = `<div class="box tip" role="alert"><strong>Restore this backup?</strong>
+          <p>It contains ${backupSummary(pendingImport)}. It will replace what's on this phone now (${backupSummary(state)}). A snapshot of your current data is kept first, so you can undo.</p>
+          <div class="row"><button class="btn primary" id="import-yes">Restore</button><button class="btn" id="import-no">Cancel</button></div></div>`;
+        $("import-yes").focus();
+      } catch (err) { pendingImport = null; $("import-preview").innerHTML = `<p class="form-error" role="alert">${escapeHtml(err.message)}</p>`; }
+    }
+  });
+  root.addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.themeChoice) { state.theme = t.dataset.themeChoice; save(); applyTheme(); renderSettings(); }
+    if (t.id === "import-yes" && pendingImport) restoreData(pendingImport, "restore");
+    if (t.id === "import-no") { pendingImport = null; $("import-preview").innerHTML = ""; }
+    if (t.dataset.snap !== undefined) {
+      const s = snapshots()[Number(t.dataset.snap)];
+      if (s && confirm(`Go back to your data from ${niceDate(s.date)}? Your current data is kept as a snapshot first.`)) restoreData(JSON.parse(s.data), "snapshot restore");
+    }
+    if (t.id === "reset") {
+      if (!confirm("Delete all your answers, papers, results, streaks and plan from this phone? A snapshot is kept so you can undo from this page.")) return;
+      takeSnapshot("before clearing", true);
+      state = freshState(); save(); location.reload();
+    }
+  });
+}

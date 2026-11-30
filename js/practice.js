@@ -1,0 +1,274 @@
+/* =======================================================================
+   PRACTICE: the smart quiz, past papers and official results.
+
+   The quiz asks the Readiness Engine which points matter most right now
+   (weak, overdue, exam soon, weak in papers) and leaves mastered points
+   alone. Every answer is recorded as evidence, so priorities change after
+   every question. Quick-recall cards are made from the lesson notes.
+   ======================================================================= */
+let quiz = null;      // quiz in progress (not saved; each answer is saved as you go)
+let quizTimer = null;
+const SECONDS_PER_MARK = 78;   // about 1.3 minutes per mark, like the real papers
+
+function makeCards(id) {
+  const L = LESSONS[id], cards = [];
+  L.terms.forEach(term => {
+    const t = term.split(" / ")[0].trim();
+    if (t.length < 4) return;
+    const pattern = new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    const note = L.notes.find(n => pattern.test(n));
+    if (note) cards.push({ type: "card", pointId: id, front: note.replace(pattern, "______"), back: note.match(pattern)[0], full: note });
+  });
+  return cards;
+}
+
+// Weighted random pick: higher priority is more likely, so quizzes vary but stay focused.
+function weightedPick(items, n) {
+  return items.map(it => ({ it, key: Math.pow(Math.random(), 1 / Math.max(0.0001, it.priority * it.priority)) }))
+    .sort((a, b) => b.key - a.key).slice(0, n).map(x => x.it);
+}
+
+function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, length = 10 }) {
+  let points;
+  if (mode === "due") {
+    points = dueIds().map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode))
+      .sort((a, b) => overdueDays(b.id) - overdueDays(a.id)).slice(0, length);
+  } else if (mode === "mistakes") {
+    points = recentMistakes(7).map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode)).slice(0, length);
+  } else {
+    let ranked = rankedPoints({ subjectKey, unitCode, topicId, onlyWithLessons: true });
+    if (!topicId) ranked = ranked.slice(0, Math.max(length * 3, 30));
+    if (mode === "timed") ranked = ranked.filter(p => LESSONS[p.id].questions.some(q => q.marks >= 3)).concat(ranked);
+    points = weightedPick(ranked.filter(p => p.priority > 0 || topicId), length);
+  }
+  return points.map(p => {
+    const qs = LESSONS[p.id].questions;
+    if (mode === "cards" || (mode === "smart" && Math.random() < 0.3)) {
+      const cards = makeCards(p.id);
+      if (cards.length) return cards[Math.floor(Math.random() * cards.length)];
+    }
+    let qi = Math.floor(Math.random() * qs.length);
+    if (mode === "timed") qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
+    return { type: "exam", pointId: p.id, qi, timed: mode === "timed" };
+  });
+}
+
+function startQuiz(options) {
+  stopTimer();
+  const items = buildQuiz(options);
+  showTab("practice"); showView($("tab-practice"), "quiz");
+  if (!items.length) {
+    const why = options.mode === "due" ? "No reviews are due right now." : options.mode === "mistakes" ? "No recent mistakes to redo. Nice." : "No questions match. Try another subject or unit.";
+    $("quiz-area").innerHTML = `<div class="card empty"><p>${why}</p><button class="btn primary" data-again="1">Start a smart quiz</button></div>`;
+    return;
+  }
+  quiz = { items, i: 0, shown: false, results: [], readinessBefore: readiness(), actionKey: options.actionKey || null };
+  $("quiz-setup").classList.add("collapsed");
+  renderQuizItem();
+  $("quiz-area").scrollIntoView?.({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+}
+
+function stopTimer() { clearInterval(quizTimer); quizTimer = null; }
+function startTimer(seconds) {
+  stopTimer();
+  const end = Date.now() + seconds * 1000;
+  const tick = () => {
+    const el = $("quiz-timer");
+    if (!el) return stopTimer();
+    const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    el.classList.toggle("low", left <= 30);
+    if (left === 0) { stopTimer(); el.textContent = "Time's up"; if (quiz && !quiz.shown) { quiz.shown = true; quiz.overtime = true; renderQuizItem(); } }
+  };
+  tick(); quizTimer = setInterval(tick, 1000);
+}
+
+function renderQuizItem() {
+  if (!quiz) { $("quiz-area").innerHTML = ""; return; }
+  if (quiz.i >= quiz.items.length) return renderQuizSummary();
+  const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
+  const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
+    <div class="quiz-meta"><p class="eyebrow">Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
+    ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</div>`;
+  let body;
+  if (it.type === "exam") {
+    const q = L.questions[it.qi];
+    body = `<p class="q">${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
+      <label class="sr-only" for="quiz-answer">Your answer</label>
+      <textarea id="quiz-answer" placeholder="Write your answer, then check the mark scheme">${escapeHtml(quiz.draft || "")}</textarea>
+      ${quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}<strong>Mark scheme</strong>${listHtml(q.ms)}
+         <div class="score" role="group" aria-label="Marks you got">Marks you got: ${Array.from({ length: q.marks + 1 }, (_, m) => `<button class="score-btn" data-qm="${m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("")}</div></div>`
+       : `<button class="btn primary" id="quiz-reveal">Check the mark scheme</button>`}`;
+  } else {
+    body = `<p><span class="pill">Quick recall</span> Fill the blank:</p>
+      <p class="q">${escapeHtml(it.front)}</p>
+      ${quiz.shown ? `<div class="ms"><strong>Answer: ${escapeHtml(it.back)}</strong><p class="muted">${escapeHtml(it.full)}</p>
+         <div class="score"><button class="btn" data-card="0">Not yet</button><button class="btn primary" data-card="1">Got it</button></div></div>`
+       : `<button class="btn primary" id="quiz-reveal">Show answer</button>`}`;
+  }
+  $("quiz-area").innerHTML = `<div class="card quiz-card fade-in">${head}${body}
+    <div class="row spread"><span class="muted">Each answer updates this point's mastery and its next review.</span><button class="btn ghost" id="quiz-stop">End quiz</button></div></div>`;
+  if (it.timed && !quiz.shown && !quizTimer) startTimer(L.questions[it.qi].marks * SECONDS_PER_MARK);
+  if (quiz.shown) $("quiz-area").querySelector("[data-qm],[data-card]")?.focus();
+}
+
+function answerQuiz(got, max) {
+  stopTimer();
+  const it = quiz.items[quiz.i];
+  const before = pointMastery(it.pointId).m;
+  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.timed ? "timed" : "quiz");
+  quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m });
+  save();
+  quiz.i++; quiz.shown = false; quiz.overtime = false; quiz.draft = "";
+  renderQuizItem();
+}
+
+function renderQuizSummary() {
+  stopTimer();
+  $("quiz-setup").classList.remove("collapsed");
+  if (!quiz.results.length) { quiz = null; $("quiz-area").innerHTML = ""; return; }
+  const got = quiz.results.reduce((s, r) => s + r.got, 0), max = quiz.results.reduce((s, r) => s + r.max, 0);
+  const score = max ? Math.round(got / max * 100) : 0;
+  const after = readiness(), change = after - quiz.readinessBefore;
+  const weak = [...new Set(quiz.results.filter(r => r.got / r.max < 0.65).map(r => r.pointId))];
+  const up = quiz.results.filter(r => r.after > r.before + 0.005).length;
+  if (quiz.actionKey) { markActionDone(quiz.actionKey); pendingAction = null; }
+  logReadiness(); save();
+  $("quiz-area").innerHTML = `<div class="card fade-in">
+    <div class="summary-head">${ring(score / 100, score + "%", `${got}/${max}`, { size: 96 })}
+      <div><h3>Quiz complete</h3>
+        <p>${plural(up, "point")} gained mastery. A* readiness ${quiz.readinessBefore} → <strong>${after}</strong>${change ? ` (${change > 0 ? "+" : ""}${change})` : ""}.</p>
+        <p class="muted">Priorities have been updated: weak answers come back tomorrow, strong ones later.</p></div></div>
+    ${weak.length ? `<h4>Go back over these</h4><ul class="list">${weak.map(id =>
+      `<li><span>${escapeHtml(LESSONS[id].title)} <span class="muted">${pointInfo(id).unit.code}</span></span><button class="chip-btn" data-learn="${id}">Lesson</button></li>`).join("")}</ul>`
+      : "<p class=\"good-note\">Nothing under 65%. Well done.</p>"}
+    <div class="row"><button class="btn primary" data-again="1">Another smart quiz</button><button class="btn" data-go="coach">Back to Coach</button></div></div>`;
+  quiz = null;
+}
+
+function initQuiz() {
+  $("quiz-unit").innerHTML = '<option value="">Any (smart pick)</option>' +
+    allUnits().filter(u => u.topics.some(t => LESSONS[t.id + ".0"])).map(u => `<option value="${u.code}">${u.code} · ${escapeHtml(u.subject)}</option>`).join("");
+  $("quiz-start").addEventListener("click", () => startQuiz({
+    mode: $("quiz-mode").value, subjectKey: $("quiz-subject").value || null,
+    unitCode: $("quiz-unit").value || null, length: $("quiz-mode").value === "timed" ? 1 : Number($("quiz-length").value)
+  }));
+  $("quiz-area").addEventListener("input", (e) => { if (quiz && e.target.id === "quiz-answer") quiz.draft = e.target.value; });
+  $("quiz-area").addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.learn) return openLesson(t.dataset.learn);
+    if (t.dataset.go) return showTab(t.dataset.go);
+    if (t.dataset.again) return startQuiz({ mode: "smart", length: 10 });
+    if (!quiz) return;
+    if (t.id === "quiz-reveal") { quiz.shown = true; stopTimer(); renderQuizItem(); }
+    else if (t.id === "quiz-stop") { stopTimer(); quiz.items = quiz.items.slice(0, quiz.i); renderQuizItem(); }
+    else if (t.dataset.qm !== undefined) { const it = quiz.items[quiz.i]; answerQuiz(Number(t.dataset.qm), LESSONS[it.pointId].questions[it.qi].marks); }
+    else if (t.dataset.card !== undefined) answerQuiz(Number(t.dataset.card), 1);
+  });
+}
+
+/* ---------- Past papers ---------- */
+function renderPaperForm() {
+  $("papers-source").innerHTML = "Papers, mark schemes, grade boundaries and examiner reports are free from Pearson: " +
+    Object.values(board().subjects).map(s => `<a href="${s.papersUrl}" target="_blank" rel="noopener">${escapeHtml(s.name)}</a>`).join(" · ") +
+    ". Save them on your phone to work offline. Enter the raw A boundary from the grade boundaries document for an accurate UMS conversion.";
+  const current = $("pp-unit").value;
+  $("pp-unit").innerHTML = allUnits().map(u => `<option value="${u.code}" ${u.code === current ? "selected" : ""}>${u.code} · ${escapeHtml(u.subject)}</option>`).join("");
+  if (!$("pp-date").value) $("pp-date").value = todayStr();
+  renderPaperTopics();
+}
+
+function renderPaperTopics() {
+  const unit = allUnits().find(u => u.code === $("pp-unit").value);
+  $("pp-topics").innerHTML = `<div class="tm-row tm-head" aria-hidden="true"><span>Topic</span><span>Got</span><span>Of</span><span>Lost marks</span></div>` +
+    unit.topics.map(t => `<div class="tm-row" data-topic="${t.id}">
+      <span>${escapeHtml(t.title)}</span>
+      <input type="number" inputmode="numeric" min="0" class="tm-got" aria-label="${escapeHtml(t.title)}: marks you got">
+      <input type="number" inputmode="numeric" min="0" class="tm-of" aria-label="${escapeHtml(t.title)}: marks available">
+      <input type="checkbox" class="tm-flag" aria-label="${escapeHtml(t.title)}: I dropped marks here"></div>`).join("");
+}
+
+function savePaper() {
+  const err = (msg) => { $("pp-error").textContent = msg; return false; };
+  err("");
+  const session = $("pp-session").value.trim(), score = Number($("pp-score").value), max = Number($("pp-max").value);
+  const a = $("pp-a").value === "" ? null : Number($("pp-a").value);
+  if (!session) return err("Add the session, for example Jan 2024.");
+  if ($("pp-score").value === "" || !(max > 0) || score < 0 || score > max) return err("Your mark must be between 0 and the total.");
+  if (a !== null && !(a > 0 && a <= max)) return err("The A boundary must be between 1 and the total.");
+  const topicMarks = {}, weakTopics = [];
+  for (const row of document.querySelectorAll("#pp-topics .tm-row[data-topic]")) {
+    const got = row.querySelector(".tm-got").value, of = row.querySelector(".tm-of").value, id = row.dataset.topic;
+    if (got !== "" || of !== "") {
+      if (got === "" || of === "" || Number(of) <= 0 || Number(got) < 0 || Number(got) > Number(of))
+        return err(`Check the marks for "${row.querySelector("span").textContent}": got must be between 0 and of.`);
+      topicMarks[id] = { got: Number(got), of: Number(of) };
+      if (Number(got) < Number(of)) weakTopics.push(id);
+    } else if (row.querySelector(".tm-flag").checked) weakTopics.push(id);
+  }
+  state.papers.push({ unit: $("pp-unit").value, session, score, max, aBoundary: a, topicMarks, weakTopics, date: $("pp-date").value || todayStr() });
+  logActivity({ papers: 1, subjectKey: allUnits().find(u => u.code === $("pp-unit").value).subjectKey });
+  logReadiness(); save();
+  finishPendingAction(x => x.key.startsWith("paper:"));
+  const ums = Math.round(paperUms(state.papers[state.papers.length - 1]));
+  toast(`Saved: ${Math.round(score / max * 100)}% raw, about ${ums}% UMS (grade ${gradeOf(ums)}).`);
+  ["pp-session", "pp-score", "pp-a"].forEach(id => $(id).value = "");
+  renderPaperTopics(); renderPaperLog();
+  return true;
+}
+
+function renderPaperLog() {
+  if (!state.papers.length) { $("pp-log").innerHTML = '<p class="muted">No papers logged yet. Your first paper makes the prediction much more reliable.</p>'; return; }
+  const titleOf = Object.fromEntries(allUnits().flatMap(u => u.topics.map(t => [t.id, t.title])));
+  const byUnit = {};
+  state.papers.forEach((p, i) => (byUnit[p.unit] ||= []).push({ ...p, i }));
+  $("pp-log").innerHTML = Object.keys(byUnit).sort().map(unit => {
+    const papers = byUnit[unit];
+    const avg = Math.round(mean(papers.map(paperUms)));
+    return `<h4>${unit} <span class="muted">average ${avg}% UMS</span></h4><ul class="list">` + papers.map(p => {
+      const ums = Math.round(paperUms(p)), g = gradeOf(ums);
+      const tm = Object.entries(p.topicMarks || {});
+      return `<li><div class="grow-1">${gradeBadge(g)} <strong>${escapeHtml(p.session)}</strong> <span class="muted">${p.score}/${p.max} raw · ${ums}% UMS${p.aBoundary ? "" : " (typical boundary)"}${p.date ? " · " + niceDate(p.date) : ""}</span>` +
+        (tm.length ? `<br><span class="muted">${tm.map(([id, m]) => `${escapeHtml(titleOf[id] || id)} ${m.got}/${m.of}`).join(" · ")}</span>`
+          : p.weakTopics?.length ? `<br><span class="muted">Lost marks on: ${p.weakTopics.map(id => escapeHtml(titleOf[id] || id)).join(", ")}</span>` : "") +
+        `</div><button class="chip-btn" data-del="${p.i}" aria-label="Remove ${escapeHtml(p.session)} ${unit}">Remove</button></li>`;
+    }).join("") + "</ul>";
+  }).join("");
+}
+
+function renderResultsForm() {
+  $("results-form").innerHTML = allUnits().map(u => `<label class="result-cell"><span>${u.code}</span>
+    <input type="number" inputmode="numeric" min="0" max="100" data-result="${u.code}" value="${state.results[u.code] ?? ""}" placeholder="UMS %" aria-label="${u.code} official UMS percentage"></label>`).join("");
+}
+
+function initPapers() {
+  $("pp-unit").addEventListener("change", renderPaperTopics);
+  $("pp-add").addEventListener("click", savePaper);
+  $("pp-log").addEventListener("click", (e) => {
+    const i = e.target.closest("[data-del]")?.dataset.del;
+    if (i === undefined) return;
+    const removed = state.papers.splice(Number(i), 1)[0];
+    save(); renderPaperLog();
+    undoToast(`Removed ${removed.session} ${removed.unit}.`, () => { state.papers.splice(Number(i), 0, removed); save(); renderPaperLog(); });
+  });
+  $("results-form").addEventListener("change", (e) => {
+    const code = e.target.dataset.result;
+    if (!code) return;
+    const v = e.target.value;
+    if (v === "") delete state.results[code];
+    else if (Number(v) >= 0 && Number(v) <= 100) state.results[code] = Number(v);
+    else { e.target.value = state.results[code] ?? ""; return toast("UMS must be between 0 and 100.", "error"); }
+    logReadiness(); save(); toast(v === "" ? `${code} result removed.` : `${code} result saved. It now replaces the prediction.`);
+  });
+}
+
+// A toast with an Undo button, for removals.
+function undoToast(message, undo) {
+  toast(message);
+  const last = $("toasts").lastElementChild;
+  const b = document.createElement("button");
+  b.className = "toast-undo"; b.textContent = "Undo";
+  b.addEventListener("click", () => { undo(); last.remove(); });
+  last.appendChild(b);
+}

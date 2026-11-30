@@ -1,109 +1,160 @@
 /* =======================================================================
-   LEARN: one lesson per learning point, with self-marked questions.
-   When every question in a lesson is marked:
-   - your percentage sets the point's rating (90%+ = 4, 65%+ = 3, 35%+ = 2, else 1)
-   - the point is scheduled for spaced review
+   LEARN: a lesson for every learning point, and the topic map.
+   Marking a lesson question records evidence for that point, which the
+   Readiness Engine uses straight away.
    ======================================================================= */
 const lessonIds = () => Object.keys(LESSONS).filter(id => pointInfo(id));
 const revealed = new Set();   // mark schemes shown on screen (not saved)
+
+// A lesson's total once every question has a score; null until then.
+function lessonResult(id) {
+  const qs = LESSONS[id].questions;
+  const scores = qs.map((_, qi) => state.scores[id + "#" + qi]);
+  if (scores.some(s => s === undefined)) return null;
+  const got = scores.reduce((a, b) => a + b, 0), max = qs.reduce((a, q) => a + q.marks, 0);
+  return { got, max, pct: Math.round(got / max * 100) };
+}
 
 function renderLessonSelect() {
   const groups = {};
   lessonIds().forEach(id => {
     const p = pointInfo(id);
     (groups[`${p.unit.code} · ${p.topic.title}`] ||= []).push(
-      `<option value="${id}">${state.scores[id + "#0"] !== undefined && lessonResult(id) ? "✓ " : ""}${escapeHtml(LESSONS[id].title)}</option>`);
+      `<option value="${id}">${lessonResult(id) ? "✓ " : ""}${escapeHtml(LESSONS[id].title)}</option>`);
   });
   $("lesson-select").innerHTML = Object.entries(groups).map(([t, opts]) =>
     `<optgroup label="${escapeHtml(t)}">${opts.join("")}</optgroup>`).join("");
-  if (!state.lesson || !LESSONS[state.lesson]) state.lesson = lessonIds()[0];
+  if (!state.lesson || !LESSONS[state.lesson] || !pointInfo(state.lesson)) state.lesson = lessonIds()[0];
   $("lesson-select").value = state.lesson;
-  const done = lessonIds().filter(lessonResult).length;
-  $("lesson-progress").textContent = `${done} of ${lessonIds().length} lessons completed`;
+  const done = lessonIds().filter(lessonResult).length, total = lessonIds().length;
+  $("lesson-progress").textContent = `${done} of ${total} lessons completed`;
+  $("lesson-meter").style.width = (done / total * 100) + "%";
 }
-
-const listHtml = (items) => "<ul>" + items.map(x => `<li>${escapeHtml(x)}</li>`).join("") + "</ul>";
 
 function renderLesson() {
   const id = state.lesson, L = LESSONS[id], p = pointInfo(id);
-  if (!L || !p) { $("lesson").innerHTML = '<p class="muted">No lessons for this board yet.</p>'; return; }
+  if (!L || !p) { $("lesson").innerHTML = '<p class="muted">No lessons here yet.</p>'; return; }
+  const pm = pointMastery(id), srs = state.srs[id];
   const questions = L.questions.map((q, qi) => {
     const qid = id + "#" + qi, got = state.scores[qid];
     const shown = got !== undefined || revealed.has(qid);
     const scoreButtons = Array.from({ length: q.marks + 1 }, (_, m) =>
-      `<button class="btn small ${got === m ? "on" : ""}" data-score="${qid}" data-m="${m}">${m}</button>`).join("");
+      `<button class="score-btn ${got === m ? "on" : ""}" data-score="${qid}" data-m="${m}" aria-pressed="${got === m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("");
     return `<div class="question">
-      <p><strong>Q${qi + 1}.</strong> ${escapeHtml(q.q)} <span class="muted">[${q.marks} mark${q.marks > 1 ? "s" : ""}]</span></p>
-      <textarea data-answer="${qid}" placeholder="Write your answer here first...">${escapeHtml(state.answers[qid] || "")}</textarea>
+      <p><strong>Q${qi + 1}.</strong> ${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
+      <label class="sr-only" for="ans-${qi}">Your answer to question ${qi + 1}</label>
+      <textarea id="ans-${qi}" data-answer="${qid}" placeholder="Write your answer first, then check the mark scheme">${escapeHtml(state.answers[qid] || "")}</textarea>
       ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(one mark per point, up to ${q.marks})</span>${listHtml(q.ms)}
-                 <div class="score">How many marks did you get? ${scoreButtons}</div></div>`
-              : `<p><button class="btn" data-reveal="${qid}">Show mark scheme</button></p>`}
+                 <div class="score" role="group" aria-label="Marks you got">Marks you got: ${scoreButtons}</div></div>`
+              : `<button class="btn" data-reveal="${qid}">Show mark scheme</button>`}
     </div>`;
   }).join("");
 
   const result = lessonResult(id);
   $("lesson").innerHTML = `
-    <p class="eyebrow">${escapeHtml(p.unit.code)} · ${escapeHtml(p.topic.title)}</p>
-    <h2>${escapeHtml(L.title)}</h2>
+    <div class="lesson-head">
+      <div><p class="eyebrow">${escapeHtml(p.unit.code)} · ${escapeHtml(p.topic.title)}</p><h3 class="lesson-title">${escapeHtml(L.title)}</h3></div>
+      <span class="mastery-pill ${masteryClass(pm.m, pm.known)}" data-tip="${pm.known ? `Mastery ${pct(pm.m)}% from ${plural(pm.n, "answer")}` : "No evidence yet"}">${pm.known ? pct(pm.m) + "%" : "New"}</span>
+    </div>
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}</p>
-    <h3>Notes</h3>${listHtml(L.notes)}
-    <h3>Key terms</h3><div class="chips">${L.terms.map(t => `<span>${escapeHtml(t)}</span>`).join("")}</div>
+    <h4>Notes</h4>${listHtml(L.notes)}
+    <h4>Key terms</h4><div class="chips">${L.terms.map(t => `<span>${escapeHtml(t)}</span>`).join("")}</div>
     <div class="box tip"><strong>Phrases that earn marks</strong>${listHtml(L.examiner)}</div>
     <div class="box warn"><strong>Common mistake:</strong> ${escapeHtml(L.mistake)}</div>
-    <h3>Exam-style questions</h3>${questions}
-    ${result ? `<div class="box good"><strong>You scored ${result.got}/${result.max} (${result.pct}%).</strong> Rating set to ${result.rating} (${RATING_LABEL[result.rating]}). Next review: ${niceDate(state.srs[id]?.due || todayStr())}.</div>` : ""}
-    <p><button class="btn" data-quiz-topic="${p.topic.id}">Quiz me on this topic</button></p>`;
-}
-
-// Total up a lesson once every question has a score; null until then.
-function lessonResult(id) {
-  const qs = LESSONS[id].questions;
-  const scores = qs.map((_, qi) => state.scores[id + "#" + qi]);
-  if (scores.some(s => s === undefined)) return null;
-  const got = scores.reduce((a, b) => a + b, 0), max = qs.reduce((a, q) => a + q.marks, 0);
-  const pct = Math.round(got / max * 100);
-  return { got, max, pct, rating: ratingFromPct(pct) };
+    <h4>Exam-style questions</h4>${questions}
+    ${result ? `<div class="box good" role="status"><strong>You scored ${result.got}/${result.max} (${result.pct}%).</strong> Mastery is now ${pct(pointMastery(id).m)}%. Next review ${niceDate(srs?.due || todayStr())}.</div>` : ""}
+    <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}">Quiz me on this topic</button></div>`;
 }
 
 function openLesson(id) {
   state.lesson = id; save();
   showTab("learn");
-  $("lesson-select").value = id;
+  showView($("tab-learn"), "lessons");
+  renderLessonSelect();
   renderLesson();
-  window.scrollTo(0, 0);
+}
+
+function scoreLessonQuestion(qid, m) {
+  const [id, qiStr] = qid.split("#"), qi = Number(qiStr), q = LESSONS[id].questions[qi];
+  const old = state.scores[qid], wasComplete = !!lessonResult(id);
+  if (old === m) return;
+  state.scores[qid] = m;
+  if (old === undefined) recordAnswer(id, m, q.marks, "lesson", { q: qi });
+  else {
+    // Changed your mind: correct the evidence you gave earlier today rather than adding more.
+    const e = (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi && x.d === todayStr());
+    if (e) e.p = Math.round(m / q.marks * 100);
+  }
+  if (!wasComplete && lessonResult(id)) {
+    logActivity({ lessons: 1 });
+    finishPendingAction(a => a.run.id === id || a.run.topicId === pointInfo(id).topic.id);
+  }
+  save(); renderLesson(); renderLessonSelect();
 }
 
 function initLearn() {
   $("lesson-select").addEventListener("change", (e) => openLesson(e.target.value));
-  $("lesson-prev").addEventListener("click", () => {
-    const ids = lessonIds(), i = ids.indexOf(state.lesson);
-    if (i > 0) openLesson(ids[i - 1]);
-  });
-  $("lesson-next").addEventListener("click", () => {
-    const ids = lessonIds(), i = ids.indexOf(state.lesson);
-    if (i < ids.length - 1) openLesson(ids[i + 1]);
-  });
+  $("lesson-prev").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i > 0) openLesson(ids[i - 1]); });
+  $("lesson-next").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i < ids.length - 1) openLesson(ids[i + 1]); });
+  let typingTimer;
   $("lesson").addEventListener("input", (e) => {
-    if (e.target.dataset.answer) { state.answers[e.target.dataset.answer] = e.target.value; save(); }
+    if (!e.target.dataset.answer) return;
+    state.answers[e.target.dataset.answer] = e.target.value;
+    clearTimeout(typingTimer); typingTimer = setTimeout(save, 400);
   });
   $("lesson").addEventListener("click", (e) => {
-    const d = e.target.dataset;
+    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score]");
+    if (!t) return;
+    const d = t.dataset;
     if (d.quizTopic) return startQuiz({ topicId: d.quizTopic, length: 5 });
-    if (d.reveal) { revealed.add(d.reveal); renderLesson(); }
-    if (d.score) {
-      const id = d.score.split("#")[0], qi = Number(d.score.split("#")[1]);
-      const first = state.scores[d.score] === undefined;
-      const wasComplete = !!lessonResult(id);
-      state.scores[d.score] = Number(d.m);
-      // Count it towards today's activity the first time you mark a question.
-      if (first) logActivity({ questions: 1, marks: Number(d.m), max: LESSONS[id].questions[qi].marks, subjectKey: pointInfo(id).subjectKey });
-      const result = lessonResult(id);
-      if (result) {
-        state.ratings[id] = result.rating;   // feeds the checklist, plan and dashboard
-        updateSrs(id, result.pct);
-        if (!wasComplete) logActivity({ lessons: 1 });
-      }
-      save(); renderLesson(); renderLessonSelect();
-    }
+    if (d.reveal) { revealed.add(d.reveal); renderLesson(); $("lesson").querySelector(`[data-score="${d.reveal}"]`)?.focus(); }
+    if (d.score) scoreLessonQuestion(d.score, Number(d.m));
+  });
+}
+
+/* ---------- Topic map: every point with its evidence-based mastery ----------
+   The 1-4 buttons are your own confidence. They only nudge mastery until
+   real answers replace them. */
+function renderChecklist() {
+  const subject = board().subjects[state.subject];
+  $("subject-select").value = state.subject;
+  $("map-legend").innerHTML = masteryLegend().replace(/^<div class="legend">|<\/div>$/g, "");
+  $("spec-source").innerHTML = `${escapeHtml(subject.name)} (${subject.code}). Points are paraphrased for revision; check the exact wording in the
+    <a href="${subject.specUrl}" target="_blank" rel="noopener">official specification</a>. Colours show mastery from your answers and papers.
+    The 1-4 buttons are your own confidence, which counts only a little.`;
+  const open = new Set([...document.querySelectorAll("#checklist details[open]")].map(d => d.dataset.key));
+  $("checklist").innerHTML = subject.units.map(unit => {
+    const u = unitPrediction(unit.code);
+    const topicsHtml = u.topics.map(tm => {
+      const topic = tm.topic;
+      const points = topic.points.map((text, i) => {
+        const key = `${topic.id}.${i}`, pm = pointMastery(key), r = state.ratings[key] || 0;
+        const buttons = [1, 2, 3, 4].map(n => `<button data-key="${key}" data-r="${n}" class="${r === n ? "on" : ""}" aria-pressed="${r === n}" aria-label="Confidence ${n}: ${RATING_LABEL[n]}">${n}</button>`).join("");
+        return `<div class="point">
+          <span class="dot-m ${masteryClass(pm.m, pm.known)}" data-tip="${pm.known ? `Mastery ${pct(pm.m)}%${pm.n ? ` from ${plural(pm.n, "answer")}` : " (your rating only)"}` : "No evidence yet"}"></span>
+          <span class="point-text">${escapeHtml(text)} ${isDue(key) ? '<span class="pill due">Review due</span>' : ""}</span>
+          <div class="rating">${LESSONS[key] ? `<button class="chip-btn" data-learn="${key}">Learn</button>` : ""}<span class="rating-btns" role="group" aria-label="Your confidence">${buttons}</span></div></div>`;
+      }).join("");
+      return `<details class="topic" data-key="${topic.id}" ${open.has(topic.id) ? "open" : ""}>
+        <summary><span>${escapeHtml(topic.title)}</span><span class="topic-meta"><span class="mini-bar wide" data-tip="Mastery ${pct(tm.m)}%"><span class="${masteryClass(tm.m, tm.coverage > 0 || tm.paper.pct !== null)}" style="width:${Math.max(2, pct(tm.m))}%"></span></span><span class="num-label">${pct(tm.m)}%</span></span></summary>${points}</details>`;
+    }).join("");
+    return `<details class="card unit" data-key="${unit.code}" ${open.has(unit.code) ? "open" : ""}>
+      <summary><div><h3>${escapeHtml(unit.title)}</h3><span class="muted">${unit.code} · predicted ${Math.round(u.pred)}% UMS · evidence on ${pct(u.coverage)}% of points</span></div>
+        <span class="mini-bar wide"><span class="${masteryClass(u.mastery, u.coverage > 0)}" style="width:${Math.max(2, pct(u.mastery))}%"></span></span></summary>
+      ${topicsHtml}</details>`;
+  }).join("");
+}
+
+function initChecklist() {
+  $("subject-select").innerHTML = Object.entries(board().subjects).map(([k, s]) => `<option value="${k}">${escapeHtml(s.name)}</option>`).join("");
+  $("subject-select").addEventListener("change", (e) => { state.subject = e.target.value; save(); renderChecklist(); });
+  $("checklist").addEventListener("click", (e) => {
+    const learn = e.target.closest("[data-learn]");
+    if (learn) return openLesson(learn.dataset.learn);
+    const btn = e.target.closest("button[data-r]");
+    if (!btn) return;
+    const key = btn.dataset.key, r = Number(btn.dataset.r);
+    if (state.ratings[key] === r) delete state.ratings[key]; else state.ratings[key] = r;
+    save(); renderChecklist();
   });
 }

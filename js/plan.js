@@ -9,16 +9,20 @@
       get more hours.
    4. Every learning week has past-paper questions, rising from 25% to 45%
       of the week as the next exam gets closer, plus a short spaced review.
-   5. The plan notices when your ratings change and offers to rebuild from
-      today, so it keeps adapting as you improve.
+   5. Topic need comes from the Readiness Engine (mastery from your answers
+      and paper topic marks), so mastered topics get little time.
+   6. The plan notices when your evidence changes a lot and offers to
+      rebuild from today, so it keeps adapting as you improve.
    ======================================================================= */
-function ratingSignature() {
-  return Object.entries(state.ratings).reduce((s, [k, v]) => s + v * (k.length + 7), 0) + state.papers.length * 1000;
+// A fingerprint of your evidence: when it moves enough, the plan offers a rebuild.
+function evidenceSignature() {
+  return Object.values(state.history).reduce((s, h) => s + h.length, 0) + state.papers.length * 25 + Object.keys(state.results).length * 25;
 }
 
-function topicNeed(topic) {
-  const scores = topic.points.map((_, i) => NEED[state.ratings[`${topic.id}.${i}`] || 0]);
-  return scores.reduce((a, b) => a + b, 0) / scores.length + Math.min(flaggedInPapers(topic.id), 3) * 0.75;
+// How much time a topic needs: low mastery = more time; untouched = full time.
+function topicNeed(topic, unitCode) {
+  const t = topicMastery(topic, unitCode);
+  return 0.25 + (1 - t.m) * 1.5 + Math.min(t.paper.flags, 2) * 0.3;
 }
 
 function makePlan(fromToday = false) {
@@ -31,12 +35,16 @@ function makePlan(fromToday = false) {
   });
   state.form = { start, exam: finalExam, hours, units };
 
-  if (!start) return alert("Pick a start date.");
-  if (!units.length) return alert("Tick at least one unit.");
-  if (!(hours > 0)) return alert("Enter how many hours a week you can study.");
+  state.onboarded = true;
+  save();
+  const err = (msg) => { $("plan-error").textContent = msg; };
+  err("");
+  if (!start) return err("Pick a start date.");
+  if (!units.length) return err("Tick at least one unit you're sitting.");
+  if (!(hours > 0)) return err("Enter how many hours a week you can study.");
   const dateOf = (code) => state.examDates[code] || finalExam;
-  if (units.some(u => !dateOf(u))) return alert("Give every ticked unit an exam date, or fill in the final exam date.");
-  if (units.some(u => dateOf(u) <= start)) return alert("Every exam date must be after the start date.");
+  if (units.some(u => !dateOf(u))) return err("Give every ticked unit an exam date, or fill in the last exam date.");
+  if (units.some(u => dateOf(u) <= start)) return err("Every exam date must be after the start date.");
 
   const lastExam = units.map(dateOf).sort().pop();
   const totalWeeks = Math.max(1, Math.ceil(daysBetween(start, lastExam) / 7));
@@ -58,7 +66,7 @@ function makePlan(fromToday = false) {
   // Topics, with a deadline (the week their unit's exam window starts) and a weight.
   const topics = [];
   allUnits().filter(u => units.includes(u.code)).forEach(u => u.topics.forEach((topic, order) => {
-    const need = topicNeed(topic);
+    const need = topicNeed(topic, u.code);
     topics.push({ topic, unit: u.code, subjectKey: u.subjectKey, need, weight: need * topic.points.length, order,
                   deadline: unitInfo[u.code].windowStart });
   }));
@@ -91,24 +99,26 @@ function makePlan(fromToday = false) {
     } else {
       const covered = [...new Set(weeks.flatMap(wk => wk.items).concat(items).filter(i => i.type === "topic").map(i => i.text.split(" · ")[0]))];
       items.push({ type: "pp", hours: round(hours * ppShare(w)), text: `Past-paper questions on topics done so far (${covered.join(", ")})` });
-      items.push({ type: "review", hours: round(hours * 0.1), text: "Spaced review: clear the reviews due in the Today tab" });
+      items.push({ type: "review", hours: round(hours * 0.1), text: "Spaced review: clear the reviews due on the Coach page" });
     }
     const exams = units.filter(u => unitInfo[u].examWeek === w);
     weeks.push({ start: addDays(start, w * 7), phase: window.length ? "exam" : "learn", exams, items });
   }
 
-  state.plan = { weeks, made: todayStr(), signature: ratingSignature(), leftover: queue.reduce((s, t) => s + t.left, 0) };
+  state.plan = { weeks, made: todayStr(), signature: evidenceSignature(), leftover: queue.reduce((s, t) => s + t.left, 0) };
   state.done = {};
   save();
   renderPlan();
+  toast("Plan saved. The Coach now knows your exam dates.");
+  $("plan").scrollIntoView?.({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
 }
 
 function renderPlan() {
   const plan = state.plan;
   if (!plan || !plan.weeks[0]?.start) { $("plan").innerHTML = ""; return; }
-  const stale = plan.signature !== ratingSignature() || daysBetween(plan.made, todayStr()) >= 7;
+  const stale = Math.abs(evidenceSignature() - (plan.signature || 0)) >= 30 || daysBetween(plan.made, todayStr()) >= 7;
   const notices = [];
-  if (stale) notices.push(`<div class="card notice">Your ratings or papers have changed since this plan was made on ${niceDate(plan.made)}.
+  if (stale) notices.push(`<div class="card notice"><span>Your evidence has changed since this plan was made on ${niceDate(plan.made)}. Rebuilding puts time where you're weakest now.</span>
      <button class="btn primary" id="rebuild">Rebuild from today</button></div>`);
   if (plan.leftover > 0.5) notices.push(`<div class="card notice warn">About ${round(plan.leftover)} hours of topics didn't fit. Add hours per week or tick fewer units.</div>`);
   $("plan").innerHTML = notices.join("") + plan.weeks.map((wk, w) => {
@@ -120,7 +130,7 @@ function renderPlan() {
         const key = `w${w}-${i}`;
         const tag = it.type === "pp" ? '<span class="tag pp">Papers</span>' : it.type === "review" ? '<span class="tag">Review</span>'
                   : `<span class="tag ${it.subjectKey}">${shortSubject(it.subjectKey)}</span>`;
-        return `<li><label class="check"><input type="checkbox" data-done="${key}" ${state.done[key] ? "checked" : ""}>
+        return `<li><label class="check"><input type="checkbox" data-done="${key}" ${state.done[key] ? "checked" : ""} aria-label="Done">
                 <span class="${state.done[key] ? "done" : ""}">${tag}${escapeHtml(it.text)}${it.note ? ` <span class="muted">· ${escapeHtml(it.note)}</span>` : ""} <span class="muted">(${it.hours} h)</span></span></label></li>`;
       }).join("")}</ul></div>`;
   }).join("");
@@ -140,6 +150,7 @@ function initPlan() {
   $("exam-date").value = state.form.exam || "";
   $("hours").value = state.form.hours || 10;
   $("make-plan").addEventListener("click", () => makePlan(false));
+  $("print-plan").addEventListener("click", () => window.print());
   $("plan").addEventListener("click", (e) => { if (e.target.id === "rebuild") makePlan(true); });
   $("plan").addEventListener("change", (e) => {
     const key = e.target.dataset.done;

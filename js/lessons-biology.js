@@ -228,25 +228,67 @@ const LESSONS = {
   },
 
   "bio-t1.10": {
-    title: "Core practicals: vitamin C and Daphnia heart rate",
+    title: "Core practicals 1 and 2: sugars, starch and vitamin C",
     notes: [
-      "Vitamin C uses DCPIP, a blue dye that is decolourised by vitamin C.",
-      "Method: put a fixed volume of DCPIP (e.g. 1 cm³) in a tube. Add a standard vitamin C solution of known concentration from a burette or pipette, swirling, until the blue just disappears. Record the volume. Repeat with the juice. Compare the volumes to find the juice's vitamin C concentration.",
-      "Calculation: concentration in juice = (volume of standard needed ÷ volume of juice needed) × concentration of standard. Less juice needed means more vitamin C.",
-      "Controls: same volume and concentration of DCPIP, same end point judged against a white background, repeats, same shaking.",
-      "Daphnia (water fleas) are transparent, so you can see the heart beating under a microscope.",
-      "Method: let each Daphnia acclimatise in the solution, then count heartbeats for a set time (e.g. 15 seconds, multiply by 4 for beats per minute). Use a range of caffeine concentrations and a control with distilled water. Repeat with several Daphnia.",
-      "Control: temperature (Daphnia are ectotherms and the microscope lamp heats the water), size or age of Daphnia, volume of solution, time in solution.",
-      "Ethics: Daphnia are invertebrates with a simpler nervous system and are thought less likely to feel pain. Handle carefully and return them to their habitat."
+      "Core practical 1 is semi-quantitative: you estimate how much reducing sugar or starch is present by comparing colours with a set of standards of known concentration.",
+      "Reducing sugars (e.g. glucose, maltose): add an equal volume of Benedict's reagent and heat in a water bath at about 80–90 °C for a fixed time. The colour changes from blue through green, yellow and orange to brick red as the concentration rises, because more copper(II) ions are reduced to a red precipitate of copper(I) oxide.",
+      "Colour standards: make a dilution series of glucose (e.g. 0, 0.1, 0.25, 0.5 and 1.0%) and test each in exactly the same way. Match the unknown to the nearest standard. A colorimeter (after removing the precipitate by filtering or centrifuging) is more objective: the less blue that remains, the more sugar was present.",
+      "Starch: add a few drops of iodine in potassium iodide solution. The colour changes from orange-brown to blue-black. Compare the depth of colour with standards of known starch concentration.",
+      "Control variables for CP1: the same volumes of sample and reagent, the same heating temperature and time, and the same lighting and observer (or use a colorimeter).",
+      "Core practical 2, vitamin C: DCPIP is a blue dye that is decolourised by vitamin C. Put a fixed volume of DCPIP (e.g. 1 cm³) in a tube and add a vitamin C standard of known concentration drop by drop from a burette or syringe, swirling, until the blue just disappears. Record the volume. Repeat with the food or drink.",
+      "Calculation: vitamin C concentration in the sample = (volume of standard needed ÷ volume of sample needed) × concentration of standard. The less sample needed, the more vitamin C it contains.",
+      "Controls for CP2: the same volume and concentration of DCPIP, the same shaking, the end point judged against a white background, and repeats to give a mean. Use fresh samples, because vitamin C is oxidised over time and by heat."
     ],
-    terms: ["DCPIP", "standard solution", "end point", "ectotherm", "acclimatise", "control"],
-    examiner: ["same volume / concentration of DCPIP", "until blue colour disappears", "compare with standard", "temperature controlled because heart rate affected by temperature", "acclimatisation time", "ethical: invertebrate"],
-    mistake: "Thinking more juice needed means more vitamin C. It is the opposite: if you need more juice to decolourise the DCPIP, the juice has less vitamin C.",
+    terms: ["Benedict's reagent", "reducing sugar", "colour standards", "semi-quantitative", "iodine solution", "DCPIP", "end point", "colorimeter"],
+    examiner: ["heat with Benedict's in a water bath for a fixed time", "compare with colour standards of known concentration", "brick-red precipitate", "blue-black with iodine", "volume of standard ÷ volume of sample × concentration", "same volume and concentration of DCPIP"],
+    mistake: "Thinking that needing more juice means more vitamin C. It is the opposite: if more juice is needed to decolourise the DCPIP, the juice contains less vitamin C.",
     questions: [
       { q: "2.5 cm³ of a 1.0 mg cm⁻³ vitamin C solution decolourised 1 cm³ of DCPIP. 5.0 cm³ of orange juice decolourised 1 cm³ of the same DCPIP. Calculate the vitamin C concentration of the juice.", marks: 2,
-        ms: ["2.5 mg of vitamin C decolourises 1 cm³ DCPIP, so 5.0 cm³ juice contains 2.5 mg", "2.5 ÷ 5.0 = 0.5 mg cm⁻³"] },
-      { q: "Explain why temperature must be controlled when measuring the effect of caffeine on Daphnia heart rate.", marks: 2,
-        ms: ["Daphnia are ectotherms / their heart rate changes with temperature", "the microscope lamp can heat the water, so temperature would be a confounding variable"] }
+        ms: ["2.5 mg of vitamin C decolourises 1 cm³ DCPIP, so 5.0 cm³ of juice contains 2.5 mg", "2.5 ÷ 5.0 = 0.5 mg cm⁻³"] },
+      { q: "Describe how colour standards could be used to estimate the concentration of glucose in a sample of fruit juice.", marks: 4,
+        ms: ["make a dilution series of glucose solutions of known concentration", "add the same volume of Benedict's reagent to each standard and to the juice", "heat all in a water bath at the same temperature for the same time", "compare the colour of the juice with the standards / use a colorimeter, and match to the closest standard"] },
+      { q: "Explain why a colorimeter gives a more valid result than judging the colour by eye.", marks: 2,
+        ms: ["judging colour by eye is subjective / varies between people", "a colorimeter gives an objective, quantitative absorbance reading"] }
+    ]
+  },
+
+  "bio-t1.11": {
+    title: "Haemoglobin and oxygen transport",
+    notes: [
+      "Haemoglobin is a globular protein with quaternary structure: four polypeptide chains, each with a haem group containing an iron(II) ion. Each haem binds one oxygen molecule, so one haemoglobin carries up to four O2.",
+      "In the lungs the partial pressure of oxygen (pO2) is high, so haemoglobin loads oxygen and becomes almost fully saturated. In respiring tissues pO2 is low, so oxyhaemoglobin unloads (dissociates) oxygen.",
+      "The oxygen dissociation curve is S-shaped (sigmoid). Binding the first O2 changes the shape of the molecule, making it easier for the next ones to bind (cooperative binding). So a small fall in pO2 on the steep part of the curve releases a lot of oxygen.",
+      "The Bohr effect: a higher partial pressure of CO2 (as in actively respiring tissue) lowers the affinity of haemoglobin for oxygen. The curve shifts to the right, so more oxygen is unloaded where it is needed.",
+      "Fetal haemoglobin has a higher affinity for oxygen than adult haemoglobin, so its curve is to the left. At the low pO2 in the placenta, oxygen moves from the mother's haemoglobin to the fetus's."
+    ],
+    terms: ["haemoglobin", "haem", "partial pressure (pO2)", "saturation", "dissociation curve", "Bohr effect", "fetal haemoglobin", "affinity"],
+    examiner: ["high partial pressure of oxygen in the lungs so haemoglobin loads oxygen", "carbon dioxide lowers the affinity of haemoglobin for oxygen", "curve shifts to the right", "more oxygen released to respiring tissues", "fetal haemoglobin has a higher affinity for oxygen"],
+    mistake: "Saying the Bohr effect makes haemoglobin 'take up more oxygen'. More CO2 lowers affinity, so more oxygen is released.",
+    questions: [
+      { q: "Explain how the Bohr effect helps supply oxygen to exercising muscle.", marks: 3,
+        ms: ["muscle respires more, so the partial pressure of CO2 rises", "this lowers the affinity of haemoglobin for oxygen / shifts the curve to the right", "so more oxygen is unloaded / dissociates at the muscle"] },
+      { q: "Explain why fetal haemoglobin has a dissociation curve to the left of adult haemoglobin.", marks: 2,
+        ms: ["fetal haemoglobin has a higher affinity for oxygen", "so it can take up oxygen from the mother's haemoglobin at the low partial pressure in the placenta"] }
+    ]
+  },
+
+  "bio-t1.12": {
+    title: "Antioxidants, studies and risk perception",
+    notes: [
+      "Antioxidants (e.g. vitamin C and vitamin E, and polyphenols in fruit and vegetables) react with free radicals and stop them damaging cells. Free radical damage to artery walls may contribute to atherosclerosis, so antioxidants may reduce the risk of cardiovascular disease.",
+      "Evidence comes from studies, which must be judged. A valid study has a large, representative sample, a control group, controlled variables (e.g. age, sex, smoking), and results that can be repeated. Double-blind, placebo-controlled trials are best for testing a supplement.",
+      "A correlation does not prove causation: people who eat more fruit may also exercise more and smoke less.",
+      "People often misjudge risk. They overestimate risks that are rare, dramatic or outside their control (e.g. plane crashes) and underestimate common risks they choose (e.g. smoking, poor diet, lack of exercise).",
+      "Risk can be expressed as a probability, or as relative risk: the risk in one group compared with another, e.g. smokers are about twice as likely to develop CVD."
+    ],
+    terms: ["antioxidant", "free radical", "placebo", "double-blind", "correlation", "causation", "relative risk"],
+    examiner: ["large sample size", "control group / placebo", "control other variables such as age, sex, smoking", "correlation does not mean causation", "people overestimate unfamiliar or dramatic risks"],
+    mistake: "Concluding that a supplement prevents disease from a correlation. Other factors could explain the link.",
+    questions: [
+      { q: "A study found that people who ate more fruit had a lower rate of heart disease. Explain why this does not prove that antioxidants in fruit prevent heart disease.", marks: 3,
+        ms: ["correlation does not prove causation", "other factors could be responsible, e.g. people who eat more fruit exercise more / smoke less / eat less saturated fat", "a controlled trial with a placebo is needed / other variables were not controlled"] },
+      { q: "Suggest two features of a well-designed trial to test whether vitamin E supplements reduce the risk of CVD.", marks: 2,
+        ms: ["large sample", "placebo group", "double-blind", "participants matched for age / sex / smoking / diet", "long duration / repeated by other scientists"] }
     ]
   },
 
@@ -261,7 +303,7 @@ const LESSONS = {
       "The model was developed from evidence over time (for example electron microscope images and freeze-fracture studies), replacing earlier models. This is an example of scientific ideas changing with new evidence.",
       "Higher temperature gives phospholipids more kinetic energy, so the membrane becomes more fluid and permeable. At high temperatures membrane proteins denature, leaving gaps, so permeability increases sharply.",
       "Solvents such as ethanol dissolve the lipids in the membrane, increasing permeability.",
-      "Core practical: beetroot cells contain a red pigment. Cut equal-sized pieces, wash them, place them in water at different temperatures for a set time, then measure the colour of the water with a colorimeter. Higher absorbance means more pigment leaked, so the membrane was more permeable."
+      "Core practical 3: beetroot cells contain a red pigment. Cut equal-sized pieces, wash them, place them in water at different temperatures for a set time, then measure the colour of the water with a colorimeter. Higher absorbance means more pigment leaked, so the membrane was more permeable."
     ],
     terms: ["phospholipid bilayer", "hydrophilic", "hydrophobic", "channel protein", "carrier protein", "glycoprotein", "cholesterol", "colorimeter", "absorbance"],
     examiner: ["phospholipids gain kinetic energy / move more", "proteins denature, leaving gaps", "more pigment leaks out", "higher absorbance", "same surface area of beetroot", "wash to remove pigment from cut cells"],
@@ -346,7 +388,8 @@ const LESSONS = {
       "Increasing substrate concentration increases rate, because more collisions and more enzyme-substrate complexes form. Eventually all active sites are occupied, so the rate levels off. Enzyme concentration is then the limiting factor.",
       "If substrate is in excess, rate increases in proportion to enzyme concentration.",
       "Initial rate is measured at the start, before substrate is used up. On a graph of product against time, draw a tangent to the curve at time zero and calculate its gradient.",
-      "Core practical: investigate how enzyme or substrate concentration affects initial rate (e.g. using a colorimeter or measuring gas produced). Control temperature (water bath), pH (buffer) and volumes."
+      "Core practical 4: investigate how temperature, pH, enzyme concentration and substrate concentration affect the initial rate of an enzyme-controlled reaction (e.g. catalase and hydrogen peroxide, collecting oxygen; or trypsin and milk protein, measured with a colorimeter). Change one variable at a time. Control temperature with a water bath, pH with a buffer, and keep volumes and the other concentration the same.",
+      "Temperature and pH: as temperature rises, molecules have more kinetic energy, so more enzyme-substrate complexes form and rate increases up to the optimum. Above the optimum, and at pH values away from the optimum, the bonds holding the tertiary structure break, the active site changes shape and the enzyme is denatured, so the substrate no longer fits."
     ],
     terms: ["activation energy", "active site", "complementary", "enzyme-substrate complex", "induced fit", "intracellular", "extracellular", "initial rate", "tangent", "limiting factor"],
     examiner: ["lowers activation energy", "active site complementary to substrate", "more enzyme-substrate complexes form", "all active sites occupied", "tangent at time zero"],
@@ -355,7 +398,9 @@ const LESSONS = {
       { q: "Explain why the rate of an enzyme-controlled reaction stops increasing at high substrate concentrations.", marks: 2,
         ms: ["all active sites are occupied / enzyme is saturated", "so enzyme concentration becomes the limiting factor"] },
       { q: "Describe how you would find the initial rate of reaction from a graph of product formed against time.", marks: 2,
-        ms: ["draw a tangent to the curve at time zero", "calculate the gradient (change in y ÷ change in x)"] }
+        ms: ["draw a tangent to the curve at time zero", "calculate the gradient (change in y ÷ change in x)"] },
+      { q: "Explain why the rate of an enzyme-controlled reaction falls above the optimum temperature.", marks: 3,
+        ms: ["bonds (e.g. hydrogen bonds) in the tertiary structure break / enzyme denatures", "active site changes shape", "substrate no longer fits / is not complementary, so fewer enzyme-substrate complexes form"] }
     ]
   },
 
@@ -422,7 +467,7 @@ const LESSONS = {
   },
 
   "bio-t2.8": {
-    title: "Monohybrid inheritance",
+    title: "Monohybrid and sex-linked inheritance",
     notes: [
       "A gene is a length of DNA coding for a polypeptide. Alleles are different versions of the same gene.",
       "Genotype is the alleles an organism has (e.g. Ff). Phenotype is its observable characteristics.",
@@ -430,16 +475,20 @@ const LESSONS = {
       "A dominant allele is expressed whenever it is present. A recessive allele is only expressed when there is no dominant allele (homozygous recessive). A heterozygous person with a recessive disease allele is a carrier.",
       "Use a genetic diagram: parents' genotypes, gametes, a Punnett square, offspring genotypes, offspring phenotypes and ratios or probabilities.",
       "Pedigree diagrams: if two unaffected parents have an affected child, the condition must be recessive and both parents are carriers.",
-      "Each fertilisation is independent. A 1 in 4 chance applies to every pregnancy, regardless of earlier children."
+      "Each fertilisation is independent. A 1 in 4 chance applies to every pregnancy, regardless of earlier children.",
+      "Sex linkage: some genes are on the X chromosome and have no matching allele on the shorter Y chromosome. Males (XY) have only one copy, so a recessive X-linked allele is always expressed in males. Red-green colour blindness is an example. Write genotypes with the allele on the X, e.g. XᴮXᵇ (carrier female) and XᵇY (affected male).",
+      "X-linked recessive conditions are much more common in males, because females need two recessive alleles. A carrier mother passes the allele to half of her sons on average. An affected father passes it to all of his daughters (who become carriers) and to none of his sons, because sons receive his Y chromosome."
     ],
-    terms: ["gene", "allele", "genotype", "phenotype", "dominant", "recessive", "homozygous", "heterozygous", "carrier", "Punnett square", "pedigree"],
-    examiner: ["parental genotypes shown", "gametes shown", "offspring genotypes", "linked to phenotypes", "probability as 0.25 / 25% / 1 in 4"],
+    terms: ["gene", "allele", "genotype", "phenotype", "dominant", "recessive", "homozygous", "heterozygous", "carrier", "Punnett square", "pedigree", "sex linkage", "X-linked"],
+    examiner: ["parental genotypes shown", "gametes shown", "offspring genotypes", "linked to phenotypes", "probability as 0.25 / 25% / 1 in 4", "allele is on the X chromosome", "no corresponding allele on the Y chromosome", "males only have one allele so recessive allele is expressed"],
     mistake: "Skipping the gametes step in a genetic diagram. Examiners often give a mark for showing gametes clearly.",
     questions: [
       { q: "Two parents are both carriers of cystic fibrosis. Use a genetic diagram to find the probability that their child will have cystic fibrosis.", marks: 3,
         ms: ["parents Ff × Ff with gametes F, f and F, f", "offspring FF, Ff, Ff, ff", "probability of CF (ff) = 0.25 / 25% / 1 in 4"] },
       { q: "Their first child has cystic fibrosis. State the probability that their second child will also have it, and explain why.", marks: 2,
-        ms: ["0.25 / 1 in 4", "each fertilisation is independent / random"] }
+        ms: ["0.25 / 1 in 4", "each fertilisation is independent / random"] },
+      { q: "A woman who is a carrier of red-green colour blindness (XᴮXᵇ) has children with a man who has normal colour vision (XᴮY). Use a genetic diagram to find the probability that their son will be colour blind.", marks: 3,
+        ms: ["parents XᴮXᵇ × XᴮY; gametes Xᴮ, Xᵇ and Xᴮ, Y", "offspring XᴮXᴮ, XᴮXᵇ, XᴮY, XᵇY", "a son is XᴮY or XᵇY, so probability = 0.5 / 1 in 2"] }
     ]
   },
 
@@ -535,7 +584,7 @@ Object.assign(LESSONS, {
       "Anaphase: centromeres divide and spindle fibres shorten, pulling sister chromatids to opposite poles.",
       "Telophase: chromatids reach the poles, nuclear envelopes reform, chromosomes uncoil. Cytokinesis then divides the cytoplasm.",
       "Mitosis produces two genetically identical diploid cells, used for growth, repair and asexual reproduction.",
-      "Core practical: root tip squash. Cut a root tip (where cells divide), soften in hydrochloric acid, stain DNA (e.g. toluidine blue or acetic orcein), squash to make a single layer of cells. Mitotic index = number of cells in mitosis ÷ total number of cells."
+      "Core practical 6: root tip squash. Cut a root tip (where cells divide), soften in hydrochloric acid, stain DNA (e.g. toluidine blue or acetic orcein), squash to make a single layer of cells. Mitotic index = number of cells in mitosis ÷ total number of cells."
     ],
     terms: ["interphase", "S phase", "sister chromatids", "centromere", "spindle", "prophase", "metaphase", "anaphase", "telophase", "cytokinesis", "mitotic index"],
     examiner: ["DNA replicates in interphase / S phase", "chromosomes line up on the equator", "centromeres divide, chromatids pulled to opposite poles", "genetically identical", "acid breaks down / softens tissue", "squash to get a single layer of cells"],
@@ -663,6 +712,46 @@ Object.assign(LESSONS, {
     ]
   },
 
+  "bio-t3.10": {
+    title: "Core practical 5: microscopy and the graticule",
+    notes: [
+      "Core practical 5: prepare and stain a slide of cells (e.g. cheek cells stained with methylene blue, or onion epidermis with iodine), look at it with a light microscope, make a labelled drawing and measure cells with an eyepiece graticule.",
+      "Stains make structures visible by colouring them: methylene blue stains nuclei blue, and iodine stains starch blue-black (and nuclei yellow-brown). Add a coverslip at an angle with a mounted needle to avoid air bubbles.",
+      "The eyepiece graticule has a scale with no units. Calibrate it for each objective lens with a stage micrometer (a slide with a ruled scale of known length). Line up the two scales and find how many micrometres one graticule division is worth.",
+      "Example: 40 graticule divisions line up with 100 µm on the micrometer, so one division = 2.5 µm. A cell 18 divisions long is 18 × 2.5 = 45 µm.",
+      "Re-calibrate whenever you change the objective, because each division then covers a different length of the specimen. Drawings: a few cells, large, with sharp single lines, no shading, and labels."
+    ],
+    terms: ["eyepiece graticule", "stage micrometer", "calibrate", "methylene blue", "iodine stain"],
+    examiner: ["calibrate the graticule with a stage micrometer", "for each objective lens", "one division = ... µm", "stain makes structures visible / adds contrast"],
+    mistake: "Forgetting to re-calibrate after changing objective lens, or reading graticule divisions as if they were micrometres.",
+    questions: [
+      { q: "At ×400, 40 eyepiece graticule divisions are equal to 100 µm on a stage micrometer. A cell measures 18 graticule divisions. Calculate its actual length.", marks: 2,
+        ms: ["one division = 100 ÷ 40 = 2.5 µm", "18 × 2.5 = 45 µm"] },
+      { q: "Explain why the eyepiece graticule must be calibrated again when a different objective lens is used.", marks: 2,
+        ms: ["magnification of the specimen changes but the graticule scale does not", "so each division represents a different actual length"] }
+    ]
+  },
+
+  "bio-t3.11": {
+    title: "RNA splicing and epigenetics",
+    notes: [
+      "Genes contain introns (non-coding) and exons (coding). Transcription makes pre-mRNA. Splicing removes the introns and joins the exons to make mature mRNA.",
+      "Alternative splicing: exons can be joined in different combinations, so one gene can code for several different proteins. This helps explain why humans have fewer genes than expected.",
+      "Epigenetic modification changes gene expression without changing the base sequence. DNA methylation (adding methyl groups to cytosine) usually stops transcription. Histone modification changes how tightly DNA is packed: acetylation loosens it so genes can be transcribed; removing acetyl groups packs it tightly and silences genes.",
+      "Epigenetic marks are affected by the environment (diet, stress, toxins). Some are copied when cells divide, and some can be passed to offspring, so the environment of one generation can affect the next.",
+      "Differences in epigenetic marks help explain why genetically identical twins become different, and how cells differentiate."
+    ],
+    terms: ["intron", "exon", "pre-mRNA", "splicing", "alternative splicing", "methylation", "histone acetylation", "epigenetic inheritance"],
+    examiner: ["introns removed, exons joined", "exons joined in different combinations", "one gene codes for more than one protein", "no change in base sequence", "methylation prevents transcription"],
+    mistake: "Calling epigenetic changes mutations. The base sequence is unchanged; only expression changes.",
+    questions: [
+      { q: "Explain how one gene can code for more than one protein.", marks: 3,
+        ms: ["pre-mRNA contains introns and exons", "introns removed and exons joined / spliced", "exons can be joined in different combinations / alternative splicing, giving different mRNAs and polypeptides"] },
+      { q: "Explain how acetylation of histones can affect gene expression.", marks: 2,
+        ms: ["acetylation loosens the packing of DNA around histones", "so transcription factors / RNA polymerase can bind and the gene is transcribed"] }
+    ]
+  },
+
   /* ===================== Biology Unit 2, Topic 4: Plant Structure and Function, Biodiversity and Conservation ===================== */
   "bio-t4.0": {
     title: "Plant cell structure",
@@ -701,12 +790,14 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t4.2": {
-    title: "Xylem, phloem and sclerenchyma",
+    title: "Xylem, phloem and sclerenchyma (core practical 7)",
     notes: [
       "Xylem vessels transport water and mineral ions from roots upwards. They are dead, hollow tubes with no end walls, so water flows continuously. Their walls are thickened with lignin, which gives strength and waterproofing. Pits let water move sideways.",
       "Phloem transports sucrose and amino acids (assimilates) in both directions. Sieve tube elements are living, with little cytoplasm, no nucleus, and sieve plates between cells. Companion cells beside them provide ATP and keep them alive.",
       "Sclerenchyma fibres are dead cells with very thick lignified walls. They support the plant.",
-      "Core practical: identify these tissues in a stem section. Cut thin sections, stain with toluidine blue (lignin stains blue-green) and view under a light microscope. In a dicot stem, vascular bundles are arranged in a ring, with xylem on the inside and phloem on the outside, and sclerenchyma outside the phloem."
+      "Core practical 7: use a light microscope to make plan diagrams of transverse sections of roots, stems and leaves, and draw a few cells (such as xylem vessels) in detail. Cut very thin sections with a sharp blade, or use prepared slides. Stain to show lignin: acidified phloroglucinol stains lignified walls red-pink (toluidine blue stains them blue-green), so xylem and sclerenchyma stand out.",
+      "Where the tissues are: in a dicot stem the vascular bundles form a ring near the edge, with xylem on the inside, phloem on the outside and a cap of sclerenchyma fibres outside the phloem. In a root the xylem forms a central star (X shape) with phloem between its arms. In a leaf the main vascular bundle is in the midrib, with xylem towards the upper surface.",
+      "A plan diagram shows the outlines of tissues only, not individual cells. Use clear, single, sharp lines with no shading, keep the proportions right and label each tissue. A detailed drawing shows a few cells, with the correct wall thickness."
     ],
     terms: ["xylem", "phloem", "lignin", "sieve tube element", "sieve plate", "companion cell", "sclerenchyma", "vascular bundle"],
     examiner: ["dead, hollow, no end walls", "lignin for strength / support / waterproof", "pits allow lateral movement", "companion cells provide ATP", "sieve plates"],
@@ -715,11 +806,13 @@ Object.assign(LESSONS, {
       { q: "Explain how xylem vessels are adapted to transport water.", marks: 3,
         ms: ["no end walls / hollow so continuous column of water", "lignin strengthens walls so they do not collapse", "lignin waterproofs", "pits allow water to move sideways between vessels", "dead so no cytoplasm to obstruct flow"] },
       { q: "Describe how you would prepare and stain a section of a plant stem to identify the xylem.", marks: 3,
-        ms: ["cut a very thin cross section with a sharp blade", "stain with toluidine blue / suitable stain", "lignified xylem stains blue-green / view under a light microscope"] }
+        ms: ["cut a very thin cross section with a sharp blade", "stain with toluidine blue / suitable stain", "lignified xylem stains blue-green / view under a light microscope"] },
+      { q: "Describe how the position of xylem differs in a transverse section of a root and of a stem.", marks: 2,
+        ms: ["root: xylem in the centre / forms a star (X) shape, phloem between the arms", "stem: xylem in vascular bundles arranged in a ring, xylem on the inside of each bundle (phloem outside)"] }
     ]
   },
   "bio-t4.3": {
-    title: "Core practical: tensile strength of plant fibres",
+    title: "Core practical 8: tensile strength of plant fibres",
     notes: [
       "Tensile strength is the maximum force (or mass) a fibre can hold before it breaks.",
       "Extract fibres by soaking stems (retting) so soft tissue rots away, leaving sclerenchyma and xylem fibres.",
@@ -743,7 +836,7 @@ Object.assign(LESSONS, {
       "Magnesium ions: needed to make chlorophyll. Deficiency: chlorosis (yellowing between leaf veins).",
       "Calcium ions: needed to make calcium pectate in the middle lamella, holding cells together. Deficiency: poor growth, damaged growing points.",
       "Plants also need water for photosynthesis, turgor and transport.",
-      "Core practical: grow seedlings in solutions each lacking one mineral, plus a complete control. Measure height, mass or leaf colour over time. Keep light, temperature and volume of solution the same. Cover containers to stop algae."
+      "Investigating deficiencies (a recommended practical, not one of the 18 core practicals): grow seedlings in solutions each lacking one mineral, plus a complete-nutrient control. Measure height, mass or leaf colour over time. Keep light, temperature and volume of solution the same. Cover containers to stop algae growing."
     ],
     terms: ["nitrate", "magnesium", "calcium", "chlorophyll", "chlorosis", "deficiency", "control"],
     examiner: ["nitrates for amino acids / proteins / DNA", "magnesium for chlorophyll", "calcium for middle lamella / calcium pectate", "complete nutrient solution as control"],
@@ -776,13 +869,14 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t4.6": {
-    title: "Core practical: antimicrobial properties of plants",
+    title: "Core practical 9: antimicrobial properties of plants",
     notes: [
       "Some plants (e.g. garlic, mint, tea tree) produce chemicals that kill or inhibit bacteria.",
       "Method: grind plant material with ethanol to extract chemicals, then soak sterile paper discs in the extract. Evaporate the ethanol. Make a control disc soaked in ethanol only (evaporated).",
       "Spread bacteria evenly on an agar plate (a lawn). Place the discs on the agar, tape the lid but do not seal it fully, and incubate at 25 °C (not 37 °C, to avoid growing human pathogens).",
       "Measure the diameter of the clear zone of inhibition around each disc. A larger zone suggests a stronger antimicrobial effect. Area = πr².",
-      "Aseptic technique: disinfect bench, use a Bunsen burner for an upward air current, flame the neck of bottles, sterilise tools, keep lids on, dispose of plates safely."
+      "Aseptic technique: disinfect bench, use a Bunsen burner for an upward air current, flame the neck of bottles, sterilise tools, keep lids on, dispose of plates safely.",
+      "Bacteria grow when they have nutrients (a source of carbon, nitrogen and minerals), water, a suitable temperature and pH and, for aerobes, oxygen. Incubating at 25 °C rather than 37 °C makes it less likely that bacteria harmful to humans will grow."
     ],
     terms: ["antimicrobial", "zone of inhibition", "aseptic technique", "agar plate", "control disc"],
     examiner: ["control disc with ethanol only", "evaporate ethanol before placing discs", "measure diameter / area of clear zone", "incubate at 25 °C", "aseptic technique: flame / disinfect / lid"],
@@ -820,16 +914,19 @@ Object.assign(LESSONS, {
       "Adaptations can be anatomical (structure), physiological (body processes) or behavioural.",
       "Natural selection: there is variation in a population due to mutation; organisms with advantageous alleles are more likely to survive and reproduce; they pass on those alleles; over many generations the allele frequency increases.",
       "The Hardy-Weinberg equations predict allele and genotype frequencies in a population that is not evolving: p + q = 1 and p² + 2pq + q² = 1, where p is the dominant allele frequency and q the recessive.",
-      "Conditions assumed: large population, random mating, no mutation, no migration, no selection. If observed frequencies differ from predicted, the population is evolving."
+      "Conditions assumed: large population, random mating, no mutation, no migration, no selection. If observed frequencies differ from predicted, the population is evolving.",
+      "New species: if two populations are separated (e.g. by a geographical barrier), different mutations arise and different selection pressures act on each. Over time their gene pools change so much that they can no longer interbreed to produce fertile offspring. This is reproductive isolation, and they are now separate species."
     ],
-    terms: ["niche", "adaptation", "natural selection", "allele frequency", "Hardy-Weinberg", "p + q = 1"],
+    terms: ["niche", "adaptation", "natural selection", "allele frequency", "Hardy-Weinberg", "p + q = 1", "reproductive isolation", "speciation", "gene pool"],
     examiner: ["variation / mutation", "selection pressure", "advantageous allele", "survive and reproduce", "pass on alleles", "allele frequency increases over generations"],
     mistake: "Writing that organisms 'adapt' or mutate in order to survive. Mutations are random; selection acts on existing variation.",
     questions: [
       { q: "In a population, 16% of individuals show a recessive phenotype. Calculate the percentage of heterozygotes.", marks: 3,
         ms: ["q² = 0.16 so q = 0.4", "p = 1 − 0.4 = 0.6", "2pq = 2 × 0.6 × 0.4 = 0.48, so 48%"] },
       { q: "Explain how natural selection can increase the frequency of an allele in a population.", marks: 4,
-        ms: ["variation exists due to mutation", "individuals with the advantageous allele are more likely to survive", "and reproduce", "passing the allele to offspring", "allele frequency increases over many generations"] }
+        ms: ["variation exists due to mutation", "individuals with the advantageous allele are more likely to survive", "and reproduce", "passing the allele to offspring", "allele frequency increases over many generations"] },
+      { q: "Explain how two populations of one species can become two different species.", marks: 4,
+        ms: ["populations separated / no gene flow (e.g. geographical barrier)", "different mutations occur in each population", "different selection pressures, so different alleles become more frequent", "eventually cannot interbreed to produce fertile offspring / reproductively isolated"] }
     ]
   },
   "bio-t4.9": {
@@ -869,6 +966,24 @@ Object.assign(LESSONS, {
       { q: "Suggest two difficulties of reintroducing animals bred in zoos into the wild.", marks: 2,
         ms: ["habitat may still be damaged / threats remain", "animals may lack survival behaviours, e.g. hunting, avoiding predators", "low genetic diversity / disease", "may not be accepted by wild populations"] }
     ]
+  },
+
+  "bio-t4.11": {
+    title: "Plant materials and sustainability",
+    notes: [
+      "Plant fibres (e.g. cotton, hemp, sisal) are strong because they are made of long cellulose microfibrils, often in lignified sclerenchyma. They can be used for ropes, textiles and building materials.",
+      "Starch can be made into bioplastics, which can replace some oil-based plastics.",
+      "Why this is more sustainable: plants are renewable (they can be regrown); they absorb CO2 while growing, so they add less to atmospheric CO2 overall; and products are often biodegradable, so less waste goes to landfill.",
+      "Limits: growing them uses land, water and fertiliser, can compete with food crops, and processing still uses energy.",
+      "Sustainable resources can be used without being used up and without damaging the environment for future generations."
+    ],
+    terms: ["sustainable", "renewable", "biodegradable", "bioplastic", "plant fibre"],
+    examiner: ["renewable / can be regrown", "biodegradable", "plants absorb CO2 as they grow", "less use of fossil fuels / oil"],
+    mistake: "Saying plant-based products produce no CO2. Processing and transport still release some; the gain is in renewability and CO2 taken up while growing.",
+    questions: [
+      { q: "Explain why using starch-based plastics is more sustainable than using oil-based plastics.", marks: 3,
+        ms: ["starch comes from plants, which are renewable / can be regrown", "oil is a finite resource", "starch plastics are biodegradable / less landfill", "plants absorb CO2 as they grow, so less net CO2"] }
+    ]
   }
 });
 /* END: bio-u2 */
@@ -877,11 +992,11 @@ Object.assign(LESSONS, {
 Object.assign(LESSONS, {
   /* ===================== Biology Unit 3: Practical Skills I ===================== */
   "bio-p1.0": {
-    title: "The Unit 1 and 2 core practicals at a glance",
+    title: "The Unit 1 and 2 core practicals (CP1–CP9) at a glance",
     notes: [
-      "Unit 3 is a written paper that tests practical skills using the core practicals from Units 1 and 2. You must know each method well enough to describe it, spot errors and suggest improvements.",
-      "Unit 1: vitamin C with DCPIP; caffeine and Daphnia heart rate; beetroot membrane permeability (temperature or ethanol); enzyme concentration and initial rate.",
-      "Unit 2: mitosis in a root tip squash; identifying tissues in a stem section; tensile strength of plant fibres; mineral deficiencies in plants; antimicrobial properties of plants; and any others listed in the specification.",
+      "Unit 3 (WBI13) is a written paper of 1 hour 20 minutes worth 50 marks. It tests practical skills using core practicals 1 to 9. You must know each method well enough to describe it, spot errors and suggest improvements.",
+      "Unit 1: CP1 semi-quantitative tests for reducing sugars and starch using colour standards; CP2 vitamin C content of food and drink (DCPIP); CP3 membrane permeability: effect of temperature or alcohol on beetroot; CP4 initial rates of enzyme reactions (temperature, pH, enzyme and substrate concentration).",
+      "Unit 2: CP5 light microscopy of cells, including staining and measuring with an eyepiece graticule; CP6 root tip squash to observe the stages of mitosis; CP7 plan diagrams of transverse sections of roots, stems and leaves; CP8 tensile strength of plant fibres; CP9 antimicrobial properties of plants, with aseptic technique.",
       "For each practical learn: the independent variable, the dependent variable and how it is measured, at least three control variables and how they are controlled, the main hazards and how to reduce them, and one key source of error.",
       "Make a one-page summary card for each practical and test yourself by writing the method from memory."
     ],
@@ -981,14 +1096,15 @@ Object.assign(LESSONS, {
       "Chloroplasts have a double membrane (envelope). Inside are thylakoids (flattened membrane sacs) stacked into grana, linked by lamellae, surrounded by the stroma.",
       "The thylakoid membranes hold chlorophyll and other pigments, electron carriers and ATP synthase: the light-dependent reactions happen here. The stroma contains enzymes (including RuBisCO) for the light-independent reactions.",
       "Several pigments (chlorophyll a, chlorophyll b, carotenoids) absorb different wavelengths, so more of the light spectrum can be used.",
-      "Core practical: separate pigments by chromatography. Grind leaves with a solvent (e.g. propanone), spot the extract repeatedly on a pencil line on chromatography paper, place in solvent below the line, and let it run.",
+      "Pigments can be separated by chromatography (a useful technique, but not one of the 18 core practicals). Grind leaves with a solvent (e.g. propanone), spot the extract repeatedly on a pencil line on chromatography paper, place in solvent below the line, and let it run.",
       "Rf value = distance moved by pigment ÷ distance moved by solvent front. Each pigment has a characteristic Rf in a given solvent."
     ],
     terms: ["thylakoid", "granum", "stroma", "chlorophyll a / b", "carotenoids", "chromatography", "Rf value", "solvent front"],
     examiner: ["thylakoid membranes contain chlorophyll / site of light-dependent reaction", "stroma contains enzymes for Calvin cycle", "different pigments absorb different wavelengths", "Rf = distance of spot ÷ distance of solvent front"],
     mistake: "Drawing the start line in pen or putting it below the solvent level. Use pencil, and keep the line above the solvent.",
     questions: [
-      { q: "A pigment moved 3.4 cm and the solvent front moved 8.5 cm. Calculate the Rf value.", marks: 1, ms: ["3.4 ÷ 8.5 = 0.40"] },
+      { q: "A pigment moved 3.4 cm and the solvent front moved 8.5 cm. Calculate the Rf value.", marks: 1,
+        ms: ["3.4 ÷ 8.5 = 0.40"] },
       { q: "Explain why a plant having several photosynthetic pigments is an advantage.", marks: 2,
         ms: ["each pigment absorbs different wavelengths of light", "so a wider range of light is absorbed / more energy for photosynthesis"] }
     ]
@@ -1040,14 +1156,18 @@ Object.assign(LESSONS, {
       "Carbon dioxide concentration: affects the Calvin cycle (CO2 fixation by RuBisCO).",
       "Temperature: affects enzymes such as RuBisCO. Too high and enzymes denature.",
       "On a graph, where the line rises, the factor on the x-axis is limiting. Where it levels off, another factor is limiting.",
-      "Growers increase yield in glasshouses by adding CO2, artificial lighting and heating, as long as the extra cost is less than the value of extra crop."
+      "Growers increase yield in glasshouses by adding CO2, artificial lighting and heating, as long as the extra cost is less than the value of extra crop.",
+      "Core practical 10: investigate a factor affecting the rate of photosynthesis in an aquatic plant (e.g. Elodea or Cabomba). Place the plant in sodium hydrogencarbonate solution (to supply CO2). Change light intensity by moving a lamp, or change wavelength with coloured filters, CO2 concentration or temperature. Measure the volume of oxygen collected in a capillary tube (photosynthometer) or count bubbles in a fixed time. Use a heat shield (a beaker of water) so the lamp does not change the temperature, and let the plant acclimatise at each new setting.",
+      "Light intensity is proportional to 1/d², where d is the distance from the lamp, so halving the distance gives four times the light intensity."
     ],
-    terms: ["limiting factor", "light intensity", "carbon dioxide concentration", "temperature", "RuBisCO"],
+    terms: ["limiting factor", "light intensity", "carbon dioxide concentration", "temperature", "RuBisCO", "photosynthometer", "inverse square law"],
     examiner: ["when the curve rises, the x-axis factor is limiting", "when the curve plateaus, another factor is limiting", "named factor linked to the reaction it affects"],
     mistake: "Saying 'light is no longer a factor' at the plateau. Light is still needed; it is just no longer limiting.",
     questions: [
       { q: "At low light the rate of photosynthesis was the same at 0.04% and 0.1% CO2. At high light the rate was higher at 0.1% CO2. Explain.", marks: 3,
-        ms: ["at low light, light intensity is the limiting factor", "so increasing CO2 has no effect", "at high light, CO2 concentration is limiting, so more CO2 increases rate"] }
+        ms: ["at low light, light intensity is the limiting factor", "so increasing CO2 has no effect", "at high light, CO2 concentration is limiting, so more CO2 increases rate"] },
+      { q: "In core practical 10, a student measured the rate of photosynthesis of pondweed with a lamp at different distances. Give three variables they should control, and explain why the lamp light should pass through a beaker of water first.", marks: 4,
+        ms: ["temperature (water bath)", "CO2 concentration / same concentration of sodium hydrogencarbonate", "same plant / same length / same species of plant; same wavelength of light; same time to acclimatise", "beaker of water absorbs heat from the lamp so temperature does not change with distance / acts as a heat shield"] }
     ]
   },
   "bio-t5.4": {
@@ -1132,7 +1252,7 @@ Object.assign(LESSONS, {
       "Species distributions shift towards the poles and up mountains. Species that cannot move or adapt may become extinct.",
       "Timing (phenology) changes: earlier flowering, earlier egg laying. This can cause mismatches, e.g. chicks hatching after the peak in their caterpillar food.",
       "Changes in rainfall patterns affect plant growth and water availability.",
-      "Core practical: investigate the effect of temperature on development, e.g. hatching time of brine shrimp eggs or germination of seeds, at a range of temperatures in water baths or incubators.",
+      "Core practical 12: investigate the effect of temperature on development, e.g. hatching time of brine shrimp eggs or germination of seeds, at a range of temperatures in water baths or incubators.",
       "Temperature coefficient: Q10 = rate at (T + 10 °C) ÷ rate at T. A Q10 of about 2 suggests an enzyme-controlled process."
     ],
     terms: ["distribution", "phenology", "ectotherm", "Q10", "temperature coefficient", "extinction"],
@@ -1163,24 +1283,69 @@ Object.assign(LESSONS, {
     ]
   },
 
+  "bio-t5.10": {
+    title: "ATP and absorption/action spectra",
+    notes: [
+      "ATP (adenosine triphosphate) is a nucleotide made of adenine, ribose and three phosphate groups. Hydrolysis of ATP to ADP and inorganic phosphate (Pi), catalysed by ATPase, releases energy for cell processes.",
+      "ATP is a good energy currency: it releases energy in small, usable amounts; it is hydrolysed in one quick step; and it is quickly remade from ADP and Pi (by ATP synthase) during photosynthesis and respiration.",
+      "An absorption spectrum shows how much light of each wavelength a pigment absorbs. Chlorophylls absorb mainly blue and red light and reflect green. Carotenoids absorb blue-violet.",
+      "An action spectrum shows the rate of photosynthesis at each wavelength. It closely matches the combined absorption spectra of the pigments, which is evidence that these pigments absorb the light used in photosynthesis.",
+      "Green light is little used, so the rate of photosynthesis is lowest in green light."
+    ],
+    terms: ["ATP", "ADP", "Pi", "ATP synthase", "ATPase", "absorption spectrum", "action spectrum"],
+    examiner: ["hydrolysis of ATP releases energy", "ATP is resynthesised from ADP and Pi", "action spectrum matches the absorption spectrum", "pigments absorb the wavelengths used in photosynthesis"],
+    mistake: "Saying ATP 'stores lots of energy' or that energy is in the bond. Hydrolysis releases a small, usable amount of energy.",
+    questions: [
+      { q: "Explain why the action spectrum for photosynthesis is similar to the absorption spectrum of chlorophyll.", marks: 2,
+        ms: ["light absorbed by chlorophyll is used in photosynthesis / drives the light-dependent reactions", "so wavelengths that are absorbed most give the highest rate"] },
+      { q: "Give two reasons why ATP is suitable as the immediate energy source for cells.", marks: 2,
+        ms: ["releases energy in small, manageable amounts", "hydrolysed in a single step / quickly", "easily resynthesised", "soluble / easily moved within the cell"] }
+    ]
+  },
+
+  "bio-t5.11": {
+    title: "Climate models, evidence and solutions",
+    notes: [
+      "Climate models use data on CO2 emissions, temperature and other factors to predict future climate. Predictions depend on assumptions (e.g. future emissions), so models give a range of possible outcomes.",
+      "Extrapolating a trend beyond the data is uncertain, because factors may change. Shorter-range predictions are more reliable than long-range ones.",
+      "Conclusions about climate change can be affected by who is drawing them: the source of funding and the organisation's interests (e.g. an oil company or an environmental group). Peer review and repeated independent studies make conclusions more trustworthy.",
+      "Reforestation: growing trees takes CO2 from the atmosphere as they photosynthesise, storing carbon in wood (a carbon sink).",
+      "Biofuels (e.g. bioethanol from sugar cane) are made from plants that absorbed CO2 as they grew, so they are closer to carbon neutral than fossil fuels. But land used for fuel cannot grow food, forests may be cleared to grow them, and farming and processing release CO2."
+    ],
+    terms: ["climate model", "extrapolation", "peer review", "reforestation", "carbon sink", "biofuel", "carbon neutral"],
+    examiner: ["models are based on assumptions / data", "extrapolation is uncertain", "funding or bias may affect conclusions", "trees remove CO2 by photosynthesis", "biofuel crops absorbed CO2 as they grew"],
+    mistake: "Calling biofuels completely carbon neutral. Growing, fertilising, transporting and processing them releases CO2.",
+    questions: [
+      { q: "Explain why predictions about temperature in 2100 from climate models are uncertain.", marks: 3,
+        ms: ["future CO2 emissions are not known / depend on human actions", "models are based on assumptions / incomplete data", "extrapolation beyond the data range is unreliable / other factors may change"] },
+      { q: "Discuss whether replacing petrol with bioethanol reduces the carbon dioxide concentration in the atmosphere.", marks: 4,
+        ms: ["crops absorb CO2 by photosynthesis as they grow", "the same CO2 is released when burned, so close to carbon neutral", "but energy for farming, fertiliser, transport and processing releases CO2", "clearing forests to grow crops releases CO2 / removes a carbon sink"] }
+    ]
+  },
+
   /* ===================== Biology Unit 4, Topic 6: Microbiology, Immunity and Forensics ===================== */
   "bio-t6.0": {
-    title: "Culturing and counting bacteria",
+    title: "Culturing and counting bacteria; growth rate (core practical 13)",
     notes: [
       "Bacteria are grown in nutrient broth (liquid) or on nutrient agar (solid), with aseptic technique to avoid contamination.",
       "Serial dilution: dilute a culture step by step (e.g. 1 cm³ into 9 cm³ water each time, giving ×10 dilutions) so colonies can be counted.",
       "Viable count: spread a known volume of a diluted sample on agar, incubate, count colonies (each from one live cell), then multiply by the dilution factor. This counts only living cells.",
       "Total count: count all cells using a haemocytometer under a microscope, or estimate using turbidity (cloudiness) with a colorimeter. This includes dead cells.",
-      "Growth curve: lag phase (adapting, making enzymes), log/exponential phase (rapid division), stationary phase (birth rate = death rate, nutrients run low, waste builds up), death/decline phase."
+      "Growth curve: lag phase (adapting, making enzymes), log/exponential phase (rapid division), stationary phase (birth rate = death rate, nutrients run low, waste builds up), death/decline phase.",
+      "Ways to measure growth: viable counts after dilution plating; a total cell count with a haemocytometer; turbidity (cloudiness) with a colorimeter; or dry mass (filter and dry the cells, then weigh). Each has limits: turbidity and haemocytometer counts include dead cells; dry mass needs large samples and kills them.",
+      "Core practical 13: follow the growth of a microorganism (e.g. yeast or a safe bacterium) in liquid culture over time, measuring turbidity or making counts at regular intervals. Plot log10 of the population against time: exponential growth gives a straight line.",
+      "Growth rate constant: k = (log10 N − log10 N0) ÷ (0.301 × t), where N0 is the starting population, N the population after time t, and 0.301 is log10 2. k is the number of generations per unit time."
     ],
-    terms: ["aseptic technique", "serial dilution", "viable count", "total count", "haemocytometer", "turbidity", "lag / log / stationary / death phase"],
+    terms: ["aseptic technique", "serial dilution", "viable count", "total count", "haemocytometer", "turbidity", "lag / log / stationary / death phase", "dry mass", "growth rate constant"],
     examiner: ["each colony from one bacterium", "multiply by dilution factor", "lag phase: enzymes being made", "stationary: nutrients limited / toxins accumulate"],
     mistake: "Forgetting to multiply by the dilution factor and by the volume conversion when calculating cells per cm³.",
     questions: [
       { q: "A culture was diluted 10⁻⁵. 0.1 cm³ was spread on a plate and 46 colonies grew. Calculate the number of bacteria per cm³ in the original culture.", marks: 2,
         ms: ["46 ÷ 0.1 = 460 per cm³ of diluted sample", "460 × 10⁵ = 4.6 × 10⁷ per cm³"] },
       { q: "Explain the shape of the bacterial growth curve during the lag and stationary phases.", marks: 3,
-        ms: ["lag: bacteria adapting / making enzymes / little division", "stationary: nutrients used up / toxic waste accumulates", "so rate of division equals rate of death"] }
+        ms: ["lag: bacteria adapting / making enzymes / little division", "stationary: nutrients used up / toxic waste accumulates", "so rate of division equals rate of death"] },
+      { q: "A culture contained 2.0 × 10³ cells cm⁻³. After 2.5 hours of exponential growth it contained 6.4 × 10⁴ cells cm⁻³. Calculate the growth rate constant, k, using k = (log10 N − log10 N0) ÷ (0.301 × t).", marks: 2,
+        ms: ["log10 6.4 × 10⁴ = 4.806 and log10 2.0 × 10³ = 3.301, difference 1.505", "k = 1.505 ÷ (0.301 × 2.5) = 2.0 per hour"] }
     ]
   },
   "bio-t6.1": {
@@ -1229,9 +1394,10 @@ Object.assign(LESSONS, {
       "Lytic cycle: virus injects nucleic acid, host makes new viruses, cell bursts. Latency: viral DNA is inserted into the host's DNA and stays inactive for a time.",
       "Tuberculosis (TB) is caused by the bacterium Mycobacterium tuberculosis, spread by droplets. Bacteria are engulfed by macrophages in the lungs but survive inside them. A tubercle forms around them, and they can lie dormant. Active TB destroys lung tissue and causes weight loss.",
       "HIV is a retrovirus with RNA and reverse transcriptase. It infects T helper cells, its RNA is copied into DNA, and the DNA is inserted into the host genome. Over years, T helper cells are destroyed.",
-      "AIDS develops when T helper cell numbers fall so low that the immune system fails, and opportunistic infections (such as TB) take hold."
+      "AIDS develops when T helper cell numbers fall so low that the immune system fails, and opportunistic infections (such as TB) take hold.",
+      "Named viruses: Ebola is an RNA virus with a lipid envelope; tobacco mosaic virus (TMV) is a rod-shaped RNA virus with no envelope; HIV is an enveloped RNA retrovirus with reverse transcriptase; λ (lambda) phage is a DNA virus with no envelope that infects bacteria and can follow a lytic cycle or become latent (lysogenic) in the host's DNA."
     ],
-    terms: ["virus", "capsid", "lytic cycle", "latency", "retrovirus", "reverse transcriptase", "T helper cell", "tubercle", "opportunistic infection"],
+    terms: ["virus", "capsid", "lytic cycle", "latency", "retrovirus", "reverse transcriptase", "T helper cell", "tubercle", "opportunistic infection", "Ebola", "TMV", "λ phage", "lysogeny"],
     examiner: ["HIV infects T helper cells", "reverse transcriptase makes DNA from viral RNA", "T helper cells destroyed / immune system weakened", "opportunistic infections", "TB bacteria survive inside macrophages"],
     mistake: "Saying people die of HIV or AIDS itself. They die of opportunistic infections the weakened immune system cannot fight.",
     questions: [
@@ -1308,7 +1474,7 @@ Object.assign(LESSONS, {
       "Resistance: random mutation gives a bacterium an allele for resistance. When antibiotics are used, non-resistant bacteria die; resistant ones survive and reproduce, passing on the allele (natural selection). Resistance genes on plasmids can also spread between bacteria.",
       "Hospital-acquired infections (e.g. MRSA, C. difficile) spread easily where many sick people and antibiotics are concentrated.",
       "Reducing spread: hand washing, isolating patients, cleaning, and prescribing antibiotics only when needed and finishing courses.",
-      "Core practical: effect of antibiotics on bacterial growth uses antibiotic-soaked discs on an agar lawn; larger zones of inhibition mean more effective antibiotics."
+      "Core practical 14: effect of antibiotics on bacterial growth uses antibiotic-soaked discs on an agar lawn; larger zones of inhibition mean more effective antibiotics."
     ],
     terms: ["bactericidal", "bacteriostatic", "antibiotic resistance", "mutation", "plasmid", "MRSA", "hospital-acquired infection"],
     examiner: ["mutation gives resistance allele", "antibiotic acts as a selection pressure", "resistant bacteria survive and reproduce", "allele frequency increases", "plasmids transferred between bacteria"],
@@ -1336,6 +1502,26 @@ Object.assign(LESSONS, {
         ms: ["influenza virus mutates frequently", "its antigens change / antigenic variation", "memory cells / antibodies from old vaccine are not complementary to the new antigens"] },
       { q: "Describe two ways Mycobacterium tuberculosis avoids the immune system.", marks: 2,
         ms: ["survives inside macrophages after being engulfed", "thick waxy cell wall resists digestion", "lies dormant inside tubercles", "suppresses antigen presentation"] }
+    ]
+  },
+
+  "bio-t6.9": {
+    title: "Decomposers and carbon recycling",
+    notes: [
+      "Decomposers (bacteria and fungi) break down dead organisms and waste. They secrete enzymes onto the material (extracellular digestion) and absorb the products.",
+      "Decomposers respire, so carbon in dead material is released to the atmosphere as CO2. Plants then take up the CO2 in photosynthesis, so carbon is recycled.",
+      "Decomposition also releases mineral ions, such as nitrates and phosphates, back into the soil for plants to absorb.",
+      "The rate of decomposition depends on temperature, water, oxygen and pH, because these affect the decomposers' enzymes and growth.",
+      "If conditions prevent decomposition (e.g. waterlogged, acidic, low oxygen), carbon stays locked in dead material, which over millions of years can form peat and fossil fuels."
+    ],
+    terms: ["decomposer", "saprotroph", "extracellular digestion", "carbon cycle", "recycling"],
+    examiner: ["decomposers secrete enzymes / extracellular digestion", "respiration by decomposers releases CO2", "CO2 used by plants in photosynthesis", "mineral ions returned to the soil"],
+    mistake: "Saying decomposers 'eat' the material. They secrete enzymes outside their cells and then absorb the soluble products.",
+    questions: [
+      { q: "Describe the role of decomposers in recycling carbon.", marks: 3,
+        ms: ["decomposers secrete enzymes to digest dead material / extracellular digestion", "absorb the products and respire them", "releasing CO2 into the atmosphere, which plants use in photosynthesis"] },
+      { q: "Explain why dead leaves decompose more slowly in cold, waterlogged soil.", marks: 2,
+        ms: ["low temperature: enzymes work slowly / less kinetic energy", "waterlogged: little oxygen, so less aerobic respiration by decomposers"] }
     ]
   }
 });
@@ -1384,13 +1570,14 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t7.2": {
-    title: "Anaerobic respiration and respirometers",
+    title: "Anaerobic respiration, respirometers and RQ (core practical 16)",
     notes: [
       "Without oxygen, oxidative phosphorylation stops. In animals, pyruvate is reduced to lactate using reduced NAD. This regenerates NAD so glycolysis can continue, making 2 ATP per glucose.",
       "Lactate is carried to the liver and converted back to pyruvate or glucose. The extra oxygen needed afterwards is the oxygen debt (excess post-exercise oxygen consumption).",
       "In plants and yeast, pyruvate is converted to ethanol and carbon dioxide.",
       "Respiratory quotient: RQ = CO2 produced ÷ O2 used. Carbohydrate gives RQ of 1.0, lipids about 0.7, proteins about 0.9.",
-      "Core practical: a respirometer measures oxygen uptake. Organisms are in a sealed tube with soda lime (absorbs CO2). As they use oxygen, the volume of gas falls and the coloured liquid in the capillary tube moves towards them. Volume = πr² × distance moved. A control tube with glass beads of equal volume compensates for temperature and pressure changes."
+      "A respirometer measures oxygen uptake. Organisms are in a sealed tube with soda lime (absorbs CO2). As they use oxygen, the volume of gas falls and the coloured liquid in the capillary tube moves towards them. Volume = πr² × distance moved. A control tube with glass beads of equal volume compensates for temperature and pressure changes.",
+      "Core practical 16: use a simple respirometer to find the rate of respiration and RQ. Run it first with soda lime (absorbs CO2) to measure O2 uptake. Then run it without soda lime: the movement now shows O2 taken in minus CO2 given out. CO2 produced = O2 uptake − (movement without soda lime). RQ = CO2 produced ÷ O2 used. Keep the respirometer in a water bath and use a control tube with glass beads of the same volume as the organisms."
     ],
     terms: ["anaerobic respiration", "lactate", "oxygen debt", "respiratory quotient", "respirometer", "soda lime"],
     examiner: ["reduced NAD reoxidised so glycolysis continues", "soda lime absorbs CO2", "fall in volume due to O2 uptake", "control tube with glass beads", "volume = πr²h"],
@@ -1399,11 +1586,13 @@ Object.assign(LESSONS, {
       { q: "Explain why lactate production allows ATP to be made without oxygen.", marks: 2,
         ms: ["pyruvate reduced to lactate using reduced NAD, so NAD regenerated", "NAD needed for glycolysis to continue, producing ATP"] },
       { q: "In a respirometer the liquid moved 25 mm in 10 minutes in a capillary of radius 0.5 mm. Calculate the rate of oxygen uptake in mm³ per minute.", marks: 2,
-        ms: ["volume = π × 0.5² × 25 = 19.6 mm³", "÷ 10 = 1.96 mm³ per minute"] }
+        ms: ["volume = π × 0.5² × 25 = 19.6 mm³", "÷ 10 = 1.96 mm³ per minute"] },
+      { q: "Germinating seeds took up 1.2 cm³ of oxygen in 20 minutes (with soda lime). Without soda lime, the gas volume fell by 0.3 cm³ in 20 minutes. Calculate the RQ.", marks: 2,
+        ms: ["CO2 produced = 1.2 − 0.3 = 0.9 cm³", "RQ = 0.9 ÷ 1.2 = 0.75"] }
     ]
   },
   "bio-t7.3": {
-    title: "Muscles and the sliding filament theory",
+    title: "Muscles, joints and the sliding filament theory",
     notes: [
       "Skeletal muscle is made of muscle fibres containing myofibrils, which are divided into sarcomeres. Thick filaments are myosin; thin filaments are actin.",
       "A nerve impulse causes calcium ions to be released from the sarcoplasmic reticulum.",
@@ -1411,16 +1600,19 @@ Object.assign(LESSONS, {
       "Myosin heads bind to actin, forming cross-bridges. The heads tilt (power stroke), pulling actin towards the centre of the sarcomere, and ADP and Pi are released.",
       "ATP binds to the myosin head, causing it to detach. ATP is hydrolysed, and the head returns to its original position ready to bind again.",
       "During contraction, the sarcomere, I band and H zone shorten; the A band stays the same length.",
-      "Slow twitch fibres: many mitochondria, much myoglobin, good blood supply, aerobic, resist fatigue (endurance). Fast twitch: fewer mitochondria, more anaerobic, contract fast and powerfully but tire quickly."
+      "Slow twitch fibres: many mitochondria, much myoglobin, good blood supply, aerobic, resist fatigue (endurance). Fast twitch: fewer mitochondria, more anaerobic, contract fast and powerfully but tire quickly.",
+      "Skeleton and movement: muscles can only pull (contract), so they work in antagonistic pairs, e.g. biceps (flexor) bends the elbow and triceps (extensor) straightens it. Tendons join muscle to bone and do not stretch, so the pull is transmitted. Ligaments join bone to bone at joints and hold them together. Synovial joints allow movement."
     ],
-    terms: ["sarcomere", "actin", "myosin", "troponin", "tropomyosin", "cross-bridge", "power stroke", "sarcoplasmic reticulum", "slow / fast twitch"],
+    terms: ["sarcomere", "actin", "myosin", "troponin", "tropomyosin", "cross-bridge", "power stroke", "sarcoplasmic reticulum", "slow / fast twitch", "antagonistic pair", "flexor", "extensor", "tendon", "ligament"],
     examiner: ["calcium ions bind to troponin", "tropomyosin moves, exposing binding sites", "myosin heads bind to actin / cross-bridges", "ATP needed to detach myosin head", "I band and H zone shorten, A band unchanged"],
     mistake: "Saying the filaments themselves shorten. They slide past each other; the filaments stay the same length.",
     questions: [
       { q: "Describe the role of calcium ions and ATP in muscle contraction.", marks: 4,
         ms: ["calcium ions bind to troponin", "tropomyosin moves to expose binding sites on actin", "myosin heads bind / cross-bridges form", "ATP binds so myosin head detaches", "ATP hydrolysis re-cocks the head"] },
       { q: "Explain why slow twitch fibres are suited to endurance.", marks: 3,
-        ms: ["many mitochondria for aerobic respiration", "much myoglobin stores oxygen", "good capillary supply", "so less lactate / resist fatigue"] }
+        ms: ["many mitochondria for aerobic respiration", "much myoglobin stores oxygen", "good capillary supply", "so less lactate / resist fatigue"] },
+      { q: "Explain why muscles that move a joint work in antagonistic pairs.", marks: 2,
+        ms: ["muscles can only contract / pull, they cannot push", "so a second muscle is needed to move the joint back / one contracts while the other relaxes (e.g. biceps flexes, triceps extends)"] }
     ]
   },
   "bio-t7.4": {
@@ -1443,22 +1635,25 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t7.5": {
-    title: "Breathing, tidal volume and VO2 max",
+    title: "Breathing, tidal volume and minute ventilation (core practical 17)",
     notes: [
       "The ventilation centre in the medulla controls breathing. During exercise, CO2 rises and blood pH falls. Chemoreceptors in the medulla, aorta and carotid arteries detect this and send impulses to the ventilation centre, which increases the rate and depth of breathing.",
       "Tidal volume: the volume of air breathed in or out in one normal breath (about 0.5 dm³ at rest).",
       "Vital capacity: the maximum volume that can be breathed out after a maximum breath in.",
-      "Ventilation rate = tidal volume × breathing rate.",
-      "VO2 max: the maximum rate of oxygen uptake during exercise. It is higher in trained athletes.",
-      "Core practical: a spirometer records breathing as a trace. Soda lime absorbs CO2, so the trace slopes downward as oxygen is used. The slope gives oxygen consumption. Safety: disinfect mouthpiece, use medical grade oxygen, stop if dizzy, and do not use with asthma."
+      "Minute ventilation (respiratory minute ventilation) = tidal volume × breathing rate (breaths per minute).",
+      "During exercise, tidal volume and breathing rate both rise, so minute ventilation and oxygen consumption increase.",
+      "Core practical 17: use spirometer traces to find tidal volume, breathing rate, minute ventilation and oxygen consumption, at rest and after exercise. Soda lime absorbs CO2, so the trace slopes downward as oxygen is used; the slope (volume fall ÷ time) gives oxygen consumption. Without soda lime the trace stays level, because the CO2 breathed out replaces the O2 used. Safety: disinfect the mouthpiece, use medical-grade oxygen, stop if the person feels dizzy, and do not test people with asthma or heart problems."
     ],
-    terms: ["ventilation centre", "chemoreceptors", "tidal volume", "vital capacity", "ventilation rate", "VO2 max", "spirometer"],
+    terms: ["ventilation centre", "chemoreceptors", "tidal volume", "vital capacity", "minute ventilation", "oxygen consumption", "spirometer"],
     examiner: ["increased CO2 / decreased pH detected by chemoreceptors", "impulses to ventilation centre in medulla", "increased rate and depth", "soda lime absorbs CO2 so trace falls as O2 used"],
     mistake: "Saying low oxygen is the main trigger for faster breathing in exercise. The main stimulus is rising CO2 / falling pH.",
     questions: [
       { q: "Explain how breathing rate increases during exercise.", marks: 4,
         ms: ["more CO2 produced by respiration", "blood pH falls", "detected by chemoreceptors (medulla / aortic / carotid bodies)", "impulses sent to the ventilation centre in the medulla", "more impulses to intercostal muscles and diaphragm"] },
-      { q: "A person has a tidal volume of 0.6 dm³ and a breathing rate of 15 per minute. Calculate their ventilation rate.", marks: 1, ms: ["0.6 × 15 = 9 dm³ per minute"] }
+      { q: "A person has a tidal volume of 0.6 dm³ and a breathing rate of 15 per minute. Calculate their ventilation rate.", marks: 1,
+        ms: ["0.6 × 15 = 9 dm³ per minute"] },
+      { q: "On a spirometer trace (with soda lime), the volume fell by 0.60 dm³ over 50 seconds. Calculate the oxygen consumption in dm³ per minute.", marks: 2,
+        ms: ["0.60 ÷ 50 = 0.012 dm³ per second", "× 60 = 0.72 dm³ per minute"] }
     ]
   },
   "bio-t7.6": {
@@ -1487,9 +1682,10 @@ Object.assign(LESSONS, {
       "Ultrafiltration: high pressure forces small molecules (water, glucose, urea, ions, amino acids) through the capillary endothelium, basement membrane and podocytes into Bowman's capsule. Large proteins and blood cells stay in the blood.",
       "Selective reabsorption in the proximal convoluted tubule: all glucose and amino acids and much water and ions are reabsorbed. Cells have microvilli and many mitochondria for active transport (co-transport with sodium).",
       "Loop of Henle: the ascending limb actively pumps sodium and chloride ions out into the medulla, lowering its water potential. Water leaves the descending limb by osmosis. This lets the kidney make concentrated urine.",
-      "ADH (antidiuretic hormone): when blood water potential is low, osmoreceptors in the hypothalamus detect it and the posterior pituitary releases ADH. ADH makes the collecting duct walls more permeable to water (aquaporins inserted), so more water is reabsorbed and urine is more concentrated."
+      "ADH (antidiuretic hormone): when blood water potential is low, osmoreceptors in the hypothalamus detect it and the posterior pituitary releases ADH. ADH makes the collecting duct walls more permeable to water (aquaporins inserted), so more water is reabsorbed and urine is more concentrated.",
+      "Urea is made in the liver. Excess amino acids cannot be stored, so the amino group is removed (deamination) to form ammonia, which is converted into less toxic urea. The rest of the molecule is used in respiration or stored."
     ],
-    terms: ["nephron", "glomerulus", "Bowman's capsule", "ultrafiltration", "selective reabsorption", "proximal convoluted tubule", "loop of Henle", "collecting duct", "ADH", "aquaporins", "osmoreceptors"],
+    terms: ["nephron", "glomerulus", "Bowman's capsule", "ultrafiltration", "selective reabsorption", "proximal convoluted tubule", "loop of Henle", "collecting duct", "ADH", "aquaporins", "osmoreceptors", "deamination", "urea"],
     examiner: ["efferent arteriole narrower so high hydrostatic pressure", "small molecules filtered, proteins remain", "glucose reabsorbed by active transport / co-transport", "low water potential in medulla", "ADH increases permeability of collecting duct, aquaporins"],
     mistake: "Saying ADH makes you produce more urine. ADH means 'anti-diuretic': it reduces urine volume.",
     questions: [
@@ -1500,22 +1696,43 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t7.8": {
-    title: "Exercise, health and performance-enhancing drugs",
+    title: "Adrenaline and the fight or flight response",
     notes: [
-      "Moderate exercise reduces risk of CVD, type 2 diabetes and obesity, and improves the immune system. Too much exercise can damage joints (wear and tear, osteoarthritis) and may suppress the immune system.",
-      "Damaged joints can be treated with keyhole surgery (smaller cuts, faster recovery, less infection risk) and prosthetics (e.g. artificial knee joints).",
-      "Performance-enhancing drugs include anabolic steroids (increase muscle growth), erythropoietin (EPO, increases red blood cells), and creatine (increases short-burst energy).",
-      "Arguments against their use: unfair advantage, health risks (e.g. EPO thickens blood, steroids damage the liver and heart), and pressure on others to use them.",
-      "Arguments for: athletes' own choice, and some argue it would level the playing field if allowed openly. Ethical frameworks include rights (personal freedom) and consequences (harm caused)."
+      "When a threat is detected, the hypothalamus activates the sympathetic nervous system and the adrenal medulla releases adrenaline into the blood. This prepares the body for intense activity: the fight or flight response.",
+      "Effects of adrenaline: heart rate and stroke volume increase, raising cardiac output; breathing rate and depth increase and the bronchioles dilate; blood is diverted to skeletal muscles (vasodilation there, vasoconstriction in the gut and skin); glycogen in the liver is broken down to glucose, raising blood glucose; pupils dilate and alertness increases.",
+      "Together these deliver more oxygen and glucose to the muscles, so more aerobic respiration and more ATP are possible, and carbon dioxide is removed faster.",
+      "Adrenaline is not lipid-soluble, so, like peptide hormones, it binds to receptors on the cell surface membrane of target cells. This activates a second messenger (cyclic AMP) inside the cell, which activates enzymes.",
+      "Nervous and hormonal coordination compared: nerve impulses are electrical (and chemical at synapses), very fast, short-lived and act on specific cells. Hormones travel in the blood, act more slowly, last longer and can affect any cell that has the right receptors.",
+      "Many responses use both: sympathetic nerves act within a second, and adrenaline keeps the response going."
     ],
-    terms: ["keyhole surgery", "prosthesis", "anabolic steroids", "EPO", "performance-enhancing drugs", "ethics"],
-    examiner: ["EPO increases red blood cell production so more oxygen to muscles", "increases blood viscosity / risk of clots", "steroids increase protein synthesis / muscle mass", "unfair / health risks"],
-    mistake: "Giving only one side in an ethics question. Give arguments for and against.",
+    terms: ["adrenaline", "adrenal medulla", "fight or flight", "sympathetic nervous system", "second messenger", "cyclic AMP", "target cell", "cardiac output"],
+    examiner: ["increases heart rate / cardiac output", "more oxygen and glucose delivered to muscles", "glycogen converted to glucose in the liver", "binds to receptors on the cell surface membrane", "second messenger / cAMP activates enzymes", "vasodilation of arterioles supplying muscles"],
+    mistake: "Saying adrenaline enters cells to act. It binds to receptors on the cell surface and acts through a second messenger.",
     questions: [
-      { q: "Explain how EPO could improve an athlete's performance, and give one health risk.", marks: 3,
-        ms: ["EPO increases production of red blood cells", "more oxygen carried to muscles / more aerobic respiration / delays fatigue", "blood more viscous so higher risk of clots / stroke / heart attack"] },
-      { q: "Give two advantages of keyhole surgery over open surgery for knee injuries.", marks: 2,
-        ms: ["smaller incisions so less blood loss / scarring", "faster recovery / shorter hospital stay", "lower infection risk / less pain"] }
+      { q: "Explain how adrenaline increases the energy available to skeletal muscles during the fight or flight response.", marks: 4,
+        ms: ["heart rate / stroke volume / cardiac output increases", "breathing rate and depth increase / bronchioles dilate, so more oxygen taken in", "blood diverted to muscles by vasodilation (and away from the gut by vasoconstriction)", "glycogen broken down to glucose in the liver, raising blood glucose", "more aerobic respiration, so more ATP in muscles"] },
+      { q: "Give two differences between nervous and hormonal coordination.", marks: 2,
+        ms: ["nervous is faster", "nervous effects are short-lived / hormonal effects last longer", "nervous acts on specific cells via neurones; hormones reach all cells with receptors via the blood", "nervous signal is electrical (and chemical at synapses); hormonal is chemical only"] }
+    ]
+  },
+
+  "bio-t7.9": {
+    title: "Core practical 15: redox indicators and yeast",
+    notes: [
+      "In respiration, dehydrogenase enzymes remove hydrogen from substrates (e.g. in glycolysis and the Krebs cycle). A redox indicator can accept this hydrogen in place of NAD, and changes colour when it is reduced.",
+      "Indicators: methylene blue and DCPIP go from blue to colourless when reduced. TTC (triphenyltetrazolium chloride) goes from colourless to red.",
+      "Method: mix yeast suspension and glucose solution in a test tube in a water bath at the chosen temperature. Add a few drops of methylene blue and time how long it takes to go colourless (compare with a colour standard). Rate of respiration ∝ 1 ÷ time.",
+      "Do not shake the tube, because oxygen from the air would re-oxidise the indicator and turn it blue again. Use a control with boiled (denatured) yeast.",
+      "Variables to investigate: temperature, glucose concentration or type of sugar. Control the volume and concentration of yeast, glucose and indicator."
+    ],
+    terms: ["redox indicator", "dehydrogenase", "methylene blue", "TTC", "DCPIP", "reduced"],
+    examiner: ["indicator accepts hydrogen / is reduced", "rate = 1 / time", "do not shake / oxygen re-oxidises the indicator", "boiled yeast control"],
+    mistake: "Shaking the tube to mix it. Oxygen dissolves and re-oxidises the indicator, so the colour returns.",
+    questions: [
+      { q: "Methylene blue took 120 s to decolourise at 25 °C and 40 s at 35 °C. Calculate the rate at each temperature and the factor by which the rate increased.", marks: 2,
+        ms: ["rates = 1/120 = 0.0083 s⁻¹ and 1/40 = 0.025 s⁻¹", "increase = 3 times"] },
+      { q: "Explain why methylene blue turns colourless when added to respiring yeast.", marks: 2,
+        ms: ["dehydrogenase enzymes remove hydrogen from substrates in respiration", "methylene blue accepts the hydrogen / is reduced, which makes it colourless"] }
     ]
   },
 
@@ -1529,9 +1746,10 @@ Object.assign(LESSONS, {
       "Repolarisation: sodium channels close and voltage-gated potassium channels open. K+ diffuses out, making the inside negative again. Hyperpolarisation briefly overshoots below resting potential.",
       "Refractory period: sodium channels cannot reopen for a short time, so impulses travel in one direction and are separate.",
       "Saltatory conduction: in myelinated neurones, depolarisation only occurs at nodes of Ranvier, so impulses jump from node to node and travel faster. Larger axon diameter also increases speed.",
-      "All-or-nothing: an action potential only happens if the threshold is reached, and it is always the same size. A stronger stimulus causes more frequent impulses."
+      "All-or-nothing: an action potential only happens if the threshold is reached, and it is always the same size. A stronger stimulus causes more frequent impulses.",
+      "Three types of neurone: sensory neurones carry impulses from receptors to the CNS (cell body in the middle, just outside the spinal cord); relay neurones in the CNS connect sensory and motor neurones; motor neurones carry impulses from the CNS to effectors (muscles or glands), with the cell body in the CNS."
     ],
-    terms: ["resting potential", "sodium-potassium pump", "depolarisation", "repolarisation", "voltage-gated channel", "threshold", "refractory period", "myelin", "saltatory conduction"],
+    terms: ["resting potential", "sodium-potassium pump", "depolarisation", "repolarisation", "voltage-gated channel", "threshold", "refractory period", "myelin", "saltatory conduction", "sensory neurone", "relay neurone", "motor neurone"],
     examiner: ["sodium ions diffuse in through voltage-gated channels", "potassium ions diffuse out", "refractory period", "impulse jumps between nodes of Ranvier", "all-or-nothing"],
     mistake: "Saying ions are 'pumped' during an action potential. During depolarisation and repolarisation they diffuse through channels; the pump maintains resting potential.",
     questions: [
@@ -1549,16 +1767,18 @@ Object.assign(LESSONS, {
       "Neurotransmitter diffuses across the cleft and binds to complementary receptors on the postsynaptic membrane, opening sodium channels. If enough sodium enters to reach threshold, a new action potential starts.",
       "Neurotransmitter is then broken down (e.g. acetylcholinesterase breaks down acetylcholine) or taken back up, so the signal stops.",
       "Synapses make transmission one-way and allow summation and inhibition.",
-      "Drugs can mimic neurotransmitters, block receptors, stop breakdown or reuptake, or change release. For example, MDMA increases serotonin in the cleft by blocking reuptake; some antidepressants (SSRIs) block serotonin reuptake."
+      "Drugs can mimic neurotransmitters, block receptors, stop breakdown or reuptake, or change release. Examples you need: nicotine mimics acetylcholine and binds to nicotinic receptors, stimulating the postsynaptic neurone; lidocaine blocks voltage-gated sodium channels, so no action potential is produced (local anaesthetic); cobra venom (alpha-toxin) binds to acetylcholine receptors and blocks them, causing paralysis; L-DOPA is converted to dopamine in the brain (treats Parkinson's disease); MDMA increases serotonin in the cleft by blocking its reuptake and causing more release; SSRIs block serotonin reuptake."
     ],
-    terms: ["presynaptic", "postsynaptic", "synaptic cleft", "neurotransmitter", "acetylcholine", "acetylcholinesterase", "reuptake", "summation"],
+    terms: ["presynaptic", "postsynaptic", "synaptic cleft", "neurotransmitter", "acetylcholine", "acetylcholinesterase", "reuptake", "summation", "nicotine", "lidocaine", "alpha-toxin", "L-DOPA"],
     examiner: ["calcium ions enter the presynaptic knob", "vesicles fuse with membrane, exocytosis", "neurotransmitter diffuses across cleft", "binds to complementary receptors", "sodium ions enter, depolarisation", "neurotransmitter broken down / reabsorbed"],
     mistake: "Saying the impulse 'jumps' across the synapse. It is carried by a chemical (neurotransmitter) diffusing across.",
     questions: [
       { q: "Describe how an impulse is transmitted across a synapse.", marks: 4,
         ms: ["action potential causes calcium ions to enter the presynaptic knob", "vesicles fuse with presynaptic membrane, releasing neurotransmitter", "neurotransmitter diffuses across the cleft", "binds to receptors on postsynaptic membrane", "sodium ions enter, depolarising the postsynaptic membrane"] },
       { q: "Explain why a drug that inhibits acetylcholinesterase causes continuous muscle contraction.", marks: 2,
-        ms: ["acetylcholine not broken down so remains bound to receptors", "postsynaptic membrane stays depolarised / continuous impulses to the muscle"] }
+        ms: ["acetylcholine not broken down so remains bound to receptors", "postsynaptic membrane stays depolarised / continuous impulses to the muscle"] },
+      { q: "Lidocaine is a local anaesthetic that blocks voltage-gated sodium channels. Explain how it stops a person feeling pain.", marks: 3,
+        ms: ["sodium ions cannot enter the sensory neurone (axon membrane)", "so no depolarisation / threshold not reached / no action potential", "so no impulses reach the brain / CNS"] }
     ]
   },
   "bio-t8.2": {
@@ -1601,32 +1821,40 @@ Object.assign(LESSONS, {
     ]
   },
   "bio-t8.4": {
-    title: "The brain, imaging and critical periods",
+    title: "The brain and brain imaging",
     notes: [
-      "Cerebrum: two hemispheres, controls conscious thought, memory, language and voluntary actions. Cerebellum: balance and coordination of movement. Medulla oblongata: heart rate and breathing. Hypothalamus: temperature, water balance, links to the pituitary.",
-      "CT scans use X-rays to give cross-sectional images. MRI uses magnetic fields and radio waves to give detailed images of soft tissue, without radiation.",
-      "fMRI shows brain activity, because active areas receive more oxygenated blood. It is used to find which regions are used for tasks.",
-      "Critical period: a time in early life when the nervous system needs certain stimuli to develop normally. Evidence: Hubel and Wiesel sutured one eye of kittens closed; after the critical period the kittens remained blind in that eye because synapses from it were lost.",
-      "Ethical issues of animal research: animals suffer, but results can help understand human conditions (e.g. childhood cataracts). The 3Rs: replace, reduce, refine."
+      "Cerebral hemispheres (cerebrum): conscious thought, memory, language, interpreting the senses and starting voluntary movement. The outer layer, the cerebral cortex, is folded, giving a large surface area.",
+      "Hypothalamus: controls body temperature, water balance (osmoreceptors) and other homeostasis, and controls the pituitary gland.",
+      "Pituitary gland: releases hormones such as ADH (from the posterior pituitary) and hormones that control other endocrine glands.",
+      "Cerebellum: coordinates movement, balance and posture, using information from muscles and the inner ear.",
+      "Medulla oblongata: controls automatic functions, including heart rate (cardiovascular centre) and breathing (ventilation centre).",
+      "CT (computed tomography): X-rays from many angles give cross-sectional images. Good for showing bleeding, bone and tumours, but uses ionising radiation and shows less soft-tissue detail than MRI.",
+      "MRI (magnetic resonance imaging): strong magnetic fields and radio waves give detailed images of soft tissue, with no ionising radiation. Used to find tumours, damage after a stroke and multiple sclerosis lesions. Not suitable for people with some metal implants or pacemakers.",
+      "fMRI (functional MRI): detects changes in blood oxygenation, so it shows which brain regions are active during a task (active areas receive more oxygenated blood).",
+      "PET (positron emission tomography): a radioactive tracer (e.g. labelled glucose) is injected; active regions take up more, showing metabolic activity. Used to study brain function and diagnose conditions such as Alzheimer's disease and tumours. It uses ionising radiation."
     ],
-    terms: ["cerebrum", "cerebellum", "medulla", "hypothalamus", "CT", "MRI", "fMRI", "critical period", "visual cortex"],
-    examiner: ["fMRI detects increased blood flow / oxygen to active areas", "MRI no ionising radiation", "critical period: stimulation needed for synapses / neurones to develop", "unused synapses lost"],
-    mistake: "Saying MRI shows brain activity. Plain MRI shows structure; fMRI shows activity.",
+    terms: ["cerebrum", "cerebral cortex", "hypothalamus", "pituitary", "cerebellum", "medulla oblongata", "CT", "MRI", "fMRI", "PET"],
+    examiner: ["fMRI detects increased oxygenated blood flow to active areas", "MRI uses no ionising radiation", "PET uses a radioactive tracer", "CT uses X-rays", "cerebellum coordinates movement and balance", "medulla controls heart rate and breathing"],
+    mistake: "Saying MRI shows brain activity. Plain MRI shows structure; fMRI and PET show activity.",
     questions: [
-      { q: "Explain how the kitten experiments provided evidence for a critical period in visual development.", marks: 3,
-        ms: ["one eye deprived of light during early life", "after the critical period the kitten could not see with that eye", "neurones / synapses from that eye did not develop / were lost, so stimulation is needed during a critical period"] },
-      { q: "Give one advantage of MRI over CT scanning.", marks: 1, ms: ["no ionising radiation / better detail of soft tissue"] }
+      { q: "After a head injury, a patient has problems with balance and coordinated movement. Suggest which region of the brain is damaged and an imaging method to confirm it, with a reason.", marks: 3,
+        ms: ["cerebellum", "MRI (or CT)", "MRI gives detailed images of soft tissue without ionising radiation / CT quickly shows bleeding or damage"] },
+      { q: "Explain how fMRI shows which part of the brain is used during a memory task.", marks: 3,
+        ms: ["active neurones respire more / need more oxygen", "more oxygenated blood flows to active regions", "fMRI detects the change in blood oxygenation, so active regions show up"] },
+      { q: "Give one advantage of MRI over CT.", marks: 1,
+        ms: ["no ionising radiation / better detail of soft tissue"] }
     ]
   },
   "bio-t8.5": {
-    title: "Core practical: habituation in snails",
+    title: "Habituation in snails (recommended practical)",
     notes: [
       "Habituation is learning to ignore a repeated stimulus that is not harmful, so energy is not wasted on unnecessary responses.",
       "Mechanism: with repeated stimulation, fewer calcium channels open in the presynaptic knob, so less neurotransmitter is released and the postsynaptic neurone is less likely to fire.",
       "Method: let a snail acclimatise on a clean surface. Touch it gently on the head with a cotton bud and time how long its tentacles take to re-emerge. Repeat at fixed intervals (e.g. every 1 minute) for 10 or more touches.",
       "Expected result: the time to re-emerge decreases as the snail habituates.",
       "Control: same pressure of touch, same place, same interval, same temperature and humidity. Use several snails and take a mean.",
-      "Ethics: handle snails gently, keep them moist, return them to their habitat."
+      "Ethics: handle snails gently, keep them moist, return them to their habitat.",
+      "Habituation is a recommended practical, not one of the 18 core practicals, but it is a good context for planning and evaluation questions in Unit 6."
     ],
     terms: ["habituation", "stimulus", "acclimatise", "calcium channels", "neurotransmitter"],
     examiner: ["fewer calcium ions enter presynaptic knob", "less neurotransmitter released", "time for tentacles to re-emerge decreases", "same force / same position / same interval"],
@@ -1642,7 +1870,7 @@ Object.assign(LESSONS, {
     title: "Hormones, transcription factors and epigenetics",
     notes: [
       "Hormones are chemical messengers secreted by endocrine glands into the blood. They act on target cells with specific receptors.",
-      "Peptide hormones (e.g. adrenaline, insulin) cannot cross the membrane. They bind to receptors on the surface, activating a second messenger such as cyclic AMP inside the cell.",
+      "Peptide hormones (e.g. insulin) and amine hormones such as adrenaline cannot cross the membrane. They bind to receptors on the cell surface, activating a second messenger such as cyclic AMP inside the cell.",
       "Steroid hormones (e.g. oestrogen) are lipid-soluble and diffuse through the membrane. They bind to receptors inside the cell, and the hormone-receptor complex acts as a transcription factor, switching genes on.",
       "Epigenetics: changes in gene expression without changes to the DNA base sequence. DNA methylation (adding methyl groups to cytosine) usually silences genes. Histone modification changes how tightly DNA is wound: acetylation loosens it, making genes easier to transcribe.",
       "Epigenetic marks can be affected by environment (diet, stress) and some can be passed on to offspring."
@@ -1684,16 +1912,79 @@ Object.assign(LESSONS, {
       "Steps: cut the gene from DNA with a restriction enzyme (or make it from mRNA with reverse transcriptase). Cut a plasmid with the same restriction enzyme, so the sticky ends are complementary. Join them with DNA ligase. Put the recombinant plasmid into bacteria (transformation). Identify transformed cells using marker genes (e.g. antibiotic resistance or fluorescence).",
       "Other vectors: viruses, and in plants Agrobacterium tumefaciens or a gene gun.",
       "Uses: producing human insulin in bacteria; GM crops that are pest-resistant (Bt toxin) or herbicide-tolerant; Golden Rice with extra vitamin A precursor.",
-      "Benefits: higher yields, less pesticide, more nutritious food, medicines. Concerns: genes spreading to wild relatives, effects on non-target insects, reduced biodiversity, corporate control of seed, and long-term health effects being unknown."
+      "Benefits: higher yields, less pesticide, more nutritious food, medicines. Concerns: genes spreading to wild relatives, effects on non-target insects, reduced biodiversity, corporate control of seed, and long-term health effects being unknown.",
+      "Drugs from GM organisms: GM bacteria make human insulin and growth hormone; GM plants can make vaccines and medicines; GM animals (pharming) can secrete human proteins, such as antithrombin, in their milk. Benefits: large amounts of pure human protein at lower cost. Concerns: animal welfare, and the risk of genes or products causing harm."
     ],
-    terms: ["recombinant DNA", "restriction enzyme", "sticky ends", "DNA ligase", "plasmid", "vector", "transformation", "marker gene", "GM organism"],
+    terms: ["recombinant DNA", "restriction enzyme", "sticky ends", "DNA ligase", "plasmid", "vector", "transformation", "marker gene", "GM organism", "pharming"],
     examiner: ["same restriction enzyme cuts gene and plasmid", "complementary sticky ends", "DNA ligase joins sugar-phosphate backbone", "marker genes identify transformed bacteria", "balanced benefits and risks"],
     mistake: "Saying ligase forms hydrogen bonds. Ligase forms phosphodiester bonds in the sugar-phosphate backbone.",
     questions: [
       { q: "Describe how a gene can be inserted into a bacterial plasmid.", marks: 4,
         ms: ["gene cut out with a restriction enzyme", "plasmid cut with the same restriction enzyme", "complementary sticky ends", "DNA ligase joins gene into plasmid", "plasmid taken up by bacteria / transformation"] },
       { q: "Evaluate the use of pest-resistant GM crops.", marks: 4,
-        ms: ["higher yield / less crop lost", "less pesticide spraying, saving money / less environmental damage", "gene may transfer to wild plants / superweeds", "may harm non-target insects / reduce biodiversity", "pests may evolve resistance", "judgement"] }
+        ms: ["higher yield / less crop lost", "less pesticide spraying, saving money / less environmental damage", "gene may transfer to wild plants / superweeds", "may harm non-target insects / reduce biodiversity", "pests may evolve resistance", "judgement"] },
+      { q: "Give one benefit and one concern of producing a human protein in the milk of GM goats.", marks: 2,
+        ms: ["benefit: large quantities / pure human protein / cheaper / easy to collect from milk", "concern: animal welfare / ethical objections / possible health effects on the animals / risk of contamination"] }
+    ]
+  },
+
+  "bio-t8.9": {
+    title: "Reflex arcs and the nervous system",
+    notes: [
+      "The central nervous system (CNS) is the brain and spinal cord. The peripheral nervous system (PNS) is all the neurones outside it, carrying impulses to and from the CNS.",
+      "A reflex is a rapid, automatic (involuntary) response to a stimulus. It protects the body, e.g. withdrawing a hand from something hot.",
+      "Reflex arc: stimulus → receptor → sensory neurone → relay neurone in the spinal cord → motor neurone → effector (muscle) → response.",
+      "Reflexes are fast because there are few synapses and the impulse does not have to go through the conscious parts of the brain. The brain is informed afterwards.",
+      "The spinal cord has grey matter in the centre (cell bodies, relay neurones and synapses) surrounded by white matter (myelinated axons). Sensory neurones enter through the dorsal root and motor neurones leave through the ventral root."
+    ],
+    terms: ["CNS", "PNS", "reflex arc", "receptor", "effector", "relay neurone", "spinal cord", "grey matter", "white matter"],
+    examiner: ["receptor detects stimulus", "sensory neurone to relay neurone in spinal cord", "motor neurone to effector", "few synapses so fast", "involuntary / not under conscious control"],
+    mistake: "Saying reflexes are controlled by the brain. A spinal reflex is coordinated in the spinal cord; the brain is informed afterwards.",
+    questions: [
+      { q: "Describe the pathway of a reflex arc that causes you to pull your hand away from a hot object.", marks: 4,
+        ms: ["temperature / pain receptor in the skin detects the stimulus", "impulse travels along a sensory neurone to the spinal cord", "relay neurone in the spinal cord passes it to a motor neurone", "motor neurone carries impulse to muscle (effector), which contracts"] },
+      { q: "Explain why a reflex response is faster than a voluntary response.", marks: 2,
+        ms: ["fewer neurones / synapses in the pathway", "impulse does not pass through the conscious brain / is coordinated by the spinal cord"] }
+    ]
+  },
+
+  "bio-t8.10": {
+    title: "Core practical 18: gibberellin and amylase",
+    notes: [
+      "When a cereal grain (e.g. barley) absorbs water, the embryo releases gibberellin. Gibberellin switches on genes in the aleurone layer for amylase. Amylase hydrolyses starch in the endosperm to maltose, which the embryo uses for respiration and growth.",
+      "Core practical 18: soak grains (or grains with the embryo removed) in water or gibberellin solutions of different concentrations. Cut them in half and place the cut surface on a starch agar plate. Incubate at a fixed temperature.",
+      "Amylase diffuses into the agar and breaks down the starch. Flood the plate with iodine solution: the agar turns blue-black where starch remains and leaves a clear zone where it has been digested.",
+      "Measure the diameter of each clear zone and calculate its area (πr²). A larger area means more amylase was produced. Area increases with the square of the radius, so differences show up more clearly.",
+      "Controls: grains with the embryo removed and no gibberellin (should make little amylase), and boiled grains (amylase denatured). Keep the same number of grains, incubation time and temperature."
+    ],
+    terms: ["gibberellin", "aleurone layer", "endosperm", "amylase", "starch agar", "clear zone"],
+    examiner: ["gibberellin stimulates amylase production", "amylase hydrolyses starch to maltose", "iodine shows remaining starch blue-black", "clear zone area measures amylase activity"],
+    mistake: "Saying gibberellin digests the starch. Gibberellin switches on amylase genes; amylase digests the starch.",
+    questions: [
+      { q: "Explain how gibberellin causes the starch in a germinating barley grain to be used by the embryo.", marks: 3,
+        ms: ["gibberellin from the embryo switches on genes in the aleurone layer", "amylase is made and secreted into the endosperm", "amylase hydrolyses starch to maltose / sugars for respiration by the embryo"] },
+      { q: "A clear zone on a starch agar plate had a diameter of 12 mm. Calculate its area.", marks: 1,
+        ms: ["π × 6² = 113 mm²"] }
+    ]
+  },
+
+  "bio-t8.11": {
+    title: "Microarrays and bioinformatics",
+    notes: [
+      "A DNA microarray is a small slide with thousands of different DNA probes fixed in a grid. Each probe is a short single-stranded sequence complementary to one gene or allele.",
+      "To find which genes are expressed, mRNA is extracted from cells and converted to fluorescently labelled cDNA with reverse transcriptase. The labelled cDNA is washed over the array and binds (hybridises) to complementary probes. A scanner detects fluorescence: the brighter the spot, the more that gene is expressed.",
+      "Microarrays can compare gene expression in healthy and diseased cells (e.g. cancer), and identify alleles that affect disease risk or how a person responds to a drug.",
+      "Bioinformatics is the use of computers and statistics to store, search and analyse huge amounts of biological data, such as genome sequences and microarray results. It is needed because the data sets are far too large to analyse by hand.",
+      "Ethical issues: who can see genetic data (insurers, employers), consent, and the stress of learning about disease risks."
+    ],
+    terms: ["DNA microarray", "probe", "hybridise", "cDNA", "fluorescent label", "bioinformatics", "gene expression"],
+    examiner: ["probes complementary to genes", "labelled cDNA hybridises to probes", "fluorescence shows which genes are expressed", "computers analyse large data sets"],
+    mistake: "Saying the microarray detects proteins. It detects nucleic acids (DNA or cDNA made from mRNA).",
+    questions: [
+      { q: "Describe how a DNA microarray can show which genes are being expressed in a cancer cell.", marks: 4,
+        ms: ["mRNA extracted from the cells", "reverse transcriptase makes cDNA, labelled with a fluorescent tag", "cDNA hybridises to complementary probes on the array", "fluorescent spots show which genes are expressed / brightness shows how much"] },
+      { q: "Explain why bioinformatics is needed to analyse microarray data.", marks: 2,
+        ms: ["thousands of genes / very large amount of data", "computers can store, compare and analyse it quickly / find patterns statistically"] }
     ]
   }
 });
@@ -1703,11 +1994,11 @@ Object.assign(LESSONS, {
 Object.assign(LESSONS, {
   /* ===================== Biology Unit 6: Practical Skills II ===================== */
   "bio-p2.0": {
-    title: "The Unit 4 and 5 core practicals at a glance",
+    title: "The Unit 4 and 5 core practicals (CP10–CP18) at a glance",
     notes: [
-      "Unit 6 is a written paper testing practical skills from the Unit 4 and 5 core practicals, at a higher level than Unit 3: planning, statistics and deeper evaluation.",
-      "Unit 4: chromatography of photosynthetic pigments; ecological sampling with quadrats and transects; effect of temperature on development (e.g. brine shrimp hatching); antibiotics and bacterial growth with aseptic technique; serial dilution and counting.",
-      "Unit 5: respirometer and oxygen uptake; spirometer traces; habituation in snails; and any others listed in the specification (check the spec list).",
+      "Unit 6 (WBI16) is a written paper testing practical skills from core practicals 10 to 18, at a higher level than Unit 3: planning, statistics (chi-squared, t-test, correlation coefficients) and deeper evaluation.",
+      "Unit 4: CP10 factors affecting the rate of photosynthesis in an aquatic plant; CP11 ecology of a habitat with quadrats, transects and abiotic measurements; CP12 effect of temperature on the development of organisms (e.g. brine shrimp hatching); CP13 growth of microorganisms in liquid culture; CP14 effect of antibiotics on bacterial growth (aseptic technique).",
+      "Unit 5: CP15 a redox indicator to investigate respiration in yeast; CP16 a simple respirometer to find the rate of respiration and RQ; CP17 spirometer traces at rest and after exercise; CP18 production of amylase in germinating cereal grains (effect of gibberellin).",
       "For each, learn the variables, apparatus, how each measurement is taken, controls, hazards, and the most likely errors.",
       "Practise turning raw data into processed values (rates, means, standard deviations) and stating what the processed data shows."
     ],

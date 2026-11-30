@@ -1,0 +1,143 @@
+/* =======================================================================
+   COACH (home): A* readiness, predicted grades, exam countdowns, today's
+   recommended actions, goals, weakest topics and weekly progress.
+   ======================================================================= */
+let pendingAction = null;   // the recommended action you started, ticked off when you finish it
+
+function readinessChange(days = 7) {
+  const past = Object.keys(state.readinessLog).filter(d => d <= addDays(todayStr(), -days)).sort().pop();
+  return past ? readiness() - state.readinessLog[past].overall : null;
+}
+
+function coachHero() {
+  const r = readiness(), change = readinessChange();
+  const subjects = Object.keys(board().subjects).map(subjectPrediction);
+  const lowConf = subjects.every(s => s.conf < 0.4);
+  const grades = subjects.map(s => `
+    <button class="grade-card" data-go="insights" aria-label="${escapeHtml(s.name)}: predicted ${s.grade}, ${s.label} confidence. Open Insights">
+      <span class="eyebrow">${escapeHtml(s.name)}</span>
+      ${s.noEvidence ? `<span class="grade-row">${gradeBadge("–")}</span><span class="muted">Needs evidence: answer a few questions</span>` : `
+      <span class="grade-row">${gradeBadge(s.grade)}<span class="muted">${s.gradeLow === s.gradeHigh ? "" : `likely ${s.gradeLow} to ${s.gradeHigh}`}</span></span>
+      <span class="muted">${Math.round(s.overall)}% UMS · A2 ${Math.round(s.a2)}%</span>
+      ${confChip(s.label)}`}
+    </button>`).join("");
+  return `<div class="card hero">
+    <div class="hero-score">
+      ${ring(r / 100, `<span data-count="${r}">${r}</span>`, "of 100", { size: 132, stroke: 11, cls: "big" })}
+      <div>
+        <p class="eyebrow">A* readiness</p>
+        <h3 class="hero-title">${r >= 85 ? "On course for A*" : r >= 65 ? "Within reach of A*" : r >= 35 ? "Building towards A*" : "Early days: let's build evidence"}</h3>
+        ${change !== null ? `<p class="delta ${change >= 0 ? "up" : "down"}">${icon(change >= 0 ? "up" : "down", 14)} ${Math.abs(change)} points this week</p>` : ""}
+        <p class="muted">${lowConf ? "Based on very little evidence so far. Answer questions and log papers to sharpen it." : "Calculated from your marked answers, past papers and results, not ticks."}</p>
+      </div>
+    </div>
+    <div class="grade-cards">${grades}</div>
+  </div>`;
+}
+
+function countdowns() {
+  const exams = upcomingExams();
+  if (!exams.length) return `<div class="card notice">
+      <div><strong>When are your exams?</strong><p class="muted">Add your units and exam dates so the Coach knows what's urgent and can count down.</p></div>
+      <button class="btn primary" data-go="plan">Add exam dates</button></div>`;
+  return `<div class="countdown" role="list">${exams.slice(0, 6).map(e => {
+    const d = daysBetween(todayStr(), e.date), u = unitPrediction(e.code);
+    return `<div role="listitem" class="${d <= 14 ? "soon" : ""}" data-tip="<b>${e.code}</b> ${escapeHtml(e.unit.title)}<br>${niceDate(e.date)} · predicted ${Math.round(u.pred)}% UMS">
+      <strong>${d}</strong><span>day${d === 1 ? "" : "s"} · ${e.code}</span></div>`;
+  }).join("")}</div>`;
+}
+
+function actionsCard() {
+  const actions = recommendedActions();
+  const left = actions.filter(a => !a.done), mins = left.reduce((s, a) => s + a.minutes, 0);
+  return `<div class="card">
+    <div class="card-head"><h3>Today's recommended actions</h3><span class="muted">${left.length ? `about ${mins >= 60 ? round(mins / 60) + " h" : mins + " min"}` : "all done"}</span></div>
+    <ol class="actions">${actions.map((a, i) => `
+      <li class="action ${a.done ? "done" : ""}" style="--i:${i}">
+        <span class="action-icon">${icon(a.done ? "check" : a.icon, 20)}</span>
+        <div class="action-body"><strong>${escapeHtml(a.title)}</strong><span class="muted">${escapeHtml(a.detail)}</span></div>
+        ${a.done ? `<span class="pill good">Done</span>` : `<button class="btn ${i === 0 ? "primary" : ""}" data-action="${escapeHtml(a.key)}">Start<span class="sr-only">: ${escapeHtml(a.title)}</span></button>`}
+      </li>`).join("")}</ol>
+    ${left.length ? "" : `<p class="good-note">Everything's done for today. Rest is part of the plan too.</p>`}
+  </div>`;
+}
+
+function goalsCard() {
+  const today = sumActivity(todayStr()), week = sumActivity(weekStart());
+  const streak = currentStreak();
+  return `<div class="card">
+    <div class="card-head"><h3>Goals</h3><button class="link" data-go="settings">Change</button></div>
+    <div class="rings">
+      ${ring(today.questions / state.goals.daily, today.questions, `of ${state.goals.daily}`)}
+      ${ring(state.goals.weeklyPapers ? week.papers / state.goals.weeklyPapers : 1, week.papers, `of ${state.goals.weeklyPapers}`)}
+      ${ring(Math.min(1, streak / 7), streak, streak === 1 ? "day" : "days", { cls: "streak" })}
+    </div>
+    <div class="rings-labels"><span>Questions today</span><span>Papers this week</span><span>Day streak · best ${bestStreak()}</span></div>
+  </div>`;
+}
+
+function weakCard() {
+  const weak = weakestTopics(5);
+  if (!weak.length) return `<div class="card"><h3>Weakest topics</h3><p class="muted">Appears once you've answered a few questions or logged a paper with topic marks.</p></div>`;
+  return `<div class="card"><h3>Weakest topics</h3><ul class="list">${weak.map(t => `
+    <li><div class="grow-1"><span>${escapeHtml(t.topic.title)}</span> <span class="muted">${t.unitCode}</span>
+        <div class="mini-bar" data-tip="Mastery ${pct(t.m)}% · evidence on ${pct(t.coverage)}% of points"><span class="${masteryClass(t.m)}" style="width:${Math.max(2, pct(t.m))}%"></span></div></div>
+      <span class="num-label">${pct(t.m)}%</span>
+      <button class="chip-btn" data-quiz-topic="${t.topic.id}">Quiz</button></li>`).join("")}</ul></div>`;
+}
+
+function weeklyCard() {
+  const cols = [];
+  for (let i = 7; i >= 0; i--) {
+    const from = addDays(weekStart(), -7 * i), t = sumActivity(from, addDays(from, 6));
+    cols.push({ label: niceDate(from), value: t.questions, display: t.questions, current: i === 0,
+      tip: `<b>Week of ${niceDate(from)}</b><br>${t.questions} questions${t.max ? `, ${Math.round(t.marks / t.max * 100)}% of marks` : ""}<br>${t.lessons} lessons · ${t.papers} papers` });
+  }
+  const max = Math.max(...cols.map(c => c.value));
+  const log = Object.entries(state.readinessLog).sort(([a], [b]) => a.localeCompare(b)).slice(-60);
+  const trend = log.length >= 2 ? `<h4>A* readiness over time</h4>` + lineChart(
+      [{ name: "Readiness", cls: "s1", points: log.map(([d, v]) => ({ y: v.overall, tip: `<b>${niceDate(d)}</b><br>Readiness ${v.overall}` })) }],
+      { xLabels: log.map(([d]) => niceDate(d)), aria: "A* readiness over time" }) : "";
+  return `<div class="card"><h3>Weekly progress</h3><p class="muted">Questions answered each week. The dashed line is your weekly goal (${state.goals.daily * 7}).</p>
+    ${columnChart(cols, max, { goal: state.goals.daily * 7 })}${trend}</div>`;
+}
+
+function renderCoach() {
+  logReadiness(); save();
+  $("coach").innerHTML = `
+    <p class="greeting">${greeting()}</p>
+    ${backupNotice()}
+    ${coachHero()}
+    ${countdowns()}
+    <div class="grid-2">${actionsCard()}<div>${goalsCard()}${weakCard()}</div></div>
+    ${weeklyCard()}`;
+  animateCounts($("coach"));
+}
+function greeting() {
+  const h = new Date().getHours();
+  return `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}. ${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}`;
+}
+
+function runAction(key) {
+  const a = recommendedActions().find(x => x.key === key);
+  if (!a) return;
+  pendingAction = a;
+  const r = a.run;
+  if (r.type === "quiz") startQuiz({ mode: r.mode || "smart", length: r.length || 5, topicId: r.topicId || null, actionKey: a.key });
+  else if (r.type === "lesson") openLesson(r.id);
+  else if (r.type === "page") { showTab(r.tab); if (r.view) showView($("tab-" + r.tab), r.view); }
+}
+// Called by lessons and papers when a started action is finished.
+function finishPendingAction(match) {
+  if (pendingAction && match(pendingAction)) { markActionDone(pendingAction.key); pendingAction = null; save(); toast("Action done. Nice work."); }
+}
+
+function initCoach() {
+  $("coach").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-action],[data-go],[data-quiz-topic]");
+    if (!t) return;
+    if (t.dataset.action) runAction(t.dataset.action);
+    else if (t.dataset.go) showTab(t.dataset.go);
+    else if (t.dataset.quizTopic) startQuiz({ mode: "smart", topicId: t.dataset.quizTopic, length: 5 });
+  });
+}

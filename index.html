@@ -3,173 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A* Study Planner</title>
+<title>A* Coach · IAL Biology & Chemistry</title>
+<meta name="description" content="Offline exam coach for Pearson Edexcel IAL Biology and Chemistry. Lessons, smart quizzes, past-paper tracking and an A* readiness score.">
 <!--
-  A* STUDY PLANNER (version 2)
-  Works offline in any browser, and installs on a phone as an app.
+  A* COACH (version 3). Works offline in any browser and installs on a phone.
 
   Files:
-    index.html            page layout (this file)
-    css/style.css         how it looks (light and dark themes)
-    js/data.js            spec topics and learning points
-    js/lessons-*.js       lessons and exam-style questions
-    js/core.js            saved data, dates, streaks, spaced repetition, priorities
-    js/today.js           Today tab        js/learn.js     Learn tab
-    js/quiz.js            Smart quiz       js/dashboard.js Progress graphs
-    js/checklist.js       Spec checklist   js/papers.js    Past papers
-    js/plan.js            Adaptive plan    js/main.js      tabs, settings, start-up
-    sw.js                 offline support for the installed app
+    index.html          page layout (this file)
+    css/style.css       design system: colours, type, spacing, light and dark
+    js/data.js          specification topics and learning points
+    js/lessons-*.js     lessons and exam-style questions
+    js/core.js          saved data, migration, snapshots, dates, spaced repetition
+    js/engine.js        A* Readiness Engine: mastery, predictions, priorities, actions
+    js/ui.js            shared pieces: icons, rings, bars, charts
+    js/coach.js         Coach (home)         js/learn.js     Learn: lessons + topic map
+    js/practice.js      Quiz + past papers   js/insights.js  Predicted grades and graphs
+    js/plan.js          Adaptive plan        js/settings.js  Goals, theme, backup
+    js/main.js          navigation and start-up
+    sw.js               offline support
+    tests/index.html    automatic checks for the engine (open it in a browser)
 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f6f5e">
+<meta name="theme-color" content="#1f5a4a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1312" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="A* Planner">
+<meta name="apple-mobile-web-app-title" content="A* Coach">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+
 <header class="app-header">
-  <img src="icons/icon-192.png" alt="">
-  <div>
-    <h1>A* Study Planner</h1>
+  <img src="icons/icon-192.png" alt="" width="36" height="36">
+  <div class="brand">
+    <h1>A* Coach</h1>
     <p id="board-name"></p>
   </div>
+  <nav id="top-nav" class="top-nav" aria-label="Sections"></nav>
+  <button class="icon-btn" id="settings-btn" data-tab="settings" aria-label="Settings"></button>
 </header>
 
-<nav id="top-nav" class="top-nav" aria-label="Sections"></nav>
+<main id="main" tabindex="-1">
+  <section id="tab-coach" aria-labelledby="h-coach"><h2 class="sr-only" id="h-coach">Coach</h2><div id="coach"></div></section>
 
-<main>
-  <section id="tab-today"><div id="today"></div></section>
+  <section id="tab-learn" class="hidden" aria-labelledby="h-learn">
+    <div class="page-head"><h2 id="h-learn">Learn</h2>
+      <div class="seg" role="tablist" aria-label="Learn views">
+        <button role="tab" data-view="lessons" aria-selected="true">Lessons</button>
+        <button role="tab" data-view="map" aria-selected="false">Topic map</button>
+      </div>
+    </div>
+    <div data-pane="lessons">
+      <div class="card">
+        <div class="row">
+          <div class="grow"><label for="lesson-select">Lesson</label><select id="lesson-select"></select></div>
+          <div class="row tight">
+            <button class="btn" id="lesson-prev" aria-label="Previous lesson">←</button>
+            <button class="btn" id="lesson-next" aria-label="Next lesson">→</button>
+          </div>
+        </div>
+        <div class="meter-line"><div class="progress"><span id="lesson-meter"></span></div><span class="muted" id="lesson-progress"></span></div>
+      </div>
+      <article class="card lesson" id="lesson"></article>
+    </div>
+    <div data-pane="map" class="hidden">
+      <div class="card">
+        <div class="row spread">
+          <div><label for="subject-select">Subject</label><select id="subject-select"></select></div>
+          <div class="legend" id="map-legend"></div>
+        </div>
+        <p class="muted" id="spec-source"></p>
+      </div>
+      <div id="checklist"></div>
+    </div>
+  </section>
 
-  <section id="tab-learn" class="hidden">
-    <div class="card">
-      <div class="row">
-        <div class="grow"><label for="lesson-select">Lesson</label><select id="lesson-select"></select></div>
-        <div class="row tight">
-          <button class="btn" id="lesson-prev" aria-label="Previous lesson">← Prev</button>
-          <button class="btn" id="lesson-next" aria-label="Next lesson">Next →</button>
+  <section id="tab-practice" class="hidden" aria-labelledby="h-practice">
+    <div class="page-head"><h2 id="h-practice">Practice</h2>
+      <div class="seg" role="tablist" aria-label="Practice views">
+        <button role="tab" data-view="quiz" aria-selected="true">Smart quiz</button>
+        <button role="tab" data-view="papers" aria-selected="false">Past papers</button>
+      </div>
+    </div>
+    <div data-pane="quiz">
+      <div class="card" id="quiz-setup">
+        <p class="muted">Questions are picked by the Readiness Engine: weakest and most overdue points first, units with the nearest exam first, mastered points left alone.</p>
+        <div class="row">
+          <div><label for="quiz-mode">Type</label><select id="quiz-mode">
+            <option value="smart">Smart mix</option><option value="exam">Exam questions</option><option value="cards">Quick recall</option>
+            <option value="due">Due reviews</option><option value="mistakes">Recent mistakes</option><option value="timed">Timed question</option></select></div>
+          <div><label for="quiz-subject">Subject</label><select id="quiz-subject"><option value="">Both</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option></select></div>
+          <div><label for="quiz-unit">Unit</label><select id="quiz-unit"></select></div>
+          <div><label for="quiz-length">Questions</label><select id="quiz-length"><option>5</option><option selected>10</option><option>20</option></select></div>
+          <button class="btn primary" id="quiz-start">Start</button>
         </div>
       </div>
-      <p class="muted" id="lesson-progress"></p>
+      <div id="quiz-area" aria-live="polite"></div>
     </div>
-    <div class="card lesson" id="lesson"></div>
-  </section>
-
-  <section id="tab-quiz" class="hidden">
-    <div class="card">
-      <h2>Smart quiz</h2>
-      <p class="muted">Picks questions from your weakest points, reviews that are due, and units with exams coming up. Quick-recall cards are made from the lesson notes.</p>
-      <div class="row">
-        <div><label for="quiz-subject">Subject</label><select id="quiz-subject"><option value="">Both</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option></select></div>
-        <div><label for="quiz-unit">Unit</label><select id="quiz-unit"></select></div>
-        <div><label for="quiz-mode">Type</label><select id="quiz-mode"><option value="smart">Mixed</option><option value="exam">Exam questions</option><option value="cards">Quick recall</option></select></div>
-        <div><label for="quiz-length">Length</label><select id="quiz-length"><option>5</option><option selected>10</option><option>20</option></select></div>
-        <button class="btn primary" id="quiz-start">Start</button>
+    <div data-pane="papers" class="hidden">
+      <div class="card">
+        <h3>Log a past paper</h3>
+        <p class="muted" id="papers-source"></p>
+        <div class="row">
+          <div><label for="pp-unit">Paper</label><select id="pp-unit"></select></div>
+          <div><label for="pp-session">Session</label><input id="pp-session" placeholder="e.g. Jan 2024" size="11" autocomplete="off"></div>
+          <div><label for="pp-score">Your mark</label><input type="number" inputmode="numeric" id="pp-score" min="0" class="num"></div>
+          <div><label for="pp-max">Out of</label><input type="number" inputmode="numeric" id="pp-max" min="1" value="80" class="num"></div>
+          <div><label for="pp-a">A boundary <span class="opt">(optional)</span></label><input type="number" inputmode="numeric" id="pp-a" min="1" class="num" placeholder="raw"></div>
+          <div><label for="pp-date">Date sat</label><input type="date" id="pp-date"></div>
+        </div>
+        <p class="muted">Marks per topic <span class="opt">(optional, but this is what powers the topic breakdown)</span>. Or just tick where you dropped marks.</p>
+        <div id="pp-topics" class="topic-marks"></div>
+        <p class="form-error" id="pp-error" role="alert"></p>
+        <button class="btn primary" id="pp-add">Save paper</button>
       </div>
-    </div>
-    <div id="quiz-area"></div>
-  </section>
-
-  <section id="tab-progress" class="hidden"><div id="dashboard"></div></section>
-
-  <section id="tab-checklist" class="hidden">
-    <div class="card">
-      <div class="row spread">
-        <div><label for="subject-select">Subject</label><select id="subject-select"></select></div>
-        <div class="legend"><span><i class="sw r1"></i>1 Lost</span><span><i class="sw r2"></i>2 Shaky</span><span><i class="sw r3"></i>3 Okay</span><span><i class="sw r4"></i>4 Exam-ready</span></div>
+      <div class="card"><h3>Your papers</h3><div id="pp-log"></div></div>
+      <div class="card">
+        <h3>Official results</h3>
+        <p class="muted">Already sat a unit? Enter your UMS percentage from your results slip. It replaces the prediction for that unit.</p>
+        <div id="results-form" class="results-grid"></div>
       </div>
-      <p class="muted" id="spec-source"></p>
-    </div>
-    <div id="checklist"></div>
-  </section>
-
-  <section id="tab-papers" class="hidden">
-    <div class="card">
-      <h2>Log a past paper</h2>
-      <p class="muted" id="papers-source"></p>
-      <div class="row">
-        <div><label for="pp-unit">Paper (unit)</label><select id="pp-unit"></select></div>
-        <div><label for="pp-session">Session</label><input id="pp-session" placeholder="e.g. June 2023" size="12"></div>
-        <div><label for="pp-score">Your mark</label><input type="number" id="pp-score" min="0" class="num"></div>
-        <div><label for="pp-max">Out of</label><input type="number" id="pp-max" min="1" value="80" class="num"></div>
-      </div>
-      <p class="muted">Topics where you dropped marks (these get more priority everywhere):</p>
-      <div id="pp-topics" class="checks"></div>
-      <button class="btn primary" id="pp-add">Save paper</button>
-    </div>
-    <div class="card"><h2>Your papers</h2><div id="pp-log"></div></div>
-    <div class="card">
-      <h2>Exam technique for an A*</h2>
-      <ul>
-        <li><strong>A* rule:</strong> at IAL you need an A overall and a high average (90% UMS) across the A2 units (4, 5 and 6). Aim for about 90% on A2 papers.</li>
-        <li><strong>Command words:</strong> <em>state</em> = short fact; <em>describe</em> = what happens; <em>explain</em> = how or why, with linked reasons; <em>calculate</em> = working and units; <em>compare</em> = both in each sentence; <em>evaluate</em> = both sides and a judgement; <em>suggest</em> = apply to an unfamiliar context; <em>deduce</em> = use the information given.</li>
-        <li><strong>Marks = points:</strong> a 4-mark "explain" usually wants 4 separate linked points.</li>
-        <li><strong>Mark scheme language:</strong> copy the exact key phrases you missed into your notes.</li>
-        <li><strong>Timing:</strong> roughly a mark a minute. Do papers timed and in one sitting.</li>
-        <li><strong>Examiner reports:</strong> read the report for each paper you sit.</li>
-      </ul>
+      <details class="card">
+        <summary><h3 class="inline">Exam technique for an A*</h3></summary>
+        <ul class="tidy">
+          <li><strong>The A* rule:</strong> an A overall (80% UMS) and an average of 90% UMS across units 4, 5 and 6.</li>
+          <li><strong>Command words:</strong> <em>state</em> = a short fact; <em>describe</em> = what happens; <em>explain</em> = how or why, with linked reasons; <em>calculate</em> = working and units; <em>compare</em> = both things in each sentence; <em>evaluate</em> = both sides and a judgement; <em>suggest</em> = apply to something new; <em>deduce</em> = use the information given.</li>
+          <li><strong>Marks = points:</strong> a 4-mark "explain" usually wants 4 separate linked points.</li>
+          <li><strong>Mark scheme language:</strong> copy the exact phrases you missed into your notes.</li>
+          <li><strong>Timing:</strong> about 1.3 minutes per mark. Sit papers timed and in one go.</li>
+          <li><strong>Examiner reports:</strong> read the report for every paper you sit.</li>
+        </ul>
+      </details>
     </div>
   </section>
 
-  <section id="tab-plan" class="hidden">
+  <section id="tab-insights" class="hidden" aria-labelledby="h-insights">
+    <div class="page-head"><h2 id="h-insights">Insights</h2></div>
+    <div id="insights"></div>
+  </section>
+
+  <section id="tab-plan" class="hidden" aria-labelledby="h-plan">
+    <div class="page-head"><h2 id="h-plan">Plan</h2></div>
     <div class="card" id="plan-form">
-      <h2>Build your plan</h2>
+      <h3>Your exams</h3>
       <div class="row">
         <div><label for="start-date">Start date</label><input type="date" id="start-date"></div>
-        <div><label for="exam-date">Final exam date</label><input type="date" id="exam-date"></div>
-        <div><label for="hours">Hours per week</label><input type="number" id="hours" min="1" max="60" value="10" class="num"></div>
+        <div><label for="exam-date">Last exam date</label><input type="date" id="exam-date"></div>
+        <div><label for="hours">Hours per week</label><input type="number" inputmode="numeric" id="hours" min="1" max="60" value="10" class="num"></div>
       </div>
-      <p class="muted">Tick the units you are sitting, and give each its own exam date if you know it (otherwise the final exam date is used).</p>
+      <p class="muted">Tick the units you're sitting and give each its own exam date if you know it. The Coach uses these dates to decide what's urgent.</p>
       <div id="unit-picker" class="unit-picker"></div>
+      <p class="form-error" id="plan-error" role="alert"></p>
       <div class="row">
-        <button class="btn primary" id="make-plan">Make my plan</button>
-        <button class="btn" onclick="window.print()">Print plan</button>
+        <button class="btn primary" id="make-plan">Save and make my plan</button>
+        <button class="btn" id="print-plan">Print</button>
       </div>
     </div>
     <div id="plan"></div>
   </section>
 
-  <section id="tab-settings" class="hidden">
-    <div class="card">
-      <h2>Goals</h2>
-      <div class="row">
-        <div><label for="goal-daily">Questions per day</label><input type="number" id="goal-daily" min="1" class="num"></div>
-        <div><label for="goal-papers">Past papers per week</label><input type="number" id="goal-papers" min="0" class="num"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Appearance</h2>
-      <label for="theme-select">Theme</label>
-      <select id="theme-select"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
-    </div>
-    <div class="card">
-      <h2>Backup</h2>
-      <p class="muted">Everything is stored on this device only. Download a backup now and then, or to move to another device.</p>
-      <div class="row">
-        <button class="btn" id="export">Download backup</button>
-        <label class="btn">Load backup <input type="file" id="import" accept=".json" hidden></label>
-        <button class="btn danger" id="reset">Clear everything</button>
-      </div>
-    </div>
+  <section id="tab-settings" class="hidden" aria-labelledby="h-settings">
+    <div class="page-head"><h2 id="h-settings">Settings</h2></div>
+    <div id="settings"></div>
   </section>
 </main>
 
-<div id="more-sheet" class="more-sheet hidden"></div>
 <nav id="bottom-nav" class="bottom-nav" aria-label="Main sections"></nav>
 
 <script src="js/data.js"></script>
 <script src="js/lessons-biology.js"></script>
 <script src="js/lessons-chemistry.js"></script>
 <script src="js/core.js"></script>
-<script src="js/checklist.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/learn.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/today.js"></script>
-<script src="js/dashboard.js"></script>
-<script src="js/papers.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/insights.js"></script>
 <script src="js/plan.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

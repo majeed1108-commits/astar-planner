@@ -31,18 +31,20 @@ const BOARDS = {
               "Risk factors for cardiovascular disease; correlation vs causation when reading data",
               "Energy budgets, BMI and waist-to-hip ratio; cholesterol, HDL and LDL",
               "Benefits and risks of CVD treatments (antihypertensives, statins, anticoagulants, platelet inhibitors)",
-              "Core practicals: vitamin C content of food; effect of caffeine on Daphnia heart rate"
+              "Core practicals 1 and 2: sugar and starch tests with colour standards; vitamin C content (DCPIP)",
+              "Haemoglobin, the oxygen dissociation curve, the Bohr effect and fetal haemoglobin",
+              "Antioxidants, dietary studies and how people perceive health risks"
             ]},
             { id: "bio-t2", title: "Membranes, Proteins, DNA and Gene Expression", points: [
-              "Fluid mosaic model and factors that affect membrane permeability (beetroot core practical)",
+              "Fluid mosaic model and factors that affect membrane permeability (beetroot, core practical 3)",
               "Diffusion, facilitated diffusion, osmosis, active transport, endocytosis and exocytosis",
               "Gas exchange surfaces and Fick's law",
               "Amino acids, peptide bonds and primary to quaternary protein structure; globular vs fibrous proteins",
-              "How enzymes work (active site, activation energy); measuring initial rates (core practical)",
+              "How enzymes work (active site, activation energy); initial rates with temperature, pH and concentration (core practical 4)",
               "DNA and RNA structure; semi-conservative replication and the Meselson-Stahl evidence",
               "The genetic code; transcription and translation",
               "Gene mutations and their effect on proteins, e.g. cystic fibrosis",
-              "Monohybrid inheritance, genetic diagrams and pedigrees",
+              "Monohybrid and sex-linked inheritance (colour blindness), genetic diagrams and pedigrees",
               "Genetic screening and prenatal testing, with the ethical issues"
             ]}
           ]},
@@ -51,31 +53,34 @@ const BOARDS = {
               "Eukaryotic and prokaryotic cell ultrastructure and organelle functions",
               "The protein secretion pathway (RER, Golgi, vesicles)",
               "Magnification and resolution calculations; light vs electron microscopes",
-              "Cell cycle, mitosis stages and mitotic index (root tip core practical)",
+              "Cell cycle, mitosis stages and mitotic index (root tip squash, core practical 6)",
               "Meiosis and how it creates variation (independent assortment, crossing over)",
               "Gamete structure and fertilisation in mammals and flowering plants",
               "Gene linkage and sex linkage",
               "Stem cells (totipotent, pluripotent), their uses and the ethical debate",
               "Differentiation through differential gene expression and transcription factors",
-              "How genotype and environment both shape phenotype; polygenic, continuous variation"
+              "How genotype and environment both shape phenotype; polygenic, continuous variation",
+              "Core practical 5: light microscopy, staining and measuring cells with a graticule",
+              "One gene, many proteins: RNA splicing; epigenetic modification and inheritance"
             ]},
             { id: "bio-t4", title: "Plant Structure and Function, Biodiversity and Conservation", points: [
               "Plant cell structures (cell wall, chloroplast, amyloplast, vacuole, plasmodesmata, pits)",
               "Starch vs cellulose structure and function",
-              "Xylem, phloem and sclerenchyma; identifying them in a stem section (core practical)",
-              "Tensile strength of plant fibres (core practical)",
-              "Mineral ions plants need (nitrates, calcium, magnesium) and deficiency investigation",
+              "Xylem, phloem and sclerenchyma; plan diagrams of roots, stems and leaves (core practical 7)",
+              "Tensile strength of plant fibres (core practical 8)",
+              "Mineral ions plants need (nitrates, calcium, magnesium) and deficiency investigation (recommended practical)",
               "Drug testing past and present: Withering's digitalis vs modern double-blind trials",
-              "Antimicrobial properties of plants (core practical)",
+              "Antimicrobial properties of plants (core practical 9)",
               "Measuring biodiversity: species richness, index of diversity, genetic diversity (heterozygosity)",
-              "Adaptation, natural selection, niche and endemism; Hardy-Weinberg calculations",
+              "Adaptation, natural selection, niche, endemism and speciation; Hardy-Weinberg calculations",
               "Classification, the three-domain system and how the scientific community validates new ideas",
-              "Conservation in zoos and seed banks, and reintroduction programmes"
+              "Conservation in zoos and seed banks, and reintroduction programmes",
+              "Sustainability: plant fibres and starch instead of oil-based products"
             ]}
           ]},
           { code: "WBI13", title: "Unit 3: Practical Skills in Biology I", topics: [
             { id: "bio-p1", title: "Practical skills (Units 1 and 2 core practicals)", points: [
-              "Recall the method, variables and safety for every Unit 1 and 2 core practical",
+              "Recall the method, variables and safety for core practicals 1 to 9",
               "Identify independent, dependent and control variables",
               "Draw tables and graphs correctly; calculate means, rates and percentage change",
               "Evaluate methods: sources of error, reliability, accuracy and improvements",
@@ -84,56 +89,63 @@ const BOARDS = {
           ]},
           { code: "WBI14", title: "Unit 4: Energy, Environment, Microbiology and Immunity", topics: [
             { id: "bio-t5", title: "Energy Flow, Ecosystems and the Environment", points: [
-              "Chloroplast structure and photosynthetic pigments (chromatography core practical)",
+              "Chloroplast structure and photosynthetic pigments; chromatography",
               "Light-dependent reactions: photolysis and photophosphorylation",
               "Light-independent reactions: Calvin cycle, RuBisCO, GP and GALP",
-              "Limiting factors of photosynthesis",
+              "Limiting factors of photosynthesis (core practical 10)",
               "Gross and net primary productivity; efficiency of energy transfer",
-              "Ecosystems: biotic and abiotic factors, succession, sampling methods (core practical)",
+              "Ecosystems: biotic and abiotic factors, succession, sampling methods (core practical 11)",
               "Evidence for climate change (temperature records, dendrochronology, pollen in peat)",
               "The carbon cycle and the role of human activity",
-              "Effects of climate change on organisms; temperature and development (core practical)",
-              "Speciation and isolation; how evidence is debated and peer reviewed"
+              "Effects of climate change on organisms; temperature and development (core practical 12)",
+              "Speciation and isolation; how evidence is debated and peer reviewed",
+              "ATP; absorption and action spectra of photosynthetic pigments",
+              "Climate models, who draws conclusions about climate change, reforestation and biofuels"
             ]},
             { id: "bio-t6", title: "Microbiology, Immunity and Forensics", points: [
-              "Culturing bacteria aseptically; serial dilution and counting; growth curve phases",
+              "Culturing bacteria; measuring growth, growth rate constant, growth curve (core practical 13)",
               "DNA profiling: PCR and gel electrophoresis",
               "Estimating time of death (temperature, rigor mortis, decomposition, insect succession)",
-              "Structure of bacteria and viruses; how TB and HIV cause disease",
+              "Structure of bacteria and viruses (Ebola, TMV, HIV, λ phage); how TB and HIV cause disease",
               "Non-specific defences: barriers, inflammation, lysozyme, interferon, phagocytosis",
               "Specific immunity: B and T cells, antibodies, clonal selection, memory cells",
               "Types of immunity (active/passive, natural/artificial) and vaccination",
-              "Antibiotics, antibiotic resistance and hospital-acquired infections (core practical)",
-              "The evolutionary race between pathogens and hosts"
+              "Antibiotics, antibiotic resistance and hospital-acquired infections (core practical 14)",
+              "The evolutionary race between pathogens and hosts",
+              "Decomposers and the recycling of carbon"
             ]}
           ]},
           { code: "WBI15", title: "Unit 5: Respiration, Internal Environment, Coordination and Gene Technology", topics: [
             { id: "bio-t7", title: "Respiration, Muscles and the Internal Environment", points: [
               "Glycolysis, link reaction and Krebs cycle",
               "Oxidative phosphorylation and chemiosmosis",
-              "Anaerobic respiration, lactate and oxygen debt; respirometer and RQ (core practical)",
-              "Muscle structure and the sliding filament theory; fast vs slow twitch fibres",
+              "Anaerobic respiration, lactate and oxygen debt; respirometer and RQ (core practical 16)",
+              "Muscles, tendons, ligaments and antagonistic pairs; sliding filament theory; fast vs slow twitch fibres",
               "Control of heart rate (SAN, AVN, Purkyne fibres) and reading ECGs",
-              "Control of breathing; tidal volume and VO2 max (spirometer core practical)",
+              "Control of breathing; tidal volume and minute ventilation (spirometer, core practical 17)",
               "Homeostasis, negative feedback and thermoregulation",
-              "Kidney: ultrafiltration, selective reabsorption, loop of Henle and ADH",
-              "Exercise and health; performance-enhancing drugs and the ethics of their use"
+              "Kidney: urea formation, ultrafiltration, selective reabsorption, loop of Henle and ADH",
+              "Adrenaline and the fight or flight response; nervous vs hormonal coordination",
+              "Core practical 15: a redox indicator to investigate respiration in yeast"
             ]},
             { id: "bio-t8", title: "Coordination, Response and Gene Technology", points: [
               "Neurone structure; resting and action potentials; saltatory conduction",
               "Synapses and neurotransmitters; how drugs affect synapses",
               "Photoreceptors (rods, rhodopsin) and the pupil reflex",
               "Plant responses: phytochrome and auxins",
-              "Brain structure and imaging (CT, MRI, fMRI); critical periods in development",
-              "Habituation (core practical)",
-              "Hormonal control and the role of transcription factors; epigenetics",
+              "Brain regions and their functions; imaging the brain (CT, MRI, fMRI, PET)",
+              "Habituation (recommended practical)",
+              "Peptide and steroid hormones; transcription factors and epigenetics",
               "Imbalances in brain chemicals: Parkinson's disease and depression",
-              "Gene technology: recombinant DNA, GM organisms, and their benefits, risks and ethics"
+              "Gene technology: recombinant DNA, GM organisms and drugs from them; benefits, risks and ethics",
+              "Reflex arcs; the central and peripheral nervous systems",
+              "Core practical 18: gibberellin and amylase production in germinating cereal grains",
+              "DNA microarrays and bioinformatics"
             ]}
           ]},
           { code: "WBI16", title: "Unit 6: Practical Skills in Biology II", topics: [
             { id: "bio-p2", title: "Practical skills (Units 4 and 5 core practicals)", points: [
-              "Recall the method, variables and safety for every Unit 4 and 5 core practical",
+              "Recall the method, variables and safety for core practicals 10 to 18",
               "Plan an investigation: hypothesis, variables, controls, risk assessment",
               "Choose and apply the right statistical test and interpret it",
               "Evaluate data and methods; suggest further work"
@@ -155,7 +167,7 @@ const BOARDS = {
               "Balanced and ionic equations, including state symbols",
               "Reacting masses, percentage yield and atom economy",
               "Concentrations and titration calculations",
-              "Gas volumes: molar volume and the ideal gas equation"
+              "Molar volume, gas volumes and pV = nRT (core practical 1)"
             ]},
             { id: "chem-atomic", title: "Atomic Structure and the Periodic Table", points: [
               "Protons, neutrons, electrons and isotopes",
@@ -168,7 +180,7 @@ const BOARDS = {
               "Ionic bonding, ionic radii and evidence for ions",
               "Covalent and dative covalent bonding",
               "Shapes of molecules and ions using electron-pair repulsion",
-              "Electronegativity and bond polarity",
+              "Electronegativity, bond polarity, polar molecules and polarisation of ions",
               "Metallic bonding",
               "Giant vs simple structures and how they explain properties; carbon allotropes"
             ]},
@@ -201,11 +213,11 @@ const BOARDS = {
             ]},
             { id: "chem-groups", title: "Redox Chemistry and Groups 1, 2 and 7", points: [
               "Oxidation numbers and redox half-equations",
-              "Group 2 trends: reactivity, hydroxide and sulfate solubility, thermal stability",
+              "Group 1 and 2 reactions with oxygen, chlorine and water; Group 2 trends: reactivity, solubility, thermal stability",
               "Flame tests and thermal decomposition of Group 1 and 2 compounds",
               "Group 7 trends, displacement and disproportionation reactions",
               "Halide reactions with concentrated sulfuric acid; silver nitrate tests",
-              "Iodine-thiosulfate titrations; tests for ions"
+              "Acid-base titrations (core practicals 3 and 4), uncertainty and tests for ions"
             ]},
             { id: "chem-kin-eq1", title: "Introduction to Kinetics and Equilibria", points: [
               "Collision theory and the Maxwell-Boltzmann distribution",
@@ -222,7 +234,7 @@ const BOARDS = {
           ]},
           { code: "WCH13", title: "Unit 3: Practical Skills in Chemistry I", topics: [
             { id: "chem-p1", title: "Practical skills (Units 1 and 2)", points: [
-              "Recall the methods and observations for the Unit 1 and 2 practicals",
+              "Recall the method, apparatus and safety for core practicals 1 to 8",
               "Tests for ions and functional groups, with expected observations",
               "Titration technique and processing results",
               "Uncertainties and percentage errors",
@@ -238,13 +250,13 @@ const BOARDS = {
             ]},
             { id: "chem-entropy", title: "Entropy and Energetics", points: [
               "Entropy of the system and surroundings; total entropy change",
-              "Gibbs free energy and reaction feasibility",
+              "Gibbs free energy (optional) and feasibility using ΔStotal",
               "Lattice energy and Born-Haber cycles",
               "Polarisation and the ionic model; enthalpies of hydration and solution"
             ]},
             { id: "chem-equilibria", title: "Chemical Equilibria", points: [
               "Writing and calculating Kc and Kp",
-              "How temperature changes K, and why concentration, pressure and catalysts do not"
+              "What changes K; ΔStotal = R ln K and the extent of reaction"
             ]},
             { id: "chem-acids", title: "Acid-base Equilibria", points: [
               "Brønsted-Lowry acids and bases; conjugate pairs",
@@ -265,7 +277,7 @@ const BOARDS = {
               "Standard electrode potentials and the standard hydrogen electrode",
               "Cell EMF and predicting feasibility",
               "Fuel cells",
-              "Redox titrations (manganate(VII), iodine-thiosulfate)"
+              "Redox titrations with manganate(VII) and with iodine-thiosulfate (core practicals 13a and 13b)"
             ]},
             { id: "chem-tm", title: "Transition Metals", points: [
               "Electron configurations and variable oxidation states",
@@ -283,17 +295,20 @@ const BOARDS = {
             { id: "chem-nitrogen", title: "Organic Nitrogen Compounds: Amines, Amides, Amino Acids and Proteins", points: [
               "Amines: basicity and preparation",
               "Amides and condensation polymers (polyamides)",
-              "Amino acids, zwitterions and peptides"
+              "Amino acids, zwitterions and peptides",
+              "Phenylamine, diazonium salts and azo dyes",
+              "Addition vs condensation polymers, including poly(ethenol) and poly(propenamide)"
             ]},
             { id: "chem-synthesis", title: "Organic Synthesis", points: [
               "Planning multi-step synthesis routes",
               "Grignard reagents for forming C-C bonds",
-              "Practical techniques: reflux, distillation, recrystallisation, melting point"
+              "Practical techniques: reflux, distillation, recrystallisation, melting point",
+              "Core practical 16: preparing and purifying aspirin"
             ]}
           ]},
           { code: "WCH16", title: "Unit 6: Practical Skills in Chemistry II", topics: [
             { id: "chem-p2", title: "Practical skills (Units 4 and 5)", points: [
-              "Recall the methods and observations for the Unit 4 and 5 practicals",
+              "Recall the method, apparatus and safety for core practicals 9 to 16",
               "Planning experiments and identifying hazards",
               "Processing data: graphs, gradients, uncertainties",
               "Evaluating results and identifying unknowns from tests and spectra"

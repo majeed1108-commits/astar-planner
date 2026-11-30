@@ -1,62 +1,134 @@
 /* =======================================================================
-   CORE: saved data, helpers, dates, activity, spaced repetition, priority
-   Every other file uses the functions in here.
+   CORE: saved data, safe saving, migration, snapshots, helpers.
+   Every other file builds on this one.
    ======================================================================= */
 
 /* ---------- Saved data ----------
-   Everything you do is kept in `state` and saved to the browser's
-   localStorage after each change. The key stays "v1" so progress from the
-   first version of the app carries over. */
+   Everything lives in `state` and is saved to this device after each change.
+   The storage key is unchanged since version 1, so old progress carries over.
+   `schema` records the data format version for safe upgrades. */
 const STORAGE_KEY = "astar-planner-v1";
+const SNAPSHOT_KEY = "astar-planner-snapshots";
+const SCHEMA = 3;
 
-let state = {
-  board: "edexcel-ial",
-  subject: "biology",
-  ratings: {},     // { "bio-t1.0": 3 }  confidence 1-4 per learning point
-  plan: null,      // last generated plan
-  done: {},        // plan items ticked off
-  form: {},        // plan form values (start, exam, hours, units)
-  examDates: {},   // { "WBI11": "2027-01-10" }  optional date per unit
-  lesson: null,    // lesson you were last on
-  answers: {},     // typed answers in lessons
-  scores: {},      // marks you gave yourself in lessons
-  papers: [],      // logged past papers
-  srs: {},         // spaced repetition per point: { ease, interval, reps, due, last }
-  activity: {},    // per day: { "2026-11-30": { questions, marks, max, lessons, papers, bio:{...}, chem:{...} } }
-  goals: { daily: 10, weeklyPapers: 1 },
-  theme: "auto"    // "auto", "light" or "dark"
+// Bump when a learning point id is reused for different content, and list the ids in CONTENT_RESETS.
+const CONTENT_VERSION = 1;
+const CONTENT_RESETS = {
+  // v1: spec audit. These points were rewritten (caffeine/Daphnia -> CP1 and CP2; PEDs -> adrenaline;
+  // critical periods -> brain imaging; iodine-thiosulfate -> acid-base titrations), so old evidence no longer applies.
+  1: ["bio-t1.10", "bio-t7.8", "bio-t8.4", "chem-groups.5"]
 };
 
-function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-function load() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return;
-  const data = JSON.parse(saved);
-  state = Object.assign(state, data);
-  state.goals = Object.assign({ daily: 10, weeklyPapers: 1 }, data.goals || {});
+function freshState() {
+  return {
+    schema: SCHEMA,
+    board: "edexcel-ial",
+    subject: "biology",
+    ratings: {},      // self-assessed confidence 1-4 per learning point
+    history: {},      // evidence per point: [{ d: "2026-11-30", p: 75, s: "quiz" }]  (p = % of marks)
+    srs: {},          // spaced repetition: { ease, interval, reps, due, last }
+    plan: null, done: {}, form: {}, examDates: {},
+    lesson: null, answers: {}, scores: {},
+    papers: [],       // { unit, session, score, max, aBoundary?, topicMarks: {topicId:{got,of}}, weakTopics: [], date }
+    results: {},      // official UMS % for units already sat: { "WBI11": 86 }
+    activity: {},     // per day totals for streaks and stats
+    goals: { daily: 10, weeklyPapers: 1, target: "A*" },
+    theme: "auto",
+    readinessLog: {}, // { "2026-11-30": { overall: 54, biology: 50, chemistry: 58 } } for trend graphs
+    coachDone: {},    // today's recommended actions you finished: { date, keys: [] }
+    lastBackup: null,
+    onboarded: false,
+    contentVersion: CONTENT_VERSION
+  };
 }
+let state = freshState();
+
+// Bring older saved data up to the current format without losing anything.
+function migrate(data) {
+  const s = Object.assign(freshState(), data);
+  s.goals = Object.assign(freshState().goals, data.goals || {});
+  s.papers = (s.papers || []).map(p => ({ topicMarks: {}, weakTopics: [], ...p }));
+  // Version 1-2 had no answer history: rebuild some from completed lessons so evidence isn't lost.
+  if (!data.history && data.scores) {
+    Object.entries(data.scores).forEach(([qid, got]) => {
+      const [id, qi] = qid.split("#");
+      const q = LESSONS[id]?.questions[Number(qi)];
+      if (!q) return;
+      (s.history[id] ||= []).push({ d: data.srs?.[id]?.last || todayStr(), p: Math.round(got / q.marks * 100), s: "lesson" });
+    });
+  }
+  if (s.plan && !s.plan.weeks?.[0]?.start) s.plan = null;   // old plan format: rebuild needed
+  for (let v = (data.contentVersion || 0) + 1; v <= CONTENT_VERSION; v++) {
+    for (const id of CONTENT_RESETS[v] || []) {
+      delete s.ratings[id]; delete s.history[id]; delete s.srs[id];
+      for (const store of [s.scores, s.answers]) for (const k of Object.keys(store || {})) if (k.startsWith(id + "#")) delete store[k];
+    }
+  }
+  s.contentVersion = CONTENT_VERSION;
+  s.schema = SCHEMA;
+  return s;
+}
+
+let saveFailed = false;
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (saveFailed) { saveFailed = false; toast("Saving works again."); }
+  } catch (err) {
+    saveFailed = true;
+    toast("Couldn't save: your device storage may be full. Download a backup in Settings.", "error");
+  }
+}
+
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked */ }
+  if (!raw) return;
+  try { state = migrate(JSON.parse(raw)); }
+  catch (err) {
+    // Never throw away data we can't read: keep a copy and start fresh.
+    try { localStorage.setItem(STORAGE_KEY + "-unreadable-" + Date.now(), raw); } catch {}
+    state = freshState();
+    setTimeout(() => toast("Saved data couldn't be read. A copy was kept; restore a backup in Settings.", "error"), 500);
+  }
+}
+
+/* ---------- Automatic snapshots ----------
+   Once a day the app keeps a copy of your data (the last 5 days), so a bad
+   import or a mistake can be undone from Settings. */
+function snapshots() { try { return JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "[]"); } catch { return []; } }
+function takeSnapshot(reason = "daily", force = false) {
+  const list = snapshots();
+  if (!force && list.some(s => s.date === todayStr() && s.reason === "daily")) return;
+  list.unshift({ date: todayStr(), time: new Date().toISOString(), reason, data: JSON.stringify(state) });
+  try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(list.slice(0, 5))); } catch { /* storage full: skip */ }
+}
+
+// Ask the browser not to clear our storage when space is low.
+function requestPersistence() { if (navigator.storage?.persist) navigator.storage.persist().catch(() => {}); }
 
 /* ---------- Small helpers ---------- */
 const $ = (id) => document.getElementById(id);
 const board = () => BOARDS[state.board];
 function escapeHtml(text) {
-  return String(text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  return String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-const round = (h) => Math.round(h * 2) / 2;   // nearest half hour
+const round = (h) => Math.round(h * 2) / 2;
+const pct = (x) => Math.round(x * 100);
 const shortSubject = (key) => key === "chemistry" ? "Chem" : "Bio";
+const mean = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
 
-/* ---------- Dates (always local time, as "YYYY-MM-DD") ---------- */
-function dateStr(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+/* ---------- Dates (local time, "YYYY-MM-DD") ---------- */
+function dateStr(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 const todayStr = () => dateStr(new Date());
 function parseDate(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
 function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return dateStr(d); }
 function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
 function niceDate(s) { return parseDate(s).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+function weekStart(s = todayStr()) { const d = parseDate(s); return addDays(s, -((d.getDay() + 6) % 7)); }
 
-/* ---------- Every learning point, with its topic, unit and subject ---------- */
+/* ---------- The specification: points, topics, units ---------- */
 let _points = null, _pointMap = null;
 function allPoints() {
   if (_points) return _points;
@@ -71,18 +143,32 @@ function pointInfo(id) { allPoints(); return _pointMap[id] || null; }
 function allUnits() {
   return Object.entries(board().subjects).flatMap(([key, s]) => s.units.map(u => ({ ...u, subject: s.name, subjectKey: key })));
 }
+const unitPoints = (code) => allPoints().filter(p => p.unit.code === code);
+const topicPoints = (topicId) => allPoints().filter(p => p.topic.id === topicId);
+const unitNumber = (code) => Number(code.slice(-1));           // WBI14 -> 4
+const isA2 = (code) => unitNumber(code) >= 4;
+const umsWeight = (code) => [3, 6].includes(unitNumber(code)) ? 1 : 2;   // practical units are worth half
 
-/* ---------- Ratings ---------- */
+/* ---------- Ratings (self-assessment) ---------- */
 const RATING_LABEL = ["Not rated", "Lost", "Shaky", "Okay", "Exam-ready"];
-const NEED = { 0: 2.5, 1: 3, 2: 2, 3: 1, 4: 0.3 };   // how much time a rating "needs"
-function ratingFromPct(pct) { return pct >= 90 ? 4 : pct >= 65 ? 3 : pct >= 35 ? 2 : 1; }
-// After a quiz answer, move the rating towards how you did (not all the way at once).
-function nudgeRating(id, pct) {
-  const target = ratingFromPct(pct), old = state.ratings[id];
-  state.ratings[id] = old ? Math.round((old + target) / 2 + (target > old ? 0.01 : -0.01)) : target;
+function ratingFromPct(p) { return p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1; }
+
+/* ---------- Recording evidence ----------
+   Every marked answer is stored against its point. This is what the
+   Readiness Engine uses, rather than ticks or self-ratings alone. */
+function recordAnswer(id, got, max, source, extra = {}) {
+  const p = Math.round(got / max * 100), info = pointInfo(id);
+  const h = state.history[id] ||= [];
+  h.push({ d: todayStr(), p, s: source, ...extra });
+  if (h.length > 12) h.splice(0, h.length - 12);
+  updateSrs(id, p);
+  // Self-rating follows the evidence, one step at a time.
+  const target = ratingFromPct(p), old = state.ratings[id];
+  state.ratings[id] = old ? clamp(old + Math.sign(target - old), 1, 4) : target;
+  logActivity({ questions: 1, marks: got, max, subjectKey: info?.subjectKey });
 }
 
-/* ---------- Activity log: powers streaks, goals and statistics ---------- */
+/* ---------- Activity: streaks, goals, statistics ---------- */
 function logActivity({ questions = 0, marks = 0, max = 0, lessons = 0, papers = 0, subjectKey = null }) {
   const day = state.activity[todayStr()] ||= { questions: 0, marks: 0, max: 0, lessons: 0, papers: 0 };
   day.questions += questions; day.marks += marks; day.max += max; day.lessons += lessons; day.papers += papers;
@@ -91,10 +177,7 @@ function logActivity({ questions = 0, marks = 0, max = 0, lessons = 0, papers = 
     s.questions += questions; s.marks += marks; s.max += max;
   }
 }
-const activeDay = (d) => d && (d.questions + d.lessons + d.papers) > 0;
-
-// Days in a row with some revision. Today counts if you've done something;
-// if not, the streak from yesterday is still alive until midnight.
+const activeDay = (d) => !!d && (d.questions + d.lessons + d.papers) > 0;
 function currentStreak() {
   let day = todayStr(), n = 0;
   if (!activeDay(state.activity[day])) day = addDays(day, -1);
@@ -116,99 +199,62 @@ function sumActivity(fromDay, toDay = todayStr()) {
   });
   return t;
 }
-function weekStart(s = todayStr()) { const d = parseDate(s); return addDays(s, -((d.getDay() + 6) % 7)); }  // Monday
 
-/* ---------- Spaced repetition (a simple version of the SM-2 method) ----------
-   Each time you're tested on a point, the gap before its next review grows
-   if you did well and resets to 1 day if you didn't. */
-function updateSrs(id, pct) {
-  const q = pct >= 90 ? 5 : pct >= 65 ? 4 : pct >= 35 ? 3 : 1;
-  const s = state.srs[id] || { ease: 2.5, interval: 0, reps: 0 };
+/* ---------- Spaced repetition (simplified SM-2) ----------
+   Do well and the gap before the next review grows (1, 3, then x ease days).
+   Struggle and it resets to tomorrow. */
+function updateSrs(id, p) {
+  const today = todayStr();
+  let s = state.srs[id] || { ease: 2.5, interval: 0, reps: 0 };
+  // Several answers on the same day count as one review, judged on their average,
+  // so a 3-question lesson doesn't push the next review weeks away.
+  let pSum = p, pN = 1;
+  if (s.last === today && s.prev) { pSum += s.pSum || 0; pN += s.pN || 0; s = { ...s.prev }; }
+  const prev = { ease: s.ease, interval: s.interval, reps: s.reps, due: s.due, last: s.last };
+  const avg = pSum / pN;
+  const q = avg >= 90 ? 5 : avg >= 65 ? 4 : avg >= 35 ? 3 : 1;
   if (q < 3) { s.reps = 0; s.interval = 1; }
-  else {
-    s.reps += 1;
-    s.interval = s.reps === 1 ? 1 : s.reps === 2 ? 3 : Math.round(s.interval * s.ease);
-  }
+  else { s.reps += 1; s.interval = s.reps === 1 ? 1 : s.reps === 2 ? 3 : Math.round(s.interval * s.ease); }
   s.ease = Math.max(1.3, s.ease + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
-  s.last = todayStr();
-  s.due = addDays(s.last, s.interval);
+  s.last = today;
+  s.due = addDays(today, s.interval);
+  Object.assign(s, { prev, pSum, pN });
   state.srs[id] = s;
 }
-const isDue = (id) => state.srs[id] && state.srs[id].due <= todayStr();
+const isDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();
 const overdueDays = (id) => isDue(id) ? daysBetween(state.srs[id].due, todayStr()) : 0;
 
-/* ---------- Adaptive priority ----------
-   Decides what you should study next. It combines:
-   - how weak the point is (your rating),
-   - whether it's due for spaced review,
-   - whether you dropped marks on its topic in a past paper,
-   - how soon the exam for its unit is. */
-function unitExamDate(code) { return state.examDates[code] || state.form.exam || null; }
-function urgency(code) {
-  const date = unitExamDate(code);
-  if (!date) return 1;
-  const left = daysBetween(todayStr(), date);
-  if (left < 0) return 0.2;                       // exam already done
-  return 1 + 2 * clamp(1 - left / 120, 0, 1);    // up to 3x in the last 4 months
-}
-function activeUnitCodes() {
-  const chosen = state.form.units || [];
-  return chosen.length ? chosen : allUnits().map(u => u.code);
-}
-function flaggedInPapers(topicId) {
-  return state.papers.filter(p => p.weakTopics.includes(topicId)).length;
-}
-function pointPriority(p) {
-  let score = NEED[state.ratings[p.id] || 0] * urgency(p.unit.code);
-  if (isDue(p.id)) score += 1.5 * (1 + Math.min(overdueDays(p.id), 14) / 14);
-  score += Math.min(flaggedInPapers(p.topic.id), 3) * 0.5;
-  return score;
-}
-// Why a point is on your list, in words.
-function priorityReason(p) {
-  if (isDue(p.id)) return { tag: "Review due", cls: "due" };
-  const r = state.ratings[p.id] || 0;
-  const date = unitExamDate(p.unit.code);
-  if (date && daysBetween(todayStr(), date) >= 0 && daysBetween(todayStr(), date) <= 30) return { tag: "Exam soon", cls: "soon" };
-  if (flaggedInPapers(p.topic.id)) return { tag: "Lost marks in a paper", cls: "weak" };
-  if (r === 0) return { tag: "Not started", cls: "new" };
-  return { tag: RATING_LABEL[r], cls: "weak" };
-}
-function rankedPoints({ subjectKey = null, onlyWithLessons = false } = {}) {
-  const units = activeUnitCodes();
-  return allPoints()
-    .filter(p => units.includes(p.unit.code))
-    .filter(p => !subjectKey || p.subjectKey === subjectKey)
-    .filter(p => !onlyWithLessons || LESSONS[p.id])
-    .map(p => ({ ...p, priority: pointPriority(p) }))
-    .sort((a, b) => b.priority - a.priority);
+/* ---------- Toasts: short messages at the bottom of the screen ---------- */
+function toast(message, kind = "info") {
+  let box = $("toasts");
+  if (!box) { box = document.createElement("div"); box.id = "toasts"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  t.textContent = message;
+  box.appendChild(t);
+  setTimeout(() => t.classList.add("out"), kind === "error" ? 6000 : 3000);
+  setTimeout(() => t.remove(), kind === "error" ? 6500 : 3500);
 }
 
-/* ---------- Readiness: one number for how prepared you are ----------
-   Each rating counts as a share of "exam ready". Unrated counts as 0. */
-const READY = { 0: 0, 1: 0.1, 2: 0.4, 3: 0.7, 4: 0.95 };
-function readiness(points) {
-  if (!points.length) return 0;
-  return Math.round(points.reduce((s, p) => s + READY[state.ratings[p.id] || 0], 0) / points.length * 100);
-}
-
-/* ---------- Tooltip used by charts and badges ----------
-   Any element with data-tip="..." shows that text on hover or tap. */
+/* ---------- Tooltips: any element with data-tip shows it on hover or tap ---------- */
 function initTooltips() {
   const tip = document.createElement("div");
-  tip.className = "tooltip";
+  tip.className = "tooltip"; tip.setAttribute("aria-hidden", "true");
   document.body.appendChild(tip);
   const show = (e) => {
-    const el = e.target.closest("[data-tip]");
+    const el = e.target.closest?.("[data-tip]");
     if (!el) { tip.style.opacity = 0; return; }
     tip.innerHTML = el.dataset.tip;
     tip.style.opacity = 1;
-    const x = (e.touches ? e.touches[0].clientX : e.clientX), y = (e.touches ? e.touches[0].clientY : e.clientY);
-    const w = tip.offsetWidth;
-    tip.style.left = clamp(x - w / 2, 8, window.innerWidth - w - 8) + "px";
-    tip.style.top = (y - tip.offsetHeight - 14) + "px";
+    const x = e.touches ? e.touches[0].clientX : e.clientX, y = e.touches ? e.touches[0].clientY : e.clientY;
+    tip.style.left = clamp(x - tip.offsetWidth / 2, 8, window.innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + "px";
   };
   document.addEventListener("mousemove", show);
   document.addEventListener("touchstart", show, { passive: true });
   document.addEventListener("scroll", () => tip.style.opacity = 0, true);
 }
+
+/* ---------- If anything goes wrong, tell the user and keep going ---------- */
+window.addEventListener("error", (e) => { console.error(e.error || e.message); toast("Something went wrong on this screen. Your data is safe.", "error"); });
+window.addEventListener("unhandledrejection", (e) => { console.error(e.reason); });
