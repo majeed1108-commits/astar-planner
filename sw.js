@@ -1,21 +1,17 @@
 /*
-  Service worker: lets the app work with no internet once installed.
+  Service worker: lets the installed app work with no internet.
   On first visit it saves (caches) every file below. After that it serves
   them from the phone. When you change the app, bump VERSION so phones
   download the new files.
 */
-const VERSION = "astar-v1";
+const VERSION = "astar-v2";
 const FILES = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icons/logo.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/maskable-192.png",
-  "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
+  "./js/data.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
+  "./js/core.js", "./js/checklist.js", "./js/learn.js", "./js/quiz.js", "./js/today.js",
+  "./js/dashboard.js", "./js/papers.js", "./js/plan.js", "./js/main.js",
+  "./icons/logo.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png",
+  "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"
 ];
 
 self.addEventListener("install", (event) => {
