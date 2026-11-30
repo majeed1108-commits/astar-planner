@@ -56,6 +56,8 @@ function start() {
   initCoach(); initChecklist(); initLearn(); initQuiz(); initPapers(); initInsights(); initPlan(); initSettings();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   showTab(location.hash.slice(1) || "coach");
+  document.querySelectorAll(".swipe-icon").forEach(s => s.innerHTML = icon("swipe", 22));
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-feed-open]")) openFeed(); });
   document.documentElement.classList.add("ready");
   addEventListener("pagehide", adaptCheckpoint);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") adaptCheckpoint(); });

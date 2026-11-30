@@ -8,8 +8,8 @@ const VERSION = "astar-v3.0";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/data.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
-  "./js/core.js", "./js/engine.js", "./js/ui.js", "./js/coach.js", "./js/learn.js",
-  "./js/practice.js", "./js/insights.js", "./js/plan.js", "./js/settings.js", "./js/main.js",
+  "./js/core.js", "./js/engine.js", "./js/adapt.js", "./js/ui.js", "./js/coach.js", "./js/learn.js",
+  "./js/practice.js", "./js/feed.js", "./js/insights.js", "./js/plan.js", "./js/settings.js", "./js/main.js",
   "./icons/logo.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"
 ];

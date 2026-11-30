@@ -437,3 +437,69 @@ details.topic > summary > span:first-child, details.unit > summary > div { flex:
 .how-inner { margin-top: 8px; }
 .how-inner summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .row-end { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+/* ---------- Swipe feed ---------- */
+body.feed-open { overflow: hidden; }
+.swipe-cta { display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 16px; padding: 14px 16px; min-height: 64px; text-align: left;
+  border: 0; border-radius: var(--r-lg); color: #fff; font: inherit; cursor: pointer; box-shadow: var(--shadow-2);
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); transition: transform var(--fast) var(--ease); }
+.swipe-cta:active { transform: scale(.985); }
+.swipe-cta > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.swipe-cta .muted { color: rgba(255, 255, 255, .8); }
+.swipe-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .14); flex: none; }
+.feed { position: fixed; inset: 0; z-index: 200; background: var(--bg); color: var(--ink); animation: feed-in var(--med) var(--ease); }
+@keyframes feed-in { from { opacity: 0; transform: translateY(24px); } }
+.feed-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 16px;
+  background: linear-gradient(var(--bg) 60%, transparent); pointer-events: none; }
+.feed-top > * { pointer-events: auto; }
+.feed-progress { flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.feed-progress span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width var(--med) var(--ease); }
+.feed-close { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer; }
+.feed-nudge { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(62px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 10px 16px; border-radius: var(--r-md); background: var(--tip-bg); border: 1px solid var(--tip-line); box-shadow: var(--shadow-2); }
+.feed-nudge[hidden] { display: none; }
+.feed-track { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.feed-track::-webkit-scrollbar { display: none; }
+.feed-card { position: relative; height: 100vh; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center;
+  padding: calc(72px + env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom)); overflow: hidden; }
+.feed-card::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55; background: radial-gradient(120% 70% at 50% 0%, var(--kind-bg, var(--accent-soft)), transparent 70%); }
+.feed-card.k-blank, .feed-card.k-question { --kind: var(--s1); --kind-bg: var(--tip-bg); }
+.feed-card.k-fact { --kind: var(--accent-strong); --kind-bg: var(--accent-soft); }
+.feed-card.k-trap { --kind: var(--warn); --kind-bg: var(--warn-bg); }
+.feed-card.k-phrases { --kind: var(--s5); --kind-bg: var(--surface-2); }
+.feed-card.k-end { --kind: var(--good); --kind-bg: var(--good-bg); }
+.feed-inner { width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.feed-inner.center { text-align: center; align-items: center; }
+.feed-card .feed-inner > * { opacity: 0; transform: translateY(12px); transition: opacity var(--med) var(--ease), transform var(--med) var(--ease); }
+.feed-card.seen .feed-inner > * { opacity: 1; transform: none; }
+.feed-card.seen .feed-inner > *:nth-child(2) { transition-delay: 40ms; } .feed-card.seen .feed-inner > *:nth-child(3) { transition-delay: 80ms; }
+.feed-card.seen .feed-inner > *:nth-child(n+4) { transition-delay: 120ms; }
+.feed-kind { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 0; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  color: var(--kind, var(--accent-strong)); background: var(--surface); border: 1px solid var(--line); }
+.feed-inner.center .feed-kind { align-self: center; }
+.feed-topic { margin: -6px 0 0; color: var(--muted); font-size: 13px; }
+.feed-q { margin: 0; font-size: clamp(20px, 5.4vw, 26px); line-height: 1.35; font-weight: 650; }
+.feed-text { margin: 0; font-size: clamp(18px, 4.8vw, 22px); line-height: 1.45; }
+.feed-text.small { font-size: 16px; color: var(--muted); }
+.feed-phrases { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.feed-phrases li { padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); font-size: 17px; font-weight: 600; }
+.feed-answer { padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); animation: feed-pop var(--med) var(--ease); }
+.feed-answer .feed-ms { margin: 4px 0 0; padding-left: 20px; }
+.feed-a { margin: 0; font-size: 22px; }
+@keyframes feed-pop { from { opacity: 0; transform: scale(.97); } }
+.feed-mark .row { flex-wrap: wrap; }
+.feed-mark .btn { flex: 1 1 auto; }
+.feed-mark .btn.good { border-color: var(--good); color: var(--good); }
+.feed-mark .btn.chosen { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.feed-card.right .feed-answer { border-color: var(--good-line); background: var(--good-bg); }
+.feed-reveal { align-self: stretch; min-height: 52px; font-size: 17px; }
+.feed-open { align-self: flex-start; }
+.feed-hint { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 14px; animation: feed-bob 1.8s var(--ease) infinite; }
+@keyframes feed-bob { 50% { transform: translateY(-6px); } }
+.feed-end-title { margin: 0; font-size: 28px; }
+.row.center { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .feed, .feed-answer, .feed-hint { animation: none; }
+  .feed-card .feed-inner > * { opacity: 1; transform: none; transition: none; }
+}

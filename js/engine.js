@@ -276,7 +276,11 @@ function recommendedActions() {
       minutes: 8, run: { type: "quiz", mode: "timed", length: 1 } });
   }
 
-  // 6. Coverage gap: a unit with an exam where most points have no evidence.
+  // 6. A quick swipe session: short recall cards on due and weak points.
+  actions.push({ key: "feed", icon: "swipe", title: "Swipe session: 5 minutes of quick recall",
+    detail: "Full-screen cards: guess, reveal, mark yourself. Good for spare moments.", minutes: 5, run: { type: "feed" } });
+
+  // 7. Coverage gap: a unit with an exam where most points have no evidence.
   if (next) {
     const u = unitPrediction(next.code);
     const fresh = rankedPoints({ unitCode: next.code, onlyWithLessons: true }).find(p => !p.mastery.known);

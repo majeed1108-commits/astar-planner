@@ -126,6 +126,7 @@ function runAction(key) {
   const r = a.run;
   if (r.type === "quiz") startQuiz({ mode: r.mode || "smart", length: r.length || 5, topicId: r.topicId || null, actionKey: a.key });
   else if (r.type === "lesson") openLesson(r.id);
+  else if (r.type === "feed") openFeed();
   else if (r.type === "page") { showTab(r.tab); if (r.view) showView($("tab-" + r.tab), r.view); }
 }
 // Called by lessons and papers when a started action is finished.
