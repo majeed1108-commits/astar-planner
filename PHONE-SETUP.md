@@ -7,7 +7,7 @@ Your ratings, answers and plan stay on your phone. Nothing is uploaded. The app 
 ## 1. Host it on GitHub Pages (about 5 minutes, one time)
 1. Unzip `astar-planner-app.zip` on your computer.
 2. Go to https://github.com/new. Name the repository `astar-planner`, choose **Public** (free Pages needs a public repo), and click **Create repository**.
-3. On the new repo page, click **uploading an existing file**. Drag in everything from the unzipped folder: `index.html`, `manifest.webmanifest`, `sw.js` and the `icons` folder. Click **Commit changes**.
+3. On the new repo page, click **uploading an existing file**. Drag in everything from the unzipped folder: `index.html`, `manifest.webmanifest`, `sw.js` and the `css`, `js` and `icons` folders. Click **Commit changes**.
 4. Go to **Settings → Pages**. Under "Build and deployment", set Source to **Deploy from a branch**, Branch to **main** and folder **/ (root)**. Click **Save**.
 5. Wait 1 to 2 minutes. Your app will be at `https://YOUR-GITHUB-USERNAME.github.io/astar-planner/`
 
@@ -24,7 +24,7 @@ The A* icon appears on your home screen and opens full screen, like any other ap
 
 ## 3. Updating the app later
 1. Change the files (for example `index.html`).
-2. In `sw.js`, change `VERSION = "astar-v1"` to `"astar-v2"` (and so on each time). This tells phones to download the new version.
+2. In `sw.js`, change `VERSION = "astar-v2"` to `"astar-v3"` (and so on each time). This tells phones to download the new version.
 3. Upload the changed files to the GitHub repo again.
 4. Open the app on your phone with internet on, then close and reopen it.
 
