@@ -55,10 +55,11 @@ function actionsCard() {
     <ol class="actions">${actions.map((a, i) => `
       <li class="action ${a.done ? "done" : ""}" style="--i:${i}">
         <span class="action-icon">${icon(a.done ? "check" : a.icon, 20)}</span>
-        <div class="action-body"><strong>${escapeHtml(a.title)}</strong><span class="muted">${escapeHtml(a.detail)}</span></div>
+        <div class="action-body"><strong>${escapeHtml(a.title)}</strong><span class="muted">${escapeHtml(a.detail)}</span>${a.why ? `<span class="why">${icon("spark", 14)} ${escapeHtml(a.why)}</span>` : ""}</div>
         ${a.done ? `<span class="pill good">Done</span>` : `<button class="btn ${i === 0 ? "primary" : ""}" data-action="${escapeHtml(a.key)}">Start<span class="sr-only">: ${escapeHtml(a.title)}</span></button>`}
       </li>`).join("")}</ol>
     ${left.length ? "" : `<p class="good-note">Everything's done for today. Rest is part of the plan too.</p>`}
+    ${learnedChip()}
   </div>`;
 }
 
@@ -137,7 +138,7 @@ function initCoach() {
     const t = e.target.closest("[data-action],[data-go],[data-quiz-topic]");
     if (!t) return;
     if (t.dataset.action) runAction(t.dataset.action);
-    else if (t.dataset.go) showTab(t.dataset.go);
+    else if (t.dataset.go) { showTab(t.dataset.go); if (t.dataset.scroll) $(t.dataset.scroll)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }
     else if (t.dataset.quizTopic) startQuiz({ mode: "smart", topicId: t.dataset.quizTopic, length: 5 });
   });
 }

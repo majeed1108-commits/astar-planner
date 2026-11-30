@@ -23,6 +23,8 @@ function showTab(id) {
   try { RENDER[id]?.(); }
   catch (err) { console.error(err); $("tab-" + id).insertAdjacentHTML("beforeend", `<div class="card notice warn">This screen hit a problem. Your data is safe. Try again, or restore a snapshot in Settings.</div>`); }
   if (id === "learn" && !$("tab-learn").querySelector('[data-pane="map"]').classList.contains("hidden")) renderChecklist();
+  if (currentSession && currentSession.home !== id) adaptEnd();
+  if (id === "learn" && currentTab !== "learn") learnShownAt = Date.now();
   const changed = currentTab !== id;
   currentTab = id;
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
@@ -40,8 +42,10 @@ function buildNav() {
   });
 }
 
+let learnShownAt = Date.now();
 function start() {
   load();
+  adaptRecover();
   applyTheme();
   takeSnapshot("daily");
   requestPersistence();
@@ -53,6 +57,8 @@ function start() {
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   showTab(location.hash.slice(1) || "coach");
   document.documentElement.classList.add("ready");
+  addEventListener("pagehide", adaptCheckpoint);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") adaptCheckpoint(); });
 }
 
 try { start(); }

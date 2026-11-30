@@ -423,3 +423,17 @@ details.topic > summary > span:first-child, details.unit > summary > div { flex:
   body { background: #fff; color: #000; }
   main { padding: 0; }
 }
+
+/* ---------- Self-learning coach ---------- */
+.why { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent-strong); font-weight: 600; margin-top: 2px; }
+.why svg { flex: none; }
+.learned-chip { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 10px 12px; min-height: 44px;
+  border: 1px dashed var(--line); border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.learned-chip:hover { color: var(--ink); border-color: var(--accent-strong); }
+.learned-chip svg { color: var(--accent-strong); flex: none; }
+.learned h3 { display: flex; align-items: center; gap: 8px; }
+.learned h3 svg { color: var(--accent-strong); }
+.learned .tidy li { margin-bottom: 6px; }
+.how-inner { margin-top: 8px; }
+.how-inner summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.row-end { display: flex; justify-content: flex-end; margin-top: 8px; }

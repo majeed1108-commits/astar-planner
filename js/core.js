@@ -38,7 +38,8 @@ function freshState() {
     coachDone: {},    // today's recommended actions you finished: { date, keys: [] }
     lastBackup: null,
     onboarded: false,
-    contentVersion: CONTENT_VERSION
+    contentVersion: CONTENT_VERSION,
+    adapt: { sessions: [], resetAt: null } // self-learning coach: study sessions it has logged
   };
 }
 let state = freshState();
@@ -158,10 +159,12 @@ function ratingFromPct(p) { return p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1; 
    Readiness Engine uses, rather than ticks or self-ratings alone. */
 function recordAnswer(id, got, max, source, extra = {}) {
   const p = Math.round(got / max * 100), info = pointInfo(id);
+  const pm = typeof pointMastery === "function" ? pointMastery(id) : null, before = pm?.known ? pm.m : 0;
   const h = state.history[id] ||= [];
   h.push({ d: todayStr(), p, s: source, ...extra });
   if (h.length > 12) h.splice(0, h.length - 12);
   updateSrs(id, p);
+  if (typeof adaptTouch === "function") adaptTouch(id, before);
   // Self-rating follows the evidence, one step at a time.
   const target = ratingFromPct(p), old = state.ratings[id];
   state.ratings[id] = old ? clamp(old + Math.sign(target - old), 1, 4) : target;
@@ -217,7 +220,9 @@ function updateSrs(id, p) {
   else { s.reps += 1; s.interval = s.reps === 1 ? 1 : s.reps === 2 ? 3 : Math.round(s.interval * s.ease); }
   s.ease = Math.max(1.3, s.ease + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
   s.last = today;
-  s.due = addDays(today, s.interval);
+  // The personal forgetting curve stretches or shortens the gap (see adapt.js).
+  const mult = typeof intervalMultiplier === "function" ? intervalMultiplier() : 1;
+  s.due = addDays(today, Math.max(1, Math.round(s.interval * mult)));
   Object.assign(s, { prev, pSum, pN });
   state.srs[id] = s;
 }

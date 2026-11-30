@@ -69,6 +69,7 @@ function renderLesson() {
 function openLesson(id) {
   state.lesson = id; save();
   showTab("learn");
+  adaptBegin("lesson");
   showView($("tab-learn"), "lessons");
   renderLessonSelect();
   renderLesson();
@@ -79,7 +80,10 @@ function scoreLessonQuestion(qid, m) {
   const old = state.scores[qid], wasComplete = !!lessonResult(id);
   if (old === m) return;
   state.scores[qid] = m;
-  if (old === undefined) recordAnswer(id, m, q.marks, "lesson", { q: qi });
+  if (old === undefined) {
+    if (currentSession?.m !== "lesson") adaptBegin("lesson", Math.max(learnShownAt, Date.now() - 30 * 60000));
+    recordAnswer(id, m, q.marks, "lesson", { q: qi });
+  }
   else {
     // Changed your mind: correct the evidence you gave earlier today rather than adding more.
     const e = (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi && x.d === todayStr());

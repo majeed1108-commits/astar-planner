@@ -28,6 +28,14 @@ function weightedPick(items, n) {
     .sort((a, b) => b.key - a.key).slice(0, n).map(x => x.it);
 }
 
+// Pick an index with probability proportional to its weight.
+function weightedIndex(ws) {
+  const total = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r < 0) return i; }
+  return ws.length - 1;
+}
+
 function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, length = 10 }) {
   let points;
   if (mode === "due") {
@@ -41,13 +49,14 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     if (mode === "timed") ranked = ranked.filter(p => LESSONS[p.id].questions.some(q => q.marks >= 3)).concat(ranked);
     points = weightedPick(ranked.filter(p => p.priority > 0 || topicId), length);
   }
+  const level = adaptModel().difficulty.level;
   return points.map(p => {
     const qs = LESSONS[p.id].questions;
-    if (mode === "cards" || (mode === "smart" && Math.random() < 0.3)) {
+    if (mode === "cards" || (mode === "smart" && Math.random() < cardShare(level))) {
       const cards = makeCards(p.id);
       if (cards.length) return cards[Math.floor(Math.random() * cards.length)];
     }
-    let qi = Math.floor(Math.random() * qs.length);
+    let qi = weightedIndex(qs.map(q => difficultyWeight(q.marks, level)));
     if (mode === "timed") qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
     return { type: "exam", pointId: p.id, qi, timed: mode === "timed" };
   });
@@ -62,6 +71,7 @@ function startQuiz(options) {
     $("quiz-area").innerHTML = `<div class="card empty"><p>${why}</p><button class="btn primary" data-again="1">Start a smart quiz</button></div>`;
     return;
   }
+  adaptBegin(quizMethod(options.mode));
   quiz = { items, i: 0, shown: false, results: [], readinessBefore: readiness(), actionKey: options.actionKey || null };
   $("quiz-setup").classList.add("collapsed");
   renderQuizItem();
@@ -125,6 +135,7 @@ function answerQuiz(got, max) {
 
 function renderQuizSummary() {
   stopTimer();
+  adaptEnd();
   $("quiz-setup").classList.remove("collapsed");
   if (!quiz.results.length) { quiz = null; $("quiz-area").innerHTML = ""; return; }
   const got = quiz.results.reduce((s, r) => s + r.got, 0), max = quiz.results.reduce((s, r) => s + r.max, 0);

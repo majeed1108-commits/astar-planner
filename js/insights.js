@@ -119,6 +119,7 @@ function renderInsights() {
         <li>Subject grade follows IAL rules: units 3 and 6 count half; A* needs an A overall and 90% average UMS across units 4, 5 and 6.</li>
         <li>Official results you enter replace the prediction for that unit.</li>
       </ul></details></div>
+    ${learnedCard()}
     ${topicBreakdown()}
     ${paperTrend()}
     ${readinessTrend()}
@@ -127,6 +128,11 @@ function renderInsights() {
 }
 
 function initInsights() {
+  $("insights").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-reset-adapt]")) return;
+    if (!confirm("Reset what the coach has learned about how you study? Your answers, marks and progress are kept.")) return;
+    resetAdapt(); renderInsights(); toast("The coach will start learning about you again.");
+  });
   $("insights").addEventListener("change", (e) => {
     if (e.target.id === "ins-unit") { insightsUnit = e.target.value; renderInsights(); $("ins-unit")?.focus(); }
   });

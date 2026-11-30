@@ -259,7 +259,7 @@ function recommendedActions() {
 
   // 4. Exam questions towards your daily goal.
   const left = Math.max(0, state.goals.daily - doneToday.questions);
-  const n = clamp(left || 5, 3, 20);
+  const n = clamp(left || (typeof suggestedQuizLength === "function" ? suggestedQuizLength(5) : 5), 3, 20);
   actions.push({ key: "exam", icon: "bolt", title: `Attempt ${n} exam question${n === 1 ? "" : "s"}`,
     detail: left ? `Picked from your highest-priority points. ${doneToday.questions} of ${state.goals.daily} done today.` : "Daily goal met. These are a bonus round on your weakest points.",
     minutes: n * 3, run: { type: "quiz", mode: "exam", length: n }, done: left === 0 && doneToday.questions > 0 });
@@ -288,7 +288,7 @@ function recommendedActions() {
 
   const done = state.coachDone?.date === today ? state.coachDone.keys : [];
   actions.forEach(a => { if (done.includes(a.key)) a.done = true; });
-  return actions;
+  return typeof orderActions === "function" ? orderActions(actions) : actions;
 }
 function markActionDone(key) {
   if (!key) return;
