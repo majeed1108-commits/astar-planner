@@ -81,3 +81,8 @@ All saved progress from earlier versions loads unchanged; the new fields are opt
 - Pinch and double-tap zoom are switched off, as in a native app (Sam's choice).
 - Phones get slimmer outer margins so content fills the screen; long dropdowns and card headers no longer push the page sideways at 320px.
 
+## 7. Version 4.3: desktop layout appearing on an Android phone
+**Found:** a screenshot from Sam's Android phone showed the tablet layout (top tab bar, four columns) drawn about 980px wide and shrunk to fit, so text was tiny. That is Chrome's "Desktop site" mode, which ignores the page's mobile viewport setting, so no stylesheet change could fix it.
+**Fixed:** `js/phone.js` runs before the page draws. On a touch screen under 600px wide that reports a page far wider than the screen, it switches on the phone layout (by copying the stylesheet's own phone rules, so there is one source) and scales it back to real size. Real phones, tablets and computers are untouched.
+**Tested:** the problem was recreated (a 412px phone with the viewport setting ignored, giving a 981px page). Before the fix it showed the desktop layout; after it shows the same dock, single column, 17px text and full-screen swipe cards as a normal phone. A tablet (820px) and a computer (1440px) don't trigger it. All other suites pass.
+

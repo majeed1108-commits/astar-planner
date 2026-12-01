@@ -67,7 +67,7 @@ function gradeBadge(g) { return `<span class="grade grade-${g === "A*" ? "astar"
 
 // Line chart: series = [{ name, cls: "s1", points: [{ x: label, y: number, tip }] }]; y from 0-100.
 function lineChart(series, { targets = [], xLabels = [], yMin = 0, yMax = 100, aria = "Chart" } = {}) {
-  const narrow = window.innerWidth < 600;
+  const narrow = window.innerWidth < 600 || document.documentElement.classList.contains("phone");
   const W = narrow ? 340 : 600, H = narrow ? 230 : 230, L = 36, R = 58, T = 12, B = 26;
   const n = Math.max(...series.map(s => s.points.length), 1);
   const x = (i) => L + (n === 1 ? (W - L - R) / 2 : i / (n - 1) * (W - L - R));

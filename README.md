@@ -1,4 +1,4 @@
-# A* Coach (version 4.2)
+# A* Coach (version 4.3)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11) and Chemistry (YCH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
@@ -14,6 +14,8 @@ Live app: https://majeed1108-commits.github.io/astar-planner/
 - **Settings:** exam board, goals, light or dark theme, a **daily reminder** you add to your phone's calendar, an optional **AI tutor**, backup and restore, and daily automatic snapshots.
 
 **Design (v4.1, "midnight and gold").** One design system across every screen: indigo for actions and focus, gold kept for A* moments (readiness ring, streaks, milestones), one signature gradient on the readiness card, flat cards everywhere else, heavy display titles and tabular numbers. Every control has hover, pressed, keyboard-focus, selected and disabled states. Key text colours were checked for WCAG AA contrast (4.5:1) in both themes. On phones the tabs sit in a floating dock; on computers in a side rail.
+
+**Always the phone layout on a phone.** If Chrome on Android opens the app in "Desktop site" mode (which ignores the page's mobile settings and shrinks a 980px desktop layout onto the screen), `js/phone.js` notices and switches on the phone layout at full size.
 
 **Updates install themselves.** When a new version is published, the app downloads it fresh in the background and switches over straight away, then says "Updated to version …". If you're in the middle of a quiz or typing, it waits and shows a Reload button instead. (Phones on version 4.0 or older need to close and reopen the app once to get this.)
 
@@ -56,6 +58,7 @@ Off by default. Everything else works without it.
 | File | What it does |
 |---|---|
 | `index.html` | Page layout and the list of scripts |
+| `js/phone.js` | Phone safety net for Chrome's Desktop site mode (loads first) |
 | `css/style.css` | Look and feel. The light and dark themes are CSS variables at the top. |
 | `js/data.js` | Units, topics and learning points (`BOARDS`) |
 | `js/frequency.js` | How often each point is examined (`EXAM_FREQ`) |
