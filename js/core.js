@@ -23,7 +23,8 @@ function freshState() {
   return {
     schema: SCHEMA,
     board: "edexcel-ial",
-    subject: "biology",
+    subject: "biology", // the topic map's subject
+    focus: null,        // the subject space you're working in (null: both subjects)
     ratings: {},      // self-assessed confidence 1-4 per learning point
     history: {},      // evidence per point: [{ d: "2026-11-30", p: 75, s: "quiz", q?: question, cf?: confidence 1-3, t?: seconds }]  (p = % of marks)
     srs: {},          // spaced repetition: { S (stability, days), D (difficulty 1-10), interval, reps, due, last }
@@ -48,6 +49,12 @@ function freshState() {
 let state = freshState();
 
 // Bring older saved data up to the current format without losing anything.
+/* Subject space: Biology or Chemistry on its own, or both (null). */
+const scope = () => state.focus || null;
+const inScope = (id) => !state.focus || pointInfo(id)?.subjectKey === state.focus;
+const unitInScope = (code) => !state.focus || allUnits().find(u => u.code === code)?.subjectKey === state.focus;
+const scopeName = () => state.focus ? board().subjects[state.focus].name : "Both subjects";
+
 function migrate(data) {
   const s = Object.assign(freshState(), data);
   s.goals = Object.assign(freshState().goals, data.goals || {});

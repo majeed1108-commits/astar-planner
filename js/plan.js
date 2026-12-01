@@ -122,12 +122,16 @@ function renderPlan() {
   if (stale) notices.push(`<div class="card notice"><span>Your evidence has changed since this plan was made on ${niceDate(plan.made)}. Rebuilding puts time where you're weakest now.</span>
      <button class="btn primary" id="rebuild">Rebuild from today</button></div>`);
   if (plan.leftover > 0.5) notices.push(`<div class="card notice warn">About ${round(plan.leftover)} hours of topics didn't fit. Add hours per week or tick fewer units.</div>`);
+  // In a subject space, show that subject's tasks; the plan itself still shares your hours across both.
+  if (scope()) notices.push(`<p class="muted plan-scope">Showing ${escapeHtml(scopeName())} tasks and shared paper practice. Your weekly hours are shared across both subjects.</p>`);
+  const show = (it) => !scope() || !it.subjectKey || it.subjectKey === scope();
   $("plan").innerHTML = notices.join("") + plan.weeks.map((wk, w) => {
     const current = wk.start <= todayStr() && todayStr() < addDays(wk.start, 7);
     return `<div class="card week ${wk.phase} ${current ? "current" : ""}">
       <h3>Week ${w + 1} <span class="muted">from ${niceDate(wk.start)} · ${wk.phase === "exam" ? "Exam practice" : "Learn and practise"}</span>
-        ${current ? '<span class="pill due">This week</span>' : ""}${wk.exams.map(u => `<span class="pill soon">${u} exam</span>`).join("")}</h3>
+        ${current ? '<span class="pill due">This week</span>' : ""}${wk.exams.filter(unitInScope).map(u => `<span class="pill soon">${u} exam</span>`).join("")}</h3>
       <ul>${wk.items.map((it, i) => {
+        if (!show(it)) return "";
         const key = `w${w}-${i}`;
         const tag = it.type === "pp" ? '<span class="tag pp">Papers</span>' : it.type === "review" ? '<span class="tag">Review</span>'
                   : `<span class="tag ${it.subjectKey}">${shortSubject(it.subjectKey)}</span>`;

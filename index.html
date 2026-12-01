@@ -55,11 +55,17 @@
       <p class="bar-title" id="bar-title" aria-hidden="true"></p>
     </div>
   </div>
+  <button class="subject-switch" id="subject-switch" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Choose a subject">
+    <span class="sw-dot" aria-hidden="true"></span><span id="subject-switch-label">Overview</span>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
   <nav id="top-nav" class="top-nav" aria-label="Sections"></nav>
   <button class="icon-btn" id="settings-btn" data-tab="settings" aria-label="Settings"></button>
 </header>
 
 <main id="main" tabindex="-1">
+  <section id="tab-home" class="hidden" aria-labelledby="h-home"><h2 class="sr-only" id="h-home">Overview</h2><div id="home"></div></section>
+
   <section id="tab-coach" aria-labelledby="h-coach"><h2 class="sr-only" id="h-coach">Coach</h2><div id="coach"></div></section>
 
   <section id="tab-learn" class="hidden" aria-labelledby="h-learn">
@@ -201,6 +207,7 @@
 <script src="js/tutor.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/coach.js"></script>
+<script src="js/home.js"></script>
 <script src="js/learn.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/feed.js"></script>

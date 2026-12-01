@@ -6,12 +6,13 @@ let pendingAction = null;   // the recommended action you started, ticked off wh
 
 function readinessChange(days = 7) {
   const past = Object.keys(state.readinessLog).filter(d => d <= addDays(todayStr(), -days)).sort().pop();
-  return past ? readiness() - state.readinessLog[past].overall : null;
+  const key = scope() || "overall";
+  return past && typeof state.readinessLog[past][key] === "number" ? readiness(scope()) - state.readinessLog[past][key] : null;
 }
 
 function coachHero() {
-  const r = readiness(), change = readinessChange();
-  const subjects = Object.keys(board().subjects).map(subjectPrediction);
+  const r = readiness(scope()), change = readinessChange();
+  const subjects = Object.keys(board().subjects).filter(k => !scope() || k === scope()).map(subjectPrediction);
   const lowConf = subjects.every(s => s.conf < 0.4);
   const grades = subjects.map(s => `
     <button class="grade-card" data-go="insights" aria-label="${escapeHtml(s.name)}: predicted ${s.grade}, ${s.label} confidence. Open Insights">
@@ -31,7 +32,7 @@ function coachHero() {
         <p class="muted">${lowConf ? "Based on very little evidence so far. Answer questions and log papers to sharpen it." : "Calculated from your marked answers, past papers and results, not ticks."}</p>
       </div>
     </div>
-    <div class="grade-cards">${grades}</div>
+    <div class="grade-cards${subjects.length === 1 ? " single" : ""}">${grades}</div>
   </div>`;
 }
 
@@ -48,15 +49,20 @@ function focusCard() {
 
 /* ---------- The questions a student asks, answered at a glance ---------- */
 function accuracyBetween(from, to) {
+  if (scope()) {
+    let n = 0, sum = 0;
+    for (const [id, h] of Object.entries(state.history)) if (inScope(id)) for (const e of h) if (e.d >= from && e.d <= to) { n++; sum += e.p; }
+    return { pct: n ? Math.round(sum / n) : null, n };
+  }
   const t = sumActivity(from, to);
   return t.max ? { pct: Math.round(t.marks / t.max * 100), n: t.questions } : { pct: null, n: t.questions };
 }
 function glanceTiles() {
   const today = todayStr();
   const now = accuracyBetween(addDays(today, -13), today), before = accuracyBetween(addDays(today, -27), addDays(today, -14));
-  const subjects = Object.keys(board().subjects).map(subjectPrediction).filter(s => !s.noEvidence);
+  const subjects = Object.keys(board().subjects).filter(k => !scope() || k === scope()).map(subjectPrediction).filter(s => !s.noEvidence);
   const chances = subjects.map(s => `${shortSubject(s.subjectKey)} ${Math.round(gradeChances(s.subjectKey, s)["A*"] * 100)}%`);
-  const rec = recurringWeaknesses(1)[0], weak = weakestTopics(1)[0];
+  const rec = recurringWeaknesses(1, scope())[0], weak = weakestTopics(1, scope())[0];
   let improving;
   if (now.n >= 10 && before.n >= 10) {
     const d = now.pct - before.pct;
@@ -69,14 +75,14 @@ function glanceTiles() {
   const tile = (label, main, sub, cls = "", go = "") => `<div ${go ? `role="button" tabindex="0" data-go="${go}" class="glance-link"` : ""}><span class="q-label">${label}</span><strong class="${cls}">${main}</strong><span class="muted">${sub}</span></div>`;
   return `<div class="glance" aria-label="At a glance">
     ${tile("How am I doing?", now.pct === null ? "No answers yet" : `${now.pct}% of marks`, now.n ? `${plural(now.n, "question")} in 2 weeks` : "answer a few questions to see")}
-    ${tile("How close to A*?", `${readiness()} / 100 ready`, chances.length ? `chance of A*: ${chances.join(", ")}` : "predicted grades appear with evidence")}
+    ${tile("How close to A*?", `${readiness(scope())} / 100 ready`, chances.length ? `chance of A*: ${chances.join(", ")}` : "predicted grades appear with evidence")}
     ${tile("Weakest area", escapeHtml(rec ? rec.title : weak ? weak.topic.title : "None yet"), rec ? escapeHtml(rec.where) : weak ? `${weak.unitCode} · ${pct(weak.m)}% mastery` : "appears once you've answered questions")}
     ${tile("Am I improving?", improving.text, improving.sub, improving.cls)}
   </div>`;
 }
 
 function countdowns() {
-  const exams = upcomingExams();
+  const exams = upcomingExams().filter(e => unitInScope(e.code));
   if (!exams.length) return `<div class="card notice">
       <div><strong>When are your exams?</strong><p class="muted">Add your units and exam dates so the Coach knows what's urgent and can count down.</p></div>
       <button class="btn primary" data-go="plan">Add exam dates</button></div>`;
@@ -118,10 +124,10 @@ function goalsCard() {
 }
 
 function weakCard() {
-  const rec = recurringWeaknesses(4);
+  const rec = recurringWeaknesses(4, scope());
   if (rec.length) return `<div class="card"><h3>Recurring weaknesses</h3><p class="muted">Patterns that keep coming back in your answers and papers.</p>
     ${weaknessList(rec, { compact: true })}<button class="btn ghost" data-go="insights" data-scroll="#ins-weak">See all and why</button></div>`;
-  const weak = weakestTopics(5);
+  const weak = weakestTopics(5, scope());
   if (!weak.length) return `<div class="card"><h3>Weakest topics</h3><p class="muted">Appears once you've answered a few questions or logged a paper with topic marks.</p></div>`;
   return `<div class="card"><h3>Weakest topics</h3><ul class="list">${weak.map(t => `
     <li><div class="grow-1"><span>${escapeHtml(t.topic.title)}</span> <span class="muted">${t.unitCode}</span>
@@ -161,10 +167,10 @@ function renderCoach() {
 }
 // Welcome strip: greeting, date, and two honest chips (streak, next exam).
 function welcome() {
-  const h = new Date().getHours(), streak = currentStreak(), next = upcomingExams()[0];
+  const h = new Date().getHours(), streak = currentStreak(), next = upcomingExams().filter(e => unitInScope(e.code))[0];
   const days = next ? daysBetween(todayStr(), next.date) : null;
   return `<div class="welcome">
-    <div><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+    <div><p class="eyebrow">${scope() ? `${escapeHtml(scopeName())} · ` : ""}${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
       <p class="coach-title">${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}</p></div>
     <div class="welcome-chips">
       <span class="w-chip ${streak ? "on" : ""}">${icon("flame", 16)}${streak ? `${streak}-day streak` : "Start a streak today"}</span>
@@ -178,7 +184,7 @@ function runAction(key) {
   if (!a) return;
   pendingAction = a;
   const r = a.run;
-  if (r.type === "quiz") startQuiz({ mode: r.mode || "smart", length: r.length || 5, topicId: r.topicId || null, pointIds: r.pointIds || null, kind: r.kind || null, actionKey: a.key });
+  if (r.type === "quiz") startQuiz({ mode: r.mode || "smart", length: r.length || 5, subjectKey: r.subjectKey || null, topicId: r.topicId || null, pointIds: r.pointIds || null, kind: r.kind || null, actionKey: a.key });
   else if (r.type === "lesson") openLesson(r.id);
   else if (r.type === "feed") openFeed();
   else if (r.type === "page") { showTab(r.tab); if (r.view) showView($("tab-" + r.tab), r.view); }

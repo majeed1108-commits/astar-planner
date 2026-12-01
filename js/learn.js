@@ -4,6 +4,7 @@
    Readiness Engine uses straight away.
    ======================================================================= */
 const lessonIds = () => Object.keys(LESSONS).filter(id => pointInfo(id));
+const scopedLessonIds = () => lessonIds().filter(inScope);   // lessons in the current subject space
 const revealed = new Set();   // mark schemes shown on screen (not saved)
 
 // A lesson's total once every question has a score; null until then.
@@ -24,14 +25,14 @@ function renderLessonSelect() {
   });
   $("lesson-select").innerHTML = Object.entries(groups).map(([t, opts]) =>
     `<optgroup label="${escapeHtml(t)}">${opts.join("")}</optgroup>`).join("");
-  if (!state.lesson || !LESSONS[state.lesson] || !pointInfo(state.lesson)) state.lesson = lessonIds()[0];
+  if (!state.lesson || !LESSONS[state.lesson] || !pointInfo(state.lesson) || !inScope(state.lesson)) state.lesson = scopedLessonIds()[0];
   $("lesson-select").value = state.lesson;
   const cp = pointInfo(state.lesson), cs = lessonStatus(state.lesson);
   $("lesson-pick-unit").textContent = `${cp.unit.code} · ${cp.topic.title}`;
   $("lesson-pick-title").textContent = LESSONS[state.lesson].title;
   $("lesson-pick-status").className = "lp-status ls-status " + cs.cls;
   $("lesson-pick-status").textContent = cs.text;
-  const done = lessonIds().filter(lessonResult).length, total = lessonIds().length;
+  const done = scopedLessonIds().filter(lessonResult).length, total = scopedLessonIds().length;
   $("lesson-progress").textContent = `${done} of ${total} lessons completed`;
   $("lesson-meter").style.width = (done / total * 100) + "%";
 }
@@ -78,7 +79,7 @@ function renderLesson() {
       <div class="row"><button class="btn" id="tutor-ask" ${tutorChat.busy ? "disabled" : ""}>${tutorChat.busy ? "Thinking…" : "Ask"}</button></div>
       ${tutorChat.a ? `<div class="tutor-answer" role="status">${escapeHtml(tutorChat.a).replace(/\n/g, "<br>")}</div><p class="muted">AI answers can be wrong. Check them against the notes above.</p>` : ""}
       ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`;
-  const ids = lessonIds(), i = ids.indexOf(id);
+  const ids = scopedLessonIds(), i = ids.indexOf(id);
   $("lesson-prev").disabled = i <= 0; $("lesson-next").disabled = i >= ids.length - 1;
 }
 
@@ -162,7 +163,8 @@ function lessonSheetList() {
 function openLessonSheet() {
   if ($("lesson-sheet")) return;
   lessonSheet.q = "";
-  const ids = lessonIds(), done = ids.filter(lessonResult).length;
+  lessonSheet.subject = scope() || "all";
+  const ids = scopedLessonIds(), done = ids.filter(lessonResult).length;
   document.body.insertAdjacentHTML("beforeend", `<div class="sheet-backdrop" id="lesson-sheet">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ls-h">
       <div class="sheet-grip" aria-hidden="true"></div>
@@ -215,8 +217,8 @@ function closeLessonSheet(fromHistory = false) {
 function initLearn() {
   $("lesson-pick").addEventListener("click", openLessonSheet);
   $("lesson-select").addEventListener("change", (e) => openLesson(e.target.value));
-  $("lesson-prev").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i > 0) openLesson(ids[i - 1]); });
-  $("lesson-next").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i < ids.length - 1) openLesson(ids[i + 1]); });
+  $("lesson-prev").addEventListener("click", () => { const ids = scopedLessonIds(), i = ids.indexOf(state.lesson); if (i > 0) openLesson(ids[i - 1]); });
+  $("lesson-next").addEventListener("click", () => { const ids = scopedLessonIds(), i = ids.indexOf(state.lesson); if (i < ids.length - 1) openLesson(ids[i + 1]); });
   let typingTimer;
   $("lesson").addEventListener("input", (e) => {
     if (e.target.id === "tutor-q") { tutorChat.q = e.target.value; return; }

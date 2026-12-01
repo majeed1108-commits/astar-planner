@@ -10,8 +10,8 @@ const FEED = { cards: 15, more: 8, minutes: 5, recallShare: 0.7, maxFact: 260 };
 let feed = null;
 
 function feedPoints(n) {
-  const due = dueIds().filter(id => LESSONS[id]).sort((a, b) => overdueDays(b) - overdueDays(a)).slice(0, Math.ceil(n / 2));
-  const ranked = rankedPoints({ onlyWithLessons: true }).filter(p => p.priority > 0 && !due.includes(p.id) && !(feed?.used || []).includes(p.id));
+  const due = dueIds().filter(id => LESSONS[id] && inScope(id)).sort((a, b) => overdueDays(b) - overdueDays(a)).slice(0, Math.ceil(n / 2));
+  const ranked = rankedPoints({ onlyWithLessons: true, subjectKey: scope() }).filter(p => p.priority > 0 && !due.includes(p.id) && !(feed?.used || []).includes(p.id));
   return due.concat(weightedPick(ranked.slice(0, 60), n - due.length).map(p => p.id));
 }
 

@@ -998,7 +998,9 @@ html.scrolled .app-header { background: color-mix(in srgb, var(--bg) 80%, transp
   .question { padding: 14px; }
   .rule-pair strong { font-size: 28px; }
   .section-head h3 { font-size: 18px; }
-  .notice.compact .btn { padding: 8px 12px; }
+  .notice.compact { flex-wrap: wrap; align-items: flex-start; }
+  .notice.compact .grow-1 { flex: 1 1 calc(100% - 60px); }
+  .notice.compact .btn { width: 100%; }
 }
 @media (max-width: 380px) {
   .notice.compact { flex-wrap: wrap; }
@@ -1202,3 +1204,85 @@ body.sheet-open { overflow: hidden; }
   .lesson > p.muted, .lesson p.freq-note { font-size: 14px; line-height: 1.5; }
 }
 #lesson-select.sr-only { left: 0; top: 0; max-width: 1px; }
+
+/* =======================================================================
+   VERSION 5: SUBJECT SPACES
+   Overview home with a card per subject; a switcher in the top bar (phones)
+   or side rail (computers). Subject colours mark the space you're in.
+   ======================================================================= */
+:root { --bio: #0f9f6e; --chem: #0b84c6; }
+:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; } }
+
+/* Switcher */
+.subject-switch { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; margin-left: auto; flex-shrink: 0;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-1); }
+.subject-switch:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
+.subject-switch svg { color: var(--muted); }
+.sw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--bio) 50%, var(--chem) 50%); }
+.subject-switch[data-scope="biology"] .sw-dot, .sw-biology .sw-dot { background: var(--bio); }
+.subject-switch[data-scope="chemistry"] .sw-dot, .sw-chemistry .sw-dot { background: var(--chem); }
+.subject-switch[data-scope="home"] .sw-dot, .sw-home .sw-dot { background: var(--accent); }
+.switch-backdrop { position: fixed; inset: 0; z-index: 140; }
+.switch-menu { position: fixed; min-width: 240px; max-width: calc(100vw - 20px); padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 18px 44px -12px rgba(15, 18, 34, .45); animation: rise var(--fast) var(--ease) both; }
+.switch-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: none;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.switch-opt > span:last-child { display: flex; flex-direction: column; }
+.switch-opt strong { font-size: 15px; }
+.switch-opt .muted { font-size: 13px; }
+.switch-opt:hover, .switch-opt:focus-visible { background: var(--surface-2); }
+.switch-opt[aria-checked="true"] { background: var(--accent-soft); }
+.switch-opt[aria-checked="true"] strong { color: var(--accent-strong); }
+.bar-id img { cursor: pointer; }
+@media (max-width: 760px) {
+  .bar-id { margin-right: 8px; min-width: 0; }
+  .subject-switch { min-height: 38px; padding: 5px 11px; font-size: 14px; }
+}
+@media (max-width: 360px) { .brand h1 { font-size: 15px; } .subject-switch { padding: 5px 9px; } }
+@media (min-width: 1024px) {
+  .subject-switch { margin: 0 0 14px; width: 100%; justify-content: flex-start; min-height: 44px; border-radius: 12px; font-size: 15px; }
+  .subject-switch svg { margin-left: auto; }
+}
+
+/* Overview */
+.home-lead { color: var(--ink-2); margin: -6px 0 16px; max-width: 62ch; }
+.subject-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.subject-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 24px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--shadow-1); overflow: hidden; }
+.subject-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--sc); }
+.sc-biology { --sc: var(--bio); }
+.sc-chemistry { --sc: var(--chem); }
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sc-head h3 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.sc-head .eyebrow { margin: 0 0 2px; color: var(--muted); }
+.sc-head .ring-fill { stroke: var(--sc); }
+.sc-head .ring-text strong { font-size: 20px; }
+.sc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sc-block { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
+.sc-block.predicted { border: 1px dashed color-mix(in srgb, var(--gold) 65%, var(--line-2)); background: color-mix(in srgb, var(--gold-soft) 45%, var(--surface)); }
+.sc-block p { margin: 0; }
+.sc-grade { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+.sc-grade strong { font-size: 15px; color: var(--ink); }
+.sc-stat { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
+.sc-stat strong { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.sc-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sc-facts li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.sc-facts svg { color: var(--sc); flex: none; }
+.sc-go { width: 100%; min-height: 50px; font-size: 16px; }
+.both-link { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; margin-bottom: 16px; text-align: left; cursor: pointer;
+  border: 1px dashed var(--line-2); border-radius: 18px; background: transparent; color: var(--ink); font: inherit; }
+.both-link:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); background: var(--surface); }
+.both-link > span { display: flex; flex-direction: column; }
+.both-link svg { color: var(--accent); flex: none; }
+.grade-cards.single { grid-template-columns: minmax(0, 1fr); }
+.grade-cards.single .grade-card { max-width: 420px; }
+@media (max-width: 760px) {
+  .subject-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .subject-card { padding: 18px 16px; gap: 12px; border-radius: 22px; }
+  .sc-head h3 { font-size: 24px; }
+  .sc-split { gap: 8px; }
+  .sc-block { padding: 10px; }
+  .home-lead { font-size: 15px; }
+  .grade-cards.single { grid-template-columns: minmax(0, 1fr); }
+}

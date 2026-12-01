@@ -15,8 +15,8 @@ const TABS = [
   { id: "insights", label: "Insights" },
   { id: "plan", label: "Plan" }
 ];
-const TAB_TITLES = { coach: "Coach", learn: "Learn", practice: "Practice", insights: "Insights", plan: "Plan", settings: "Settings" };
-const RENDER = { coach: renderCoach, insights: renderInsights, plan: renderPlan, settings: renderSettings };
+const TAB_TITLES = { home: "Overview", coach: "Coach", learn: "Learn", practice: "Practice", insights: "Insights", plan: "Plan", settings: "Settings" };
+const RENDER = { home: renderHome, coach: renderCoach, insights: renderInsights, plan: renderPlan, settings: renderSettings };
 const tabScroll = {};
 let currentTab = null;
 let skipPop = 0;
@@ -52,25 +52,35 @@ function showTab(id, opts = {}) {
     sec.classList.add("enter", prev && tabIndex(id) < tabIndex(prev) ? "from-left" : "from-right");
     watchTitle();
   }
+  closeSwitchMenu();
+  updateSwitch();
   updateBar();
 }
 
-/* History: at most two steps (Coach, then one other screen), plus an
-   overlay step while the swipe feed is open. */
+/* History: at most two steps (your start screen, then one other screen), plus
+   an overlay step while the swipe feed or lesson picker is open. The start
+   screen is the Coach inside a subject, or the Overview when no subject is chosen,
+   so Back from the start screen leaves the app as people expect. */
+function rootTab() { return state.focus ? "coach" : "home"; }
 function syncHistory(id) {
   const st = history.state || {};
   if (st.overlay) return;                       // the feed manages its own step
-  if (id === "coach") {
-    if (st.depth === 1) { skipPop++; history.back(); }   // pop back to the Coach entry
-    else history.replaceState({ tab: "coach", depth: 0 }, "", "#coach");
+  const root = rootTab();
+  if (id === root) {
+    if (st.depth === 1) { skipPop++; history.back(); }   // pop back to the start entry
+    else history.replaceState({ tab: root, depth: 0 }, "", "#" + root);
   } else if (st.depth === 1) history.replaceState({ tab: id, depth: 1 }, "", "#" + id);
-  else history.pushState({ tab: id, depth: 1 }, "", "#" + id);
+  else {
+    if (st.tab !== root) history.replaceState({ tab: root, depth: 0 }, "", "#" + root);
+    history.pushState({ tab: id, depth: 1 }, "", "#" + id);
+  }
 }
 
 function initHistory(first) {
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // we restore each screen ourselves
-  history.replaceState({ tab: "coach", depth: 0 }, "", "#coach");
-  if (first !== "coach") history.pushState({ tab: first, depth: 1 }, "", "#" + first);
+  const root = rootTab();
+  history.replaceState({ tab: root, depth: 0 }, "", "#" + root);
+  if (first !== root) history.pushState({ tab: first, depth: 1 }, "", "#" + first);
   addEventListener("popstate", (e) => {
     if (skipPop) {
       skipPop--;
@@ -82,8 +92,8 @@ function initHistory(first) {
     if (!st) {
       // A link changed the address (for example #practice): treat it as a new screen.
       const asked = location.hash.slice(1);
-      const tab = $("tab-" + asked) ? asked : (asked === "feed" ? "learn" : "coach");
-      st = { tab, depth: tab === "coach" ? 0 : 1 };
+      const tab = $("tab-" + asked) ? asked : (asked === "feed" ? "learn" : rootTab());
+      st = { tab, depth: tab === rootTab() ? 0 : 1 };
       history.replaceState(st, "", "#" + tab);
       if (asked === "feed" && !$("feed")) { if (tab !== currentTab) showTab(tab, { fromHistory: true }); openFeed(); return; }
     }
@@ -149,11 +159,15 @@ function start() {
   buildNav();
   initSegs();
   initTooltips();
-  initCoach(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";
-  const first = $("tab-" + asked) ? asked : (wantFeed ? "learn" : "coach");
+  // Returning to a subject you were working in skips the overview.
+  const first = $("tab-" + asked) ? asked : wantFeed ? "learn" : state.focus ? "coach" : "home";
+  setScope(state.focus);
+  $("subject-switch").addEventListener("click", openSwitchMenu);
+  document.querySelector(".bar-id img")?.addEventListener("click", () => showTab("home"));
   initHistory(first);
   showTab(first, { fromHistory: true });
   document.querySelectorAll(".swipe-icon").forEach(s => s.innerHTML = icon("swipe", 22));

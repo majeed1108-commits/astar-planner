@@ -136,5 +136,5 @@ function weaknessList(items, { compact = false } = {}) {
 }
 function startWeaknessQuiz(key) {
   const w = recurringWeaknesses(50).find(x => x.key === key);
-  if (w) startQuiz({ ...weaknessQuiz(w), actionKey: pendingAction?.key === "recurring:" + key ? pendingAction.key : null });
+  if (w) startQuiz({ ...weaknessQuiz(w), actionKey: pendingAction?.key?.endsWith("recurring:" + key) ? pendingAction.key : null });
 }

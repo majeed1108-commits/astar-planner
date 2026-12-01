@@ -287,29 +287,29 @@ const dueIds = () => allPoints().filter(p => LESSONS[p.id] && isDue(p.id) && urg
    what the button does (a quiz, a lesson or a page). Finished actions are ticked. */
 function recommendedActions() {
   const actions = [], today = todayStr(), doneToday = sumActivity(today);
-  const exams = upcomingExams(), next = exams[0];
+  const subj = scope(), exams = upcomingExams().filter(e => unitInScope(e.code)), next = exams[0];
 
   // 1. Reviews that are due.
-  const due = dueIds();
+  const due = dueIds().filter(inScope);
   if (due.length) actions.push({ key: "due", icon: "review", title: `Clear ${Math.min(due.length, 15)} due review${due.length === 1 ? "" : "s"}`,
     detail: `${due.length} point${due.length === 1 ? " is" : "s are"} due. Reviewing on time locks them into long-term memory.`,
-    minutes: Math.min(due.length, 15) * 2, run: { type: "quiz", mode: "due", length: Math.min(due.length, 15) } });
+    minutes: Math.min(due.length, 15) * 2, run: { type: "quiz", mode: "due", length: Math.min(due.length, 15), subjectKey: subj } });
 
   // 2. Yesterday's mistakes.
-  const mistakes = recentMistakes();
+  const mistakes = recentMistakes().filter(inScope);
   if (mistakes.length) actions.push({ key: "mistakes", icon: "redo", title: `Redo ${Math.min(mistakes.length, 8)} recent mistake${mistakes.length === 1 ? "" : "s"}`,
     detail: "Questions you scored under 65% on in the last two days. Fixing them now stops the same marks slipping in the exam.",
-    minutes: Math.min(mistakes.length, 8) * 3, run: { type: "quiz", mode: "mistakes", length: Math.min(mistakes.length, 8) } });
+    minutes: Math.min(mistakes.length, 8) * 3, run: { type: "quiz", mode: "mistakes", length: Math.min(mistakes.length, 8), subjectKey: subj } });
 
   // 2b. Misconceptions: answers you were sure about but got wrong.
-  const sure = typeof confidentMistakes === "function" ? confidentMistakes().filter(x => urgency(pointInfo(x.id).unit.code) > 0) : [];
+  const sure = typeof confidentMistakes === "function" ? confidentMistakes().filter(x => inScope(x.id) && urgency(pointInfo(x.id).unit.code) > 0) : [];
   if (sure.length) actions.push({ key: "misconceptions", icon: "target", title: `Fix ${plural(Math.min(sure.length, 8), "confident mistake")}`,
     detail: "Points you felt sure about but lost marks on. A wrong idea you're sure of costs marks every time, so these come first.",
     minutes: Math.min(sure.length, 8) * 3, run: { type: "quiz", mode: "smart", pointIds: sure.slice(0, 8).map(x => x.id), length: Math.min(sure.length, 8) } });
 
   // 3. The weakest topic in the unit with the nearest exam (or overall).
   const focusUnit = next?.code;
-  const weak = (focusUnit && weakestTopics(60).find(t => t.unitCode === focusUnit)) || weakestTopics(1)[0];
+  const weak = (focusUnit && weakestTopics(60, subj).find(t => t.unitCode === focusUnit)) || weakestTopics(1, subj)[0];
   if (weak) {
     const firstWeak = rankedPoints({ topicId: weak.topic.id, onlyWithLessons: true })[0];
     actions.push({ key: "weak:" + weak.topic.id, icon: "target", title: `Revise your weakest area: ${weak.topic.title}`,
@@ -318,7 +318,7 @@ function recommendedActions() {
   }
 
   // 3b. The biggest recurring weakness (a pattern across days, topics or question types).
-  const rec = typeof recurringWeaknesses === "function" ? recurringWeaknesses(1)[0] : null;
+  const rec = typeof recurringWeaknesses === "function" ? recurringWeaknesses(1, subj)[0] : null;
   if (rec) actions.push({ key: "recurring:" + rec.key, icon: "redo", title: `Fix a recurring weakness: ${rec.title}`,
     detail: rec.detail + " A focused set targets it.", minutes: 15, run: { type: "quiz", ...weaknessQuiz(rec) } });
 
@@ -327,7 +327,7 @@ function recommendedActions() {
   const n = clamp(left || (typeof suggestedQuizLength === "function" ? suggestedQuizLength(5) : 5), 3, 20);
   actions.push({ key: "exam", icon: "bolt", title: `Attempt ${n} exam question${n === 1 ? "" : "s"}`,
     detail: left ? `Picked from your highest-priority points. ${doneToday.questions} of ${state.goals.daily} done today.` : "Daily goal met. These are a bonus round on your weakest points.",
-    minutes: n * 3, run: { type: "quiz", mode: "exam", length: n }, done: left === 0 && doneToday.questions > 0 });
+    minutes: n * 3, run: { type: "quiz", mode: "exam", length: n, subjectKey: subj }, done: left === 0 && doneToday.questions > 0 });
 
   // 5. One timed question, or a full timed paper when an exam is close.
   const recentPaper = next && state.papers.some(p => p.unit === next.code && p.date && daysBetween(p.date, today) < 7);
@@ -338,7 +338,7 @@ function recommendedActions() {
   } else {
     actions.push({ key: "timed", icon: "timer", title: "One timed exam question",
       detail: "A longer question under exam timing (about 1.3 minutes per mark). Builds speed and calm.",
-      minutes: 8, run: { type: "quiz", mode: "timed", length: 1 } });
+      minutes: 8, run: { type: "quiz", mode: "timed", length: 1, subjectKey: subj } });
   }
 
   // 6. A quick swipe session: short recall cards on due and weak points.
@@ -355,9 +355,12 @@ function recommendedActions() {
         minutes: 20, run: { type: "lesson", id: fresh.id } });
   }
 
+  const ordered = typeof orderActions === "function" ? orderActions(actions) : actions;
+  // Each subject space ticks off its own actions.
+  if (subj) ordered.forEach(a => { a.key = subj + ":" + a.key; });
   const done = state.coachDone?.date === today ? state.coachDone.keys : [];
-  actions.forEach(a => { if (done.includes(a.key)) a.done = true; });
-  return typeof orderActions === "function" ? orderActions(actions) : actions;
+  ordered.forEach(a => { if (done.includes(a.key)) a.done = true; });
+  return ordered;
 }
 function markActionDone(key) {
   if (!key) return;

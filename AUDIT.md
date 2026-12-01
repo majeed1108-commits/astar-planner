@@ -94,3 +94,11 @@ All saved progress from earlier versions loads unchanged; the new fields are opt
 - **Lesson picker:** Android's plain grey dropdown (huge text, odd indents, no progress) is replaced by a sheet grouped by unit and topic, with search, a Biology/Chemistry filter, and Done/mastery/New on every lesson. The back button, Escape and tapping outside all close it; keyboard focus stays inside while it's open.
 - **Tested:** a new picker suite (open, search, empty search, subject filter, pick, back button, Escape) on two phone sizes and desktop; every screen at 345px wide with no sideways scrolling; all earlier suites.
 
+## 9. Version 5.0: choose a subject, then work inside it
+- **Overview:** a new start screen with a card per subject. Each card keeps Predicted (grade, chance of A*) and Measured (14-day accuracy, points with evidence) in separate, labelled blocks, plus next exam, reviews due and lessons done.
+- **Subject spaces:** a saved `focus` field (Biology, Chemistry or none) filters the Coach's actions, hero, glance tiles, countdowns and weak areas, the lesson list and picker, quiz and paper subjects, the swipe feed, Insights and the Plan's tasks (shared paper practice stays, with a note that weekly hours are shared). Action keys are prefixed with the subject so "done today" ticks don't cross between subjects.
+- **Switcher:** top bar on phones, side rail on computers; Overview, Biology, Chemistry, Both together; keyboard arrows, Escape and Tab work.
+- **Remembered:** returning users skip the Overview and land in their subject's Coach. Back from the start screen leaves the app; Overview from inside a subject is one step, so Back returns to the subject.
+- **Saves:** older saves have no `focus` and open on the Overview with all progress intact. Nothing was removed.
+- **Also:** the backup reminder stacks neatly on phones.
+- **Tested:** a new subject-space suite (old save, overview cards, scoped Coach/Learn/Practice/Insights/Plan/feed, reload, switching, both together, keyboard) at phone and desktop sizes, a Back-button suite, every screen at 345px wide, and all earlier suites.

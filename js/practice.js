@@ -294,7 +294,7 @@ function initQuiz() {
     if (!t) return;
     if (t.dataset.learn) return openLesson(t.dataset.learn);
     if (t.dataset.go) return showTab(t.dataset.go);
-    if (t.dataset.again) return startQuiz({ mode: "smart", length: 10 });
+    if (t.dataset.again) return startQuiz({ mode: "smart", length: 10, subjectKey: scope() });
     if (!quiz) return;
     if (t.dataset.cf) { const k = Number(t.dataset.cf); quiz.cf = quiz.cf === k ? null : k; const draft = $("quiz-answer")?.value; if (draft !== undefined) quiz.draft = draft; renderQuizItem(); $("quiz-area").querySelector(`[data-cf="${k}"]`)?.focus(); return; }
     if (t.dataset.mcq !== undefined) { const it = quiz.items[quiz.i]; if (quiz.mcqPick !== undefined) return; quiz.mcqPick = Number(t.dataset.mcq); answerQuiz(quiz.mcqPick === it.correct ? 1 : 0, 1); return; }
@@ -321,7 +321,7 @@ function renderPaperForm() {
     Object.values(board().subjects).map(s => `<a href="${s.papersUrl}" target="_blank" rel="noopener">${escapeHtml(s.name)}</a>`).join(" · ") +
     ". Save them on your phone to work offline. Enter the raw A boundary from the grade boundaries document for an accurate UMS conversion.";
   const current = $("pp-unit").value;
-  $("pp-unit").innerHTML = allUnits().map(u => `<option value="${u.code}" ${u.code === current ? "selected" : ""}>${u.code} · ${escapeHtml(u.subject)}</option>`).join("");
+  $("pp-unit").innerHTML = allUnits().filter(u => unitInScope(u.code)).map(u => `<option value="${u.code}" ${u.code === current ? "selected" : ""}>${u.code} · ${escapeHtml(u.subject)}</option>`).join("");
   if (!$("pp-date").value) $("pp-date").value = todayStr();
   renderPaperTopics();
 }
@@ -357,7 +357,7 @@ function savePaper() {
   state.papers.push({ unit: $("pp-unit").value, session, score, max, aBoundary: a, topicMarks, weakTopics, date: $("pp-date").value || todayStr() });
   logActivity({ papers: 1, subjectKey: allUnits().find(u => u.code === $("pp-unit").value).subjectKey });
   logReadiness(); save();
-  finishPendingAction(x => x.key.startsWith("paper:"));
+  finishPendingAction(x => x.key.includes("paper:"));
   const ums = Math.round(paperUms(state.papers[state.papers.length - 1]));
   toast(`Saved: ${Math.round(score / max * 100)}% raw, about ${ums}% UMS (grade ${gradeOf(ums)}).`);
   ["pp-session", "pp-score", "pp-a"].forEach(id => $(id).value = "");
@@ -385,7 +385,7 @@ function renderPaperLog() {
 }
 
 function renderResultsForm() {
-  $("results-form").innerHTML = allUnits().map(u => `<label class="result-cell"><span>${u.code}</span>
+  $("results-form").innerHTML = allUnits().filter(u => unitInScope(u.code)).map(u => `<label class="result-cell"><span>${u.code}</span>
     <input type="number" inputmode="numeric" min="0" max="100" data-result="${u.code}" value="${state.results[u.code] ?? ""}" placeholder="UMS %" aria-label="${u.code} official UMS percentage"></label>`).join("");
 }
 
@@ -435,7 +435,7 @@ const TECHNIQUE_WORDS = [
   ["evaluate", "Evaluate, suggest, deduce", "Use the information given and finish with a judgement."]
 ];
 function renderTechnique() {
-  const ks = kindStats(90), pace = paceStats(90), target = PACE.secondsPerMark;
+  const ks = kindStats(90, scope()), pace = paceStats(90), target = PACE.secondsPerMark;
   const words = TECHNIQUE_WORDS.map(([k, label, short]) => {
     const st = ks.by[k];
     const meter = st ? `<div class="tech-meter"><span class="mini-bar"><span class="${masteryClass(st.pct / 100, true)}" style="width:${Math.round(st.pct)}%"></span></span>
@@ -489,7 +489,7 @@ function initTechnique() {
     const k = e.target.closest("[data-tech-kind]"), t = e.target.closest("[data-tech-timed]");
     if (!k && !t) return;
     showView($("tab-practice"), "quiz");
-    if (k) startQuiz({ mode: "smart", kind: k.dataset.techKind, length: 5 });
-    else startQuiz({ mode: "timed", length: 1 });
+    if (k) startQuiz({ mode: "smart", kind: k.dataset.techKind, length: 5, subjectKey: scope() });
+    else startQuiz({ mode: "timed", length: 1, subjectKey: scope() });
   });
 }
