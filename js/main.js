@@ -43,7 +43,7 @@ function showTab(id, opts = {}) {
   currentTab = id;
   if (!opts.fromHistory) syncHistory(id);
   $("bar-title").textContent = TAB_TITLES[id] || "";
-  document.documentElement.dataset.tab = id;
+  document.documentElement.dataset.screen = id;   // not data-tab: that attribute marks navigation buttons
   if (changed) {
     window.scrollTo(0, opts.keepScroll ? (tabScroll[id] || 0) : 0);
     const sec = $("tab-" + id);
