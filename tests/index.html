@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A* Coach engine tests</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #16191a; }
+  h1 { font-size: 1.4rem; } .pass { color: #1b7a43; } .fail { color: #b3261e; font-weight: 600; }
+  li { margin: .15rem 0; } #summary { font-size: 1.1rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>A* Coach engine tests</h1>
+<p>These tests run in a sandbox: they never read or change your saved progress.</p>
+<p id="summary">Running…</p>
+<ul id="results"></ul>
+
+<script src="../js/data.js"></script>
+<script src="../js/frequency.js"></script>
+<script src="../js/lessons-biology.js"></script>
+<script src="../js/lessons-chemistry.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/adapt.js"></script>
+<script>
+// Sandbox: nothing here may touch the real saved data.
+save = () => {};
+takeSnapshot = () => {};
+toast = () => {};
+adaptCheckpoint = () => {};
+
+const results = [];
+function test(name, fn) {
+  state = freshState();
+  adaptCache = null;
+  try { fn(); results.push([name, null]); } catch (e) { results.push([name, e.message || String(e)]); }
+}
+function eq(a, b, msg = "") { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+function ok(c, msg) { if (!c) throw new Error(msg || "assertion failed"); }
+function near(a, b, tol = 1e-6, msg = "") { if (Math.abs(a - b) > tol) throw new Error(`${msg} expected ≈${b}, got ${a}`); }
+const T = todayStr(), ago = (n) => addDays(T, -n);
+
+/* ---------- Content ---------- */
+test("every learning point has a lesson, and every lesson has a point", () => {
+  const pts = allPoints().map(p => p.id);
+  eq(pts.filter(id => !LESSONS[id]), [], "points without lessons:");
+  eq(Object.keys(LESSONS).filter(id => !pointInfo(id)), [], "lessons without points:");
+});
+test("every lesson is complete and every question is markable", () => {
+  for (const [id, L] of Object.entries(LESSONS)) {
+    ok(L.title && L.notes.length && L.terms.length && L.examiner.length && L.mistake, id + " is missing a section");
+    for (const q of L.questions) ok(q.q && q.marks >= 1 && q.marks <= 9 && q.ms.length >= 1, id + " has a bad question");
+  }
+});
+test("point ids are unique", () => {
+  const ids = allPoints().map(p => p.id);
+  eq(ids.length, new Set(ids).size);
+});
+
+/* ---------- Migration ---------- */
+test("version 1 data keeps its lesson scores as evidence", () => {
+  const s = migrate({ scores: { "bio-t1.0#0": 2 }, ratings: { "bio-t1.0": 3 } });
+  eq(s.schema, SCHEMA); eq(s.ratings["bio-t1.0"], 3);
+  eq(s.history["bio-t1.0"].length, 1);
+  eq(s.history["bio-t1.0"][0].p, Math.round(2 / LESSONS["bio-t1.0"].questions[0].marks * 100));
+});
+test("rewritten points lose old evidence; others keep it", () => {
+  const s = migrate({ contentVersion: 0, history: { "bio-t1.10": [{ d: T, p: 50 }], "bio-t1.0": [{ d: T, p: 80 }] },
+    scores: { "bio-t1.10#0": 1, "bio-t1.0#0": 1 }, ratings: { "bio-t1.10": 2 } });
+  ok(!s.history["bio-t1.10"] && !s.ratings["bio-t1.10"] && s.scores["bio-t1.10#0"] === undefined, "reset point kept data");
+  eq(s.history["bio-t1.0"].length, 1); eq(s.scores["bio-t1.0#0"], 1); eq(s.contentVersion, CONTENT_VERSION);
+});
+test("migration is safe to run twice", () => {
+  const once = migrate({ history: { "bio-t1.0": [{ d: T, p: 80 }] } });
+  const twice = migrate(JSON.parse(JSON.stringify(once)));
+  eq(twice.history, once.history);
+});
+
+/* ---------- Mastery ---------- */
+test("a point with no evidence is unknown", () => { eq(pointMastery("bio-t1.0").known, false); });
+test("a self-rating alone is only a discounted guess", () => {
+  state.ratings["bio-t1.0"] = 4;
+  near(pointMastery("bio-t1.0").m, 0.85 * 0.6, 1e-9);
+});
+test("answers replace the self-rating, and recent answers count most", () => {
+  state.ratings["bio-t1.0"] = 1;
+  state.history["bio-t1.0"] = [{ d: ago(2), p: 0 }, { d: ago(1), p: 100 }];
+  near(pointMastery("bio-t1.0").m, 1 / 1.8, 1e-9);
+});
+test("memory fades when a review is long overdue, but not below 60%", () => {
+  state.history["bio-t1.0"] = [{ d: ago(200), p: 100 }];
+  state.srs["bio-t1.0"] = { interval: 1, last: ago(200), due: ago(199) };
+  const pm = pointMastery("bio-t1.0");
+  near(pm.decay, 0.6, 1e-9); near(pm.m, 0.6, 1e-9);
+});
+
+/* ---------- Spaced repetition ---------- */
+test("a weak answer brings the point back tomorrow", () => {
+  updateSrs("bio-t1.0", 20);
+  eq(state.srs["bio-t1.0"].due, addDays(T, 1));
+});
+test("several answers on one day count as a single review", () => {
+  updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100);
+  eq(state.srs["bio-t1.0"].reps, 1);
+});
+test("recordAnswer keeps the last 12 answers and logs activity", () => {
+  for (let i = 0; i < 15; i++) recordAnswer("bio-t1.0", 1, 2, "quiz");
+  eq(state.history["bio-t1.0"].length, 12);
+  eq(state.activity[T].questions, 15);
+});
+
+/* ---------- Grades ---------- */
+test("raw marks convert to UMS through the A boundary", () => {
+  near(rawToUms(0.72, 0.72), 80); near(rawToUms(1, 0.72), 100); near(rawToUms(0.36, 0.72), 40);
+});
+test("grade boundaries", () => {
+  eq(gradeOf(90), "A*"); eq(gradeOf(89.9), "A"); eq(gradeOf(80), "A"); eq(gradeOf(39), "U");
+});
+
+/* ---------- Exam frequency ---------- */
+test("every point in a theory unit has an exam weight between 0.75 and 1.6", () => {
+  for (const p of allPoints()) {
+    const theory = EXAM_FREQ.sessions[p.unit.code];
+    if (!theory) { eq(EXAM_FREQ.weights[p.id], undefined, p.id + " in a practical unit"); continue; }
+    const w = EXAM_FREQ.weights[p.id];
+    ok(w >= 0.75 && w <= 1.6, p.id + " weight " + w);
+  }
+});
+test("core practical points are never weighted below average", () => {
+  for (const p of allPoints()) if (/core practical/i.test(p.text) && EXAM_FREQ.weights[p.id]) ok(examWeight(p.id) >= 1, p.id);
+});
+test("unknown points and practical units get weight 1", () => { eq(examWeight("nope"), 1); eq(examWeight("bio-p1.0"), 1); });
+test("with equal mastery, the more often examined point ranks higher", () => {
+  const ranked = rankedPoints({ unitCode: "WBI11" });
+  const hi = ranked.find(p => p.id === "bio-t1.11"), lo = ranked.find(p => p.id === "bio-t1.3");
+  ok(examWeight("bio-t1.11") > examWeight("bio-t1.3"), "fixture weights changed");
+  ok(hi.priority > lo.priority, "priority did not follow exam weight");
+});
+test("a mastered point that isn't due is left alone", () => {
+  state.history["bio-t1.11"] = Array(5).fill({ d: T, p: 100 });
+  state.srs["bio-t1.11"] = { interval: 10, last: T, due: addDays(T, 10) };
+  const p = pointInfo("bio-t1.11");
+  ok(pointPriority(p) < 0.1, "priority " + pointPriority(p));
+});
+
+/* ---------- Self-learning coach ---------- */
+test("with no evidence the forgetting curve changes nothing", () => { eq(fitForgetting({}).mult, 1); });
+test("forgetting faster shortens the gaps; remembering lengthens them", () => {
+  const forget = {}, keep = {};
+  for (let i = 0; i < 40; i++) {
+    forget["x" + i] = [{ d: ago(5), p: 100 }, { d: ago(1), p: 10 }];
+    keep["x" + i] = [{ d: ago(5), p: 100 }, { d: ago(1), p: 100 }];
+  }
+  ok(fitForgetting(forget).mult < 1, "forgetting did not shorten");
+  ok(fitForgetting(keep).mult > 1, "remembering did not lengthen");
+  ok(fitForgetting(forget).mult >= ADAPT.forgetMin && fitForgetting(keep).mult <= ADAPT.forgetMax, "outside limits");
+});
+test("the random draw is repeatable for the same seed", () => {
+  const a = seededRng("2026-12-01"), b = seededRng("2026-12-01");
+  eq([a(), a(), a()], [b(), b(), b()]);
+});
+test("a session is only scored once most of its points come back", () => {
+  const sess = { d: ago(3), min: 10, ids: ["a", "b"], pre: { a: 0.2, b: 0.2 } };
+  near(sessionReward(sess, { a: [{ d: ago(1), p: 80 }] }), 1.2, 1e-9);
+  eq(sessionReward({ ...sess, ids: ["a", "b", "c"] }, { a: [{ d: ago(1), p: 80 }] }), null);
+});
+test("no method is called best before there is enough evidence", () => {
+  eq(bestArm({ quiz: { n: 2, mean: 3 }, lesson: { n: 5, mean: 1 } }), null);
+  eq(bestArm({ quiz: { n: 3, mean: 3 }, lesson: { n: 5, mean: 1 } }).mean, 3);
+});
+test("difficulty follows recent accuracy", () => {
+  const h = (p) => ({ a: Array(10).fill(0).map((_, i) => ({ d: ago(i), p })) });
+  eq(fitDifficulty(h(90)).level, "stretch"); eq(fitDifficulty(h(30)).level, "build"); eq(fitDifficulty(h(65)).level, "balanced");
+  eq(fitDifficulty({ a: [{ d: T, p: 0 }] }).level, "balanced");
+});
+
+/* ---------- Report ---------- */
+const failed = results.filter(r => r[1]);
+document.getElementById("results").innerHTML = results.map(([n, e]) =>
+  `<li class="${e ? "fail" : "pass"}">${e ? "✗" : "✓"} ${escapeHtml(n)}${e ? `: ${escapeHtml(e)}` : ""}</li>`).join("");
+const sum = document.getElementById("summary");
+sum.textContent = failed.length ? `${failed.length} of ${results.length} tests failed` : `All ${results.length} tests passed`;
+sum.className = failed.length ? "fail" : "pass";
+window.TEST_RESULTS = { total: results.length, failed: failed.map(r => r[0] + ": " + r[1]) };
+</script>
+</body>
+</html>

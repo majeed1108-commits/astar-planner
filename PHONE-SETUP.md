@@ -1,13 +1,15 @@
-# Put A* Planner on your phone (free)
+# Put A* Coach on your phone (free)
 
 Your phone can only install the app from a web address (https). The free way is to host the folder on GitHub Pages, then use "Add to Home Screen". Once installed, the app works with no internet.
 
 Your ratings, answers and plan stay on your phone. Nothing is uploaded. The app itself will be public to anyone who has the link, but it contains no personal data.
 
+Already set up: the app is live at https://majeed1108-commits.github.io/astar-planner/ , so you can skip to step 2. Step 1 is only for hosting your own copy.
+
 ## 1. Host it on GitHub Pages (about 5 minutes, one time)
 1. Unzip `astar-planner-app.zip` on your computer.
 2. Go to https://github.com/new. Name the repository `astar-planner`, choose **Public** (free Pages needs a public repo), and click **Create repository**.
-3. On the new repo page, click **uploading an existing file**. Drag in everything from the unzipped folder: `index.html`, `manifest.webmanifest`, `sw.js` and the `css`, `js` and `icons` folders. Click **Commit changes**.
+3. On the new repo page, click **uploading an existing file**. Drag in everything from the unzipped folder: `index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll` and the `css`, `js`, `icons` and `tests` folders. Click **Commit changes**.
 4. Go to **Settings → Pages**. Under "Build and deployment", set Source to **Deploy from a branch**, Branch to **main** and folder **/ (root)**. Click **Save**.
 5. Wait 1 to 2 minutes. Your app will be at `https://YOUR-GITHUB-USERNAME.github.io/astar-planner/`
 
@@ -24,8 +26,8 @@ The A* icon appears on your home screen and opens full screen, like any other ap
 
 ## 3. Updating the app later
 1. Change the files (for example `index.html`).
-2. In `sw.js`, change `VERSION = "astar-v2"` to `"astar-v3"` (and so on each time). This tells phones to download the new version.
+2. In `sw.js`, change `VERSION` (for example from `"astar-v3.1"` to `"astar-v3.2"`) every time. This tells phones to download the new version.
 3. Upload the changed files to the GitHub repo again.
 4. Open the app on your phone with internet on, then close and reopen it.
 
-Your progress is kept through updates. To be extra safe, use **Settings & backup → Download backup** now and then.
+Your progress is kept through updates, including the move to version 3. The app also keeps a snapshot of your data each day (the last 5 days), which you can restore in **Settings**. To be extra safe, use **Settings → Download backup** now and then and keep the file somewhere other than your phone.

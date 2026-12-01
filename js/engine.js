@@ -200,7 +200,9 @@ function examFreqNote(id) {
   if (typeof EXAM_FREQ === "undefined" || !p || !EXAM_FREQ.weights[id]) return null;
   const w = examWeight(id), from = EXAM_FREQ.sessions[p.unit.code] || [];
   const level = w >= 1.3 ? "Examined often" : w <= 0.85 ? "Examined less often" : "Examined about as often as average";
-  return { level, high: w >= 1.3, text: `${level}: based on the marks in the ${from.join(", ")} ${p.unit.code} mark schemes. The coach gives it ${w >= 1 ? "more" : "a little less"} time to match.` };
+  const share = w >= 1.15 ? "extra time" : w <= 0.9 ? "a little less time" : "its normal share of time";
+  const range = from.length > 1 ? `${from[0]} to ${from[from.length - 1]}` : from[0];
+  return { level, high: w >= 1.3, text: `${level} in the ${p.unit.code} mark schemes from ${range}, so the coach gives it ${share}.` };
 }
 function pointPriority(p, cache = {}) {
   const pm = pointMastery(p.id);

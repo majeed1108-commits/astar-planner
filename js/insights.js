@@ -81,7 +81,7 @@ function heatmap() {
     cells += `<i class="h${bucket(a.questions)}" data-tip="<b>${niceDate(day)}</b><br>${a.questions} questions${a.lessons ? `, ${a.lessons} lessons` : ""}${a.papers ? `, ${a.papers} papers` : ""}${a.max ? `<br>${Math.round(a.marks / a.max * 100)}% of marks` : ""}"></i>`;
   }
   return `<div class="card"><h3>Daily activity</h3><p class="muted">Questions answered per day over 18 weeks. Each column is a week, Monday at the top.</p>
-    <div class="heat" style="grid-template-columns:repeat(${weeks},1fr)" role="img" aria-label="Activity heatmap">${cells}</div>
+    <div class="heat" style="grid-template-columns:repeat(${weeks},minmax(0,1fr))" role="img" aria-label="Activity heatmap">${cells}</div>
     <div class="legend scale"><span>Less</span>${[0, 1, 2, 3, 4].map(b => `<i class="h${b}"></i>`).join("")}<span>More</span></div></div>`;
 }
 
