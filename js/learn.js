@@ -63,13 +63,38 @@ function renderLesson() {
     <h4>Key terms</h4><div class="chips">${L.terms.map(t => `<span>${escapeHtml(t)}</span>`).join("")}</div>
     <div class="box tip"><strong>Phrases that earn marks</strong>${listHtml(L.examiner)}</div>
     <div class="box warn"><strong>Common mistake:</strong> ${escapeHtml(L.mistake)}</div>
+    ${lessonMcqHtml(id)}
     <h4>Exam-style questions</h4>${questions}
     ${result ? `<div class="box good" role="status"><strong>You scored ${result.got}/${result.max} (${result.pct}%).</strong> Mastery is now ${pct(pointMastery(id).m)}%. Next review ${niceDate(srs?.due || todayStr())}.</div>` : ""}
-    <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}">Quiz me on this topic</button></div>`;
+    <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}">Quiz me on this topic</button></div>
+    ${aiOn() ? `<div class="box tutor-box"><strong>Ask the tutor</strong> <span class="pill">AI</span>
+      <label class="sr-only" for="tutor-q">Your question about this lesson</label>
+      <textarea id="tutor-q" placeholder="For example: why does the curve shift right?">${escapeHtml(tutorChat.q || "")}</textarea>
+      <div class="row"><button class="btn" id="tutor-ask" ${tutorChat.busy ? "disabled" : ""}>${tutorChat.busy ? "Thinking…" : "Ask"}</button></div>
+      ${tutorChat.a ? `<div class="tutor-answer" role="status">${escapeHtml(tutorChat.a).replace(/\n/g, "<br>")}</div><p class="muted">AI answers can be wrong. Check them against the notes above.</p>` : ""}
+      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`;
+  const ids = lessonIds(), i = ids.indexOf(id);
+  $("lesson-prev").disabled = i <= 0; $("lesson-next").disabled = i >= ids.length - 1;
+}
+
+/* ---------- One multiple-choice check per lesson, marked instantly ---------- */
+let lessonMcq = null;   // { id, item, picked }
+let tutorChat = { id: null, q: "", a: "", err: "", busy: false };
+function lessonMcqHtml(id) {
+  if (!hasMcq(id)) return "";
+  if (!lessonMcq || lessonMcq.id !== id) lessonMcq = { id, item: mcqItem(id), picked: undefined };
+  const it = lessonMcq.item, picked = lessonMcq.picked;
+  return `<h4>Quick check</h4><div class="lesson-q"><p>${escapeHtml(it.q)} <span class="marks">[1]</span></p>
+    <div class="mcq-options">${it.options.map((o, i) => {
+      const cls = picked === undefined ? "" : i === it.correct ? "right" : i === picked ? "wrong" : "dim";
+      return `<button class="mcq-opt ${cls}" data-lmcq="${i}" ${picked !== undefined ? "disabled" : ""}><span class="mcq-letter">${"ABCD"[i]}</span><span>${escapeHtml(o)}</span></button>`;
+    }).join("")}</div>
+    ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status"><strong>${picked === it.correct ? "Correct." : `Not quite. The answer is ${"ABCD"[it.correct]}.`}</strong><p>${escapeHtml(it.why)}</p></div>`}</div>`;
 }
 
 function openLesson(id) {
   state.lesson = id; save();
+  if (tutorChat.id !== id) tutorChat = { id, q: "", a: "", err: "", busy: false };
   showTab("learn");
   adaptBegin("lesson");
   showView($("tab-learn"), "lessons");
@@ -104,13 +129,30 @@ function initLearn() {
   $("lesson-next").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i < ids.length - 1) openLesson(ids[i + 1]); });
   let typingTimer;
   $("lesson").addEventListener("input", (e) => {
+    if (e.target.id === "tutor-q") { tutorChat.q = e.target.value; return; }
     if (!e.target.dataset.answer) return;
     state.answers[e.target.dataset.answer] = e.target.value;
     clearTimeout(typingTimer); typingTimer = setTimeout(save, 400);
   });
-  $("lesson").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score]");
+  $("lesson").addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score],[data-lmcq],#tutor-ask");
     if (!t) return;
+    if (t.dataset.lmcq !== undefined && lessonMcq && lessonMcq.picked === undefined) {
+      lessonMcq.picked = Number(t.dataset.lmcq);
+      recordAnswer(lessonMcq.id, lessonMcq.picked === lessonMcq.item.correct ? 1 : 0, 1, "mcq");
+      save(); checkMilestones(); renderLesson();
+      $("lesson").querySelector(".mcq-feedback")?.focus?.();
+      return;
+    }
+    if (t.id === "tutor-ask") {
+      const id = state.lesson, q = $("tutor-q").value.trim();
+      if (!q) return;
+      tutorChat = { id, q, a: "", err: "", busy: true }; renderLesson();
+      try { tutorChat.a = await aiAsk(id, q); } catch (err) { tutorChat.err = err.message; }
+      tutorChat.busy = false;
+      if (state.lesson === id) renderLesson();
+      return;
+    }
     const d = t.dataset;
     if (d.quizTopic) return startQuiz({ topicId: d.quizTopic, length: 5 });
     if (d.reveal) { revealed.add(d.reveal); renderLesson(); $("lesson").querySelector(`[data-score="${d.reveal}"]`)?.focus(); }

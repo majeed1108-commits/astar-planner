@@ -250,7 +250,9 @@ function pointPriority(p, cache = {}) {
   const paper = topicPaperEvidence(p.topic.id, p.unit.code);
   const paperBoost = paper.flags ? 0.3 : paper.pct !== null && paper.pct < 0.7 ? 0.3 * (1 - paper.pct) : 0;
   const learn = pm.known ? 1 - pm.m : 0.7;       // a point you've never touched is a strong but not top need
-  const base = learn * u * examWeight(p.id) + due + paperBoost;
+  // Sure but wrong last time: a misconception, the most valuable thing to fix.
+  const misconception = typeof isMisconception === "function" && isMisconception(p.id) ? 0.6 : 0;
+  const base = learn * u * examWeight(p.id) + due + paperBoost + misconception;
   if (pm.known && pm.m >= ENGINE.masteredAt && !due) return base * 0.05;
   return base;
 }
@@ -298,6 +300,12 @@ function recommendedActions() {
   if (mistakes.length) actions.push({ key: "mistakes", icon: "redo", title: `Redo ${Math.min(mistakes.length, 8)} recent mistake${mistakes.length === 1 ? "" : "s"}`,
     detail: "Questions you scored under 65% on in the last two days. Fixing them now stops the same marks slipping in the exam.",
     minutes: Math.min(mistakes.length, 8) * 3, run: { type: "quiz", mode: "mistakes", length: Math.min(mistakes.length, 8) } });
+
+  // 2b. Misconceptions: answers you were sure about but got wrong.
+  const sure = typeof confidentMistakes === "function" ? confidentMistakes().filter(x => urgency(pointInfo(x.id).unit.code) > 0) : [];
+  if (sure.length) actions.push({ key: "misconceptions", icon: "target", title: `Fix ${plural(Math.min(sure.length, 8), "confident mistake")}`,
+    detail: "Points you felt sure about but lost marks on. A wrong idea you're sure of costs marks every time, so these come first.",
+    minutes: Math.min(sure.length, 8) * 3, run: { type: "quiz", mode: "smart", pointIds: sure.slice(0, 8).map(x => x.id), length: Math.min(sure.length, 8) } });
 
   // 3. The weakest topic in the unit with the nearest exam (or overall).
   const focusUnit = next?.code;

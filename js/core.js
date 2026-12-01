@@ -25,7 +25,7 @@ function freshState() {
     board: "edexcel-ial",
     subject: "biology",
     ratings: {},      // self-assessed confidence 1-4 per learning point
-    history: {},      // evidence per point: [{ d: "2026-11-30", p: 75, s: "quiz" }]  (p = % of marks)
+    history: {},      // evidence per point: [{ d: "2026-11-30", p: 75, s: "quiz", q?: question, cf?: confidence 1-3, t?: seconds }]  (p = % of marks)
     srs: {},          // spaced repetition: { S (stability, days), D (difficulty 1-10), interval, reps, due, last }
     plan: null, done: {}, form: {}, examDates: {},
     lesson: null, answers: {}, scores: {},
@@ -39,7 +39,10 @@ function freshState() {
     lastBackup: null,
     onboarded: false,
     contentVersion: CONTENT_VERSION,
-    adapt: { sessions: [], resetAt: null } // self-learning coach: study sessions it has logged
+    adapt: { sessions: [], resetAt: null }, // self-learning coach: study sessions it has logged
+    milestones: {},   // { key: date earned }
+    trimmed: 0,       // answers dropped from history once a point has more than 20
+    reminder: { time: "18:00" }
   };
 }
 let state = freshState();
@@ -162,7 +165,8 @@ function recordAnswer(id, got, max, source, extra = {}) {
   const pm = typeof pointMastery === "function" ? pointMastery(id) : null, before = pm?.known ? pm.m : 0;
   const h = state.history[id] ||= [];
   h.push({ d: todayStr(), p, s: source, ...extra });
-  if (h.length > 12) h.splice(0, h.length - 12);
+  // Keep the last 20 answers per point; count older ones so totals stay right.
+  if (h.length > 20) { state.trimmed = (state.trimmed || 0) + h.length - 20; h.splice(0, h.length - 20); }
   updateSrs(id, p);
   if (typeof adaptTouch === "function") adaptTouch(id, before);
   // Self-rating follows the evidence, one step at a time.

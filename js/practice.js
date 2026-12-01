@@ -56,11 +56,15 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     points = recentMistakes(7).map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode)).slice(0, length);
   } else {
     let ranked = rankedPoints({ subjectKey, unitCode, topicId, onlyWithLessons: true });
+    if (mode === "mcq") ranked = ranked.filter(p => hasMcq(p.id));
     if (!topicId) ranked = ranked.slice(0, Math.max(length * 3, 30));
     if (mode === "timed") ranked = ranked.filter(p => LESSONS[p.id].questions.some(q => q.marks >= 3)).concat(ranked);
     points = weightedPick(ranked.filter(p => p.priority > 0 || topicId), length);
   }
+  // Mix topics so neighbouring questions differ (interleaving), unless one topic was asked for.
+  if (!topicId && mode !== "due") points = interleave(points, p => p.topic.id);
   if (mode === "cards") return points.map(p => { const c = makeCards(p.id); return c.length ? c[Math.floor(Math.random() * c.length)] : { type: "slot", pointId: p.id, mode }; });
+  if (mode === "mcq") return points.filter(p => hasMcq(p.id)).map(p => mcqItem(p.id));
   // Questions are chosen one at a time as you reach them, so the difficulty can follow how you're doing.
   return points.map(p => ({ type: "slot", pointId: p.id, mode, timed: mode === "timed" }));
 }
@@ -72,6 +76,8 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
    and within a quiz it steps up after two strong answers in a row and down
    after a weak one. */
 const LEVELS = ["build", "balanced", "stretch"];
+// Share of smart-quiz slots given to multiple choice at each level (after recall cards).
+const MCQ_SHARE = { build: 0.2, balanced: 0.15, stretch: 0.05 };
 const LEVEL_LABEL = { build: "Building up", balanced: "Balanced", stretch: "Stretch" };
 function pointLevel(pointId, shift = 0) {
   const base = LEVELS.indexOf(adaptModel().difficulty.level);
@@ -99,9 +105,12 @@ function resolveSlot(it, shift) {
     const idx = qs.map((q, i) => i).filter(i => questionKind(qs[i].q) === it.kind);
     if (idx.length) return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level)))], level, why };
   }
-  if (it.mode === "smart" && Math.random() < cardShare(level)) {
-    const cards = makeCards(it.pointId);
-    if (cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why };
+  if (it.mode === "smart") {
+    const r = Math.random(), cs = cardShare(level), ms = MCQ_SHARE[level];
+    if (r < cs) {
+      const cards = makeCards(it.pointId);
+      if (cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why };
+    } else if (r < cs + ms && hasMcq(it.pointId)) return { ...mcqItem(it.pointId), level, why };
   }
   let qi = weightedIndex(qs.map(q => difficultyWeight(q.marks, level)));
   if (it.timed) qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
@@ -139,14 +148,38 @@ function startTimer(seconds) {
   tick(); quizTimer = setInterval(tick, 1000);
 }
 
+// Optional AI marking of the typed answer (only when a key is set in Settings).
+function aiMarkBlock(it) {
+  if (!aiOn()) return "";
+  const a = quiz.ai;
+  if (!a) return (quiz.draft || "").trim().length >= 3 ? `<div class="row"><button class="btn" id="quiz-ai">Mark my answer with AI</button><span class="muted">or tick the points yourself</span></div>` : "";
+  if (a.busy) return `<p class="muted" role="status">Marking your answer…</p>`;
+  if (a.err) return `<p class="form-error" role="alert">${escapeHtml(a.err)}</p>`;
+  const r = a.result;
+  return `<div class="box tip ai-result" role="status"><strong>AI examiner: ${r.marks}/${LESSONS[it.pointId].questions[it.qi].marks}</strong> <span class="pill">AI</span>
+    <p>${escapeHtml(r.feedback)}</p>${r.misconception ? `<p><strong>Misconception:</strong> ${escapeHtml(r.misconception)}</p>` : ""}
+    <p class="muted">The points it credited are ticked below. Check them, change anything you disagree with, then choose your mark.</p></div>`;
+}
+
+// "How sure are you?" before the answer is shown. Optional: skipping it is fine.
+function confidenceRow() {
+  return `<div class="conf-row" role="group" aria-label="How sure are you? (optional)"><span class="muted">How sure are you?</span>
+    ${[3, 2, 1].map(k => `<button class="conf-btn ${quiz.cf === k ? "on" : ""}" data-cf="${k}" aria-pressed="${quiz.cf === k}">${CONFIDENCE[k]}</button>`).join("")}</div>`;
+}
+function questionMeta(it, L) {
+  const kind = it.type === "mcq" ? "mcq" : it.type === "card" ? "card" : questionKind(L.questions[it.qi].q);
+  return `<span class="pill kind-pill" data-tip="${escapeHtml(KIND_INFO[kind].tip)}">${escapeHtml(KIND_INFO[kind].label)}</span>`;
+}
+
 function renderQuizItem() {
   if (!quiz) { $("quiz-area").innerHTML = ""; return; }
   if (quiz.i >= quiz.items.length) return renderQuizSummary();
   if (quiz.items[quiz.i].type === "slot") quiz.items[quiz.i] = resolveSlot(quiz.items[quiz.i], quizShift(quiz.results));
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
+  if (!quiz.shownAt) quiz.shownAt = Date.now();
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
     <div class="quiz-meta"><p class="eyebrow">Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
-    <span class="row tight">${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
+    <span class="row tight">${questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
     ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</span></div>`;
   let body;
   if (it.type === "exam") {
@@ -156,21 +189,33 @@ function renderQuizItem() {
       <textarea id="quiz-answer" placeholder="Write your answer, then check the mark scheme">${escapeHtml(quiz.draft || "")}</textarea>
       ${quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}
          <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
-       : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>
+       : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>
          <ul class="ms-ticks">${q.ms.map((m, i) => `<li><label><input type="checkbox" data-tick="${i}" ${quiz.ticks?.has(i) ? "checked" : ""}> <span>${escapeHtml(m)}</span></label></li>`).join("")}</ul>
          <div class="score" role="group" aria-label="Marks you got">Marks you got: ${Array.from({ length: q.marks + 1 }, (_, m) => `<button class="score-btn ${m === Math.min(q.marks, quiz.ticks?.size || 0) && quiz.ticks?.size ? "suggest" : ""}" data-qm="${m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("")}</div></div>`
-       : `<button class="btn primary" id="quiz-reveal">Check the mark scheme</button>`}`;
+       : `${confidenceRow()}<button class="btn primary" id="quiz-reveal">Check the mark scheme</button>`}`;
+  } else if (it.type === "mcq") {
+    const picked = quiz.mcqPick;
+    body = `<p class="q">${escapeHtml(it.q)} <span class="marks">[1]</span></p>
+      ${picked === undefined ? confidenceRow() : ""}
+      <div class="mcq-options" role="group" aria-label="Options">${it.options.map((o, i) => {
+        const cls = picked === undefined ? "" : i === it.correct ? "right" : i === picked ? "wrong" : "dim";
+        return `<button class="mcq-opt ${cls}" data-mcq="${i}" ${picked !== undefined ? "disabled" : ""}><span class="mcq-letter">${"ABCD"[i]}</span><span>${escapeHtml(o)}</span>${picked !== undefined && i === it.correct ? `<span class="sr-only"> (correct answer)</span>` : ""}${picked === i && i !== it.correct ? `<span class="sr-only"> (your answer)</span>` : ""}</button>`;
+      }).join("")}</div>
+      ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status">
+        <strong>${picked === it.correct ? "Correct." : `Not quite. The answer is ${"ABCD"[it.correct]}.`}</strong>${quiz.cf === 3 && picked !== it.correct ? ` <span class="pill warn">Sure but wrong: a misconception to fix</span>` : ""}
+        <p>${escapeHtml(it.why)}</p></div>
+        <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`}`;
   } else {
     body = `<p><span class="pill">Quick recall</span> Fill the blank:</p>
       <p class="q">${escapeHtml(it.front)}</p>
       ${quiz.shown ? `<div class="ms"><strong>Answer: ${escapeHtml(it.back)}</strong><p class="muted">${escapeHtml(it.full)}</p>
          <div class="score"><button class="btn" data-card="0">Not yet</button><button class="btn primary" data-card="1">Got it</button></div></div>`
-       : `<button class="btn primary" id="quiz-reveal">Show answer</button>`}`;
+       : `${confidenceRow()}<button class="btn primary" id="quiz-reveal">Show answer</button>`}`;
   }
   $("quiz-area").innerHTML = `<div class="card quiz-card fade-in">${head}${body}
     <div class="row spread"><span class="muted">Each answer updates this point's mastery and its next review.</span><button class="btn ghost" id="quiz-stop">End quiz</button></div></div>`;
   if (it.timed && !quiz.shown && !quizTimer) startTimer(L.questions[it.qi].marks * SECONDS_PER_MARK);
-  if (quiz.explain) $("quiz-next")?.focus();
+  if (quiz.explain || quiz.mcqPick !== undefined) $("quiz-next")?.focus();
   else if (quiz.shown) $("quiz-area").querySelector("[data-tick],[data-qm],[data-card]")?.focus();
 }
 
@@ -178,8 +223,14 @@ function answerQuiz(got, max) {
   stopTimer();
   const it = quiz.items[quiz.i];
   const before = pointMastery(it.pointId).m;
-  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.timed ? "timed" : "quiz", it.type === "exam" ? { q: it.qi } : {});
-  quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m });
+  const extra = it.type === "exam" ? { q: it.qi } : {};
+  if (quiz.cf) extra.cf = quiz.cf;
+  if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
+  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : "quiz", extra);
+  quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null });
+  checkMilestones();
+  // Multiple choice: show the answer and why, then move on with Next.
+  if (it.type === "mcq") { renderQuizItem(); return; }
   save();
   // Dropped marks on an exam question: explain before moving on.
   if (it.type === "exam" && got < max) {
@@ -192,6 +243,7 @@ function answerQuiz(got, max) {
 }
 function nextQuizItem() {
   quiz.i++; quiz.shown = false; quiz.overtime = false; quiz.draft = ""; quiz.explain = null; quiz.ticks = new Set();
+  quiz.cf = null; quiz.shownAt = null; quiz.ai = null; delete quiz.mcqPick;
   renderQuizItem();
 }
 
@@ -205,6 +257,7 @@ function renderQuizSummary() {
   const after = readiness(), change = after - quiz.readinessBefore;
   const weak = [...new Set(quiz.results.filter(r => r.got / r.max < 0.65).map(r => r.pointId))];
   const up = quiz.results.filter(r => r.after > r.before + 0.005).length;
+  const sureWrong = [...new Set(quiz.results.filter(r => r.cf === 3 && r.got / r.max < 0.5).map(r => r.pointId))];
   if (quiz.actionKey) { markActionDone(quiz.actionKey); pendingAction = null; }
   logReadiness(); save();
   $("quiz-area").innerHTML = `<div class="card fade-in">
@@ -212,6 +265,7 @@ function renderQuizSummary() {
       <div><h3>Quiz complete</h3>
         <p>${plural(up, "point")} gained mastery. A* readiness ${quiz.readinessBefore} → <strong>${after}</strong>${change ? ` (${change > 0 ? "+" : ""}${change})` : ""}.</p>
         <p class="muted">Priorities have been updated: weak answers come back tomorrow, strong ones later.</p></div></div>
+    ${sureWrong.length ? `<div class="notice warn"><div><strong>${plural(sureWrong.length, "confident mistake")}</strong><p class="muted">You were sure but lost the marks. These are the misconceptions most worth fixing, so they come back first.</p></div></div>` : ""}
     ${weak.length ? `<h4>Go back over these</h4><ul class="list">${weak.map(id =>
       `<li><span>${escapeHtml(LESSONS[id].title)} <span class="muted">${pointInfo(id).unit.code}</span></span><button class="chip-btn" data-learn="${id}">Lesson</button></li>`).join("")}</ul>`
       : "<p class=\"good-note\">Nothing under 65%. Well done.</p>"}
@@ -242,6 +296,17 @@ function initQuiz() {
     if (t.dataset.go) return showTab(t.dataset.go);
     if (t.dataset.again) return startQuiz({ mode: "smart", length: 10 });
     if (!quiz) return;
+    if (t.dataset.cf) { const k = Number(t.dataset.cf); quiz.cf = quiz.cf === k ? null : k; const draft = $("quiz-answer")?.value; if (draft !== undefined) quiz.draft = draft; renderQuizItem(); $("quiz-area").querySelector(`[data-cf="${k}"]`)?.focus(); return; }
+    if (t.dataset.mcq !== undefined) { const it = quiz.items[quiz.i]; if (quiz.mcqPick !== undefined) return; quiz.mcqPick = Number(t.dataset.mcq); answerQuiz(quiz.mcqPick === it.correct ? 1 : 0, 1); return; }
+    if (t.id === "quiz-ai") {
+      const it = quiz.items[quiz.i], at = quiz.i;
+      quiz.ai = { busy: true }; renderQuizItem();
+      aiMark(it.pointId, it.qi, quiz.draft || "").then(result => {
+        if (!quiz || quiz.i !== at) return;
+        quiz.ai = { result }; quiz.ticks = new Set(result.credited); renderQuizItem();
+      }).catch(err => { if (quiz && quiz.i === at) { quiz.ai = { err: err.message }; renderQuizItem(); } });
+      return;
+    }
     if (t.id === "quiz-reveal") { quiz.shown = true; stopTimer(); renderQuizItem(); }
     else if (t.id === "quiz-next") nextQuizItem();
     else if (t.id === "quiz-stop") { stopTimer(); quiz.items = quiz.items.slice(0, quiz.i); renderQuizItem(); }

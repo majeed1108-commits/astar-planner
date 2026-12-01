@@ -14,6 +14,7 @@ const WEAK = { days: 60, weakPct: 65, minKind: 6, kindGap: 12, topicMin: 2 };
 
 // The type of question an answer came from (null when it isn't known, e.g. older answers).
 function answerKind(id, e) {
+  if (e.s === "mcq") return "mcq";
   if (e.c || e.s === "card") return "card";
   const q = e.q !== undefined ? LESSONS[id]?.questions[e.q] : null;
   return q ? questionKind(q.q) : null;

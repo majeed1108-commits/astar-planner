@@ -33,6 +33,7 @@ const KIND_INFO = {
   data:      { label: "Data, spectra and statistics", tip: "Quote numbers from the data with units, describe the overall trend first, then say what it shows. For spectra, link each peak to a structure." },
   practical: { label: "Practical methods", tip: "Name the apparatus and its size, give quantities, say how each variable is controlled and measured, and match each hazard with a precaution." },
   evaluate:  { label: "Evaluate and discuss", tip: "Give points on both sides, back them with evidence, and finish with a judgement that answers the question." },
+  mcq:       { label: "Multiple choice", tip: "Read every option before choosing. Wrong options are usually built from common mistakes, so rule each one out with a reason." },
   card:      { label: "Recall cards", tip: "Quick recall cards build the vocabulary that longer answers need." }
 };
 

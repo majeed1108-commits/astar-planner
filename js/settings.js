@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "3.0";
+const APP_VERSION = "4.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -47,11 +47,19 @@ let pendingImport = null;
 function renderSettings() {
   const snaps = snapshots();
   $("settings").innerHTML = `
+    <div class="card"><h3>Exam board and specification</h3>
+      <div class="row"><div class="grow"><label for="board-select">Exam board</label><select id="board-select" disabled><option>${escapeHtml(board().name)}</option></select></div></div>
+      <p class="muted">${Object.values(board().subjects).map(s => `${escapeHtml(s.name)} (${escapeHtml(s.code || "")}): <a href="${s.specUrl}" target="_blank" rel="noopener">official specification</a>`).join(" · ")}</p>
+      <p class="muted">Only Pearson Edexcel IAL is covered at the moment. The topic list was checked against the specification; lesson notes paraphrase it, so use the official document for exact wording. Other boards (AQA, OCR, CIE) have different content and are not supported yet.</p></div>
     <div class="card"><h3>Goals</h3>
       <div class="row">
         <div><label for="goal-daily">Questions per day</label><input type="number" inputmode="numeric" id="goal-daily" min="1" max="200" class="num" value="${state.goals.daily}"></div>
         <div><label for="goal-papers">Past papers per week</label><input type="number" inputmode="numeric" id="goal-papers" min="0" max="20" class="num" value="${state.goals.weeklyPapers}"></div>
       </div></div>
+    <div class="card"><h3>Reminders</h3>
+      <p class="muted">A web app can't reliably wake your phone, so reminders go in your calendar instead. This file adds a daily revision reminder at the time you choose${upcomingExams().length ? ", plus each exam date with an alert a week before" : ""}. Open it on your phone to add it.</p>
+      <div class="row"><div><label for="remind-time">Daily reminder time</label><input type="time" id="remind-time" value="${escapeHtml(state.reminder?.time || "18:00")}"></div>
+        <button class="btn" id="remind-dl">Add reminders to calendar</button></div></div>
     <div class="card"><h3>Appearance</h3>
       <div class="seg theme-seg" role="radiogroup" aria-label="Theme">${[["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) =>
         `<button role="radio" data-theme-choice="${v}" aria-checked="${state.theme === v}">${l}</button>`).join("")}</div></div>
@@ -69,8 +77,9 @@ function renderSettings() {
         return `<li><span>${niceDate(s.date)} <span class="muted">${new Date(s.time).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })} · ${escapeHtml(s.reason)}<br>${backupSummary(d)}</span></span><button class="chip-btn" data-snap="${i}">Restore</button></li>`;
       }).join("")}</ul>` : '<p class="muted">The first snapshot is taken today.</p>'}
     </div>
+    ${aiSettingsCard()}
     <div class="card"><h3>Privacy</h3>
-      <p>${icon("shield", 18)} No account, no tracking, no adverts. Your answers, marks and results never leave this phone unless you download a backup yourself. The app only goes online to update itself, and when you open a Pearson link.</p></div>
+      <p>${icon("shield", 18)} No account, no tracking, no adverts. Your answers, marks and results never leave this phone unless you download a backup yourself. The app only goes online to update itself, when you open a Pearson link, and, only if you turn on the AI tutor, to send the question you're working on and your answer to Anthropic.</p></div>
     <div class="card"><h3>About</h3>
       <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL Biology (YBI11) and Chemistry (YCH11). Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
       <button class="btn danger" id="reset">Clear all my data</button></div>`;
@@ -96,6 +105,7 @@ function initSettings() {
   root.addEventListener("change", async (e) => {
     const t = e.target;
     if (t.id === "goal-daily") { state.goals.daily = clamp(Math.round(Number(t.value)) || 10, 1, 200); t.value = state.goals.daily; save(); toast("Goal saved."); }
+    if (t.id === "remind-time" && /^\d\d:\d\d$/.test(t.value)) { state.reminder = { time: t.value }; save(); }
     if (t.id === "goal-papers") { state.goals.weeklyPapers = clamp(Math.round(Number(t.value)) || 0, 0, 20); t.value = state.goals.weeklyPapers; save(); toast("Goal saved."); }
     if (t.id === "import") {
       const file = t.files[0]; t.value = "";
@@ -109,10 +119,12 @@ function initSettings() {
       } catch (err) { pendingImport = null; $("import-preview").innerHTML = `<p class="form-error" role="alert">${escapeHtml(err.message)}</p>`; }
     }
   });
+  initAiSettings(root);
   root.addEventListener("click", (e) => {
     const t = e.target.closest("button");
     if (!t) return;
     if (t.dataset.themeChoice) { state.theme = t.dataset.themeChoice; save(); applyTheme(); renderSettings(); }
+    if (t.id === "remind-dl") { downloadReminders({ time: $("remind-time").value || "18:00" }); toast("Calendar file downloaded. Open it to add the reminders."); }
     if (t.id === "import-yes" && pendingImport) restoreData(pendingImport, "restore");
     if (t.id === "import-no") { pendingImport = null; $("import-preview").innerHTML = ""; }
     if (t.dataset.snap !== undefined) {

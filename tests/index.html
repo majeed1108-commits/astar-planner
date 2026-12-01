@@ -20,11 +20,14 @@
 <script src="../js/frequency.js"></script>
 <script src="../js/lessons-biology.js"></script>
 <script src="../js/lessons-chemistry.js"></script>
+<script src="../js/mcq-biology.js"></script>
+<script src="../js/mcq-chemistry.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/explain.js"></script>
 <script src="../js/adapt.js"></script>
 <script src="../js/weakness.js"></script>
+<script src="../js/revision.js"></script>
 <script src="../js/practice.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
@@ -134,10 +137,11 @@ test("several answers on one day count as a single review", () => {
   updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100);
   eq(state.srs["bio-t1.0"].reps, 1);
 });
-test("recordAnswer keeps the last 12 answers and logs activity", () => {
-  for (let i = 0; i < 15; i++) recordAnswer("bio-t1.0", 1, 2, "quiz");
-  eq(state.history["bio-t1.0"].length, 12);
-  eq(state.activity[T].questions, 15);
+test("recordAnswer keeps the last 20 answers, counts the rest, and logs activity", () => {
+  for (let i = 0; i < 25; i++) recordAnswer("bio-t1.0", 1, 2, "quiz");
+  eq(state.history["bio-t1.0"].length, 20);
+  eq(state.trimmed, 5);
+  eq(state.activity[T].questions, 25);
 });
 
 /* ---------- Grades ---------- */
@@ -291,6 +295,56 @@ test("difficulty follows recent accuracy", () => {
   const h = (p) => ({ a: Array(10).fill(0).map((_, i) => ({ d: ago(i), p })) });
   eq(fitDifficulty(h(90)).level, "stretch"); eq(fitDifficulty(h(30)).level, "build"); eq(fitDifficulty(h(65)).level, "balanced");
   eq(fitDifficulty({ a: [{ d: T, p: 0 }] }).level, "balanced");
+});
+
+/* ---------- Revision engine (v4) ---------- */
+test("every lesson has one valid multiple-choice question", () => {
+  const ids = Object.keys(LESSONS);
+  eq(ids.filter(id => !MCQ[id]), [], "lessons without MCQ:");
+  for (const [id, m] of Object.entries(MCQ)) ok(m[1].length === 4 && new Set(m[1]).size === 4 && m[2] >= 0 && m[2] < 4 && m[3].length >= 40, id + " has a bad MCQ");
+});
+test("shuffled options keep the right answer", () => {
+  for (const id of Object.keys(MCQ).slice(0, 40)) { const it = mcqItem(id); eq(it.options[it.correct], MCQ[id][1][MCQ[id][2]], id); }
+});
+test("interleaving avoids two of the same topic in a row when it can", () => {
+  const out = interleave(["a1", "a2", "a3", "b1", "b2", "c1"], x => x[0]);
+  ok(out.every((x, i) => i === 0 || x[0] !== out[i - 1][0]), out.join());
+  eq(out.slice().sort(), ["a1", "a2", "a3", "b1", "b2", "c1"]);
+  eq(interleave(["a1", "a2"], x => x[0]), ["a1", "a2"]);
+});
+test("memory boxes follow how long a point is remembered", () => {
+  const id = Object.keys(LESSONS)[0];
+  eq(leitnerBox(id), 0);
+  state.srs[id] = { S: 0.5, D: 5, last: T }; eq(leitnerBox(id), 1);
+  state.srs[id] = { S: 5, D: 5, last: T }; eq(leitnerBox(id), 3);
+  state.srs[id] = { S: 40, D: 5, last: T }; eq(leitnerBox(id), 5);
+});
+test("a confident wrong answer is a misconception until it's fixed", () => {
+  const id = Object.keys(LESSONS)[0];
+  state.history[id] = [{ d: ago(2), p: 20, s: "mcq", cf: 3 }];
+  ok(isMisconception(id)); eq(confidentMistakes().map(x => x.id), [id]);
+  state.history[id].push({ d: T, p: 100, s: "mcq", cf: 3 });
+  ok(!isMisconception(id)); eq(confidentMistakes(), []);
+  state.history[id] = [{ d: ago(2), p: 20, s: "mcq", cf: 1 }];
+  ok(!isMisconception(id), "a guess is not a misconception");
+});
+test("calibration groups scores by how sure the student felt", () => {
+  const id = Object.keys(LESSONS)[0];
+  state.history[id] = [3, 3, 3, 3, 3, 1, 1, 1, 1, 1].map((cf, i) => ({ d: ago(i), p: cf === 3 ? 40 : 35, cf }));
+  const c = calibration();
+  eq([c[3].n, c[3].pct, c[1].n, c[1].pct, c[2].n], [5, 40, 5, 35, 0]);
+  ok(calibrationNote(c).includes("about the same as when guessing"));
+});
+test("the calendar file is valid, including a reminder that crosses midnight", () => {
+  const ics = reminderCalendar({ time: "23:45", minutes: 30 });
+  ok(ics.startsWith("BEGIN:VCALENDAR") && ics.trim().endsWith("END:VCALENDAR"));
+  ok(ics.includes("RRULE:FREQ=DAILY") && ics.includes("BEGIN:VALARM"));
+  const s = ics.match(/DTSTART:(\d{8}T\d{6})/)[1], e = ics.match(/DTEND:(\d{8}T\d{6})/)[1];
+  ok(e > s, `end ${e} after start ${s}`);
+});
+test("no trajectory is drawn from too little data", () => {
+  state.readinessLog = { [ago(3)]: { overall: 10 }, [ago(1)]: { overall: 20 } };
+  eq(readinessTrajectory(), null);
 });
 
 /* ---------- Report ---------- */

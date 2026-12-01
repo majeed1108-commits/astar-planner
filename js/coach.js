@@ -35,6 +35,46 @@ function coachHero() {
   </div>`;
 }
 
+/* ---------- The one thing to do next ---------- */
+function focusCard() {
+  const a = recommendedActions().find(x => !x.done);
+  if (!a) return `<div class="card focus-card"><div><p class="eyebrow">Your next step</p><h3>Everything's done for today</h3>
+    <p class="muted">Rest is part of the plan. If you want more, a swipe session keeps things fresh.</p></div>
+    <button class="btn" data-feed-open="1">Swipe session</button></div>`;
+  return `<div class="card focus-card"><div><p class="eyebrow">Your most valuable next step</p><h3>${escapeHtml(a.title)}</h3>
+    <p class="muted">${escapeHtml(a.detail)} About ${a.minutes >= 60 ? round(a.minutes / 60) + " h" : a.minutes + " min"}.</p></div>
+    <button class="btn primary" data-action="${escapeHtml(a.key)}">Start</button></div>`;
+}
+
+/* ---------- The questions a student asks, answered at a glance ---------- */
+function accuracyBetween(from, to) {
+  const t = sumActivity(from, to);
+  return t.max ? { pct: Math.round(t.marks / t.max * 100), n: t.questions } : { pct: null, n: t.questions };
+}
+function glanceTiles() {
+  const today = todayStr();
+  const now = accuracyBetween(addDays(today, -13), today), before = accuracyBetween(addDays(today, -27), addDays(today, -14));
+  const subjects = Object.keys(board().subjects).map(subjectPrediction).filter(s => !s.noEvidence);
+  const chances = subjects.map(s => `${shortSubject(s.subjectKey)} ${Math.round(gradeChances(s.subjectKey, s)["A*"] * 100)}%`);
+  const rec = recurringWeaknesses(1)[0], weak = weakestTopics(1)[0];
+  let improving;
+  if (now.n >= 10 && before.n >= 10) {
+    const d = now.pct - before.pct;
+    improving = { cls: d >= 3 ? "trend-up" : d <= -3 ? "trend-down" : "trend-flat", text: d >= 3 ? `Yes, up ${d} points` : d <= -3 ? `Down ${-d} points` : "Holding steady", sub: `accuracy ${before.pct}% → ${now.pct}% (2 weeks)` };
+  } else {
+    const c = readinessChange();
+    improving = c === null ? { cls: "trend-flat", text: "Not enough data yet", sub: "needs two weeks of answers" }
+      : { cls: c > 0 ? "trend-up" : c < 0 ? "trend-down" : "trend-flat", text: c > 0 ? `Yes, +${c} readiness` : c < 0 ? `${c} readiness` : "Holding steady", sub: "change over the last week" };
+  }
+  const tile = (label, main, sub, cls = "", go = "") => `<div ${go ? `role="button" tabindex="0" data-go="${go}" class="glance-link"` : ""}><span class="q-label">${label}</span><strong class="${cls}">${main}</strong><span class="muted">${sub}</span></div>`;
+  return `<div class="glance" aria-label="At a glance">
+    ${tile("How am I doing?", now.pct === null ? "No answers yet" : `${now.pct}% of marks`, now.n ? `${plural(now.n, "question")} in 2 weeks` : "answer a few questions to see")}
+    ${tile("How close to A*?", `${readiness()} / 100 ready`, chances.length ? `chance of A*: ${chances.join(", ")}` : "predicted grades appear with evidence")}
+    ${tile("Weakest area", escapeHtml(rec ? rec.title : weak ? weak.topic.title : "None yet"), rec ? escapeHtml(rec.where) : weak ? `${weak.unitCode} · ${pct(weak.m)}% mastery` : "appears once you've answered questions")}
+    ${tile("Am I improving?", improving.text, improving.sub, improving.cls)}
+  </div>`;
+}
+
 function countdowns() {
   const exams = upcomingExams();
   if (!exams.length) return `<div class="card notice">
@@ -111,6 +151,8 @@ function renderCoach() {
   $("coach").innerHTML = `
     <p class="greeting">${greeting()}</p>
     ${backupNotice()}
+    ${focusCard()}
+    ${glanceTiles()}
     ${coachHero()}
     ${countdowns()}
     <div class="grid-2">${actionsCard()}<div>${goalsCard()}${weakCard()}</div></div>

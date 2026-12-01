@@ -114,6 +114,42 @@ function kindChart() {
     ${tableView(["Question type", "Accuracy", "Answers"], rows.map(([k, s]) => [escapeHtml(KIND_INFO[k].label), Math.round(s.pct) + "%", s.n]))}</div>`;
 }
 
+/* ---------- Skills: what an A* answer needs, and where you are ---------- */
+function skillsCard() {
+  const subj = insightsFilter.subject === "all" ? null : insightsFilter.subject;
+  const rows = skillStats(insightsFilter.days || 3650, subj);
+  const any = rows.some(r => r.n);
+  return `<div class="card"><h3>Readiness by skill</h3>
+    <p class="muted">Your share of marks on each skill the exams test, ${periodText()}. The line at ${SKILL_TARGET}% is a rough guide to A*-standard answers, not an official boundary.</p>
+    ${any ? rows.map(r => `<div class="skill-row">
+      <span>${escapeHtml(r.label)}<br><span class="muted">${r.n ? plural(r.n, "answer") : "no answers yet"}</span></span>
+      <div class="skill-track" data-tip="<b>${escapeHtml(r.label)}</b><br>${r.n ? Math.round(r.pct) + "% over " + plural(r.n, "answer") : "No evidence yet"}">${r.n ? `<span class="${masteryClass(r.pct / 100)}" style="width:${Math.max(2, r.pct)}%"></span>` : ""}<i style="left:${SKILL_TARGET}%"></i></div>
+      <span class="num-label">${r.n ? Math.round(r.pct) + "%" : "–"}</span></div>`).join("")
+      : `<p class="muted">Answer a mix of questions and this shows which skills are holding you back from A*.</p>`}
+    ${any ? tableView(["Skill", "Accuracy", "Answers"], rows.map(r => [escapeHtml(r.label), r.n ? Math.round(r.pct) + "%" : "–", r.n])) : ""}</div>`;
+}
+
+/* ---------- Confidence and pace ---------- */
+function confidenceCard() {
+  const c = calibration(insightsFilter.days || 3650), pace = paceStats(insightsFilter.days || 3650), sure = confidentMistakes();
+  const cell = (k) => `<div><span class="muted">When ${CONFIDENCE[k].toLowerCase()}</span><strong>${c[k].n ? Math.round(c[k].pct) + "%" : "–"}</strong><span class="muted">${plural(c[k].n, "answer")}</span></div>`;
+  return `<div class="card"><h3>Confidence and pace</h3>
+    <p class="muted">${escapeHtml(calibrationNote(c))}</p>
+    <div class="stat-pair">${cell(3)}${cell(2)}${cell(1)}</div>
+    ${sure.length ? `<p><strong>${plural(sure.length, "confident mistake")}</strong> to fix${sure.length > 4 ? ", starting with" : ""}:</p>
+      <ul class="mistake-list">${sure.slice(0, 4).map(x => `<li><button class="link" data-learn="${x.id}">${escapeHtml(LESSONS[x.id].title)}</button></li>`).join("")}</ul>
+      <button class="btn" data-quiz-points="${sure.slice(0, 8).map(x => x.id).join(",")}">Practise them</button>` : ""}
+    <h4>Pace on written questions</h4>
+    <p class="muted">${pace.n >= 3 ? `You take about <strong>${Math.round(pace.median)} seconds per mark</strong> (middle value of ${pace.n} answers). Exam pace is about ${PACE.secondsPerMark}. ${pace.median > PACE.secondsPerMark * 1.2 ? "Practise timed questions to speed up." : "You're on pace."}` : "Timing appears after a few written answers. It's measured from when the question appears to when you mark it, so it includes reading the mark scheme."}</p></div>`;
+}
+
+/* ---------- Milestones ---------- */
+function milestonesCard() {
+  const ms = milestones(), n = ms.filter(m => m.earned).length;
+  return `<div class="card"><h3>Milestones</h3><p class="muted">${n} of ${ms.length} earned, all from real evidence.</p>
+    <ul class="milestones">${ms.map(m => `<li class="${m.earned ? "earned" : ""}">${icon(m.earned ? "check" : "target", 16)}<span>${escapeHtml(m.label)}${m.date ? `<br><span class="muted">${niceDate(m.date)}</span>` : ""}</span></li>`).join("")}</ul></div>`;
+}
+
 function memoryCard() {
   const pts = allPoints().filter(p => insSubjects().includes(p.subjectKey) && state.srs[p.id]?.last);
   if (!pts.length) return `<div class="card"><h3>Memory and reviews</h3><p class="muted">Once you've answered questions, this shows how well you're likely to remember each point today and when reviews are coming up.</p></div>`;
@@ -130,6 +166,12 @@ function memoryCard() {
   return `<div class="card"><h3>Memory and reviews</h3>
     <p class="muted">Predicted recall today for the ${plural(pts.length, "point")} you've reviewed, from each point's memory model.</p>
     <div class="mem-bands">${bands.map(([l, n, c]) => `<div class="mem-band"><span class="dot ${c}"></span><strong>${n}</strong><span class="muted">${l}</span></div>`).join("")}</div>
+    <h4>Memory boxes</h4>
+    <p class="muted">Like Leitner boxes: a point moves up a box when you remember it and back down when you don't. Box 5 means it should last weeks.</p>
+    ${(() => { const subj = insightsFilter.subject === "all" ? null : insightsFilter.subject, b = leitnerCounts(subj), max = Math.max(...b, 1);
+      const names = ["Not started", "Box 1", "Box 2", "Box 3", "Box 4", "Box 5"], tips = ["no answers yet", "lasts under a day", "up to 3 days", "up to a week", "up to 3 weeks", "3 weeks or more"];
+      return `<div class="boxes" role="img" aria-label="Points in each memory box: ${b.map((n, i) => names[i] + " " + n).join(", ")}">${b.map((n, i) => `<div data-tip="<b>${names[i]}</b><br>${plural(n, "point")}: ${tips[i]}"><b>${n}</b><span class="bar ${i ? "r" + Math.min(4, i) : "r0"}" style="height:${Math.max(2, n / max * 90)}%"></span></div>`).join("")}</div>
+        <div class="box-labels" aria-hidden="true">${names.map(n => `<span>${n}</span>`).join("")}</div>`; })()}
     <h4>Reviews this week</h4>${columnChart(cols, Math.max(...cols.map(c => c.value), 1))}
     <p class="muted small">${plural(later, "more review")} after that.</p></div>`;
 }
@@ -165,7 +207,9 @@ function readinessTrend() {
   if (log.length < 2) return "";
   const keys = insSubjects();
   const series = keys.map((k, i) => ({ name: board().subjects[k].name, cls: "s" + (i + 1), points: log.map(([d, v]) => ({ y: v[k], tip: `<b>${niceDate(d)}</b><br>${board().subjects[k].name}: ${v[k]}` })) }));
-  return `<div class="card"><h3>Readiness over time</h3><p class="muted">${periodText()[0].toUpperCase() + periodText().slice(1)}.</p>${seriesLegend(series)}${lineChart(series, { xLabels: log.map(([d]) => niceDate(d)), aria: "A* readiness by subject over time" })}
+  const tr = readinessTrajectory(insightsFilter.subject === "all" ? null : insightsFilter.subject);
+  const trText = tr ? `<p><strong>Trajectory:</strong> ${tr.perWeek >= 0 ? "+" : ""}${round(tr.perWeek)} readiness points a week over the last six weeks.${tr.projected !== null ? ` If that pace continues, about <strong>${tr.projected}</strong> by your last exam (${niceDate(tr.examDate)}).` : ""} <span class="muted">A straight-line projection, not a promise: revision usually speeds up near exams, and readiness can't go above 100.</span></p>` : `<p class="muted">A trajectory appears after two weeks of readings.</p>`;
+  return `<div class="card"><h3>Readiness over time</h3><p class="muted">${periodText()[0].toUpperCase() + periodText().slice(1)}.</p>${trText}${seriesLegend(series)}${lineChart(series, { xLabels: log.map(([d]) => niceDate(d)), aria: "A* readiness by subject over time" })}
     ${tableView(["Date", ...series.map(s => s.name)], log.map(([d, v]) => [niceDate(d), ...keys.map(k => v[k])]))}</div>`;
 }
 
@@ -241,11 +285,13 @@ function renderInsights() {
     ${weaknessCard()}
     ${unitMasteryChart()}
     ${topicBreakdown()}
+    <div class="grid-2">${skillsCard()}${confidenceCard()}</div>
     <div class="grid-2">${kindChart()}${memoryCard()}</div>
     ${learnedCard()}
     ${paperTrend()}
     ${readinessTrend()}
-    <div class="grid-2">${accuracyChart()}${heatmap()}</div>`;
+    <div class="grid-2">${accuracyChart()}${heatmap()}</div>
+    ${milestonesCard()}`;
   animateCounts($("insights"));
 }
 
