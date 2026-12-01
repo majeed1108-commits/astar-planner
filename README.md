@@ -12,6 +12,8 @@ Live app: https://majeed1108-commits.github.io/astar-planner/
 - **Plan:** an adaptive weekly plan with an exam date per unit. Time goes to weak and often-examined topics, and you can rebuild it from today as your evidence changes.
 - **Settings:** goals, light or dark theme, backup and restore, and daily automatic snapshots.
 
+**It feels like an app, not a web page.** Installed on a phone it opens full screen with no browser bars. The top bar blends into the screen and turns frosted as you scroll, and each screen's big title shrinks into it. The phone's back button (or back gesture) returns to Coach and closes the swipe feed, and each screen remembers where you had scrolled. Screens slide in from the side you tapped, and buttons press in when touched. Tapping the tab you're already on scrolls back to the top. The page doesn't bounce, pull to refresh or zoom on a double tap (pinch zoom still works). Notches and home bars are respected, and the status bar matches the light or dark theme. Long-press the app icon for shortcuts to Coach, Quiz and Swipe to learn. On a computer, navigation moves to a side rail.
+
 Everything runs on your device. There is no account, no server and no live AI. Your data is kept in this browser's storage, and progress from versions 1 and 2 carries over.
 
 ## How the coach decides

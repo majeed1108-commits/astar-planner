@@ -28,23 +28,31 @@
     tests/index.html    automatic checks for the engine (open it in a browser)
 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f5a4a" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1110" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="A* Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="app-header">
-  <img src="icons/icon-192.png" alt="" width="36" height="36">
-  <div class="brand">
-    <h1>A* Coach</h1>
-    <p id="board-name"></p>
+  <div class="bar-id">
+    <img src="icons/icon-192.png" alt="" width="36" height="36">
+    <div class="bar-stack">
+      <div class="brand">
+        <h1>A* Coach</h1>
+        <p id="board-name"></p>
+      </div>
+      <p class="bar-title" id="bar-title" aria-hidden="true"></p>
+    </div>
   </div>
   <nav id="top-nav" class="top-nav" aria-label="Sections"></nav>
   <button class="icon-btn" id="settings-btn" data-tab="settings" aria-label="Settings"></button>

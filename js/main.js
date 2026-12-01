@@ -1,5 +1,12 @@
 /* =======================================================================
    MAIN: navigation and start-up.
+   Navigation works like a phone app:
+   - Coach is the home screen. Opening another screen adds one step to the
+     history, so the phone's back button (or back gesture) returns to Coach,
+     and back from Coach leaves the app. Moving between other screens
+     replaces that step, so back never walks through every tab you visited.
+   - The swipe feed is an overlay with its own history step: back closes it.
+   - Each screen remembers where you had scrolled to.
    ======================================================================= */
 const TABS = [
   { id: "coach", label: "Coach" },
@@ -8,11 +15,19 @@ const TABS = [
   { id: "insights", label: "Insights" },
   { id: "plan", label: "Plan" }
 ];
+const TAB_TITLES = { coach: "Coach", learn: "Learn", practice: "Practice", insights: "Insights", plan: "Plan", settings: "Settings" };
 const RENDER = { coach: renderCoach, insights: renderInsights, plan: renderPlan, settings: renderSettings };
+const tabScroll = {};
 let currentTab = null;
+let skipPop = 0;
 
-function showTab(id) {
+function tabIndex(id) { const i = TABS.findIndex(t => t.id === id); return i < 0 ? TABS.length : i; }
+
+function showTab(id, opts = {}) {
   if (!$("tab-" + id)) id = "coach";
+  const prev = currentTab;
+  const changed = prev !== id;
+  if (changed && prev) tabScroll[prev] = window.scrollY;
   if (id !== "practice" && typeof stopTimer === "function" && quiz?.items?.[quiz.i]?.timed) stopTimer();
   document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + id));
   document.querySelectorAll("[data-tab]").forEach(b => {
@@ -25,21 +40,100 @@ function showTab(id) {
   if (id === "learn" && !$("tab-learn").querySelector('[data-pane="map"]').classList.contains("hidden")) renderChecklist();
   if (currentSession && currentSession.home !== id) adaptEnd();
   if (id === "learn" && currentTab !== "learn") learnShownAt = Date.now();
-  const changed = currentTab !== id;
   currentTab = id;
-  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
-  if (changed) { window.scrollTo(0, 0); $("tab-" + id).classList.remove("enter"); void $("tab-" + id).offsetWidth; $("tab-" + id).classList.add("enter"); }
+  if (!opts.fromHistory) syncHistory(id);
+  $("bar-title").textContent = TAB_TITLES[id] || "";
+  document.documentElement.dataset.tab = id;
+  if (changed) {
+    window.scrollTo(0, opts.keepScroll ? (tabScroll[id] || 0) : 0);
+    const sec = $("tab-" + id);
+    sec.classList.remove("enter", "from-left", "from-right");
+    void sec.offsetWidth;
+    sec.classList.add("enter", prev && tabIndex(id) < tabIndex(prev) ? "from-left" : "from-right");
+    watchTitle();
+  }
+  updateBar();
 }
+
+/* History: at most two steps (Coach, then one other screen), plus an
+   overlay step while the swipe feed is open. */
+function syncHistory(id) {
+  const st = history.state || {};
+  if (st.overlay) return;                       // the feed manages its own step
+  if (id === "coach") {
+    if (st.depth === 1) { skipPop++; history.back(); }   // pop back to the Coach entry
+    else history.replaceState({ tab: "coach", depth: 0 }, "", "#coach");
+  } else if (st.depth === 1) history.replaceState({ tab: id, depth: 1 }, "", "#" + id);
+  else history.pushState({ tab: id, depth: 1 }, "", "#" + id);
+}
+
+function initHistory(first) {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // we restore each screen ourselves
+  history.replaceState({ tab: "coach", depth: 0 }, "", "#coach");
+  if (first !== "coach") history.pushState({ tab: first, depth: 1 }, "", "#" + first);
+  addEventListener("popstate", (e) => {
+    if (skipPop) {
+      skipPop--;
+      // The screen may have changed while we were stepping back: line history up with it.
+      if (!history.state?.overlay && !$("feed") && (history.state?.tab !== currentTab)) syncHistory(currentTab);
+      return;
+    }
+    let st = e.state;
+    if (!st) {
+      // A link changed the address (for example #practice): treat it as a new screen.
+      const asked = location.hash.slice(1);
+      const tab = $("tab-" + asked) ? asked : (asked === "feed" ? "learn" : "coach");
+      st = { tab, depth: tab === "coach" ? 0 : 1 };
+      history.replaceState(st, "", "#" + tab);
+      if (asked === "feed" && !$("feed")) { if (tab !== currentTab) showTab(tab, { fromHistory: true }); openFeed(); return; }
+    }
+    if ($("feed") && !st.overlay) { closeFeed(false, true); }
+    if (!st.overlay && st.tab !== currentTab) showTab(st.tab, { fromHistory: true, keepScroll: true });
+  });
+}
+
+/* Called by the feed: one history step while it is open. */
+function overlayOpened(name) { history.pushState({ ...(history.state || {}), overlay: name }, "", location.hash); }
+function overlayClosed(name) { if (history.state?.overlay === name) { skipPop++; history.back(); } }
+
+/* Top bar: shows the screen name once the big page title scrolls away,
+   and a hairline edge only when content is underneath it. */
+let titleObserver = null;
+function watchTitle() {
+  titleObserver?.disconnect();
+  document.documentElement.classList.remove("title-away");
+  const h = $("tab-" + currentTab)?.querySelector(".page-head h2, .coach-title");
+  if (!h || !("IntersectionObserver" in window)) return;
+  const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 56;
+  titleObserver = new IntersectionObserver(([en]) => {
+    document.documentElement.classList.toggle("title-away", !en.isIntersecting && en.boundingClientRect.top < top + 4);
+  }, { rootMargin: `-${Math.round(top)}px 0px 0px 0px`, threshold: 0 });
+  titleObserver.observe(h);
+}
+function updateBar() { document.documentElement.classList.toggle("scrolled", window.scrollY > 2); }
 
 function buildNav() {
   const btn = (t) => `<button data-tab="${t.id}">${icon(t.id)}<span>${t.label}</span></button>`;
   $("top-nav").innerHTML = TABS.map(btn).join("");
   $("bottom-nav").innerHTML = TABS.map(btn).join("");
-  $("settings-btn").innerHTML = icon("settings");
+  $("settings-btn").innerHTML = icon("settings") + `<span class="rail-label">Settings</span>`;
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]");
-    if (b) { showTab(b.dataset.tab); if (e.target.closest(".app-header,.bottom-nav")) $("main").focus({ preventScroll: true }); }
+    if (!b) return;
+    const inNav = e.target.closest(".app-header,.bottom-nav");
+    // Tapping the screen you're already on scrolls it to the top, like a phone app.
+    if (inNav && b.dataset.tab === currentTab) { window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); return; }
+    showTab(b.dataset.tab);
+    if (inNav) $("main").focus({ preventScroll: true });
   });
+  addEventListener("scroll", updateBar, { passive: true });
+}
+
+/* Match the phone's status bar to the theme in use. */
+function syncThemeColour() {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bar-bg").trim() || "#ffffff";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
+  const m = document.createElement("meta"); m.name = "theme-color"; m.content = bg; document.head.appendChild(m);
 }
 
 let learnShownAt = Date.now();
@@ -47,6 +141,7 @@ function start() {
   load();
   adaptRecover();
   applyTheme();
+  syncThemeColour();
   takeSnapshot("daily");
   requestPersistence();
   $("board-name").textContent = "Edexcel IAL Biology & Chemistry";
@@ -55,14 +150,20 @@ function start() {
   initTooltips();
   initCoach(); initChecklist(); initLearn(); initQuiz(); initPapers(); initInsights(); initPlan(); initSettings();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
-  showTab(location.hash.slice(1) || "coach");
+  const asked = location.hash.slice(1);
+  const wantFeed = asked === "feed";
+  const first = $("tab-" + asked) ? asked : (wantFeed ? "learn" : "coach");
+  initHistory(first);
+  showTab(first, { fromHistory: true });
   document.querySelectorAll(".swipe-icon").forEach(s => s.innerHTML = icon("swipe", 22));
   document.addEventListener("click", (e) => { if (e.target.closest("[data-feed-open]")) openFeed(); });
+  if (wantFeed) openFeed();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", syncThemeColour);
   document.documentElement.classList.add("ready");
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) document.documentElement.classList.add("standalone");
   addEventListener("pagehide", adaptCheckpoint);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") adaptCheckpoint(); });
 }
-
 try { start(); }
 catch (err) {
   console.error(err);

@@ -97,6 +97,7 @@ function openFeed() {
     <div class="feed-track" tabindex="-1">${items.map(feedCardHtml).join("")}${feedEndHtml()}</div>`;
   document.body.appendChild(el);
   document.body.classList.add("feed-open");
+  if (typeof overlayOpened === "function") overlayOpened("feed");
   observeFeed();
   el.addEventListener("click", feedClick);
   document.addEventListener("keydown", feedKey);
@@ -166,9 +167,10 @@ function moreFeed() {
   observeFeed();
   goToFeedCard(start);
 }
-function closeFeed(silent = false) {
+function closeFeed(silent = false, fromHistory = false) {
   const el = $("feed");
   if (!el || !feed) { el?.remove(); return; }
+  if (!fromHistory && typeof overlayClosed === "function") overlayClosed("feed");
   feed.observer?.disconnect();
   adaptEnd();
   el.remove();

@@ -24,9 +24,11 @@ Open the link once while you have internet, so the app can save itself to your p
 
 The A* icon appears on your home screen and opens full screen, like any other app. Turn on airplane mode and open it to check it works offline.
 
+**Installed it before version 3.3?** The new screens and back-button behaviour arrive on their own with the update, so you don't need to do anything. Phones only read the icon settings (status bar colour, long-press shortcuts) when the app is installed. Reinstalling is optional, and if you do it, **back up first**: on an iPhone, removing a home-screen app also deletes its saved progress. Go to **Settings → Download backup**, remove the icon, add it again as above, then use **Settings → Restore from file** with the backup.
+
 ## 3. Updating the app later
 1. Change the files (for example `index.html`).
-2. In `sw.js`, change `VERSION` (for example from `"astar-v3.1"` to `"astar-v3.2"`) every time. This tells phones to download the new version.
+2. In `sw.js`, change `VERSION` (for example from `"astar-v3.3"` to `"astar-v3.4"`) every time. This tells phones to download the new version.
 3. Upload the changed files to the GitHub repo again.
 4. Open the app on your phone with internet on, then close and reopen it.
 

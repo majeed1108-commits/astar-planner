@@ -564,3 +564,110 @@ body.feed-open { overflow: hidden; }
   .pt-actions { width: 100%; justify-content: flex-end; }
 }
 .timer:empty { display: none; }
+
+/* =======================================================================
+   APP SHELL (v3.3): makes the web page behave like an installed app.
+   - The page never bounces, pulls to refresh or double-tap zooms
+     (pinch zoom stays on for accessibility).
+   - The top bar blends into the screen until you scroll, then turns
+     frosted; the big page title collapses into it.
+   - Phones: bottom tab bar. Tablets: tabs in the top bar.
+     Computers (1024px+): a side navigation rail.
+   - Every edge respects notches and home indicators (safe areas).
+   ======================================================================= */
+:root { --bar-bg: var(--bg); --bar-h: 65px; --rail-w: 236px;
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); }
+html { overscroll-behavior: none; touch-action: manipulation; background: var(--bg); scroll-padding-bottom: calc(var(--nav-h) + 16px); }
+body { min-height: 100vh; min-height: 100dvh; overscroll-behavior: none; }
+.app-header, .bottom-nav, .seg, .btn, .top-nav, .icon-btn, .swipe-cta { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Top bar */
+.app-header { min-height: var(--bar-h); background: var(--bar-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid transparent;
+  padding-left: max(20px, var(--safe-l)); padding-right: max(20px, var(--safe-r));
+  transition: background var(--med) var(--ease), border-color var(--med) var(--ease); }
+html.scrolled .app-header { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); border-bottom-color: var(--line); }
+.bar-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.bar-stack { display: grid; min-width: 0; }
+.bar-stack > * { grid-area: 1 / 1; min-width: 0; transition: opacity var(--fast) var(--ease), transform var(--med) var(--ease); }
+.bar-title { margin: 0; align-self: center; font-size: 17px; font-weight: 700; letter-spacing: -.01em; opacity: 0; transform: translateY(6px); pointer-events: none; white-space: nowrap; }
+html.title-away .bar-title { opacity: 1; transform: none; }
+html.title-away .brand { opacity: 0; transform: translateY(-6px); }
+.rail-label { display: none; }
+.skip:not(:focus) { box-shadow: none; }
+@media (max-width: 1023px) { .brand p { display: none; } }
+
+/* Big page titles, like a phone app */
+.page-head h2 { font-size: 30px; font-weight: 750; letter-spacing: -.028em; }
+
+main { padding-left: max(20px, var(--safe-l)); padding-right: max(20px, var(--safe-r)); min-height: calc(100dvh - var(--bar-h)); }
+main:focus { outline: none; }
+
+/* Screen changes slide in from the side you tapped */
+section.enter.from-right { animation: screen-in-r var(--med) var(--ease) both; }
+section.enter.from-left { animation: screen-in-l var(--med) var(--ease) both; }
+@keyframes screen-in-r { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes screen-in-l { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+
+/* Touch feedback: things you tap press in slightly */
+button, .btn, summary, [data-learn], [data-go] { -webkit-tap-highlight-color: transparent; }
+.btn, .seg button, .icon-btn, .top-nav button, .swipe-cta, .feed-close, .chip-btn { transition: background var(--fast), border-color var(--fast), color var(--fast), transform 120ms var(--ease); }
+.btn:not(:disabled):active, .seg button:active, .icon-btn:active, .top-nav button:active, .swipe-cta:active, .feed-close:active, .chip-btn:active { transform: scale(.96); }
+.btn.primary:not(:disabled):active { filter: brightness(.94); }
+.bottom-nav button svg { transition: transform 160ms var(--ease); }
+.bottom-nav button:active svg { transform: scale(.86); }
+@media (hover: none) {
+  .top-nav button:hover:not(.active) { background: none; color: var(--muted); }
+  .icon-btn:hover:not(.active) { background: none; color: var(--muted); }
+}
+
+/* Phones */
+@media (max-width: 760px) {
+  :root { --bar-h: 57px; }
+  .app-header { padding: 6px max(12px, var(--safe-r)) 6px max(16px, var(--safe-l)); padding-top: max(6px, env(safe-area-inset-top)); gap: 8px; }
+  .app-header img { width: 30px; height: 30px; border-radius: 8px; }
+  .brand p { display: none; }
+  .bar-id { margin-right: auto; gap: 10px; }
+  .page-head h2 { font-size: 30px; }
+  .page-head { margin: 4px 0 14px; }
+  main { padding: 8px max(12px, var(--safe-r)) calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)) max(12px, var(--safe-l)); }
+  .bottom-nav { padding: 0 var(--safe-r) env(safe-area-inset-bottom) var(--safe-l); background: color-mix(in srgb, var(--surface) 84%, transparent);
+    backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); }
+  .bottom-nav button { isolation: isolate; }
+  .bottom-nav button::before { content: ""; position: absolute; top: 6px; left: 50%; width: 56px; height: 30px; margin-left: -28px; border-radius: 999px; background: var(--accent-soft); z-index: -1;
+    transform: scaleX(.4); opacity: 0; transition: transform var(--med) var(--ease), opacity var(--fast); }
+  .bottom-nav button.active::before { transform: none; opacity: 1; }
+  .bottom-nav button.active svg { transform: translateY(-1px); }
+  #toasts { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
+}
+/* Phone on its side: shorter bars so more of the screen is content */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  :root { --nav-h: 52px; }
+  .bottom-nav button { flex-direction: row; gap: 6px; font-size: 12px; }
+  .bottom-nav button::before { top: 11px; height: 30px; width: 96px; margin-left: -48px; }
+}
+
+/* Computers: side navigation rail instead of a web-page header */
+@media (min-width: 1024px) {
+  body { padding-left: var(--rail-w); }
+  .app-header { position: fixed; top: 0; bottom: 0; left: 0; width: var(--rail-w); flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 22px 14px 18px max(14px, var(--safe-l)); border-bottom: 0; border-right: 1px solid var(--line); background: var(--surface); overflow-y: auto; }
+  html.scrolled .app-header { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; }
+  .bar-id { padding: 0 6px 18px; }
+  .bar-title { display: none; }
+  html.title-away .brand { opacity: 1; transform: none; }
+  .brand p { line-height: 1.35; }
+  .top-nav { flex-direction: column; margin: 0; gap: 2px; }
+  .top-nav button, .app-header .icon-btn { width: 100%; justify-content: flex-start; gap: 12px; padding: 10px 14px; min-height: 44px; border-radius: 12px; font-size: 15px; }
+  .top-nav button svg, .app-header .icon-btn svg { width: 20px; height: 20px; }
+  .app-header .icon-btn { margin-top: auto; height: auto; font-weight: 500; }
+  .app-header .icon-btn.active { font-weight: 600; }
+  .rail-label { display: inline; }
+  main { min-height: 100dvh; padding-top: 28px; }
+  .page-head h2 { font-size: 32px; }
+  #toasts { left: calc(50% + var(--rail-w) / 2); }
+}
+
+@media print {
+  body { padding-left: 0 !important; }
+  .app-header { display: none !important; }
+}

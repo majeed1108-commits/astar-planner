@@ -79,6 +79,7 @@ function renderSettings() {
 function applyTheme() {
   if (state.theme === "auto") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = state.theme;
+  if (typeof syncThemeColour === "function") syncThemeColour();
 }
 
 function restoreData(data, reason) {
