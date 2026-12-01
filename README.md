@@ -1,4 +1,4 @@
-# A* Coach (version 4.1)
+# A* Coach (version 4.2)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11) and Chemistry (YCH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
@@ -17,7 +17,7 @@ Live app: https://majeed1108-commits.github.io/astar-planner/
 
 **Updates install themselves.** When a new version is published, the app downloads it fresh in the background and switches over straight away, then says "Updated to version …". If you're in the middle of a quiz or typing, it waits and shows a Reload button instead. (Phones on version 4.0 or older need to close and reopen the app once to get this.)
 
-**It feels like an app, not a web page.** Installed on a phone it opens full screen with no browser bars. The top bar blends into the screen and turns frosted as you scroll, and each screen's big title shrinks into it. The phone's back button (or back gesture) returns to Coach and closes the swipe feed, and each screen remembers where you had scrolled. Screens slide in from the side you tapped, and buttons press in when touched. Tapping the tab you're already on scrolls back to the top. The page doesn't bounce, pull to refresh or zoom on a double tap (pinch zoom still works). Notches and home bars are respected, and the status bar matches the light or dark theme. Long-press the app icon for shortcuts to Coach, Quiz and Swipe to learn. On a computer, navigation moves to a side rail.
+**It feels like an app, not a web page.** Installed on a phone it opens full screen with no browser bars. The top bar blends into the screen and turns frosted as you scroll, and each screen's big title shrinks into it. The phone's back button (or back gesture) returns to Coach and closes the swipe feed, and each screen remembers where you had scrolled. Screens slide in from the side you tapped, and buttons press in when touched. Tapping the tab you're already on scrolls back to the top. The page doesn't bounce, pull to refresh or zoom: like a native app, there is no pinch or double-tap zoom, so all text is sized to read without it (16-17px body text on phones, nothing under 12px, buttons at least 44px tall). Notches and home bars are respected, and the status bar matches the light or dark theme. Long-press the app icon for shortcuts to Coach, Quiz and Swipe to learn. On a computer, navigation moves to a side rail.
 
 Everything runs on your device. There is no account and no server. Your data is kept in this browser's storage, and progress from every earlier version carries over. The AI tutor is off unless you turn it on (see below).
 

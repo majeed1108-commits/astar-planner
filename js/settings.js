@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "4.1";
+const APP_VERSION = "4.2";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -48,7 +48,7 @@ function renderSettings() {
   const snaps = snapshots();
   $("settings").innerHTML = `
     <div class="card"><h3>Exam board and specification</h3>
-      <div class="row"><div class="grow"><label for="board-select">Exam board</label><select id="board-select" disabled><option>${escapeHtml(board().name)}</option></select></div></div>
+      <p class="board-name"><span class="eyebrow">Exam board</span><strong>${escapeHtml(board().name)}</strong></p>
       <p class="muted">${Object.values(board().subjects).map(s => `${escapeHtml(s.name)} (${escapeHtml(s.code || "")}): <a href="${s.specUrl}" target="_blank" rel="noopener">official specification</a>`).join(" · ")}</p>
       <p class="muted">Only Pearson Edexcel IAL is covered at the moment. The topic list was checked against the specification; lesson notes paraphrase it, so use the official document for exact wording. Other boards (AQA, OCR, CIE) have different content and are not supported yet.</p></div>
     <div class="card"><h3>Goals</h3>

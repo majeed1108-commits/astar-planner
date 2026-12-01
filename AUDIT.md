@@ -71,3 +71,13 @@ All saved progress from earlier versions loads unchanged; the new fields are opt
 **Tested:** all 52 unit tests; 11 earlier browser suites; a new v4.1 suite (technique page, renamed views, Coach order, evidence labels, contrast, focus, update banner); a simulated update from an old version; the button crawl on all nine views; screenshots of every screen at phone and desktop sizes in light and dark; 7 sizes from 320px to 1440px with no sideways scrolling.
 
 **Not done in 4.1:** a subject switch on the Coach (both subjects are shown side by side; Learn, Practice and Insights each have a subject selector); a separate loading state (the app has nothing to load: it starts from the phone).
+
+## 6. Version 4.2: readable without zooming
+**Why:** text was hard to read on a phone and needed zooming. 62 text styles were 11-13px, secondary text was too faint, and charts shrank their labels on narrow screens.
+- Type scale raised everywhere: body 16px (17px on phones), secondary text 15-16px on phones, nothing under 12px. Inputs are 17px on phones, so iOS never auto-zooms into them.
+- Secondary text darkened in both themes (contrast now 7:1 or better against the background).
+- Tap targets at least 44px (48px for main buttons and inputs on phones).
+- Charts redrawn narrower on phones so their labels stay readable.
+- Pinch and double-tap zoom are switched off, as in a native app (Sam's choice).
+- Phones get slimmer outer margins so content fills the screen; long dropdowns and card headers no longer push the page sideways at 320px.
+

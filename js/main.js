@@ -202,3 +202,9 @@ if (sessionStorage.getItem("astar-updated")) {
   sessionStorage.removeItem("astar-updated");
   setTimeout(() => toast(`Updated to version ${typeof APP_VERSION !== "undefined" ? APP_VERSION : "new"}. Your progress is unchanged.`), 600);
 }
+
+// No zooming, like a native app (Sam's choice): text is sized to read without it.
+// iOS Safari ignores user-scalable=no, so pinch and double-tap gestures are stopped here too.
+document.addEventListener("gesturestart", (e) => e.preventDefault());
+document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// Double-tap zoom is already off: the page uses touch-action: manipulation.
