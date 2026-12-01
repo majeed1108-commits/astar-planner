@@ -86,3 +86,11 @@ All saved progress from earlier versions loads unchanged; the new fields are opt
 **Fixed:** `js/phone.js` runs before the page draws. On a touch screen under 600px wide that reports a page far wider than the screen, it switches on the phone layout (by copying the stylesheet's own phone rules, so there is one source) and scales it back to real size. Real phones, tablets and computers are untouched.
 **Tested:** the problem was recreated (a 412px phone with the viewport setting ignored, giving a 981px page). Before the fix it showed the desktop layout; after it shows the same dock, single column, 17px text and full-screen swipe cards as a normal phone. A tablet (820px) and a computer (1440px) don't trigger it. All other suites pass.
 
+## 8. Version 4.4: phone polish from Sam's screenshots
+- **Readiness card:** on phones a smaller ring sits beside the title and the explanation runs full width, so the card is much shorter.
+- **No grade yet:** an outlined "?" badge with "No grade yet" replaces the empty white "–" box.
+- **Dock:** solid, with content fading out behind it and more space below the last card.
+- **Text balance:** phone body text 16px, secondary text 14-15px, smaller labels and unit names. A broad lesson text rule had been enlarging small labels; fixed.
+- **Lesson picker:** Android's plain grey dropdown (huge text, odd indents, no progress) is replaced by a sheet grouped by unit and topic, with search, a Biology/Chemistry filter, and Done/mastery/New on every lesson. The back button, Escape and tapping outside all close it; keyboard focus stays inside while it's open.
+- **Tested:** a new picker suite (open, search, empty search, subject filter, pick, back button, Escape) on two phone sizes and desktop; every screen at 345px wide with no sideways scrolling; all earlier suites.
+

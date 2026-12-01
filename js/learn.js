@@ -26,6 +26,11 @@ function renderLessonSelect() {
     `<optgroup label="${escapeHtml(t)}">${opts.join("")}</optgroup>`).join("");
   if (!state.lesson || !LESSONS[state.lesson] || !pointInfo(state.lesson)) state.lesson = lessonIds()[0];
   $("lesson-select").value = state.lesson;
+  const cp = pointInfo(state.lesson), cs = lessonStatus(state.lesson);
+  $("lesson-pick-unit").textContent = `${cp.unit.code} · ${cp.topic.title}`;
+  $("lesson-pick-title").textContent = LESSONS[state.lesson].title;
+  $("lesson-pick-status").className = "lp-status ls-status " + cs.cls;
+  $("lesson-pick-status").textContent = cs.text;
   const done = lessonIds().filter(lessonResult).length, total = lessonIds().length;
   $("lesson-progress").textContent = `${done} of ${total} lessons completed`;
   $("lesson-meter").style.width = (done / total * 100) + "%";
@@ -123,7 +128,92 @@ function scoreLessonQuestion(qid, m) {
   save(); renderLesson(); renderLessonSelect();
 }
 
+/* ---------- Lesson picker: a sheet grouped by unit and topic ----------
+   Replaces the phone's plain dropdown: search, a subject filter, and a
+   status on every lesson (done with score, mastery so far, or new). */
+const lessonSheet = { q: "", subject: "all" };
+function lessonStatus(id) {
+  const r = lessonResult(id);
+  if (r) return { cls: "done", text: `Done · ${r.pct}%` };
+  const pm = pointMastery(id);
+  return pm.known ? { cls: "started", text: `${pct(pm.m)}%` } : { cls: "new", text: "New" };
+}
+function lessonSheetList() {
+  const q = lessonSheet.q.trim().toLowerCase(), units = {};
+  lessonIds().forEach(id => {
+    const p = pointInfo(id);
+    if (lessonSheet.subject !== "all" && p.subjectKey !== lessonSheet.subject) return;
+    if (q && ![LESSONS[id].title, p.topic.title, p.unit.code, p.unit.title].some(t => t.toLowerCase().includes(q))) return;
+    const u = units[p.unit.code] ||= { code: p.unit.code, title: p.unit.title, topics: {} };
+    (u.topics[p.topic.title] ||= []).push(id);
+  });
+  const list = Object.values(units);
+  if (!list.length) return `<p class="empty">No lessons match “${escapeHtml(lessonSheet.q)}”.</p>`;
+  return list.map(u => `<section class="ls-unit">
+    <h3 class="ls-unit-head"><span class="ls-code">${escapeHtml(u.code)}</span>${escapeHtml(u.title)}</h3>
+    ${Object.entries(u.topics).map(([t, ids]) => `<h4 class="ls-topic">${escapeHtml(t)}</h4>
+      <ul class="ls-list">${ids.map(id => {
+        const s = lessonStatus(id), cur = id === state.lesson;
+        return `<li><button type="button" class="ls-item${cur ? " current" : ""}" data-pick="${id}"${cur ? ' aria-current="true"' : ""}>
+          <span class="ls-title">${escapeHtml(LESSONS[id].title)}</span><span class="ls-status ${s.cls}">${s.text}</span></button></li>`;
+      }).join("")}</ul>`).join("")}
+  </section>`).join("");
+}
+function openLessonSheet() {
+  if ($("lesson-sheet")) return;
+  lessonSheet.q = "";
+  const ids = lessonIds(), done = ids.filter(lessonResult).length;
+  document.body.insertAdjacentHTML("beforeend", `<div class="sheet-backdrop" id="lesson-sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ls-h">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head"><div><h2 id="ls-h">Choose a lesson</h2><p class="muted">${done} of ${ids.length} done</p></div>
+        <button type="button" class="icon-btn sheet-close" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 22)}</button></div>
+      <div class="sheet-tools">
+        <input type="search" id="ls-search" placeholder="Search lessons or topics" aria-label="Search lessons or topics" autocomplete="off" enterkeyhint="search">
+        <div class="seg" role="radiogroup" aria-label="Subject">${[["all", "Both"], ["biology", "Biology"], ["chemistry", "Chemistry"]].map(([k, l]) =>
+          `<button type="button" role="radio" aria-checked="${lessonSheet.subject === k}" data-ls-subj="${k}">${l}</button>`).join("")}</div>
+      </div>
+      <div class="sheet-body" id="ls-body">${lessonSheetList()}</div>
+    </div></div>`);
+  document.body.classList.add("sheet-open");
+  overlayOpened("lessons");
+  const root = $("lesson-sheet");
+  root.addEventListener("click", (e) => {
+    if (e.target === root || e.target.closest(".sheet-close")) return closeLessonSheet();
+    const pick = e.target.closest("[data-pick]");
+    if (pick) { const id = pick.dataset.pick; closeLessonSheet(); setTimeout(() => { openLesson(id); window.scrollTo(0, 0); }, 60); return; }
+    const subj = e.target.closest("[data-ls-subj]");
+    if (subj) {
+      lessonSheet.subject = subj.dataset.lsSubj;
+      root.querySelectorAll("[data-ls-subj]").forEach(b => b.setAttribute("aria-checked", b === subj));
+      $("ls-body").innerHTML = lessonSheetList(); $("ls-body").scrollTop = 0;
+    }
+  });
+  $("ls-search").addEventListener("input", (e) => { lessonSheet.q = e.target.value; $("ls-body").innerHTML = lessonSheetList(); $("ls-body").scrollTop = 0; });
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); return closeLessonSheet(); }
+    if (e.key !== "Tab") return;
+    const f = [...root.querySelectorAll("button, input")].filter(x => x.offsetParent !== null);
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  requestAnimationFrame(() => {
+    const cur = root.querySelector(".ls-item.current"), body = $("ls-body");
+    if (cur) body.scrollTop = cur.offsetTop - body.offsetTop - body.clientHeight / 2 + cur.offsetHeight / 2;
+    root.querySelector(".sheet-close").focus({ preventScroll: true });
+  });
+}
+function closeLessonSheet(fromHistory = false) {
+  const el = $("lesson-sheet");
+  if (!el) return;
+  el.remove();
+  document.body.classList.remove("sheet-open");
+  if (!fromHistory) overlayClosed("lessons");
+  $("lesson-pick")?.focus({ preventScroll: true });
+}
+
 function initLearn() {
+  $("lesson-pick").addEventListener("click", openLessonSheet);
   $("lesson-select").addEventListener("change", (e) => openLesson(e.target.value));
   $("lesson-prev").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i > 0) openLesson(ids[i - 1]); });
   $("lesson-next").addEventListener("click", () => { const ids = lessonIds(), i = ids.indexOf(state.lesson); if (i < ids.length - 1) openLesson(ids[i + 1]); });

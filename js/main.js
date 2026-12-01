@@ -88,6 +88,7 @@ function initHistory(first) {
       if (asked === "feed" && !$("feed")) { if (tab !== currentTab) showTab(tab, { fromHistory: true }); openFeed(); return; }
     }
     if ($("feed") && !st.overlay) { closeFeed(false, true); }
+    if ($("lesson-sheet") && !st.overlay) { closeLessonSheet(true); }
     if (!st.overlay && st.tab !== currentTab) showTab(st.tab, { fromHistory: true, keepScroll: true });
   });
 }

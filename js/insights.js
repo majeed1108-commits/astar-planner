@@ -37,7 +37,7 @@ function predictionCard(s) {
   }
   return `<div class="card">
     <div class="card-head"><div><p class="eyebrow">${escapeHtml(s.name)} · predicted grade</p>
-      <div class="grade-row">${gradeBadge(s.noEvidence ? "–" : s.grade)}<span>${s.noEvidence ? "No evidence yet" : `${Math.round(s.overall)}% UMS overall · A2 ${Math.round(s.a2)}%`}</span></div></div>${confChip(s.label)}</div>
+      <div class="grade-row">${s.noEvidence ? `<span class="grade grade-none" aria-hidden="true">?</span>` : gradeBadge(s.grade)}<span>${s.noEvidence ? "No evidence yet" : `${Math.round(s.overall)}% UMS overall · A2 ${Math.round(s.a2)}%`}</span></div></div>${confChip(s.label)}</div>
     <p class="muted">${s.noEvidence ? "Answer questions or log a paper in this subject and a prediction appears here. " : ""}${s.noEvidence ? "" : s.gradeLow === s.gradeHigh ? `Likely grade ${s.grade}.` : `Likely between ${s.gradeLow} and ${s.gradeHigh}.`} ${advice}</p>
     ${chances}
     ${s.noEvidence ? "" : `<div class="pred">${rangeScale()}${rows}</div>

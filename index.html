@@ -73,7 +73,13 @@
       <button class="swipe-cta" data-feed-open="1"><span class="swipe-icon"></span><span><strong>Swipe to learn</strong><span class="muted">5 minutes of quick recall cards, picked for you</span></span></button>
       <div class="card">
         <div class="row">
-          <div class="grow"><label for="lesson-select">Lesson</label><select id="lesson-select"></select></div>
+          <div class="grow"><span class="field-label" id="lesson-pick-label">Lesson</span>
+            <button class="lesson-pick" id="lesson-pick" type="button" aria-haspopup="dialog" aria-labelledby="lesson-pick-label lesson-pick-title">
+              <span class="lp-text"><span class="lp-unit" id="lesson-pick-unit"></span><span class="lp-title" id="lesson-pick-title"></span></span>
+              <span class="lp-status" id="lesson-pick-status"></span>
+              <svg class="lp-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <select id="lesson-select" class="sr-only" tabindex="-1" aria-hidden="true"></select></div>
           <div class="row tight">
             <button class="btn" id="lesson-prev" aria-label="Previous lesson">←</button>
             <button class="btn" id="lesson-next" aria-label="Next lesson">→</button>

@@ -36,6 +36,7 @@
   out.push(`html.phone body { min-height: calc(100dvh / ${zoom}); }`);
   out.push(`html.phone main { min-height: calc(100dvh / ${zoom} - var(--bar-h)); }`);
   out.push(`html.phone .feed-card { height: calc(100dvh / ${zoom}); }`);
+  out.push(`html.phone .sheet { height: min(calc(88dvh / ${zoom}), 820px); }`);
   const style = document.createElement("style");
   style.id = "phone-safety-net";
   style.textContent = out.join("\n");
