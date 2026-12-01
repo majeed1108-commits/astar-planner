@@ -22,7 +22,8 @@ function evidenceSignature() {
 // How much time a topic needs: low mastery = more time; untouched = full time.
 function topicNeed(topic, unitCode) {
   const t = topicMastery(topic, unitCode);
-  return 0.25 + (1 - t.m) * 1.5 + Math.min(t.paper.flags, 2) * 0.3;
+  const freq = mean(topic.points.map((_, i) => examWeight(topic.id + "." + i)));
+  return (0.25 + (1 - t.m) * 1.5) * freq + Math.min(t.paper.flags, 2) * 0.3;
 }
 
 function makePlan(fromToday = false) {

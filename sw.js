@@ -4,10 +4,10 @@
   the phone. When the app changes, VERSION is bumped so phones fetch the new
   files. Your saved progress is in localStorage, which updates never touch.
 */
-const VERSION = "astar-v3.0";
+const VERSION = "astar-v3.1";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
-  "./js/data.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
+  "./js/data.js", "./js/frequency.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
   "./js/core.js", "./js/engine.js", "./js/adapt.js", "./js/ui.js", "./js/coach.js", "./js/learn.js",
   "./js/practice.js", "./js/feed.js", "./js/insights.js", "./js/plan.js", "./js/settings.js", "./js/main.js",
   "./icons/logo.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png",

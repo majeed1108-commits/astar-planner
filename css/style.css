@@ -503,3 +503,7 @@ body.feed-open { overflow: hidden; }
   .feed, .feed-answer, .feed-hint { animation: none; }
   .feed-card .feed-inner > * { opacity: 1; transform: none; transition: none; }
 }
+
+/* How often a point is examined */
+.freq-note { font-size: .85rem; color: var(--muted); margin: -.25rem 0 .75rem; }
+.freq-note.high { color: var(--accent-strong); font-weight: 600; }

@@ -190,6 +190,18 @@ function urgency(code) {
   if (days < 0) return 0.05;
   return 1 + 2 * clamp(1 - days / 120, 0, 1);
 }
+// How often a point is examined, relative to an average point in its unit (1 = average).
+function examWeight(id) {
+  return (typeof EXAM_FREQ !== "undefined" && EXAM_FREQ.weights[id]) || 1;
+}
+// Plain words for the weight, with the papers it came from. Null for unweighted units.
+function examFreqNote(id) {
+  const p = pointInfo(id);
+  if (typeof EXAM_FREQ === "undefined" || !p || !EXAM_FREQ.weights[id]) return null;
+  const w = examWeight(id), from = EXAM_FREQ.sessions[p.unit.code] || [];
+  const level = w >= 1.3 ? "Examined often" : w <= 0.85 ? "Examined less often" : "Examined about as often as average";
+  return { level, high: w >= 1.3, text: `${level}: based on the marks in the ${from.join(", ")} ${p.unit.code} mark schemes. The coach gives it ${w >= 1 ? "more" : "a little less"} time to match.` };
+}
 function pointPriority(p, cache = {}) {
   const pm = pointMastery(p.id);
   const u = cache[p.unit.code] ??= urgency(p.unit.code);
@@ -198,7 +210,7 @@ function pointPriority(p, cache = {}) {
   const paper = topicPaperEvidence(p.topic.id, p.unit.code);
   const paperBoost = paper.flags ? 0.3 : paper.pct !== null && paper.pct < 0.7 ? 0.3 * (1 - paper.pct) : 0;
   const learn = pm.known ? 1 - pm.m : 0.7;       // a point you've never touched is a strong but not top need
-  const base = learn * u + due + paperBoost;
+  const base = learn * u * examWeight(p.id) + due + paperBoost;
   if (pm.known && pm.m >= ENGINE.masteredAt && !due) return base * 0.05;
   return base;
 }

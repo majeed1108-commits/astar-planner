@@ -57,6 +57,7 @@ function renderLesson() {
       <span class="mastery-pill ${masteryClass(pm.m, pm.known)}" data-tip="${pm.known ? `Mastery ${pct(pm.m)}% from ${plural(pm.n, "answer")}` : "No evidence yet"}">${pm.known ? pct(pm.m) + "%" : "New"}</span>
     </div>
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}</p>
+    ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
     <h4>Notes</h4>${listHtml(L.notes)}
     <h4>Key terms</h4><div class="chips">${L.terms.map(t => `<span>${escapeHtml(t)}</span>`).join("")}</div>
     <div class="box tip"><strong>Phrases that earn marks</strong>${listHtml(L.examiner)}</div>
