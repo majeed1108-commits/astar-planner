@@ -148,7 +148,7 @@ function start() {
   buildNav();
   initSegs();
   initTooltips();
-  initCoach(); initChecklist(); initLearn(); initQuiz(); initPapers(); initInsights(); initPlan(); initSettings();
+  initCoach(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";
@@ -172,11 +172,33 @@ catch (err) {
 }
 
 // Offline support: only on https or localhost.
+// Updates: the new version's files are fetched fresh (never from the browser's
+// HTTP cache) and it takes over straight away. The page then reloads itself,
+// unless the student is in the middle of something, when a banner asks first.
+function busyWithWork() {
+  if (typeof quiz !== "undefined" && quiz && quiz.i < quiz.items.length) return true;
+  return [...document.querySelectorAll("main textarea, main input:not([type]), main input[type=text]")].some(el => el.value.trim());
+}
+function updateBanner() {
+  if ($("update-banner")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div id="update-banner" class="update-banner" role="status">
+    <span><strong>A new version is ready.</strong> Reload when you've finished this.</span>
+    <button class="btn primary" type="button" id="update-reload">Reload</button></div>`);
+  $("update-reload").addEventListener("click", () => { sessionStorage.setItem("astar-updated", "1"); location.reload(); });
+}
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("sw.js").then(reg => {
-    reg.addEventListener("updatefound", () => {
-      const w = reg.installing;
-      w?.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) toast("An update is ready. It applies next time you open the app."); });
-    });
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloading) return;   // first install: nothing to swap
+    if (busyWithWork()) { updateBanner(); return; }
+    reloading = true; sessionStorage.setItem("astar-updated", "1"); location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {});
+}
+if (sessionStorage.getItem("astar-updated")) {
+  sessionStorage.removeItem("astar-updated");
+  setTimeout(() => toast(`Updated to version ${typeof APP_VERSION !== "undefined" ? APP_VERSION : "new"}. Your progress is unchanged.`), 600);
 }

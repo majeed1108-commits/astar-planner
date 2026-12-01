@@ -149,19 +149,28 @@ function weeklyCard() {
 function renderCoach() {
   logReadiness(); save();
   $("coach").innerHTML = `
-    <p class="greeting">${greeting()}</p>
-    ${backupNotice()}
+    ${welcome()}
+    ${coachHero()}
     ${focusCard()}
     ${glanceTiles()}
-    ${coachHero()}
     ${countdowns()}
+    ${backupNotice()}
     <div class="grid-2">${actionsCard()}<div>${goalsCard()}${weakCard()}</div></div>
     ${weeklyCard()}`;
   animateCounts($("coach"));
 }
-function greeting() {
-  const h = new Date().getHours();
-  return `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}. ${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}`;
+// Welcome strip: greeting, date, and two honest chips (streak, next exam).
+function welcome() {
+  const h = new Date().getHours(), streak = currentStreak(), next = upcomingExams()[0];
+  const days = next ? daysBetween(todayStr(), next.date) : null;
+  return `<div class="welcome">
+    <div><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+      <p class="coach-title">${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}</p></div>
+    <div class="welcome-chips">
+      <span class="w-chip ${streak ? "on" : ""}">${icon("flame", 16)}${streak ? `${streak}-day streak` : "Start a streak today"}</span>
+      ${next ? `<span class="w-chip">${icon("calendar", 16)}${days === 0 ? `${next.code} today` : `${next.code} in ${plural(days, "day")}`}</span>` : ""}
+    </div>
+  </div>`;
 }
 
 function runAction(key) {

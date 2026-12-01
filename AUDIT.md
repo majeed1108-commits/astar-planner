@@ -1,4 +1,4 @@
-# Version 4 audit and what changed
+# Version 4 and 4.1 audit and what changed
 
 This records the audit made before version 4, what was built in response, how it was tested, and what is still missing. Nothing below claims more than was actually done.
 
@@ -50,3 +50,24 @@ All saved progress from earlier versions loads unchanged; the new fields are opt
 - **AI tutor with a real key:** tested only against a simulated API. Needs a first real run with the student's key.
 - **Multiple-choice questions in the swipe feed:** the feed still uses recall cards only.
 - **Content review:** the learning points were checked against the specifications. The lessons and questions are original and have not been reviewed by a teacher or by Pearson.
+
+## 5. Version 4.1: design and navigation audit
+**Why:** after version 4, the app still looked like version 3. Two causes were found:
+1. **Updates were slow to appear.** The service worker served cached files first and only switched on the next launch, and it could store the browser's cached copy of a file under the new version. Now files are fetched fresh (`cache: "reload"`), the new version takes over at once and the page reloads itself (or offers a Reload button if you're busy), then confirms the update.
+2. **Version 4 added features but kept the version 3 look.** Version 4.1 is a full visual redesign.
+
+**Findings and fixes:**
+| Area | Before | After |
+|---|---|---|
+| Identity | Green, generic, mostly flat | Indigo and gold design system, new app icon, display type, layered cards |
+| Coach | Backup reminder first; position below the fold | Welcome strip (streak, next exam), then readiness and grades, next step, glance tiles, countdowns; backup reminder is a compact row |
+| Navigation | Official results and exam technique hidden at the bottom of "Past papers" | Practice has three views: Quiz, Papers & results, Technique |
+| Exam technique | A collapsed bullet list | A page: the A* rule, nine command words with your measured accuracy and a "Practise 5" button each, how marks are given, timing against your own pace |
+| Insights | Measured and predicted figures mixed | Sections labelled Measured or Predicted; predicted grade cards have a dashed gold edge |
+| Components | Mixed radii, native dropdowns, no disabled styling | One radius scale, custom dropdowns, consistent hover, pressed, focus, selected and disabled states, error icon on form errors |
+| Phone | Flat tab bar | Floating dock above the home bar |
+| Accessibility | Not measured | Text contrast checked at 4.5:1 or better in both themes (one gold label fixed); keyboard focus ring tested |
+
+**Tested:** all 52 unit tests; 11 earlier browser suites; a new v4.1 suite (technique page, renamed views, Coach order, evidence labels, contrast, focus, update banner); a simulated update from an old version; the button crawl on all nine views; screenshots of every screen at phone and desktop sizes in light and dark; 7 sizes from 320px to 1440px with no sideways scrolling.
+
+**Not done in 4.1:** a subject switch on the Coach (both subjects are shown side by side; Learn, Practice and Insights each have a subject selector); a separate loading state (the app has nothing to load: it starts from the phone).

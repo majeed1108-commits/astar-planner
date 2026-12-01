@@ -187,7 +187,7 @@ function filterBar() {
 }
 
 function paperTrend() {
-  if (!state.papers.length) return `<div class="card"><h3>Past paper trend</h3><p class="muted">Log papers in Practice → Past papers to see your UMS trend against the A and A* lines.</p></div>`;
+  if (!state.papers.length) return `<div class="card"><h3>Past paper trend</h3><p class="muted">Log papers in Practice → Papers &amp; results to see your UMS trend against the A and A* lines.</p></div>`;
   const papers = state.papers.map(p => ({ ...p, ums: paperUms(p) })).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   const units = [...new Set(papers.map(p => p.unit))].slice(0, 6);
   const series = units.map((u, si) => ({ name: u, cls: "s" + (si + 1),
@@ -244,6 +244,10 @@ function accuracyChart() {
   return `<div class="card"><h3>Accuracy per week</h3><p class="muted">Share of marks you earned in lessons and quizzes${insightsFilter.subject === "all" ? "" : ` in ${escapeHtml(board().subjects[insightsFilter.subject].name)}`}.</p>${columnChart(cols, 100)}</div>`;
 }
 
+// Section headings mark every block as measured (what you scored) or predicted (an estimate).
+function sectionHead(title, kind, note) {
+  return `<div class="section-head"><h3>${title}</h3><span class="evi evi-${kind}">${kind === "predicted" ? "Predicted" : "Measured"}</span><p class="muted">${note}</p></div>`;
+}
 function renderInsights() {
   const since = insSince(), subs = insSubjects();
   const inSubj = (id) => subs.includes(pointInfo(id)?.subjectKey);
@@ -263,6 +267,7 @@ function renderInsights() {
   const ready = insightsFilter.subject === "all" ? readiness() : readiness(insightsFilter.subject);
   $("insights").innerHTML = `
     ${filterBar()}
+    ${sectionHead("Where you stand", "measured", "Counted directly from your answers and papers.")}
     <div class="stats">
       ${statTile(`<span data-count="${ready}">${ready}</span>`, "A* readiness", "out of 100", insightsFilter.subject === "all" ? readinessChange() : null)}
       ${statTile(`${withEvidence}<small>/${pts.length}</small>`, "Points with evidence", `${mastered} mastered`)}
@@ -271,7 +276,8 @@ function renderInsights() {
       ${statTile(papers.length, "Papers logged", papers.length ? `average ${Math.round(mean(papers.map(paperUms)))}% UMS` : periodText())}
       ${statTile(currentStreak(), "Day streak", `best ${bestStreak()}`)}
     </div>
-    <div class="grid-2">${subs.map(k => predictionCard(subjectPrediction(k))).join("")}</div>
+    ${sectionHead("Predicted grades", "predicted", "Estimates with a likely range. They get more certain as you add evidence, and are never a promise.")}
+    <div class="grid-2 predicted-zone">${subs.map(k => predictionCard(subjectPrediction(k))).join("")}</div>
     <div class="card how"><details><summary><strong>How predictions work</strong></summary>
       <ul class="tidy">
         <li>Each point's mastery comes from your marked answers (recent ones count most). Your 1-4 self-rating counts as only half an answer.</li>
@@ -282,15 +288,18 @@ function renderInsights() {
         <li>Subject grade follows IAL rules: units 3 and 6 count half; A* needs an A overall and 90% average UMS across units 4, 5 and 6.</li>
         <li>Official results you enter replace the prediction for that unit.</li>
       </ul></details></div>
+    ${sectionHead("Strengths and weaknesses", "measured", "From your marked answers, recent ones counting most.")}
     ${weaknessCard()}
     ${unitMasteryChart()}
     ${topicBreakdown()}
     <div class="grid-2">${skillsCard()}${confidenceCard()}</div>
     <div class="grid-2">${kindChart()}${memoryCard()}</div>
     ${learnedCard()}
+    ${sectionHead("Trends over time", "measured", "How your results have moved. A projection, where shown, is labelled as one.")}
     ${paperTrend()}
     ${readinessTrend()}
     <div class="grid-2">${accuracyChart()}${heatmap()}</div>
+    ${sectionHead("Milestones", "measured", "Earned only from real evidence.")}
     ${milestonesCard()}`;
   animateCounts($("insights"));
 }

@@ -419,3 +419,77 @@ function undoToast(message, undo) {
   b.addEventListener("click", () => { undo(); last.remove(); });
   last.appendChild(b);
 }
+
+/* ---------- Exam technique (Practice → Technique) ----------
+   Structured guidance from the examiner tips the app already uses, with the
+   student's own measured accuracy for each kind of question beside it. */
+const TECHNIQUE_WORDS = [
+  ["recall", "State, name, define", "A short, exact fact or definition."],
+  ["describe", "Describe", "Say what happens, in order."],
+  ["explain", "Explain", "Say how or why, with linked reasons."],
+  ["compare", "Compare", "Both things in each sentence."],
+  ["calc", "Calculate", "Working, units and sensible significant figures."],
+  ["equation", "Equations and diagrams", "Balanced, with state symbols and every charge shown."],
+  ["data", "Data and spectra", "Quote the data, give the trend, then say what it shows."],
+  ["practical", "Practical methods", "Apparatus, quantities, control variables and safety."],
+  ["evaluate", "Evaluate, suggest, deduce", "Use the information given and finish with a judgement."]
+];
+function renderTechnique() {
+  const ks = kindStats(90), pace = paceStats(90), target = PACE.secondsPerMark;
+  const words = TECHNIQUE_WORDS.map(([k, label, short]) => {
+    const st = ks.by[k];
+    const meter = st ? `<div class="tech-meter"><span class="mini-bar"><span class="${masteryClass(st.pct / 100, true)}" style="width:${Math.round(st.pct)}%"></span></span>
+        <span class="muted">You: <strong>${Math.round(st.pct)}%</strong> from ${plural(st.n, "answer")}</span></div>`
+      : `<p class="muted tech-none">No answers of this type in the last 90 days.</p>`;
+    return `<article class="tech-word">
+      <header><h4>${escapeHtml(label)}</h4><span class="tag-measured" title="From your own marked answers">${st ? "Measured" : "No data"}</span></header>
+      <p class="tech-short">${escapeHtml(short)}</p>
+      <p class="muted">${escapeHtml(KIND_INFO[k].tip)}</p>
+      ${meter}
+      <button class="btn" data-tech-kind="${k}">Practise 5</button>
+    </article>`;
+  }).join("");
+  $("technique").innerHTML = `
+    <div class="card tech-rule">
+      <p class="eyebrow">The A* rule</p>
+      <h3>What an A* actually needs</h3>
+      <div class="rule-pair">
+        <div><strong>80%</strong><span>UMS overall, for an A</span></div>
+        <div><strong>90%</strong><span>average UMS across units 4, 5 and 6</span></div>
+      </div>
+      <p class="muted">Both must be true. The Coach's grade chances apply exactly this rule.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Command words</h3><span class="muted">Accuracy over the last 90 days</span></div>
+      <p class="muted">Each kind of question is marked differently. Your weakest one is usually the fastest way to gain marks.</p>
+      <div class="tech-grid">${words}</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>How marks are given</h3>
+        <ul class="tech-list">
+          <li><strong>Marks = points.</strong> A 4-mark "explain" usually wants 4 separate, linked points.</li>
+          <li><strong>Use mark scheme language.</strong> Copy the exact phrases you missed into your notes. Each lesson lists the phrases that earn marks.</li>
+          <li><strong>Read examiner reports</strong> for every paper you sit. They show where most students lost marks.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Timing</h3>
+        <div class="rule-pair compact">
+          <div><strong>${Math.round(target)}s</strong><span>per mark in the exam (about 1.3 minutes)</span></div>
+          <div><strong>${pace.median ? Math.round(pace.median) + "s" : "–"}</strong><span>${pace.median ? `your median per mark, from ${plural(pace.n, "answer")}` : "your pace appears after a few written answers"}</span></div>
+        </div>
+        <p class="muted">${pace.median ? (pace.median > target ? "You're slower than exam pace. Your times include reading the mark scheme, so practise a timed question to check." : "You're within exam pace on practice questions.") : "Sit papers timed and in one go."}</p>
+        <button class="btn" data-tech-timed="1">Try a timed question</button>
+      </div>
+    </div>`;
+}
+function initTechnique() {
+  $("technique").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-tech-kind]"), t = e.target.closest("[data-tech-timed]");
+    if (!k && !t) return;
+    showView($("tab-practice"), "quiz");
+    if (k) startQuiz({ mode: "smart", kind: k.dataset.techKind, length: 5 });
+    else startQuiz({ mode: "timed", length: 1 });
+  });
+}

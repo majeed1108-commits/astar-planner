@@ -4,7 +4,7 @@
   the phone. When the app changes, VERSION is bumped so phones fetch the new
   files. Your saved progress is in localStorage, which updates never touch.
 */
-const VERSION = "astar-v4.0";
+const VERSION = "astar-v4.1";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/data.js", "./js/frequency.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
@@ -15,7 +15,8 @@ const FILES = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)));
+  // cache: "reload" skips the browser HTTP cache, so a new version never stores old files.
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
   self.skipWaiting();
 });
 

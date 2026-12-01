@@ -132,6 +132,7 @@ function showView(section, view) {
   section.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== view));
   if (view === "map") renderChecklist();
   if (view === "papers") { renderPaperLog(); renderResultsForm(); }
+  if (view === "technique") renderTechnique();
 }
 
 const listHtml = (items) => "<ul>" + items.map(x => `<li>${escapeHtml(x)}</li>`).join("") + "</ul>";

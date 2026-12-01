@@ -93,7 +93,7 @@ function makePlan(fromToday = false) {
     }
     if (window.length) {
       window.forEach(u => items.push({ type: "pp", hours: round(hours * 0.6 / window.length),
-        text: `Full ${u} paper, timed. Mark it, read the examiner report, log it in Past papers` }));
+        text: `Full ${u} paper, timed. Mark it, read the examiner report, log it in Practice → Papers & results` }));
       const weak = topics.filter(t => window.includes(t.unit)).sort((a, b) => b.need - a.need).slice(0, 2);
       weak.forEach(t => items.push({ type: "topic", subjectKey: t.subjectKey, hours: Math.max(0.5, round(hours * 0.15 / Math.max(1, weak.length))),
         topicId: t.topic.id, text: `Fix weak spot: ${t.unit} · ${t.topic.title}`, note: "redo the questions you dropped marks on" }));

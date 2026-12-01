@@ -28,8 +28,8 @@
     tests/index.html    automatic checks for the engine (open it in a browser)
 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f4f6f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090a14" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -97,8 +97,9 @@
   <section id="tab-practice" class="hidden" aria-labelledby="h-practice">
     <div class="page-head"><h2 id="h-practice">Practice</h2>
       <div class="seg" role="tablist" aria-label="Practice views">
-        <button role="tab" data-view="quiz" aria-selected="true">Smart quiz</button>
-        <button role="tab" data-view="papers" aria-selected="false">Past papers</button>
+        <button role="tab" data-view="quiz" aria-selected="true">Quiz</button>
+        <button role="tab" data-view="papers" aria-selected="false">Papers &amp; results</button>
+        <button role="tab" data-view="technique" aria-selected="false">Technique</button>
       </div>
     </div>
     <div data-pane="quiz">
@@ -139,27 +140,19 @@
         <p class="muted">Already sat a unit? Enter your UMS percentage from your results slip. It replaces the prediction for that unit.</p>
         <div id="results-form" class="results-grid"></div>
       </div>
-      <details class="card">
-        <summary><h3 class="inline">Exam technique for an A*</h3></summary>
-        <ul class="tidy">
-          <li><strong>The A* rule:</strong> an A overall (80% UMS) and an average of 90% UMS across units 4, 5 and 6.</li>
-          <li><strong>Command words:</strong> <em>state</em> = a short fact; <em>describe</em> = what happens; <em>explain</em> = how or why, with linked reasons; <em>calculate</em> = working and units; <em>compare</em> = both things in each sentence; <em>evaluate</em> = both sides and a judgement; <em>suggest</em> = apply to something new; <em>deduce</em> = use the information given.</li>
-          <li><strong>Marks = points:</strong> a 4-mark "explain" usually wants 4 separate linked points.</li>
-          <li><strong>Mark scheme language:</strong> copy the exact phrases you missed into your notes.</li>
-          <li><strong>Timing:</strong> about 1.3 minutes per mark. Sit papers timed and in one go.</li>
-          <li><strong>Examiner reports:</strong> read the report for every paper you sit.</li>
-        </ul>
-      </details>
+    </div>
+    <div data-pane="technique" class="hidden">
+      <div id="technique"></div>
     </div>
   </section>
 
   <section id="tab-insights" class="hidden" aria-labelledby="h-insights">
-    <div class="page-head"><h2 id="h-insights">Insights</h2></div>
+    <div class="page-head"><div><h2 id="h-insights">Insights</h2><p class="page-sub">The readiness engine: what you've measured, and what it predicts.</p></div></div>
     <div id="insights"></div>
   </section>
 
   <section id="tab-plan" class="hidden" aria-labelledby="h-plan">
-    <div class="page-head"><h2 id="h-plan">Plan</h2></div>
+    <div class="page-head"><div><h2 id="h-plan">Plan</h2><p class="page-sub">Your weeks up to the exams, weighted to weak and often-examined topics.</p></div></div>
     <div class="card" id="plan-form">
       <h3>Your exams</h3>
       <div class="row">

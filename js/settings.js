@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "4.0";
+const APP_VERSION = "4.1";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -10,7 +10,7 @@ function backupNotice() {
   if (!hasProgress()) return "";
   const days = state.lastBackup ? daysBetween(state.lastBackup, todayStr()) : null;
   if (days !== null && days < 14) return "";
-  return `<div class="card notice"><div><strong>${days === null ? "You haven't made a backup yet" : `Last backup ${days} days ago`}</strong>
+  return `<div class="card notice compact"><span class="notice-icon">${icon("shield", 20)}</span><div class="grow-1"><strong>${days === null ? "You haven't made a backup yet" : `Last backup ${days} days ago`}</strong>
     <p class="muted">Your progress lives only on this phone. A backup file keeps it safe if the phone is lost or reset.</p></div>
     <button class="btn" data-backup="1">Download backup</button></div>`;
 }
