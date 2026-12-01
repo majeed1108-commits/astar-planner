@@ -45,7 +45,8 @@ function renderLesson() {
       <label class="sr-only" for="ans-${qi}">Your answer to question ${qi + 1}</label>
       <textarea id="ans-${qi}" data-answer="${qid}" placeholder="Write your answer first, then check the mark scheme">${escapeHtml(state.answers[qid] || "")}</textarea>
       ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(one mark per point, up to ${q.marks})</span>${listHtml(q.ms)}
-                 <div class="score" role="group" aria-label="Marks you got">Marks you got: ${scoreButtons}</div></div>`
+                 <div class="score" role="group" aria-label="Marks you got">Marks you got: ${scoreButtons}</div></div>
+                 ${got !== undefined && got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}`
               : `<button class="btn" data-reveal="${qid}">Show mark scheme</button>`}
     </div>`;
   }).join("");

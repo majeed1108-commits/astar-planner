@@ -3,7 +3,18 @@
    grade-boundary comparisons, trends, activity and statistics.
    ======================================================================= */
 let insightsUnit = null;
+let insightsTopic = null;                              // topic opened in the breakdown
+const insightsFilter = { subject: "all", days: 90 };  // dashboard filters (not saved)
+const insSubjects = () => insightsFilter.subject === "all" ? Object.keys(board().subjects) : [insightsFilter.subject];
+const insSince = () => insightsFilter.days ? addDays(todayStr(), -(insightsFilter.days - 1)) : "0000-00-00";
+const periodText = () => insightsFilter.days ? `last ${insightsFilter.days} days` : "all time";
 
+function gradeChanceBar(ch) {
+  const order = ["A*", "A", "B", "C", "D", "E", "U"], shown = order.filter(g => ch[g] >= 0.005);
+  const label = (g) => g === "A*" ? "astar" : g.toLowerCase();
+  return `<div class="chance-bar" role="img" aria-label="${shown.map(g => `${g} ${pct(ch[g])}%`).join(", ")}">${shown.map(g =>
+    `<span class="ch-${label(g)}" style="width:${ch[g] * 100}%" data-tip="<b>${g}</b><br>${pct(ch[g])}% of simulated results">${ch[g] >= 0.08 ? `${g} ${pct(ch[g])}%` : ""}</span>`).join("")}</div>`;
+}
 function predictionCard(s) {
   const a2Gap = 90 - s.a2, overallGap = 80 - s.overall;
   const advice = s.noEvidence ? "" : s.grade === "A*" ? "On course for A*. Keep the A2 papers at 90%+." :
@@ -13,10 +24,22 @@ function predictionCard(s) {
       <span class="pred-code">${u.code}<span class="muted">${u.estimated ? "estimate" : isA2(u.code) ? "A2" : "AS"}${umsWeight(u.code) === 1 ? " · ½" : ""}</span></span>
       ${rangeBar(u, { a2: isA2(u.code) })}
       <span class="pred-val">${Math.round(u.pred)}%</span></div>`).join("");
+  let chances = "";
+  if (!s.noEvidence) {
+    const ch = gradeChances(s.subjectKey, s), d = predictionDrivers(s.subjectKey);
+    const atLeastA = ch["A*"] + ch["A"], atLeastB = atLeastA + ch["B"];
+    chances = `<div class="chances"><p class="chance-head"><strong>Chance of A*: ${pct(ch["A*"])}%</strong> <span class="muted">· A or better ${pct(atLeastA)}% · B or better ${pct(atLeastB)}%</span></p>
+      ${gradeChanceBar(ch)}
+      <ul class="tidy small">
+        ${d.uncertain.length ? `<li><strong>Least certain:</strong> ${d.uncertain.map(u => `${u.code} (±${Math.round(u.sd * GRADE_SIM.z80)} UMS: ${escapeHtml(u.reason)})`).join("; ")}.</li>` : ""}
+        ${d.lever && d.lever.gain >= 0.01 ? `<li><strong>Biggest lever:</strong> 5 more UMS points in ${d.lever.code} would raise your A* chance by about ${pct(d.lever.gain)} percentage points.</li>` : ""}
+      </ul></div>`;
+  }
   return `<div class="card">
     <div class="card-head"><div><p class="eyebrow">${escapeHtml(s.name)} · predicted grade</p>
       <div class="grade-row">${gradeBadge(s.noEvidence ? "–" : s.grade)}<span>${s.noEvidence ? "No evidence yet" : `${Math.round(s.overall)}% UMS overall · A2 ${Math.round(s.a2)}%`}</span></div></div>${confChip(s.label)}</div>
     <p class="muted">${s.noEvidence ? "Answer questions or log a paper in this subject and a prediction appears here. " : ""}${s.noEvidence ? "" : s.gradeLow === s.gradeHigh ? `Likely grade ${s.grade}.` : `Likely between ${s.gradeLow} and ${s.gradeHigh}.`} ${advice}</p>
+    ${chances}
     ${s.noEvidence ? "" : `<div class="pred">${rangeScale()}${rows}</div>
     <div class="legend"><span><i class="sw band"></i>Likely range</span><span><i class="sw dotk"></i>Prediction</span><span><i class="sw line-a"></i>A and A* lines</span></div>`}
     ${s.noEvidence ? "" : tableView(["Unit", "Predicted UMS", "Range", "Confidence", "Papers", "Evidence on"],
@@ -24,25 +47,101 @@ function predictionCard(s) {
   </div>`;
 }
 
+function unitMasteryChart() {
+  const units = allUnits().filter(u => insSubjects().includes(u.subjectKey));
+  const cols = units.map(u => { const p = unitPrediction(u.code);
+    return { code: u.code, m: p.mastery, cov: p.coverage, pred: p.pred }; });
+  return `<div class="card"><h3>Mastery by unit</h3><p class="muted">Tap a unit to see its topics and points below.</p>
+    <div class="unit-cols">${cols.map(c => `<button class="unit-col ${c.code === insightsUnit ? "on" : ""}" data-ins-unit="${c.code}" aria-pressed="${c.code === insightsUnit}"
+        data-tip="<b>${c.code}</b><br>Mastery ${pct(c.m)}%<br>Evidence on ${pct(c.cov)}% of points<br>Predicted ${Math.round(c.pred)}% UMS">
+        <span class="unit-col-bar"><span class="${masteryClass(c.m, c.cov > 0)}" style="height:${Math.max(3, pct(c.m))}%"></span></span>
+        <span class="vval">${c.cov > 0 ? pct(c.m) + "%" : "–"}</span><span class="vlabel">${c.code}</span></button>`).join("")}</div>
+    ${masteryLegend()}</div>`;
+}
+
+function pointRows(topic) {
+  return topic.points.map((text, i) => {
+    const id = topic.id + "." + i, pm = pointMastery(id), s = state.srs[id], R = retrievability(id), h = state.history[id] || [];
+    const recall = R === null ? "–" : pct(R) + "%";
+    return `<li class="pt-row"><div class="grow-1"><span>${escapeHtml(LESSONS[id]?.title || text)}</span>
+        <div class="mini-bar" data-tip="Mastery ${pm.known ? pct(pm.m) + "%" : "no evidence"}"><span class="${masteryClass(pm.m, pm.known)}" style="width:${Math.max(2, pct(pm.m))}%"></span></div>
+        <p class="pt-meta muted">${plural(h.length, "answer")} · recall today ${recall}${s?.due ? ` · next review ${s.due <= todayStr() ? "<strong>due now</strong>" : niceDate(s.due)}` : ""}${examWeight(id) >= 1.3 ? " · examined often" : ""}</p></div>
+      <span class="num-label">${pm.known ? pct(pm.m) + "%" : "–"}</span>
+      ${LESSONS[id] ? `<span class="pt-actions"><button class="chip-btn" data-learn="${id}">Lesson</button><button class="chip-btn" data-quiz-points="${id}">Quiz</button></span>` : ""}</li>`;
+  }).join("");
+}
+
 function topicBreakdown() {
-  const units = allUnits();
-  if (!insightsUnit) insightsUnit = upcomingExams()[0]?.code || units[0].code;
+  const units = allUnits().filter(u => insSubjects().includes(u.subjectKey));
+  if (!insightsUnit || !units.some(u => u.code === insightsUnit)) insightsUnit = upcomingExams().find(e => units.some(u => u.code === e.code))?.code || units[0].code;
   const u = unitPrediction(insightsUnit);
   const rows = u.topics.slice().sort((a, b) => a.m - b.m).map(t => {
-    const known = t.coverage > 0 || t.paper.pct !== null;
-    return `<div class="hrow">
+    const known = t.coverage > 0 || t.paper.pct !== null, open = insightsTopic === t.topic.id;
+    return `<div class="topic-block ${open ? "open" : ""}"><button class="hrow hrow-btn" data-ins-topic="${t.topic.id}" aria-expanded="${open}">
       <span class="hlabel" title="${escapeHtml(t.topic.title)}">${escapeHtml(t.topic.title)}</span>
       <div class="hbar" data-tip="<b>${escapeHtml(t.topic.title)}</b><br>Mastery ${pct(t.m)}%<br>Evidence on ${pct(t.coverage)}% of points${t.paper.pct !== null ? `<br>Papers: ${pct(t.paper.pct)}% of ${t.paper.of} marks` : ""}">
         <span class="${masteryClass(t.m, known)}" style="width:${Math.max(1, pct(t.m))}%"></span></div>
-      <span class="hval">${known ? pct(t.m) + "%" : "–"}</span></div>`;
+      <span class="hval">${known ? pct(t.m) + "%" : "–"}</span></button>
+      ${open ? `<ul class="list pt-list">${pointRows(t.topic)}</ul>` : ""}</div>`;
   }).join("");
-  return `<div class="card">
+  return `<div class="card" id="ins-topics">
     <div class="card-head"><h3>Topic breakdown</h3>
       <div><label for="ins-unit" class="sr-only">Unit</label><select id="ins-unit">${units.map(x => `<option value="${x.code}" ${x.code === insightsUnit ? "selected" : ""}>${x.code} · ${escapeHtml(x.subject)}</option>`).join("")}</select></div></div>
-    <p class="muted">${escapeHtml(u.unit.title)}. Weakest first. Mastery blends your answers with topic marks from past papers.</p>
+    <p class="muted">${escapeHtml(u.unit.title)}. Weakest first. Tap a topic to see every point in it, with your recall today and the next review.</p>
     ${masteryLegend()}<div class="hchart topics">${rows}</div>
     ${tableView(["Topic", "Mastery", "Evidence on", "Paper marks"], u.topics.map(t => [escapeHtml(t.topic.title), pct(t.m) + "%", pct(t.coverage) + "%", t.paper.pct !== null ? `${pct(t.paper.pct)}% of ${t.paper.of}` : "–"]))}
   </div>`;
+}
+
+function weaknessCard() {
+  const subj = insightsFilter.subject === "all" ? null : insightsFilter.subject;
+  const rec = recurringWeaknesses(8, subj);
+  return `<div class="card" id="ins-weak"><h3>Recurring weaknesses</h3>
+    <p class="muted">Found automatically from your last ${WEAK.days} days of answers and your past papers: points that stay weak across days, topics with several weak points, question types you score lower on, and topics you drop marks on in more than one paper.</p>
+    ${rec.length ? weaknessList(rec) : `<p class="good-note">Nothing recurring right now. Keep answering questions and this will flag patterns as they appear.</p>`}</div>`;
+}
+
+function kindChart() {
+  const subj = insightsFilter.subject === "all" ? null : insightsFilter.subject;
+  const ks = kindStats(insightsFilter.days || 3650, subj);
+  const rows = Object.entries(ks.by).filter(([, s]) => s.n >= 1).sort((a, b) => a[1].pct - b[1].pct);
+  if (!rows.length) return `<div class="card"><h3>Accuracy by question type</h3><p class="muted">Answer some exam-style questions and this shows which types (calculations, explain, compare...) cost you the most marks.</p></div>`;
+  return `<div class="card"><h3>Accuracy by question type</h3><p class="muted">Share of marks by command word, ${periodText()}. Lowest first. Overall: ${Math.round(ks.overall)}%.</p>
+    <div class="hchart">${rows.map(([k, s]) => `<div class="hrow">
+      <span class="hlabel">${escapeHtml(KIND_INFO[k].label)}</span>
+      <div class="hbar" data-tip="<b>${escapeHtml(KIND_INFO[k].label)}</b><br>${Math.round(s.pct)}% over ${plural(s.n, "answer")}"><span class="${masteryClass(s.pct / 100)}" style="width:${Math.max(1, s.pct)}%"></span></div>
+      <span class="hval">${Math.round(s.pct)}%</span></div>`).join("")}</div>
+    ${tableView(["Question type", "Accuracy", "Answers"], rows.map(([k, s]) => [escapeHtml(KIND_INFO[k].label), Math.round(s.pct) + "%", s.n]))}</div>`;
+}
+
+function memoryCard() {
+  const pts = allPoints().filter(p => insSubjects().includes(p.subjectKey) && state.srs[p.id]?.last);
+  if (!pts.length) return `<div class="card"><h3>Memory and reviews</h3><p class="muted">Once you've answered questions, this shows how well you're likely to remember each point today and when reviews are coming up.</p></div>`;
+  const R = pts.map(p => retrievability(p.id));
+  const bands = [["Strong (90%+)", R.filter(r => r >= 0.9).length, "r4"], ["Fading (70-89%)", R.filter(r => r >= 0.7 && r < 0.9).length, "r3"], ["At risk (under 70%)", R.filter(r => r < 0.7).length, "r1"]];
+  const cols = [];
+  for (let d = 0; d < 7; d++) {
+    const day = addDays(todayStr(), d);
+    const n = pts.filter(p => d === 0 ? state.srs[p.id].due <= day : state.srs[p.id].due === day).length;
+    const label = d === 0 ? "Today" : parseDate(day).toLocaleDateString(undefined, { weekday: "short" });
+    cols.push({ label, value: n, display: n || "", current: d === 0, tip: `<b>${d === 0 ? "Due now" : niceDate(day)}</b><br>${plural(n, "review")}` });
+  }
+  const later = pts.filter(p => state.srs[p.id].due > addDays(todayStr(), 6)).length;
+  return `<div class="card"><h3>Memory and reviews</h3>
+    <p class="muted">Predicted recall today for the ${plural(pts.length, "point")} you've reviewed, from each point's memory model.</p>
+    <div class="mem-bands">${bands.map(([l, n, c]) => `<div class="mem-band"><span class="dot ${c}"></span><strong>${n}</strong><span class="muted">${l}</span></div>`).join("")}</div>
+    <h4>Reviews this week</h4>${columnChart(cols, Math.max(...cols.map(c => c.value), 1))}
+    <p class="muted small">${plural(later, "more review")} after that.</p></div>`;
+}
+
+function filterBar() {
+  const subj = [["all", "Both"], ...Object.entries(board().subjects).map(([k, v]) => [k, v.name])];
+  const days = [[30, "30 days"], [90, "90 days"], [0, "All time"]];
+  return `<div class="filter-bar card">
+    <div class="filter-group"><span class="filter-label" id="f-subj">Subject</span><div class="seg" role="radiogroup" aria-labelledby="f-subj">${subj.map(([k, l]) =>
+      `<button role="radio" aria-checked="${insightsFilter.subject === k}" data-f-subject="${k}">${escapeHtml(l)}</button>`).join("")}</div></div>
+    <div class="filter-group"><span class="filter-label" id="f-days">Period</span><div class="seg" role="radiogroup" aria-labelledby="f-days">${days.map(([k, l]) =>
+      `<button role="radio" aria-checked="${insightsFilter.days === k}" data-f-days="${k}">${l}</button>`).join("")}</div></div></div>`;
 }
 
 function paperTrend() {
@@ -62,11 +161,11 @@ function paperTrend() {
 }
 
 function readinessTrend() {
-  const log = Object.entries(state.readinessLog).sort(([a], [b]) => a.localeCompare(b)).slice(-90);
+  const log = Object.entries(state.readinessLog).filter(([d]) => d >= insSince()).sort(([a], [b]) => a.localeCompare(b)).slice(-365);
   if (log.length < 2) return "";
-  const keys = Object.keys(board().subjects);
+  const keys = insSubjects();
   const series = keys.map((k, i) => ({ name: board().subjects[k].name, cls: "s" + (i + 1), points: log.map(([d, v]) => ({ y: v[k], tip: `<b>${niceDate(d)}</b><br>${board().subjects[k].name}: ${v[k]}` })) }));
-  return `<div class="card"><h3>Readiness over time</h3>${seriesLegend(series)}${lineChart(series, { xLabels: log.map(([d]) => niceDate(d)), aria: "A* readiness by subject over time" })}
+  return `<div class="card"><h3>Readiness over time</h3><p class="muted">${periodText()[0].toUpperCase() + periodText().slice(1)}.</p>${seriesLegend(series)}${lineChart(series, { xLabels: log.map(([d]) => niceDate(d)), aria: "A* readiness by subject over time" })}
     ${tableView(["Date", ...series.map(s => s.name)], log.map(([d, v]) => [niceDate(d), ...keys.map(k => v[k])]))}</div>`;
 }
 
@@ -86,41 +185,64 @@ function heatmap() {
 }
 
 function accuracyChart() {
-  const cols = [];
-  for (let i = 7; i >= 0; i--) {
-    const from = addDays(weekStart(), -7 * i), t = sumActivity(from, addDays(from, 6));
-    const p = t.max ? Math.round(t.marks / t.max * 100) : null;
-    cols.push({ label: niceDate(from), value: p || 0, display: p === null ? "–" : p + "%", current: i === 0, tip: `<b>Week of ${niceDate(from)}</b><br>${t.questions} questions${p !== null ? `<br>${p}% of marks` : ""}` });
+  const weeks = insightsFilter.days === 30 ? 5 : insightsFilter.days === 90 ? 13 : 26, cols = [];
+  for (let i = weeks - 1; i >= 0; i--) {
+    const from = addDays(weekStart(), -7 * i), to = addDays(from, 6);
+    let marks = 0, max = 0, qs = 0;
+    Object.entries(state.activity).forEach(([d, a]) => {
+      if (d < from || d > to) return;
+      if (insightsFilter.subject === "all") { marks += a.marks; max += a.max; qs += a.questions; }
+      else if (a[insightsFilter.subject]) { const x = a[insightsFilter.subject]; marks += x.marks; max += x.max; qs += x.questions; }
+    });
+    const p = max ? Math.round(marks / max * 100) : null;
+    cols.push({ label: niceDate(from), value: p || 0, display: p === null ? "–" : p + "%", current: i === 0, tip: `<b>Week of ${niceDate(from)}</b><br>${qs} questions${p !== null ? `<br>${p}% of marks` : ""}` });
   }
-  return `<div class="card"><h3>Accuracy per week</h3><p class="muted">Share of marks you earned in lessons and quizzes.</p>${columnChart(cols, 100)}</div>`;
+  return `<div class="card"><h3>Accuracy per week</h3><p class="muted">Share of marks you earned in lessons and quizzes${insightsFilter.subject === "all" ? "" : ` in ${escapeHtml(board().subjects[insightsFilter.subject].name)}`}.</p>${columnChart(cols, 100)}</div>`;
 }
 
 function renderInsights() {
-  const all = sumActivity("0000-00-00"), month = sumActivity(addDays(todayStr(), -29)), prevMonth = sumActivity(addDays(todayStr(), -59), addDays(todayStr(), -30));
-  const acc = (t) => t.max ? Math.round(t.marks / t.max * 100) : null;
-  const pts = allPoints(), withEvidence = pts.filter(p => state.history[p.id]?.length).length;
+  const since = insSince(), subs = insSubjects();
+  const inSubj = (id) => subs.includes(pointInfo(id)?.subjectKey);
+  let qs = 0, marks = 0, max = 0, prevMarks = 0, prevMax = 0;
+  const span = insightsFilter.days || 0, prevFrom = span ? addDays(since, -span) : null;
+  for (const [id, h] of Object.entries(state.history)) {
+    if (!inSubj(id)) continue;
+    for (const e of h) {
+      if (e.d >= since) { qs++; marks += e.p; max += 100; }
+      else if (prevFrom && e.d >= prevFrom) { prevMarks += e.p; prevMax += 100; }
+    }
+  }
+  const acc = max ? Math.round(marks / max * 100) : null, prevAcc = prevMax ? Math.round(prevMarks / prevMax * 100) : null;
+  const pts = allPoints().filter(p => subs.includes(p.subjectKey)), withEvidence = pts.filter(p => state.history[p.id]?.length).length;
   const mastered = pts.filter(p => { const m = pointMastery(p.id); return m.known && m.m >= ENGINE.masteredAt; }).length;
+  const papers = state.papers.filter(p => subs.includes(allUnits().find(u => u.code === p.unit)?.subjectKey) && (p.date || "") >= since);
+  const ready = insightsFilter.subject === "all" ? readiness() : readiness(insightsFilter.subject);
   $("insights").innerHTML = `
+    ${filterBar()}
     <div class="stats">
-      ${statTile(`<span data-count="${readiness()}">${readiness()}</span>`, "A* readiness", "out of 100", readinessChange())}
+      ${statTile(`<span data-count="${ready}">${ready}</span>`, "A* readiness", "out of 100", insightsFilter.subject === "all" ? readinessChange() : null)}
       ${statTile(`${withEvidence}<small>/${pts.length}</small>`, "Points with evidence", `${mastered} mastered`)}
-      ${statTile(all.questions, "Questions answered", `${month.questions} in 30 days`)}
-      ${statTile(acc(month) === null ? "–" : acc(month) + "%", "Accuracy, 30 days", "", acc(month) !== null && acc(prevMonth) !== null ? acc(month) - acc(prevMonth) : null)}
-      ${statTile(state.papers.length, "Papers logged", state.papers.length ? `average ${Math.round(mean(state.papers.map(paperUms)))}% UMS` : "")}
+      ${statTile(qs, "Answers", periodText())}
+      ${statTile(acc === null ? "–" : acc + "%", "Accuracy", periodText(), acc !== null && prevAcc !== null ? acc - prevAcc : null)}
+      ${statTile(papers.length, "Papers logged", papers.length ? `average ${Math.round(mean(papers.map(paperUms)))}% UMS` : periodText())}
       ${statTile(currentStreak(), "Day streak", `best ${bestStreak()}`)}
     </div>
-    <div class="grid-2">${Object.keys(board().subjects).map(k => predictionCard(subjectPrediction(k))).join("")}</div>
+    <div class="grid-2">${subs.map(k => predictionCard(subjectPrediction(k))).join("")}</div>
     <div class="card how"><details><summary><strong>How predictions work</strong></summary>
       <ul class="tidy">
         <li>Each point's mastery comes from your marked answers (recent ones count most). Your 1-4 self-rating counts as only half an answer.</li>
-        <li>Mastery fades if a review is overdue, so you see what you'd score today.</li>
+        <li>Mastery fades as your predicted recall of a point drops below 90%, so you see what you'd score today.</li>
         <li>A unit's prediction is 65% your recent past papers (converted to UMS) and 35% mastery. With no papers it's mastery alone, with low confidence.</li>
         <li>Confidence depends on how much of the unit you've shown evidence on, how many papers you've logged, and how many answers.</li>
+        <li>Grade chances come from 2,000 simulated exam seasons: each unit's score varies within its likely range, partly together and partly on its own, and the IAL rules are applied to each one.</li>
         <li>Subject grade follows IAL rules: units 3 and 6 count half; A* needs an A overall and 90% average UMS across units 4, 5 and 6.</li>
         <li>Official results you enter replace the prediction for that unit.</li>
       </ul></details></div>
-    ${learnedCard()}
+    ${weaknessCard()}
+    ${unitMasteryChart()}
     ${topicBreakdown()}
+    <div class="grid-2">${kindChart()}${memoryCard()}</div>
+    ${learnedCard()}
     ${paperTrend()}
     ${readinessTrend()}
     <div class="grid-2">${accuracyChart()}${heatmap()}</div>`;
@@ -129,11 +251,21 @@ function renderInsights() {
 
 function initInsights() {
   $("insights").addEventListener("click", (e) => {
-    if (!e.target.closest("[data-reset-adapt]")) return;
-    if (!confirm("Reset what the coach has learned about how you study? Your answers, marks and progress are kept.")) return;
-    resetAdapt(); renderInsights(); toast("The coach will start learning about you again.");
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.resetAdapt !== undefined) {
+      if (!confirm("Reset what the coach has learned about how you study? Your answers, marks and progress are kept.")) return;
+      resetAdapt(); renderInsights(); toast("The coach will start learning about you again.");
+    }
+    else if (t.dataset.fSubject) { insightsFilter.subject = t.dataset.fSubject; renderInsights(); $("insights").querySelector(`[data-f-subject="${t.dataset.fSubject}"]`)?.focus(); }
+    else if (t.dataset.fDays !== undefined) { insightsFilter.days = Number(t.dataset.fDays); renderInsights(); $("insights").querySelector(`[data-f-days="${t.dataset.fDays}"]`)?.focus(); }
+    else if (t.dataset.insUnit) { insightsUnit = t.dataset.insUnit; insightsTopic = null; renderInsights(); $("ins-topics")?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }
+    else if (t.dataset.insTopic) { insightsTopic = insightsTopic === t.dataset.insTopic ? null : t.dataset.insTopic; renderInsights(); $("insights").querySelector(`[data-ins-topic="${t.dataset.insTopic}"]`)?.focus({ preventScroll: true }); }
+    else if (t.dataset.learn) openLesson(t.dataset.learn);
+    else if (t.dataset.quizPoints) startQuiz({ mode: "smart", pointIds: t.dataset.quizPoints.split(","), length: 3 });
+    else if (t.dataset.fix) startWeaknessQuiz(t.dataset.fix);
   });
   $("insights").addEventListener("change", (e) => {
-    if (e.target.id === "ins-unit") { insightsUnit = e.target.value; renderInsights(); $("ins-unit")?.focus(); }
+    if (e.target.id === "ins-unit") { insightsUnit = e.target.value; insightsTopic = null; renderInsights(); $("ins-unit")?.focus(); }
   });
 }

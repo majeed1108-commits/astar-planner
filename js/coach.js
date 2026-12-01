@@ -78,6 +78,9 @@ function goalsCard() {
 }
 
 function weakCard() {
+  const rec = recurringWeaknesses(4);
+  if (rec.length) return `<div class="card"><h3>Recurring weaknesses</h3><p class="muted">Patterns that keep coming back in your answers and papers.</p>
+    ${weaknessList(rec, { compact: true })}<button class="btn ghost" data-go="insights" data-scroll="#ins-weak">See all and why</button></div>`;
   const weak = weakestTopics(5);
   if (!weak.length) return `<div class="card"><h3>Weakest topics</h3><p class="muted">Appears once you've answered a few questions or logged a paper with topic marks.</p></div>`;
   return `<div class="card"><h3>Weakest topics</h3><ul class="list">${weak.map(t => `
@@ -124,7 +127,7 @@ function runAction(key) {
   if (!a) return;
   pendingAction = a;
   const r = a.run;
-  if (r.type === "quiz") startQuiz({ mode: r.mode || "smart", length: r.length || 5, topicId: r.topicId || null, actionKey: a.key });
+  if (r.type === "quiz") startQuiz({ mode: r.mode || "smart", length: r.length || 5, topicId: r.topicId || null, pointIds: r.pointIds || null, kind: r.kind || null, actionKey: a.key });
   else if (r.type === "lesson") openLesson(r.id);
   else if (r.type === "feed") openFeed();
   else if (r.type === "page") { showTab(r.tab); if (r.view) showView($("tab-" + r.tab), r.view); }
@@ -136,8 +139,9 @@ function finishPendingAction(match) {
 
 function initCoach() {
   $("coach").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-action],[data-go],[data-quiz-topic]");
+    const t = e.target.closest("[data-action],[data-go],[data-quiz-topic],[data-fix]");
     if (!t) return;
+    if (t.dataset.fix) return startWeaknessQuiz(t.dataset.fix);
     if (t.dataset.action) runAction(t.dataset.action);
     else if (t.dataset.go) { showTab(t.dataset.go); if (t.dataset.scroll) $(t.dataset.scroll)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }
     else if (t.dataset.quizTopic) startQuiz({ mode: "smart", topicId: t.dataset.quizTopic, length: 5 });

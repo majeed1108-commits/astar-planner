@@ -26,7 +26,7 @@ function freshState() {
     subject: "biology",
     ratings: {},      // self-assessed confidence 1-4 per learning point
     history: {},      // evidence per point: [{ d: "2026-11-30", p: 75, s: "quiz" }]  (p = % of marks)
-    srs: {},          // spaced repetition: { ease, interval, reps, due, last }
+    srs: {},          // spaced repetition: { S (stability, days), D (difficulty 1-10), interval, reps, due, last }
     plan: null, done: {}, form: {}, examDates: {},
     lesson: null, answers: {}, scores: {},
     papers: [],       // { unit, session, score, max, aBoundary?, topicMarks: {topicId:{got,of}}, weakTopics: [], date }
@@ -203,27 +203,65 @@ function sumActivity(fromDay, toDay = todayStr()) {
   return t;
 }
 
-/* ---------- Spaced repetition (simplified SM-2) ----------
-   Do well and the gap before the next review grows (1, 3, then x ease days).
-   Struggle and it resets to tomorrow. */
+/* ---------- Spaced repetition: a memory model for every point ----------
+   Based on the open FSRS model (version 4.5, default parameters). Each point
+   has a stability S (days until recall drops to 90%) and a difficulty D (1-10).
+   Recall fades as R = (1 + t / (9S))^-1. A good answer when recall was low
+   grows S the most; a failed answer shrinks it. The next review is set for
+   when recall is predicted to fall to the target: 90% normally, 95% in the
+   last three weeks before that unit's exam, and never after the exam. */
+const FSRS_W = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
+const SRS = { target: 0.9, examTarget: 0.95, examWindow: 21, maxInterval: 365 };
+const gradeFromPct = (p) => p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1;   // easy, good, hard, again
+const recallAt = (t, S) => Math.pow(1 + Math.max(0, t) / (9 * Math.max(S, 0.1)), -1);
+const intervalFor = (S, r) => 9 * S * (1 / r - 1);
+const initDifficulty = (g) => clamp(FSRS_W[4] - (g - 3) * FSRS_W[5], 1, 10);
+function nextMemory(mem, g, elapsed) {
+  const w = FSRS_W;
+  if (!mem || !(mem.S > 0)) return { S: w[g - 1], D: initDifficulty(g) };
+  const R = recallAt(elapsed, mem.S);
+  let D = mem.D - w[6] * (g - 3);
+  D = clamp(w[7] * initDifficulty(3) + (1 - w[7]) * D, 1, 10);
+  let S;
+  if (g === 1) S = w[11] * Math.pow(mem.D, -w[12]) * (Math.pow(mem.S + 1, w[13]) - 1) * Math.exp(w[14] * (1 - R));
+  else S = mem.S * (1 + Math.exp(w[8]) * (11 - mem.D) * Math.pow(mem.S, -w[9]) * (Math.exp(w[10] * (1 - R)) - 1) * (g === 2 ? w[15] : 1) * (g === 4 ? w[16] : 1));
+  return { S: clamp(S, 0.1, 3650), D };
+}
+// Older saved reviews (SM-2 style) become a memory state: stability from the last gap.
+function memoryOf(s) {
+  if (!s) return null;
+  if (s.S > 0) return { S: s.S, D: s.D || 5 };
+  if (!s.last) return null;
+  return { S: Math.max(1, s.interval || 1), D: clamp(11 - ((s.ease || 2.5) - 1.3) * 5, 1, 10) };
+}
+// Predicted chance of recalling a point today (null if never reviewed).
+function retrievability(id, day = todayStr()) {
+  const s = state.srs[id], mem = memoryOf(s);
+  if (!mem || !s.last) return null;
+  return recallAt(daysBetween(s.last, day), mem.S);
+}
 function updateSrs(id, p) {
   const today = todayStr();
-  let s = state.srs[id] || { ease: 2.5, interval: 0, reps: 0 };
+  let s = state.srs[id] || { reps: 0 };
   // Several answers on the same day count as one review, judged on their average,
   // so a 3-question lesson doesn't push the next review weeks away.
   let pSum = p, pN = 1;
   if (s.last === today && s.prev) { pSum += s.pSum || 0; pN += s.pN || 0; s = { ...s.prev }; }
-  const prev = { ease: s.ease, interval: s.interval, reps: s.reps, due: s.due, last: s.last };
-  const avg = pSum / pN;
-  const q = avg >= 90 ? 5 : avg >= 65 ? 4 : avg >= 35 ? 3 : 1;
-  if (q < 3) { s.reps = 0; s.interval = 1; }
-  else { s.reps += 1; s.interval = s.reps === 1 ? 1 : s.reps === 2 ? 3 : Math.round(s.interval * s.ease); }
-  s.ease = Math.max(1.3, s.ease + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
-  s.last = today;
+  const prev = { S: s.S, D: s.D, interval: s.interval, reps: s.reps, due: s.due, last: s.last, ease: s.ease };
+  const g = gradeFromPct(pSum / pN);
+  const mem = nextMemory(memoryOf(s), g, s.last ? daysBetween(s.last, today) : 0);
+  // Target recall: higher in the run-up to this point's exam.
+  const info = pointInfo(id), exam = info && typeof examDate === "function" ? examDate(info.unit.code) : null;
+  const daysLeft = exam ? daysBetween(today, exam) : null;
+  const target = daysLeft !== null && daysLeft >= 0 && daysLeft <= SRS.examWindow ? SRS.examTarget : SRS.target;
   // The personal forgetting curve stretches or shortens the gap (see adapt.js).
   const mult = typeof intervalMultiplier === "function" ? intervalMultiplier() : 1;
-  s.due = addDays(today, Math.max(1, Math.round(s.interval * mult)));
-  Object.assign(s, { prev, pSum, pN });
+  let interval = g === 1 ? 1 : Math.max(1, Math.round(intervalFor(mem.S, target) * mult));
+  interval = Math.min(interval, SRS.maxInterval);
+  // Always one more review before the exam, if there's room for it.
+  if (daysLeft !== null && daysLeft > 2) interval = Math.min(interval, daysLeft - 2);
+  Object.assign(s, { S: mem.S, D: mem.D, interval, reps: g === 1 ? 0 : (s.reps || 0) + 1, last: today, due: addDays(today, interval), prev, pSum, pN });
+  delete s.ease;
   state.srs[id] = s;
 }
 const isDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();

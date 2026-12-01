@@ -36,8 +36,19 @@ function weightedIndex(ws) {
   return ws.length - 1;
 }
 
-function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, length = 10 }) {
+function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, length = 10, pointIds = null, kind = null }) {
   let points;
+  const hasKind = (id) => !kind || LESSONS[id].questions.some(q => questionKind(q.q) === kind);
+  if (pointIds) {
+    // A focused set (e.g. a recurring weakness): weakest first, each point at most twice.
+    const ranked = pointIds.filter(id => LESSONS[id] && pointInfo(id) && hasKind(id)).sort((a, b) => pointMastery(a).m - pointMastery(b).m);
+    points = [...ranked, ...ranked].slice(0, length).map(pointInfo);
+    return points.map(p => ({ type: "slot", pointId: p.id, mode: "focus", kind }));
+  }
+  if (kind) {
+    const ranked = rankedPoints({ subjectKey, unitCode, onlyWithLessons: true }).filter(p => hasKind(p.id));
+    return weightedPick(ranked.slice(0, Math.max(length * 3, 30)), length).map(p => ({ type: "slot", pointId: p.id, mode: "focus", kind }));
+  }
   if (mode === "due") {
     points = dueIds().map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode))
       .sort((a, b) => overdueDays(b.id) - overdueDays(a.id)).slice(0, length);
@@ -49,17 +60,52 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     if (mode === "timed") ranked = ranked.filter(p => LESSONS[p.id].questions.some(q => q.marks >= 3)).concat(ranked);
     points = weightedPick(ranked.filter(p => p.priority > 0 || topicId), length);
   }
-  const level = adaptModel().difficulty.level;
-  return points.map(p => {
-    const qs = LESSONS[p.id].questions;
-    if (mode === "cards" || (mode === "smart" && Math.random() < cardShare(level))) {
-      const cards = makeCards(p.id);
-      if (cards.length) return cards[Math.floor(Math.random() * cards.length)];
-    }
-    let qi = weightedIndex(qs.map(q => difficultyWeight(q.marks, level)));
-    if (mode === "timed") qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
-    return { type: "exam", pointId: p.id, qi, timed: mode === "timed" };
-  });
+  if (mode === "cards") return points.map(p => { const c = makeCards(p.id); return c.length ? c[Math.floor(Math.random() * c.length)] : { type: "slot", pointId: p.id, mode }; });
+  // Questions are chosen one at a time as you reach them, so the difficulty can follow how you're doing.
+  return points.map(p => ({ type: "slot", pointId: p.id, mode, timed: mode === "timed" }));
+}
+
+/* ---------- Adaptive difficulty ----------
+   Three levels: build (short questions and recall cards), balanced, stretch
+   (long, high-mark questions). The starting level comes from your recent
+   accuracy overall (adapt.js), then each point's own mastery moves it a step,
+   and within a quiz it steps up after two strong answers in a row and down
+   after a weak one. */
+const LEVELS = ["build", "balanced", "stretch"];
+const LEVEL_LABEL = { build: "Building up", balanced: "Balanced", stretch: "Stretch" };
+function pointLevel(pointId, shift = 0) {
+  const base = LEVELS.indexOf(adaptModel().difficulty.level);
+  const pm = pointMastery(pointId);
+  const own = !pm.known ? 0 : pm.m < 0.4 ? -1 : pm.m >= 0.8 ? 1 : 0;
+  const i = clamp(base + own + shift, 0, 2);
+  const why = [`your recent accuracy suggests ${LEVEL_LABEL[LEVELS[base]].toLowerCase()}`];
+  if (own) why.push(own < 0 ? "this point is still weak" : "you know this point well");
+  if (shift) why.push(shift > 0 ? "you've answered strongly in this quiz" : "the last answer was hard going");
+  return { level: LEVELS[i], why: why.join("; ") };
+}
+function quizShift(results) {
+  let shift = 0, run = 0;
+  for (const r of results) {
+    const p = r.got / r.max;
+    if (p < 0.4) { shift = Math.max(-1, shift - 1); run = 0; }
+    else if (p >= 0.8) { run++; if (run >= 2) { shift = Math.min(1, shift + 1); run = 0; } }
+    else run = 0;
+  }
+  return shift;
+}
+function resolveSlot(it, shift) {
+  const qs = LESSONS[it.pointId].questions, { level, why } = pointLevel(it.pointId, shift);
+  if (it.kind) {
+    const idx = qs.map((q, i) => i).filter(i => questionKind(qs[i].q) === it.kind);
+    if (idx.length) return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level)))], level, why };
+  }
+  if (it.mode === "smart" && Math.random() < cardShare(level)) {
+    const cards = makeCards(it.pointId);
+    if (cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why };
+  }
+  let qi = weightedIndex(qs.map(q => difficultyWeight(q.marks, level)));
+  if (it.timed) qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
+  return { type: "exam", pointId: it.pointId, qi, timed: it.timed, level, why };
 }
 
 function startQuiz(options) {
@@ -71,8 +117,8 @@ function startQuiz(options) {
     $("quiz-area").innerHTML = `<div class="card empty"><p>${why}</p><button class="btn primary" data-again="1">Start a smart quiz</button></div>`;
     return;
   }
-  adaptBegin(quizMethod(options.mode));
-  quiz = { items, i: 0, shown: false, results: [], readinessBefore: readiness(), actionKey: options.actionKey || null };
+  adaptBegin(quizMethod(options.pointIds || options.kind ? "mistakes" : options.mode));
+  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null };
   $("quiz-setup").classList.add("collapsed");
   renderQuizItem();
   $("quiz-area").scrollIntoView?.({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
@@ -96,18 +142,23 @@ function startTimer(seconds) {
 function renderQuizItem() {
   if (!quiz) { $("quiz-area").innerHTML = ""; return; }
   if (quiz.i >= quiz.items.length) return renderQuizSummary();
+  if (quiz.items[quiz.i].type === "slot") quiz.items[quiz.i] = resolveSlot(quiz.items[quiz.i], quizShift(quiz.results));
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
     <div class="quiz-meta"><p class="eyebrow">Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
-    ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</div>`;
+    <span class="row tight">${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
+    ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</span></div>`;
   let body;
   if (it.type === "exam") {
     const q = L.questions[it.qi];
     body = `<p class="q">${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
       <label class="sr-only" for="quiz-answer">Your answer</label>
       <textarea id="quiz-answer" placeholder="Write your answer, then check the mark scheme">${escapeHtml(quiz.draft || "")}</textarea>
-      ${quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}<strong>Mark scheme</strong>${listHtml(q.ms)}
-         <div class="score" role="group" aria-label="Marks you got">Marks you got: ${Array.from({ length: q.marks + 1 }, (_, m) => `<button class="score-btn" data-qm="${m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("")}</div></div>`
+      ${quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}
+         <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
+       : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>
+         <ul class="ms-ticks">${q.ms.map((m, i) => `<li><label><input type="checkbox" data-tick="${i}" ${quiz.ticks?.has(i) ? "checked" : ""}> <span>${escapeHtml(m)}</span></label></li>`).join("")}</ul>
+         <div class="score" role="group" aria-label="Marks you got">Marks you got: ${Array.from({ length: q.marks + 1 }, (_, m) => `<button class="score-btn ${m === Math.min(q.marks, quiz.ticks?.size || 0) && quiz.ticks?.size ? "suggest" : ""}" data-qm="${m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("")}</div></div>`
        : `<button class="btn primary" id="quiz-reveal">Check the mark scheme</button>`}`;
   } else {
     body = `<p><span class="pill">Quick recall</span> Fill the blank:</p>
@@ -119,17 +170,28 @@ function renderQuizItem() {
   $("quiz-area").innerHTML = `<div class="card quiz-card fade-in">${head}${body}
     <div class="row spread"><span class="muted">Each answer updates this point's mastery and its next review.</span><button class="btn ghost" id="quiz-stop">End quiz</button></div></div>`;
   if (it.timed && !quiz.shown && !quizTimer) startTimer(L.questions[it.qi].marks * SECONDS_PER_MARK);
-  if (quiz.shown) $("quiz-area").querySelector("[data-qm],[data-card]")?.focus();
+  if (quiz.explain) $("quiz-next")?.focus();
+  else if (quiz.shown) $("quiz-area").querySelector("[data-tick],[data-qm],[data-card]")?.focus();
 }
 
 function answerQuiz(got, max) {
   stopTimer();
   const it = quiz.items[quiz.i];
   const before = pointMastery(it.pointId).m;
-  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.timed ? "timed" : "quiz");
+  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.timed ? "timed" : "quiz", it.type === "exam" ? { q: it.qi } : {});
   quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m });
   save();
-  quiz.i++; quiz.shown = false; quiz.overtime = false; quiz.draft = "";
+  // Dropped marks on an exam question: explain before moving on.
+  if (it.type === "exam" && got < max) {
+    const missed = quiz.ticks?.size ? LESSONS[it.pointId].questions[it.qi].ms.map((_, i) => i).filter(i => !quiz.ticks.has(i)) : null;
+    quiz.explain = { got, missed };
+    renderQuizItem();
+    return;
+  }
+  nextQuizItem();
+}
+function nextQuizItem() {
+  quiz.i++; quiz.shown = false; quiz.overtime = false; quiz.draft = ""; quiz.explain = null; quiz.ticks = new Set();
   renderQuizItem();
 }
 
@@ -165,6 +227,14 @@ function initQuiz() {
     unitCode: $("quiz-unit").value || null, length: $("quiz-mode").value === "timed" ? 1 : Number($("quiz-length").value)
   }));
   $("quiz-area").addEventListener("input", (e) => { if (quiz && e.target.id === "quiz-answer") quiz.draft = e.target.value; });
+  $("quiz-area").addEventListener("change", (e) => {
+    if (!quiz || e.target.dataset.tick === undefined) return;
+    const i = Number(e.target.dataset.tick);
+    e.target.checked ? quiz.ticks.add(i) : quiz.ticks.delete(i);
+    // Suggest a score from the ticks (you can still pick another).
+    const max = LESSONS[quiz.items[quiz.i].pointId].questions[quiz.items[quiz.i].qi].marks;
+    $("quiz-area").querySelectorAll("[data-qm]").forEach(b => b.classList.toggle("suggest", quiz.ticks.size > 0 && Number(b.dataset.qm) === Math.min(max, quiz.ticks.size)));
+  });
   $("quiz-area").addEventListener("click", (e) => {
     const t = e.target.closest("button");
     if (!t) return;
@@ -173,6 +243,7 @@ function initQuiz() {
     if (t.dataset.again) return startQuiz({ mode: "smart", length: 10 });
     if (!quiz) return;
     if (t.id === "quiz-reveal") { quiz.shown = true; stopTimer(); renderQuizItem(); }
+    else if (t.id === "quiz-next") nextQuizItem();
     else if (t.id === "quiz-stop") { stopTimer(); quiz.items = quiz.items.slice(0, quiz.i); renderQuizItem(); }
     else if (t.dataset.qm !== undefined) { const it = quiz.items[quiz.i]; answerQuiz(Number(t.dataset.qm), LESSONS[it.pointId].questions[it.qi].marks); }
     else if (t.dataset.card !== undefined) answerQuiz(Number(t.dataset.card), 1);

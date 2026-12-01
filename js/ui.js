@@ -98,10 +98,11 @@ function tableView(headers, rows) {
 // Weekly column chart: cols = [{ label, value, display, tip }], value 0-max.
 function columnChart(cols, max, { goal = null } = {}) {
   const top = Math.max(max, goal || 0, 1);
-  return `<div class="vchart" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(c => `
+  const every = cols.length > 8 ? Math.ceil(cols.length / 6) : 1;   // thin out labels on long charts
+  return `<div class="vchart" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map((c, i) => `
     <div class="vcol" data-tip="${escapeHtml(c.tip)}">
       <div class="vbar-wrap">${goal ? `<i class="vgoal" style="bottom:${goal / top * 100}%"></i>` : ""}<div class="vbar ${c.current ? "current" : ""}" style="height:${c.value ? Math.max(3, c.value / top * 100) : 0}%"></div></div>
-      <span class="vval">${c.display}</span><span class="vlabel">${escapeHtml(c.label)}</span></div>`).join("")}</div>`;
+      <span class="vval">${cols.length > 8 ? "" : c.display}</span><span class="vlabel">${(cols.length - 1 - i) % every === 0 ? escapeHtml(c.label) : ""}</span></div>`).join("")}</div>`;
 }
 
 function statTile(value, label, sub = "", trend = null) {

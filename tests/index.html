@@ -22,7 +22,10 @@
 <script src="../js/lessons-chemistry.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
+<script src="../js/explain.js"></script>
 <script src="../js/adapt.js"></script>
+<script src="../js/weakness.js"></script>
+<script src="../js/practice.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -100,6 +103,33 @@ test("a weak answer brings the point back tomorrow", () => {
   updateSrs("bio-t1.0", 20);
   eq(state.srs["bio-t1.0"].due, addDays(T, 1));
 });
+test("memory model: a good first review sets stability from FSRS defaults", () => {
+  updateSrs("bio-t1.0", 70);
+  near(state.srs["bio-t1.0"].S, FSRS_W[2], 1e-9); eq(state.srs["bio-t1.0"].interval, Math.round(FSRS_W[2]));
+});
+test("memory model: success grows stability, failure shrinks it", () => {
+  state.srs["bio-t1.0"] = { S: 10, D: 5, interval: 10, last: ago(10), due: T, reps: 2 };
+  updateSrs("bio-t1.0", 80);
+  ok(state.srs["bio-t1.0"].S > 10, "S did not grow: " + state.srs["bio-t1.0"].S);
+  state.srs["bio-t1.1"] = { S: 10, D: 5, interval: 10, last: ago(10), due: T, reps: 2 };
+  updateSrs("bio-t1.1", 10);
+  ok(state.srs["bio-t1.1"].S < 10 && state.srs["bio-t1.1"].due === addDays(T, 1), "failure did not shrink S / review tomorrow");
+});
+test("memory model: recall is 90% when a review falls due", () => {
+  near(recallAt(intervalFor(12, 0.9), 12), 0.9, 1e-9); near(recallAt(0, 5), 1, 1e-9);
+});
+test("memory model: older SM-2 reviews carry over", () => {
+  state.srs["bio-t1.0"] = { ease: 2.5, interval: 6, reps: 3, last: ago(6), due: T };
+  near(retrievability("bio-t1.0"), 0.9, 0.01);
+  updateSrs("bio-t1.0", 95);
+  ok(state.srs["bio-t1.0"].S > 6 && state.srs["bio-t1.0"].ease === undefined, "not converted");
+});
+test("memory model: there is always a review before the exam", () => {
+  state.examDates = { WBI11: addDays(T, 10) };
+  state.srs["bio-t1.0"] = { S: 60, D: 3, interval: 60, last: ago(60), due: T, reps: 4 };
+  updateSrs("bio-t1.0", 100);
+  ok(state.srs["bio-t1.0"].due <= addDays(T, 8), "due " + state.srs["bio-t1.0"].due);
+});
 test("several answers on one day count as a single review", () => {
   updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100);
   eq(state.srs["bio-t1.0"].reps, 1);
@@ -142,6 +172,94 @@ test("a mastered point that isn't due is left alone", () => {
   state.srs["bio-t1.11"] = { interval: 10, last: T, due: addDays(T, 10) };
   const p = pointInfo("bio-t1.11");
   ok(pointPriority(p) < 0.1, "priority " + pointPriority(p));
+});
+
+/* ---------- Explanations ---------- */
+test("every question has an explanation that points at real notes", () => {
+  for (const [id, L] of Object.entries(LESSONS)) L.questions.forEach((q, qi) => {
+    const e = explainParts(id, qi);
+    ok(e.ideas.length >= 1 && e.ideas.every(i => i.text && i.text.length > 20), id + "#" + qi + " has no key idea");
+    ok(KIND_INFO[e.kind], id + "#" + qi + " unknown kind " + e.kind);
+    eq(e.missedPoints.length, q.ms.length, id + "#" + qi);
+  });
+  for (const k of Object.keys(EXPLAIN_MAP)) { const [id, qi] = k.split("#"); ok(LESSONS[id]?.questions[qi], "stale map entry " + k); }
+  for (const k of Object.keys(EXPLAIN_CUSTOM)) { const [id, qi] = k.split("#"); ok(LESSONS[id]?.questions[qi], "stale worked explanation " + k); }
+});
+test("ticked mark points are left out of what you missed", () => {
+  const e = explainParts("chem-acids.1", 2, [1]);
+  eq(e.missedPoints, [LESSONS["chem-acids.1"].questions[2].ms[1]]);
+});
+test("question types from command words", () => {
+  eq(questionKind("Calculate the pH of 0.10 mol dm⁻³ HCl."), "calc");
+  eq(questionKind("Explain why the wall of the left ventricle is thicker."), "explain");
+  eq(questionKind("Compare active and passive immunity."), "compare");
+  eq(questionKind("Write an equation for the second ionisation energy of calcium."), "equation");
+  eq(questionKind("Define osmosis."), "recall");
+  eq(questionKind("Describe how to make 250 cm³ of a standard solution from a weighed solid."), "practical");
+});
+
+/* ---------- Adaptive difficulty ---------- */
+test("difficulty steps up after two strong answers and down after a weak one", () => {
+  eq(quizShift([{ got: 3, max: 3 }, { got: 3, max: 3 }]), 1);
+  eq(quizShift([{ got: 3, max: 3 }, { got: 0, max: 3 }]), -1);
+  eq(quizShift([{ got: 3, max: 3 }, { got: 2, max: 3 }, { got: 3, max: 3 }]), 0);
+});
+test("a weak point starts easier than a well-known one", () => {
+  state.history["bio-t1.0"] = [{ d: T, p: 10 }]; state.history["bio-t1.1"] = [{ d: T, p: 100 }];
+  ok(LEVELS.indexOf(pointLevel("bio-t1.0").level) < LEVELS.indexOf(pointLevel("bio-t1.1").level));
+});
+test("focused quizzes use only the chosen points or question type", () => {
+  const items = buildQuiz({ pointIds: ["bio-t1.0", "bio-t1.1"], length: 4 });
+  ok(items.length === 4 && items.every(i => ["bio-t1.0", "bio-t1.1"].includes(i.pointId)), "wrong points");
+  const calc = buildQuiz({ kind: "calc", length: 5 }).map(it => resolveSlot(it, 0));
+  ok(calc.length === 5 && calc.every(it => questionKind(LESSONS[it.pointId].questions[it.qi].q) === "calc"), "not all calculations");
+});
+
+/* ---------- Recurring weaknesses ---------- */
+test("a point that stays weak across days is flagged", () => {
+  state.history["bio-t1.5"] = [{ d: ago(9), p: 30, q: 0 }, { d: ago(4), p: 40, q: 0 }, { d: ago(1), p: 35, q: 0 }];
+  const w = recurringWeaknesses(10);
+  ok(w.some(x => x.type === "point" && x.ids[0] === "bio-t1.5"), JSON.stringify(w.map(x => x.key)));
+});
+test("one bad day is not a recurring weakness", () => {
+  state.history["bio-t1.5"] = [{ d: ago(1), p: 0 }, { d: ago(1), p: 10 }];
+  eq(recurringWeaknesses(10).length, 0);
+});
+test("a question type far below your average is flagged", () => {
+  const ids = Object.keys(LESSONS).filter(id => id.startsWith("chem"));
+  let n = 0;
+  for (const id of ids) LESSONS[id].questions.forEach((q, qi) => {
+    if (n > 60) return;
+    const k = questionKind(q.q);
+    if (k === "calc") { (state.history[id] ||= []).push({ d: ago(2), p: 30, q: qi }); n++; }
+    else if (k === "explain") { (state.history[id] ||= []).push({ d: ago(2), p: 85, q: qi }); n++; }
+  });
+  const w = recurringWeaknesses(10);
+  ok(w.some(x => x.key === "kind:calc"), JSON.stringify(w.map(x => x.key)));
+  ok(!w.some(x => x.key === "kind:explain"), "explain wrongly flagged");
+});
+test("topics weak in two past papers are flagged", () => {
+  state.papers = [{ unit: "WBI11", session: "Jan 2024", score: 50, max: 80, topicMarks: {}, weakTopics: ["bio-t1"] },
+                  { unit: "WBI11", session: "Jun 2024", score: 50, max: 80, topicMarks: { "bio-t1": { got: 10, of: 40 } }, weakTopics: [] }];
+  ok(recurringWeaknesses(10).some(x => x.key === "paper:bio-t1"));
+});
+
+/* ---------- Grade chances ---------- */
+test("grade chances add up to 1 and repeat exactly", () => {
+  state.history["bio-t1.0"] = [{ d: T, p: 80 }];
+  const a = gradeChances("biology"), b = gradeChances("biology");
+  near(Object.values(a).reduce((x, y) => x + y, 0), 1, 1e-9); eq(a, b);
+});
+test("official results at A* level give a near-certain A*", () => {
+  state.results = { WBI11: 95, WBI12: 95, WBI13: 95, WBI14: 95, WBI15: 95, WBI16: 95 };
+  near(gradeChances("biology")["A*"], 1, 1e-9);
+});
+test("strong evidence everywhere makes A* likely, weak evidence makes it unlikely", () => {
+  for (const p of allPoints()) if (p.subjectKey === "chemistry") state.history[p.id] = [{ d: T, p: 100 }, { d: T, p: 100 }];
+  const hi = gradeChances("chemistry")["A*"];
+  for (const p of allPoints()) if (p.subjectKey === "chemistry") state.history[p.id] = [{ d: T, p: 40 }];
+  const lo = gradeChances("chemistry")["A*"];
+  ok(hi > 0.5 && lo < 0.05, `hi ${hi} lo ${lo}`);
 });
 
 /* ---------- Self-learning coach ---------- */

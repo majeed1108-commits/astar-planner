@@ -33,13 +33,10 @@ function pointMastery(id) {
   if (r && !h.length) { sum += ENGINE.priorWeight * ENGINE.priorOf[r]; wsum += ENGINE.priorWeight; }
   let m = sum / wsum;
   if (!h.length) m *= 0.6;   // a rating with no answers behind it is discounted
-  // Memory fades once a review is overdue: the longer past due, the lower (never below 60% of it).
-  const s = state.srs[id];
-  let decay = 1;
-  if (s?.last) {
-    const late = daysBetween(s.last, todayStr()) - Math.max(1, s.interval || 1);
-    if (late > 0) decay = Math.max(0.6, Math.pow(0.5, late / (Math.max(1, s.interval || 1) + 14)));
-  }
+  // Memory fades once a review is overdue: predicted recall today against the 90% target
+  // (never below 60% of the mastery shown).
+  const R = retrievability(id);
+  const decay = R === null ? 1 : clamp(R / SRS.target, 0.6, 1);
   m *= decay;
   return { m: clamp(m, 0, 1), n: h.length, known: true, decay };
 }
@@ -160,6 +157,47 @@ function subjectPrediction(subjectKey) {
   };
 }
 
+/* ---------- Grade chances ----------
+   The prediction is a best guess with a likely range. To turn that into a
+   chance of each grade, the app simulates 2,000 possible exam results from
+   your evidence: each unit's score varies within its range (a wider range
+   for units with less evidence), partly together (a good or bad exam season
+   tends to affect every unit) and partly on its own. The IAL grade rules are
+   applied to each simulated result, and the chances are the share of results
+   at each grade. The same evidence always gives the same numbers. */
+const GRADE_SIM = { runs: 2000, shared: 0.6, z80: 1.2816 };
+function unitSd(u) { return u.official ? 0 : Math.max(1.5, (u.high - u.low) / 2 / GRADE_SIM.z80); }
+function gradeChances(subjectKey, s = subjectPrediction(subjectKey), bump = null) {
+  const rng = seededRng("grades|" + subjectKey + "|" + s.units.map(u => Math.round(u.pred * 10) + ":" + Math.round(unitSd(u) * 10)).join(","));
+  const counts = {}, a = GRADE_SIM.shared, b = Math.sqrt(1 - a * a);
+  const units = s.units.map(u => ({ code: u.code, w: umsWeight(u.code), a2: isA2(u.code), mu: u.pred + (bump && bump.code === u.code ? bump.by : 0), sd: unitSd(u) }));
+  const wAll = units.reduce((t, u) => t + u.w, 0), wA2 = units.filter(u => u.a2).reduce((t, u) => t + u.w, 0);
+  for (let r = 0; r < GRADE_SIM.runs; r++) {
+    const common = gaussian(rng);
+    let all = 0, a2 = 0;
+    for (const u of units) {
+      const x = clamp(u.mu + u.sd * (a * common + b * gaussian(rng)), 0, 100);
+      all += x * u.w; if (u.a2) a2 += x * u.w;
+    }
+    const overall = all / wAll, a2avg = a2 / wA2;
+    const g = overall >= 80 ? (a2avg >= 90 ? "A*" : "A") : gradeOf(overall);
+    counts[g] = (counts[g] || 0) + 1;
+  }
+  return Object.fromEntries(GRADES.map(([g]) => [g, (counts[g] || 0) / GRADE_SIM.runs]));
+}
+// What makes the prediction uncertain, biggest first, and where 5 more UMS points would help most.
+function predictionDrivers(subjectKey) {
+  const s = subjectPrediction(subjectKey);
+  const base = gradeChances(subjectKey, s)["A*"];
+  const units = s.units.filter(u => !u.official).map(u => {
+    const reason = u.estimated ? "no evidence yet" : u.papers === 0 ? `no past papers logged, evidence on ${pct(u.coverage)}% of points` :
+      u.coverage < 0.5 ? `evidence on only ${pct(u.coverage)}% of points` : `${plural(u.papers, "paper")} logged`;
+    const gain = gradeChances(subjectKey, s, { code: u.code, by: 5 })["A*"] - base;
+    return { code: u.code, spread: unitSd(u) * umsWeight(u.code), sd: unitSd(u), reason, gain };
+  });
+  return { uncertain: units.slice().sort((x, y) => y.spread - x.spread).slice(0, 3), lever: units.slice().sort((x, y) => y.gain - x.gain)[0] || null, base };
+}
+
 /* ---------- A* readiness (0-100) ----------
    For each unit: 0 at a grade E (40% UMS), 100 at the A* target
    (90% for A2 units, which the A* rule needs, and 80% for AS units).
@@ -270,6 +308,11 @@ function recommendedActions() {
       detail: `${weak.unitCode} · mastery ${pct(weak.m)}%${next ? ` · exam in ${daysBetween(today, next.date)} days` : ""}. Read the lesson, then answer its questions.`,
       minutes: 25, run: firstWeak ? { type: "lesson", id: firstWeak.id, topicId: weak.topic.id } : { type: "quiz", topicId: weak.topic.id, length: 5 } });
   }
+
+  // 3b. The biggest recurring weakness (a pattern across days, topics or question types).
+  const rec = typeof recurringWeaknesses === "function" ? recurringWeaknesses(1)[0] : null;
+  if (rec) actions.push({ key: "recurring:" + rec.key, icon: "redo", title: `Fix a recurring weakness: ${rec.title}`,
+    detail: rec.detail + " A focused set targets it.", minutes: 15, run: { type: "quiz", ...weaknessQuiz(rec) } });
 
   // 4. Exam questions towards your daily goal.
   const left = Math.max(0, state.goals.daily - doneToday.questions);

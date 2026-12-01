@@ -149,7 +149,7 @@ function markFeed(i, got, max) {
   const c = feed.items[i], card = feedCardEl(i);
   if (!c || c.answered) return;
   c.answered = true;
-  recordAnswer(c.id, got, max, "feed");
+  recordAnswer(c.id, got, max, "feed", c.kind === "question" ? { q: c.qi } : { c: 1 });
   feed.answers.push({ id: c.id, got, max });
   save();
   card.querySelectorAll(".feed-mark button").forEach(b => { b.disabled = true; b.classList.toggle("chosen", Number(b.dataset.fgot) === got); });
