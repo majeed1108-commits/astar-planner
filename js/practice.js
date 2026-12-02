@@ -132,7 +132,7 @@ function resolveSlot(it, shift) {
 
 function startQuiz(options) {
   stopTimer();
-  const items = buildQuiz(options);
+  const items = options.items || buildQuiz(options);
   showTab("practice"); showView($("tab-practice"), "quiz");
   if (!items.length) {
     const why = options.mode === "due" ? "No reviews are due right now." : options.mode === "mistakes" ? "No recent mistakes to redo. Nice." : "No questions match. Try another subject or unit.";
@@ -140,7 +140,8 @@ function startQuiz(options) {
     return;
   }
   adaptBegin(quizMethod(options.pointIds || options.kind ? "mistakes" : options.mode));
-  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null };
+  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null,
+    starter: options.starter || null, dayWasActive: activeDay(state.activity[todayStr()]) };
   $("quiz-setup").classList.add("collapsed");
   renderQuizItem();
   $("quiz-area").scrollIntoView?.({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
@@ -236,12 +237,12 @@ function renderQuizItem() {
 function answerQuiz(got, max) {
   stopTimer();
   const it = quiz.items[quiz.i];
-  const before = pointMastery(it.pointId).m;
+  const before = pointMastery(it.pointId).m, boxBefore = leitnerBox(it.pointId), firstEvidence = !state.history[it.pointId]?.length;
   const extra = it.type === "exam" ? { q: it.qi } : {};
   if (quiz.cf) extra.cf = quiz.cf;
   if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
   recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : "quiz", extra);
-  quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null });
+  quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null, boxBefore, firstEvidence });
   checkMilestones();
   // Multiple choice: show the answer and why, then move on with Next.
   if (it.type === "mcq") { renderQuizItem(); return; }
@@ -274,16 +275,30 @@ function renderQuizSummary() {
   const sureWrong = [...new Set(quiz.results.filter(r => r.cf === 3 && r.got / r.max < 0.5).map(r => r.pointId))];
   if (quiz.actionKey) { markActionDone(quiz.actionKey); pendingAction = null; }
   logReadiness(); save();
+  if (quiz.starter) {
+    $("quiz-setup").classList.add("collapsed");
+    $("quiz-area").innerHTML = starterSummaryHtml(quiz); quiz = null;
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+  const rw = sessionRewards(quiz.results, { dayWasActive: quiz.dayWasActive });
+  // Subjects in this quiz still short of a first estimate: say how close, not "readiness 0 → 0".
+  const quizSubjects = [...new Set(quiz.results.map(r => pointInfo(r.pointId).subjectKey))];
+  const answersBefore = (k) => subjectAnswers(k) - quiz.results.filter(r => pointInfo(r.pointId).subjectKey === k).length;
+  const earlyKeys = quizSubjects.every(k => answersBefore(k) < ESTIMATE_AT) ? quizSubjects : [];
   $("quiz-area").innerHTML = `<div class="card fade-in">
     <div class="summary-head">${ring(score / 100, score + "%", `${got}/${max}`, { size: 96 })}
       <div><h3>Quiz complete</h3>
-        <p>${plural(up, "point")} gained mastery. A* readiness ${quiz.readinessBefore} → <strong>${after}</strong>${change ? ` (${change > 0 ? "+" : ""}${change})` : ""}.</p>
+        ${earlyKeys.length ? `<p>${earlyKeys.map(k => `${escapeHtml(board().subjects[k].name)}: ${ESTIMATE_AT - subjectAnswers(k) > 0 ? `${plural(ESTIMATE_AT - subjectAnswers(k), "more answer")} to your first estimate` : "first estimate ready"}`).join(" · ")}.</p>`
+          : `<p>${plural(up, "point")} gained mastery. ${change ? `A* readiness ${quiz.readinessBefore} → <strong>${after}</strong> (${change > 0 ? "+" : ""}${change}).` : `A* readiness holds at <strong>${after}</strong>.`}</p>`}
         <p class="muted">Priorities have been updated: weak answers come back tomorrow, strong ones later.</p></div></div>
     ${sureWrong.length ? `<div class="notice warn"><div><strong>${plural(sureWrong.length, "confident mistake")}</strong><p class="muted">You were sure but lost the marks. These are the misconceptions most worth fixing, so they come back first.</p></div></div>` : ""}
     ${weak.length ? `<h4>Go back over these</h4><ul class="list">${weak.map(id =>
       `<li><span>${escapeHtml(LESSONS[id].title)} <span class="muted">${pointInfo(id).unit.code}</span></span><button class="chip-btn" data-learn="${id}">Lesson</button></li>`).join("")}</ul>`
       : "<p class=\"good-note\">Nothing under 65%. Well done.</p>"}
-    <div class="row"><button class="btn primary" data-again="1">Another smart quiz</button><button class="btn" data-go="coach">Back to Coach</button></div></div>`;
+    ${rewardsHtml(rw)}
+    ${nextStepHtml(rw, weak)}
+    <div class="row"><button class="btn" data-again="1">New smart quiz</button><button class="btn ghost" data-go="coach">Back to Coach</button></div></div>`;
   quiz = null;
 }
 

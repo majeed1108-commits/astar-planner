@@ -10,7 +10,24 @@ function readinessChange(days = 7) {
   return past && typeof state.readinessLog[past][key] === "number" ? readiness(scope()) - state.readinessLog[past][key] : null;
 }
 
+// Early days: how close the first honest estimate is, instead of a 0 and a U.
+function earlyHero(keys) {
+  const n = keys.reduce((t, k) => t + Math.min(ESTIMATE_AT, subjectAnswers(k)), 0), of = keys.length * ESTIMATE_AT, left = of - n;
+  return `<div class="card hero">
+    <div class="hero-score">
+      ${ring(n / of, `<span>${n}</span>`, `of ${of}`, { size: 132, stroke: 11, cls: "big" })}
+      <div>
+        <p class="eyebrow">Your first estimate</p>
+        <h3 class="hero-title">${left === 1 ? "One answer to go" : `${left} answers to go`}</h3>
+        <p class="muted">After ${ESTIMATE_AT} answers${keys.length > 1 ? " in a subject" : ""}, the coach can give a first predicted grade with an honest range. Until then, every answer is already shaping your plan and your reviews.</p>
+      </div>
+    </div>
+    <div class="grade-cards${keys.length === 1 ? " single" : ""}">${keys.map(k => `<div class="grade-card early-card"><span class="eyebrow">${escapeHtml(board().subjects[k].name)}</span>${estimateBlock(k, "on-hero")}</div>`).join("")}</div>
+  </div>`;
+}
 function coachHero() {
+  const keys = Object.keys(board().subjects).filter(k => !scope() || k === scope());
+  if (keys.every(subjectEarly)) return earlyHero(keys);
   const r = readiness(scope()), change = readinessChange();
   const subjects = Object.keys(board().subjects).filter(k => !scope() || k === scope()).map(subjectPrediction);
   const lowConf = subjects.every(s => s.conf < 0.4);
@@ -153,27 +170,37 @@ function weeklyCard() {
 }
 
 function renderCoach() {
-  logReadiness(); save();
+  logReadiness(); applyRestDays(); save();
+  const early = Object.keys(board().subjects).filter(k => !scope() || k === scope()).every(subjectEarly);
+  // Nothing to show yet: no wall of zeros, just the 60-second starter and exam dates.
+  if (isNewUser() || (scope() && subjectFresh(scope()))) {
+    $("coach").innerHTML = `${welcome()}${lateNote()}${starterCard()}${countdowns()}${backupNotice()}`;
+    return;
+  }
   $("coach").innerHTML = `
     ${welcome()}
+    ${lateNote()}
+    ${comebackCard()}
     ${coachHero()}
+    ${weekOneCard()}
     ${focusCard()}
-    ${glanceTiles()}
+    ${balanceNote()}
+    ${early ? "" : glanceTiles()}
     ${countdowns()}
     ${backupNotice()}
     <div class="grid-2">${actionsCard()}<div>${goalsCard()}${weakCard()}</div></div>
-    ${weeklyCard()}`;
+    ${early ? "" : weeklyCard()}`;
   animateCounts($("coach"));
 }
 // Welcome strip: greeting, date, and two honest chips (streak, next exam).
 function welcome() {
-  const h = new Date().getHours(), streak = currentStreak(), next = upcomingExams().filter(e => unitInScope(e.code))[0];
+  const h = new Date().getHours(), next = upcomingExams().filter(e => unitInScope(e.code))[0];
   const days = next ? daysBetween(todayStr(), next.date) : null;
   return `<div class="welcome">
     <div><p class="eyebrow">${scope() ? `${escapeHtml(scopeName())} · ` : ""}${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
       <p class="coach-title">${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}</p></div>
     <div class="welcome-chips">
-      <span class="w-chip ${streak ? "on" : ""}">${icon("flame", 16)}${streak ? `${streak}-day streak` : "Start a streak today"}</span>
+      ${streakChips()}
       ${next ? `<span class="w-chip">${icon("calendar", 16)}${days === 0 ? `${next.code} today` : `${next.code} in ${plural(days, "day")}`}</span>` : ""}
     </div>
   </div>`;

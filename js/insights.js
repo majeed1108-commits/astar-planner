@@ -301,7 +301,8 @@ function renderInsights() {
     ${paperTrend()}
     ${readinessTrend()}
     <div class="grid-2">${accuracyChart()}${heatmap()}</div>
-    ${sectionHead("Milestones", "measured", "Earned only from real evidence.")}
+    ${sectionHead("Habit and milestones", "measured", "Earned only from real evidence.")}
+    ${habitCard()}
     ${milestonesCard()}`;
   animateCounts($("insights"));
 }

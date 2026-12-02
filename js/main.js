@@ -160,7 +160,7 @@ function start() {
   initSegs();
   initTooltips();
   watchMath(); initAnswerChecks();
-  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";

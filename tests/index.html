@@ -55,6 +55,7 @@
 <script src="../js/adapt.js"></script>
 <script src="../js/weakness.js"></script>
 <script src="../js/revision.js"></script>
+<script src="../js/habit.js"></script>
 <script src="../js/practice.js"></script>
 <script src="../js/maths.js"></script>
 <script src="../js/physics.js"></script>
@@ -609,6 +610,72 @@ test("Physics uses the IAL unit weights and the units 4, 5 and 6 rule for A*", (
   const pts = allPoints().filter(p => p.id.startsWith("ph-"));
   eq(pts.length, 89);
   for (const p of pts) { const w = EXAM_FREQ.weights[p.id]; if (EXAM_FREQ.sessions[p.unit.code]) ok(w >= 0.75 && w <= 1.6, p.id + " weight " + w); else eq(w, undefined, p.id); }
+});
+
+
+/* ---------- Motivation loop (habit.js) ---------- */
+const studied = (d, n = 1) => { state.activity[d] = { questions: n, marks: n, max: n, lessons: 0, papers: 0 }; };
+test("a new user is new; one answer ends that", () => {
+  ok(isNewUser(), "fresh state should be new");
+  recordAnswer("bio-t1.0", 1, 1, "mcq");
+  ok(!isNewUser(), "after an answer");
+  ok(subjectStarted("biology") && !subjectStarted("chemistry") && subjectFresh("chemistry"));
+});
+test("a rest day bridges one missed day; the streak counts study days only", () => {
+  studied(ago(3)); studied(ago(2)); studied(T);
+  eq(currentStreak(), 1, "before the rest day");
+  eq(habit().restDays, 1);
+  state.activity[T] = undefined; delete state.activity[T];
+  eq(applyRestDays(), 1, "yesterday bridged");
+  eq(habit().restDays, 0);
+  eq(currentStreak(), 2, "two study days, one rest day");
+  eq(applyRestDays(), 0, "applied once only");
+});
+test("a gap longer than the rest days held is not bridged and spends nothing", () => {
+  studied(ago(5)); studied(ago(4));
+  eq(applyRestDays(), 0);
+  eq(habit().restDays, 1);
+  eq(currentStreak(), 0);
+  eq(bestStreak(), 2);
+});
+test("seven study days in a row earn a rest day, at most two held", () => {
+  for (let i = 6; i >= 1; i--) studied(ago(i));
+  recordAnswer("bio-t1.0", 1, 1, "mcq");
+  eq(currentStreak(), 7);
+  eq(habit().restDays, 2, "earned one");
+  habitAfterStudy();
+  eq(habit().restDays, 2, "not twice in a day");
+  habit().earned = {}; habitAfterStudy();
+  eq(habit().restDays, 2, "never above the cap");
+});
+test("a finished mock counts as a study day", () => {
+  logActivity({ mocks: 1, subjectKey: "biology" });
+  ok(activeDay(state.activity[T])); eq(currentStreak(), 1);
+});
+test("the starter check picks 3 multiple-choice points from different topics (where it has them) of each subject's first unit", () => {
+  for (const k of Object.keys(board().subjects)) {
+    const ids = starterPoints(k);
+    eq(ids.length, 3, k);
+    ok(ids.every(id => hasMcq(id) && pointInfo(id).subjectKey === k), k + " mcq");
+    eq(new Set(ids.map(id => pointInfo(id).unit.code)).size, 1, k + " one unit");
+    eq(new Set(ids.map(id => pointInfo(id).topic.id)).size, Math.min(3, pointInfo(ids[0]).unit.topics.length), k + " different topics");
+  }
+});
+test("session rewards come only from evidence", () => {
+  const id = "bio-t1.0";
+  const r1 = { pointId: id, got: 1, max: 1, boxBefore: leitnerBox(id), firstEvidence: !state.history[id] };
+  recordAnswer(id, 1, 1, "mcq");
+  const rw = sessionRewards([r1], { dayWasActive: false });
+  eq(rw.lit, [id]); ok(rw.secured, "first study today secures the day"); eq(rw.streak, 1);
+  eq(sessionRewards([], { dayWasActive: true }).lit, []);
+  // A confident mistake later answered well counts as fixed.
+  state.history[id] = [{ d: ago(3), p: 0, cf: 3 }, { d: T, p: 100 }];
+  eq(sessionRewards([{ pointId: id, got: 1, max: 1, boxBefore: 1 }]).fixed, [id]);
+});
+test("late-night hours and late reminders are recognised", () => {
+  const at = (h) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
+  ok(lateNight(at(23)) && lateNight(at(2)) && !lateNight(at(18)) && !lateNight(at(6)));
+  ok(lateReminder("22:00") && lateReminder("05:30") && !lateReminder("18:00") && !lateReminder("21:00"));
 });
 
 /* ---------- Report ---------- */

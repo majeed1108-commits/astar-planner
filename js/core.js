@@ -66,7 +66,8 @@ function freshState() {
     trimmed: 0,       // answers dropped from history once a point has more than 20
     reminder: { time: "18:00" },
     mathsOptions: DEFAULT_MATHS_OPTIONS.slice(), // the two applied Maths units this student sits
-    furtherOptions: null // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
+    furtherOptions: null, // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
+    habit: { restDays: 1, rest: {}, earned: {} } // streak rest days and the motivation loop (habit.js)
   };
 }
 let state = freshState();
@@ -232,25 +233,35 @@ function recordAnswer(id, got, max, source, extra = {}) {
 }
 
 /* ---------- Activity: streaks, goals, statistics ---------- */
-function logActivity({ questions = 0, marks = 0, max = 0, lessons = 0, papers = 0, subjectKey = null }) {
+// mocks: a finished mock exam (its answers also come through recordAnswer).
+function logActivity({ questions = 0, marks = 0, max = 0, lessons = 0, papers = 0, mocks = 0, subjectKey = null }) {
   const day = state.activity[todayStr()] ||= { questions: 0, marks: 0, max: 0, lessons: 0, papers: 0 };
   day.questions += questions; day.marks += marks; day.max += max; day.lessons += lessons; day.papers += papers;
+  if (mocks) day.mocks = (day.mocks || 0) + mocks;
   if (subjectKey) {
     const s = day[subjectKey] ||= { questions: 0, marks: 0, max: 0 };
     s.questions += questions; s.marks += marks; s.max += max;
   }
+  if (typeof habitAfterStudy === "function") habitAfterStudy();
 }
-const activeDay = (d) => !!d && (d.questions + d.lessons + d.papers) > 0;
+// A study day: any answer (quiz, lesson, swipe card, mock), lesson or paper. Opening the app doesn't count.
+const activeDay = (d) => !!d && (d.questions + d.lessons + d.papers + (d.mocks || 0)) > 0;
+// Rest days (habit.js) bridge a missed day: the streak carries on but the rest day isn't counted as studied.
+const restDay = (d) => !!state.habit?.rest?.[d];
 function currentStreak() {
   let day = todayStr(), n = 0;
   if (!activeDay(state.activity[day])) day = addDays(day, -1);
-  while (activeDay(state.activity[day])) { n++; day = addDays(day, -1); }
+  while (activeDay(state.activity[day]) || restDay(day)) { if (activeDay(state.activity[day])) n++; day = addDays(day, -1); }
   return n;
 }
 function bestStreak() {
-  const days = Object.keys(state.activity).filter(d => activeDay(state.activity[d])).sort();
+  const days = [...new Set([...Object.keys(state.activity).filter(d => activeDay(state.activity[d])), ...Object.keys(state.habit?.rest || {})])].sort();
   let best = 0, run = 0, prev = null;
-  days.forEach(d => { run = prev && daysBetween(prev, d) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  days.forEach(d => {
+    const studied = activeDay(state.activity[d]);
+    run = prev && daysBetween(prev, d) === 1 ? run + (studied ? 1 : 0) : (studied ? 1 : 0);
+    best = Math.max(best, run); prev = d;
+  });
   return best;
 }
 function sumActivity(fromDay, toDay = todayStr()) {

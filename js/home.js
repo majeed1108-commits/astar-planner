@@ -20,18 +20,39 @@ function subjectSummary(k) {
   };
 }
 
+// A subject with no answers yet: what's there to discover, not a row of zeros.
+function newSubjectCard(k) {
+  const sub = board().subjects[k], ids = lessonIds().filter(id => pointInfo(id).subjectKey === k);
+  const next = upcomingExams().find(e => e.unit.subjectKey === k);
+  return `<article class="subject-card sc-${k} sc-new">
+    <header class="sc-head">
+      <div><p class="eyebrow">${escapeHtml(sub.code)} · Edexcel IAL</p><h3>${escapeHtml(sub.name)}</h3></div>
+      <span class="sc-badge">Not started</span>
+    </header>
+    <p class="sc-new-lead">${ids.length} specification points, each with a lesson. Answer three questions and the first ones light up; a predicted grade follows from your answers.</p>
+    ${sub.coverage ? `<p class="muted small sc-note">${escapeHtml(sub.coverage)}</p>` : ""}
+    <ul class="sc-facts">
+      <li>${icon("calendar", 16)}${next ? `${next.code} exam ${relDays(daysBetween(todayStr(), next.date))}` : "No exam date yet"}</li>
+      <li>${icon("book", 16)}${ids.length} lessons ready</li>
+    </ul>
+    <div class="sc-actions"><button class="btn primary" data-starter="${k}">Start with 3 questions</button><button class="btn ghost" data-enter="${k}">Open ${escapeHtml(sub.name)}</button></div>
+  </article>`;
+}
+
 function subjectCard(k) {
+  if (subjectFresh(k)) return newSubjectCard(k);
   const sub = board().subjects[k], x = subjectSummary(k);
   const range = x.s.noEvidence ? "" : x.s.gradeLow === x.s.gradeHigh ? "" : `likely ${x.s.gradeLow} to ${x.s.gradeHigh}`;
   return `<article class="subject-card sc-${k}">
     <header class="sc-head">
       <div><p class="eyebrow">${escapeHtml(sub.code)} · Edexcel IAL</p><h3>${escapeHtml(sub.name)}</h3></div>
-      ${ring(x.r / 100, `<span>${x.r}</span>`, "ready", { size: 72, stroke: 7 })}
+      ${subjectEarly(k) ? ring(subjectAnswers(k) / ESTIMATE_AT, `<span>${subjectAnswers(k)}</span>`, `of ${ESTIMATE_AT}`, { size: 72, stroke: 7 }) : ring(x.r / 100, `<span>${x.r}</span>`, "ready", { size: 72, stroke: 7 })}
     </header>
     <div class="sc-split">
       <div class="sc-block predicted">
         <span class="evi evi-predicted">Predicted</span>
-        ${x.s.noEvidence ? `<p class="sc-grade"><span class="grade grade-none" aria-hidden="true">?</span><strong>No grade yet</strong></p><p class="muted">Answer a few questions to see one.</p>`
+        ${subjectEarly(k) ? `<p class="sc-grade"><span class="grade grade-none" aria-hidden="true">?</span><strong>First estimate soon</strong></p>${estimateBlock(k)}`
+          : x.s.noEvidence ? `<p class="sc-grade"><span class="grade grade-none" aria-hidden="true">?</span><strong>No grade yet</strong></p><p class="muted">Answer a few questions to see one.</p>`
           : `<p class="sc-grade">${gradeBadge(x.s.grade)}<span>${range}</span></p><p class="muted">Chance of A*: ${x.chance}%</p>`}
       </div>
       <div class="sc-block">
@@ -51,22 +72,24 @@ function subjectCard(k) {
 }
 
 function renderHome() {
-  logReadiness(); save();
-  const h = new Date().getHours(), streak = currentStreak(), today = sumActivity(todayStr());
+  logReadiness(); applyRestDays(); save();
+  const h = new Date().getHours(), fresh = isNewUser();
   const next = upcomingExams()[0];
   $("home").innerHTML = `
     <div class="welcome">
       <div><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
         <p class="coach-title">${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}</p></div>
       <div class="welcome-chips">
-        <span class="w-chip ${streak ? "on" : ""}">${icon("flame", 16)}${streak ? `${streak}-day streak` : "Start a streak today"}</span>
-        <span class="w-chip">${icon("check", 16)}${today.questions} of ${state.goals.daily} questions today</span>
+        ${streakChips()}
         ${next ? `<span class="w-chip">${icon("calendar", 16)}${next.code} ${relDays(daysBetween(todayStr(), next.date))}</span>` : ""}
       </div>
     </div>
-    <p class="home-lead">Choose a subject to work on. Everything inside it, from the Coach to the plan, is just that subject.</p>
+    ${lateNote()}
+    ${fresh ? starterCard(true) : comebackCard()}
+    ${fresh ? "" : weekOneCard()}
+    <p class="home-lead">${fresh ? "Or open a subject to look around first." : "Choose a subject to work on. Everything inside it, from the Coach to the plan, is just that subject."}</p>
     <div class="subject-cards">${Object.keys(board().subjects).map(subjectCard).join("")}</div>
-    <button class="both-link" data-enter="both">${icon("coach", 18)}<span><strong>Work on all subjects together</strong><span class="muted">One coach and plan across ${escapeHtml(subjectList())} · overall readiness ${readiness()}/100</span></span></button>
+    <button class="both-link" data-enter="both">${icon("coach", 18)}<span><strong>Work on all subjects together</strong><span class="muted">One coach and plan across ${escapeHtml(subjectList())}${Object.keys(board().subjects).every(subjectEarly) ? "" : ` · overall readiness ${readiness()}/100`}</span></span></button>
     ${backupNotice()}`;
 }
 

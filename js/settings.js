@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.0";
+const APP_VERSION = "6.1";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -61,7 +61,9 @@ function renderSettings() {
     <div class="card"><h3>Reminders</h3>
       <p class="muted">A web app can't reliably wake your phone, so reminders go in your calendar instead. This file adds a daily revision reminder at the time you choose${upcomingExams().length ? ", plus each exam date with an alert a week before" : ""}. Open it on your phone to add it.</p>
       <div class="row"><div><label for="remind-time">Daily reminder time</label><input type="time" id="remind-time" value="${escapeHtml(state.reminder?.time || "18:00")}"></div>
-        <button class="btn" id="remind-dl">Add reminders to calendar</button></div></div>
+        <button class="btn" id="remind-dl">Add reminders to calendar</button></div>
+      <p class="muted small" id="remind-late" ${lateReminder(state.reminder?.time) ? "" : "hidden"}>That's late. A reminder after 9:30 pm tends to push study into sleep time; early evening works better.</p>
+      <p class="muted small">One reminder a day, at most. The app never sends notifications on its own and never nags after a missed day.</p></div>
     <div class="card"><h3>Appearance</h3>
       <div class="seg theme-seg" role="radiogroup" aria-label="Theme">${[["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) =>
         `<button role="radio" data-theme-choice="${v}" aria-checked="${state.theme === v}">${l}</button>`).join("")}</div></div>
@@ -167,7 +169,7 @@ function initSettings() {
       document.querySelector(`[data-further-unit="${c}"]`)?.focus();
     }
     if (t.id === "goal-daily") { state.goals.daily = clamp(Math.round(Number(t.value)) || 10, 1, 200); t.value = state.goals.daily; save(); toast("Goal saved."); }
-    if (t.id === "remind-time" && /^\d\d:\d\d$/.test(t.value)) { state.reminder = { time: t.value }; save(); }
+    if (t.id === "remind-time" && /^\d\d:\d\d$/.test(t.value)) { state.reminder = { time: t.value }; save(); $("remind-late").hidden = !lateReminder(t.value); }
     if (t.id === "goal-papers") { state.goals.weeklyPapers = clamp(Math.round(Number(t.value)) || 0, 0, 20); t.value = state.goals.weeklyPapers; save(); toast("Goal saved."); }
     if (t.id === "import") {
       const file = t.files[0]; t.value = "";

@@ -1351,3 +1351,78 @@ body.sheet-open { overflow: hidden; }
 /* v5.4: up to six subjects in the Insights filter. On the narrowest phones the buttons tighten so all fit. */
 .filter-group { max-width: 100%; min-width: 0; }
 @media (max-width: 400px) { .filter-group .seg button { padding-left: 9px; padding-right: 9px; } }
+
+/* ---------- v5.10: motivation loop (habit.js) ----------
+   Starter check, what-you-earned, first week guide, comeback and rest notes.
+   Gold stays for earned moments; motion is short and switched off for reduced motion. */
+.starter { position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); padding: 24px;
+  background: radial-gradient(120% 90% at 100% 0%, var(--glow-b), transparent 60%), radial-gradient(90% 80% at 0% 100%, var(--glow-a), transparent 60%), var(--surface); }
+.starter-title { font-size: 24px; font-weight: 800; letter-spacing: -.028em; line-height: 1.2; margin: 2px 0 8px; }
+.starter p { max-width: 60ch; }
+.starter-go { margin-top: 10px; min-height: 52px; font-size: 16.5px; padding: 12px 22px; }
+.starter-pick-label { font-weight: 650; margin-top: 14px !important; }
+.starter-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.starter-sub { justify-content: flex-start; min-height: 52px; font-size: 16px; gap: 10px; }
+.starter-sub .sw-dot { width: 12px; height: 12px; background: var(--sc); }
+.starter-done .starter-title { font-size: 22px; }
+.map-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; max-width: 520px; }
+.map-dots .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--r0); }
+.map-dots .dot.r1 { background: var(--r1); } .map-dots .dot.r2 { background: var(--r2); } .map-dots .dot.r3 { background: var(--r3); } .map-dots .dot.r4 { background: var(--r4); }
+.map-dots .dot.lit { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold); animation: dot-lit 700ms var(--ease) both; }
+.map-dots .dot.lit.r0, .map-dots .dot.lit.r1 { background: var(--r1); }
+@keyframes dot-lit { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: none; } }
+.small { font-size: 14px; }
+
+.earned { margin: 16px 0 6px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--gold-soft) 60%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.earned .eyebrow { color: var(--gold-strong); margin-bottom: 6px; }
+.earned ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.earned li { display: flex; align-items: flex-start; gap: 12px; animation: rise var(--med) var(--ease) both; animation-delay: calc(var(--i) * 120ms + 150ms); }
+.earned li > span:last-child { display: flex; flex-direction: column; }
+.earned li .muted { font-size: 14.5px; line-height: 1.4; }
+.earned-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--gold); color: #3b2500; }
+.one-more { margin: 14px 0 4px; }
+.one-more .btn { min-height: 50px; }
+.next-loop { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.next-loop svg { color: var(--accent); flex: none; }
+.rest-note { margin: 14px 0 8px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); }
+#coach > .rest-note, #home > .rest-note { margin: 0 0 16px; }
+
+.week-one .progress { margin: 6px 0 12px; }
+.w1-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.w1-steps li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px; border-radius: 12px; }
+.w1-steps li.next { background: var(--accent-soft); }
+.w1-steps li.done strong { color: var(--muted); font-weight: 550; text-decoration: line-through; text-decoration-color: var(--line-2); }
+.w1-mark { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-2); font-size: 14px; font-weight: 700; color: var(--muted); }
+.w1-steps li.done .w1-mark { background: var(--good); border-color: var(--good); color: #fff; }
+.w1-steps li.next .w1-mark { border-color: var(--accent); color: var(--accent-strong); }
+.w1-steps .grow-1 { min-width: 0; line-height: 1.35; }
+.small-btn { min-height: 40px; padding: 6px 16px; flex: none; }
+
+.comeback { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.comeback > div { flex: 1 1 320px; min-width: 0; }
+.comeback .btn { min-height: 50px; }
+.w-chip.rest svg { color: var(--accent); }
+
+.sc-new .sc-badge { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.sc-new-lead { margin: 0; color: var(--ink-2); line-height: 1.5; }
+.sc-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: auto; }
+.sc-actions .btn { min-height: 50px; }
+.stats.compact { margin: 12px 0 0; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+@media (max-width: 600px) {
+  .starter { padding: 20px; }
+  .starter-title { font-size: 21px; }
+  .starter-go, .one-more .btn, .comeback .btn { width: 100%; }
+  .starter-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sc-actions { grid-template-columns: minmax(0, 1fr); }
+  .stats.compact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-dots .dot.lit, .earned li { animation: none; }
+}
+.estimate { display: flex; flex-direction: column; gap: 6px; width: 100%; font-size: 14px; color: var(--ink-2); }
+.estimate .progress { width: 100%; margin: 4px 0 0; }
+.estimate .progress span { background: var(--gold); }
+.estimate.on-hero { color: rgba(255, 255, 255, .88); }
+.estimate.on-hero .progress { background: rgba(255, 255, 255, .18); }
+.w1-why { display: block; font-size: 14px; }
