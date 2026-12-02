@@ -28,7 +28,7 @@ The A* icon appears on your home screen and opens full screen, like any other ap
 
 ## 3. Updating the app later
 1. Change the files (for example `index.html`).
-2. In `sw.js`, change `VERSION` (for example from `"astar-v5.1"` to `"astar-v5.2"`) every time. This tells phones to download the new version.
+2. In `sw.js`, change `VERSION` (for example from `"astar-v5.2"` to `"astar-v5.3"`) every time. This tells phones to download the new version.
 3. Upload the changed files to the GitHub repo again.
 4. Open the app on your phone with internet on, then close and reopen it.
 

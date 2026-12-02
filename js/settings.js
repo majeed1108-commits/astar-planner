@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "5.1";
+const APP_VERSION = "5.2";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -51,6 +51,7 @@ function renderSettings() {
       <p class="board-name"><span class="eyebrow">Exam board</span><strong>${escapeHtml(board().name)}</strong></p>
       <p class="muted">${Object.values(board().subjects).map(s => `${escapeHtml(s.name)} (${escapeHtml(s.code || "")}): <a href="${s.specUrl}" target="_blank" rel="noopener">official specification</a>`).join(" · ")}</p>
       <p class="muted">Only Pearson Edexcel IAL is covered at the moment. The topic list was checked against the specification; lesson notes paraphrase it, so use the official document for exact wording. Other boards (AQA, OCR, CIE) have different content and are not supported yet.</p></div>
+    ${mathsUnitsCard()}
     <div class="card"><h3>Goals</h3>
       <div class="row">
         <div><label for="goal-daily">Questions per day</label><input type="number" inputmode="numeric" id="goal-daily" min="1" max="200" class="num" value="${state.goals.daily}"></div>
@@ -83,6 +84,17 @@ function renderSettings() {
     <div class="card"><h3>About</h3>
       <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL ${escapeHtml(Object.values(board().subjects).map(s => `${s.name} (${s.code})`).join(", "))}. Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
       <button class="btn danger" id="reset">Clear all my data</button></div>`;
+}
+
+// Which two applied units the student sits for Mathematics. Lessons, quizzes, the plan and predictions follow this.
+const unitShort = (code) => BOARDS[state.board].subjects.maths.units.find(u => u.code === code)?.title.split(":")[0] || code;
+function mathsUnitsCard() {
+  if (!BOARDS[state.board].subjects.maths) return "";
+  const cur = [...(state.mathsOptions || DEFAULT_MATHS_OPTIONS)].sort().join();
+  return `<div class="card"><h3>Maths: your applied units</h3>
+    <p class="muted">For the International A Level you sit P1 to P4 and two applied units. Pick yours: lessons, quizzes, the plan and your predicted grade then use only these. Progress in the others is kept, in case you change.</p>
+    <div class="seg" role="radiogroup" aria-label="Applied units">${MATHS_PAIRS.map(p =>
+      `<button role="radio" data-maths-pair="${p.join()}" aria-checked="${[...p].sort().join() === cur}">${p.map(unitShort).join(" + ")}</button>`).join("")}</div></div>`;
 }
 
 function applyTheme() {
@@ -123,6 +135,13 @@ function initSettings() {
   root.addEventListener("click", (e) => {
     const t = e.target.closest("button");
     if (!t) return;
+    if (t.dataset.mathsPair) {
+      state.mathsOptions = t.dataset.mathsPair.split(",");
+      if (state.lesson && !pointInfo(state.lesson)) state.lesson = null;
+      adaptCache = null; save();
+      setScope(state.focus); renderSettings();
+      toast(`Maths now uses P1 to P4 with ${state.mathsOptions.map(unitShort).join(" and ")}.`);
+    }
     if (t.dataset.themeChoice) { state.theme = t.dataset.themeChoice; save(); applyTheme(); renderSettings(); }
     if (t.id === "remind-dl") { downloadReminders({ time: $("remind-time").value || "18:00" }); toast("Calendar file downloaded. Open it to add the reminders."); }
     if (t.id === "import-yes" && pendingImport) restoreData(pendingImport, "restore");

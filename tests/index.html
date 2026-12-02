@@ -27,6 +27,9 @@
 <script src="../js/lessons-maths-p2.js"></script>
 <script src="../js/lessons-maths-p3.js"></script>
 <script src="../js/lessons-maths-p4.js"></script>
+<script src="../js/lessons-maths-m1.js"></script>
+<script src="../js/lessons-maths-s1.js"></script>
+<script src="../js/lessons-maths-d1.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/explain.js"></script>
@@ -54,10 +57,16 @@ function near(a, b, tol = 1e-6, msg = "") { if (Math.abs(a - b) > tol) throw new
 const T = todayStr(), ago = (n) => addDays(T, -n);
 
 /* ---------- Content ---------- */
+/* Points across every allowed choice of applied Maths units (the app shows one pair at a time). */
+function withMathsPair(pair, fn) {
+  const keep = state.mathsOptions; state.mathsOptions = pair.slice();
+  try { return fn(); } finally { state.mathsOptions = keep; board(); }
+}
+const everyPointId = () => [...new Set(MATHS_PAIRS.flatMap(p => withMathsPair(p, () => allPoints().map(x => x.id))))];
 test("every learning point has a lesson, and every lesson has a point", () => {
-  const pts = allPoints().map(p => p.id);
+  const pts = everyPointId();
   eq(pts.filter(id => !LESSONS[id]), [], "points without lessons:");
-  eq(Object.keys(LESSONS).filter(id => !pointInfo(id)), [], "lessons without points:");
+  eq(Object.keys(LESSONS).filter(id => !pts.includes(id)), [], "lessons without points:");
 });
 test("every lesson is complete and every question is markable", () => {
   for (const [id, L] of Object.entries(LESSONS)) {
@@ -399,10 +408,31 @@ test("Maths uses equal unit weights and the P3 + P4 rule for A*", () => {
   ok(board().subjects.maths.aStar.includes("P3 and P4"));
 });
 test("Maths exam weights cover every point and stay in range", () => {
-  const pts = allPoints().filter(p => p.id.startsWith("ma-"));
-  eq(pts.length, 63);
-  for (const p of pts) { const w = EXAM_FREQ.weights[p.id]; ok(w >= 0.75 && w <= 1.6, p.id + " weight " + w); }
+  const pts = everyPointId().filter(id => id.startsWith("ma-"));
+  eq(pts.length, 111);   // P1-P4 63, M1 16, S1 15, D1 17
+  for (const id of pts) { const w = EXAM_FREQ.weights[id]; ok(w >= 0.75 && w <= 1.6, id + " weight " + w); }
   ok(examFreqNote("ma-p4-vec.2").text.includes("half weight"), "legacy papers are mentioned");
+});
+
+test("Maths applied units: one pair at a time, saved, and progress kept", () => {
+  eq(freshState().mathsOptions, ["WME01", "WST01"]);
+  const codes = () => board().subjects.maths.units.map(u => u.code);
+  for (const pair of MATHS_PAIRS) withMathsPair(pair, () => {
+    eq(codes(), ["WMA11", "WMA12", "WMA13", "WMA14", ...board().subjects.maths.everyUnit.filter(u => pair.includes(u.code)).map(u => u.code)]);
+    eq(allPoints().filter(p => p.id.startsWith("ma-")).length, 63 + pair.reduce((n, c) => n + { WME01: 16, WST01: 15, WDM11: 17 }[c], 0));
+    ok(pointInfo("ma-d1-lp.1") ? pair.includes("WDM11") : !pair.includes("WDM11"), "D1 points follow the pair");
+  });
+  // saved choices survive a reload in either order; anything else falls back to M1 + S1
+  eq(migrate({ mathsOptions: ["WDM11", "WME01"] }).mathsOptions, ["WDM11", "WME01"]);
+  eq(migrate({ mathsOptions: ["WST01", "WDM11"] }).mathsOptions, ["WST01", "WDM11"]);
+  eq(migrate({ mathsOptions: ["WME01", "WME01"] }).mathsOptions, ["WME01", "WST01"]);
+  eq(migrate({}).mathsOptions, ["WME01", "WST01"]);
+  eq(migrate({ mathsOptions: "nonsense" }).mathsOptions, ["WME01", "WST01"]);
+  // progress on a unit you switch away from stays in the saved data
+  const m = migrate({ mathsOptions: ["WME01", "WST01"], ratings: { "ma-d1-lp.1": 3 }, history: { "ma-d1-lp.1": [{ d: T, p: 80, s: "quiz" }] } });
+  eq(m.ratings["ma-d1-lp.1"], 3); eq(m.history["ma-d1-lp.1"].length, 1);
+  // other subjects are untouched by the choice
+  eq(withMathsPair(["WST01", "WDM11"], () => allPoints().filter(p => !p.id.startsWith("ma-")).length), allPoints().filter(p => !p.id.startsWith("ma-")).length);
 });
 
 /* ---------- Report ---------- */

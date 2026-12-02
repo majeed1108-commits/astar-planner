@@ -325,7 +325,7 @@ const BOARDS = {
         name: "Mathematics",
         code: "YMA01",
         aStar: "180 of the 200 UMS across P3 and P4 (90%)",
-        coverage: "Pure units P1 to P4 so far. The applied units (M1, S1 and D1) are being added next, so predictions use the pure units only.",
+        coverage: "P1 to P4 plus two applied units: M1 and S1 unless you pick another pair in Settings. Further Maths is being added next.",
         specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.html",
         papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
         units: [
@@ -428,6 +428,95 @@ const BOARDS = {
               "Vectors in 2D and 3D: magnitude, unit vectors, position vectors and distance",
               "Vector equations of lines: parallel, intersecting or skew",
               "The scalar product and the angle between two lines"
+            ]}
+          ]},
+          // Applied units: a student sits two of these (see MATHS_PAIRS in core.js); only the chosen ones are shown.
+          { code: "WME01", title: "M1: Mechanics 1", weight: 1, a2: false, optional: true, topics: [
+            { id: "ma-m1-mod", title: "Modelling", points: [
+              "Mathematical models in mechanics: particles, light strings, smooth surfaces and other assumptions"
+            ]},
+            { id: "ma-m1-vec", title: "Vectors in mechanics", points: [
+              "Magnitude and direction of a vector; resultants and bearings",
+              "Position and velocity vectors: r = r₀ + vt, meeting and distances",
+              "Vectors for acceleration and force: F = ma in i, j form"
+            ]},
+            { id: "ma-m1-kin", title: "Kinematics in a straight line", points: [
+              "Constant acceleration: the suvat equations",
+              "Vertical motion under gravity",
+              "Speed-time and velocity-time graphs"
+            ]},
+            { id: "ma-m1-dyn", title: "Dynamics", points: [
+              "Newton's laws: F = ma, weight, reaction and resistance",
+              "Connected particles: pulleys, strings and towbars",
+              "Friction in motion, including inclined planes",
+              "Momentum, impulse and direct collisions"
+            ]},
+            { id: "ma-m1-sta", title: "Statics of a particle", points: [
+              "Resolving forces and finding a resultant",
+              "Equilibrium of a particle under coplanar forces",
+              "Limiting friction in equilibrium"
+            ]},
+            { id: "ma-m1-mom", title: "Moments", points: [
+              "Moments: uniform rods in equilibrium on supports",
+              "Non-uniform rods and the point of tilting"
+            ]}
+          ]},
+          { code: "WST01", title: "S1: Statistics 1", weight: 1, a2: false, optional: true, topics: [
+            { id: "ma-s1-mod", title: "Modelling", points: [
+              "Statistical models: what they are for, and how they are refined"
+            ]},
+            { id: "ma-s1-data", title: "Representing and summarising data", points: [
+              "Histograms (frequency density) and stem and leaf diagrams",
+              "Median and quartiles (including interpolation), box plots and outliers",
+              "Mean, variance and standard deviation, including from Σx and Σx², and coding",
+              "Skewness and comparing distributions"
+            ]},
+            { id: "ma-s1-prob", title: "Probability", points: [
+              "Venn diagrams, set notation and the addition rule",
+              "Tree diagrams and conditional probability",
+              "Independent and mutually exclusive events"
+            ]},
+            { id: "ma-s1-cor", title: "Correlation and regression", points: [
+              "Sxx, Syy, Sxy and the product moment correlation coefficient",
+              "The least squares regression line, and using it"
+            ]},
+            { id: "ma-s1-drv", title: "Discrete random variables", points: [
+              "Probability functions and the cumulative distribution function",
+              "Mean and variance of X, and of aX + b",
+              "The discrete uniform distribution"
+            ]},
+            { id: "ma-s1-nor", title: "The Normal distribution", points: [
+              "Normal probabilities by standardising",
+              "Finding values, and finding μ and σ, from Normal probabilities"
+            ]}
+          ]},
+          { code: "WDM11", title: "D1: Decision Mathematics 1", weight: 1, a2: false, optional: true, topics: [
+            { id: "ma-d1-alg", title: "Algorithms", points: [
+              "Algorithms from flow charts and text; trace tables",
+              "Bubble sort and quick sort",
+              "Binary search",
+              "Bin packing: first fit, first fit decreasing, full bins and the lower bound"
+            ]},
+            { id: "ma-d1-gra", title: "Algorithms on graphs", points: [
+              "Graph vocabulary: vertices, edges, degree, paths, cycles, trees",
+              "Minimum spanning trees: Kruskal's and Prim's algorithms (including from a matrix)",
+              "Dijkstra's algorithm for the shortest path"
+            ]},
+            { id: "ma-d1-rte", title: "Route inspection and travelling salesman", points: [
+              "Route inspection (Chinese postman) with up to four odd vertices",
+              "Travelling salesman: upper bounds from a minimum spanning tree, lower bounds by deleting a vertex",
+              "The nearest neighbour algorithm"
+            ]},
+            { id: "ma-d1-cpa", title: "Critical path analysis", points: [
+              "Activity networks from precedence tables, including dummies",
+              "Early and late event times and the critical path",
+              "Total float, cascade (Gantt) charts and the lower bound for workers",
+              "Scheduling activities to workers"
+            ]},
+            { id: "ma-d1-lp", title: "Linear programming", points: [
+              "Formulating a linear programming problem",
+              "Graphical solution: feasible region, objective line and vertex methods",
+              "Integer solutions"
             ]}
           ]}
         ]

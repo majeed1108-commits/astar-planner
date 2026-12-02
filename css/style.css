@@ -1294,6 +1294,7 @@ body.sheet-open { overflow: hidden; }
 /* Notation: KaTeX at the size of the text around it; long display maths scrolls sideways on its own instead of the page. */
 .katex { font-size: 1.08em; }
 .katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+@media (max-width: 380px) { .katex-display { font-size: .86em; } }
 .katex-display > .katex { white-space: nowrap; }
 .chips .katex, .mcq-opt .katex { font-size: 1em; }
 .box.example { background: var(--surface-2); border: 1px solid var(--line); }

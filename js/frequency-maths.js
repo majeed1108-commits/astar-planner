@@ -3,7 +3,7 @@
    average share of the parts in each paper, scaled so an average point is about 1 (range 0.75 to 1.6).
    Older C12 (WMA01) and C34 (WMA02) examiner reports are mapped to the current units and count at half weight.
    The reports describe every question, so this counts how often a point is tested, not exact marks. */
-Object.assign(EXAM_FREQ.sessions, {"WMA11": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA12": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA13": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA14": ["Jun 2023", "Oct 2023", "Jun 2024", "Jan 2025", "Jun 2025"]});
+Object.assign(EXAM_FREQ.sessions, {"WMA11": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA12": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA13": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA14": ["Jun 2023", "Oct 2023", "Jun 2024", "Jan 2025", "Jun 2025"], "WME01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WDM11": ["Jun 2023", "Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"]});
 Object.assign(EXAM_FREQ.weights, {
 "ma-p1-alg.0": 1.6,
 "ma-p1-alg.1": 0.77,
@@ -67,7 +67,55 @@ Object.assign(EXAM_FREQ.weights, {
 "ma-p4-int.5": 0.75,
 "ma-p4-vec.0": 0.95,
 "ma-p4-vec.1": 1.12,
-"ma-p4-vec.2": 1.04
+"ma-p4-vec.2": 1.04,
+"ma-m1-mod.0": 0.75,
+"ma-m1-vec.0": 0.75,
+"ma-m1-vec.1": 1.6,
+"ma-m1-vec.2": 0.75,
+"ma-m1-kin.0": 1.6,
+"ma-m1-kin.1": 1.0,
+"ma-m1-kin.2": 1.32,
+"ma-m1-dyn.0": 1.11,
+"ma-m1-dyn.1": 0.86,
+"ma-m1-dyn.2": 0.83,
+"ma-m1-dyn.3": 1.6,
+"ma-m1-sta.0": 0.75,
+"ma-m1-sta.1": 0.75,
+"ma-m1-sta.2": 1.08,
+"ma-m1-mom.0": 1.24,
+"ma-m1-mom.1": 0.75,
+"ma-s1-mod.0": 0.75,
+"ma-s1-data.0": 0.75,
+"ma-s1-data.1": 1.3,
+"ma-s1-data.2": 1.56,
+"ma-s1-data.3": 0.75,
+"ma-s1-prob.0": 1.05,
+"ma-s1-prob.1": 1.6,
+"ma-s1-prob.2": 0.75,
+"ma-s1-cor.0": 1.07,
+"ma-s1-cor.1": 1.6,
+"ma-s1-drv.0": 0.98,
+"ma-s1-drv.1": 1.01,
+"ma-s1-drv.2": 0.75,
+"ma-s1-nor.0": 1.08,
+"ma-s1-nor.1": 0.9,
+"ma-d1-alg.0": 0.75,
+"ma-d1-alg.1": 0.97,
+"ma-d1-alg.2": 0.75,
+"ma-d1-alg.3": 1.23,
+"ma-d1-gra.0": 0.75,
+"ma-d1-gra.1": 0.97,
+"ma-d1-gra.2": 0.75,
+"ma-d1-rte.0": 1.38,
+"ma-d1-rte.1": 1.6,
+"ma-d1-rte.2": 0.75,
+"ma-d1-cpa.0": 0.96,
+"ma-d1-cpa.1": 1.6,
+"ma-d1-cpa.2": 0.92,
+"ma-d1-cpa.3": 0.84,
+"ma-d1-lp.0": 1.51,
+"ma-d1-lp.1": 1.6,
+"ma-d1-lp.2": 0.75
 });
-EXAM_FREQ.source = Object.assign(EXAM_FREQ.source || {}, { WMA11: "examiner reports", WMA12: "examiner reports", WMA13: "examiner reports", WMA14: "examiner reports" });
+EXAM_FREQ.source = Object.assign(EXAM_FREQ.source || {}, { WMA11: "examiner reports", WMA12: "examiner reports", WMA13: "examiner reports", WMA14: "examiner reports", WME01: "examiner reports", WST01: "examiner reports", WDM11: "examiner reports" });
 EXAM_FREQ.legacy = Object.assign(EXAM_FREQ.legacy || {}, {"WMA11": "Older C12 papers (Jun 2015, Jan 2018, Oct 2019) were added at half weight.", "WMA12": "Older C12 papers (Jun 2015, Jan 2018, Oct 2019) were added at half weight.", "WMA13": "Older C34 papers (Jan 2014, Oct 2017, Jun 2019) were added at half weight.", "WMA14": "Older C34 papers (Jan 2014, Oct 2017, Jun 2019) were added at half weight."});

@@ -10,6 +10,9 @@
 const STORAGE_KEY = "astar-planner-v1";
 const SNAPSHOT_KEY = "astar-planner-snapshots";
 const SCHEMA = 3;
+/* Maths students sit two applied units. These are the pairs Pearson allows for the International A Level. */
+const MATHS_PAIRS = [["WME01", "WST01"], ["WME01", "WDM11"], ["WST01", "WDM11"]];
+const DEFAULT_MATHS_OPTIONS = ["WME01", "WST01"];
 
 // Bump when a learning point id is reused for different content, and list the ids in CONTENT_RESETS.
 const CONTENT_VERSION = 1;
@@ -43,7 +46,8 @@ function freshState() {
     adapt: { sessions: [], resetAt: null }, // self-learning coach: study sessions it has logged
     milestones: {},   // { key: date earned }
     trimmed: 0,       // answers dropped from history once a point has more than 20
-    reminder: { time: "18:00" }
+    reminder: { time: "18:00" },
+    mathsOptions: DEFAULT_MATHS_OPTIONS.slice() // the two applied Maths units this student sits
   };
 }
 let state = freshState();
@@ -58,6 +62,8 @@ const scopeName = () => state.focus ? board().subjects[state.focus].name : "All 
 function migrate(data) {
   const s = Object.assign(freshState(), data);
   s.goals = Object.assign(freshState().goals, data.goals || {});
+  const pairKey = (p) => [...(p || [])].sort().join();
+  if (!MATHS_PAIRS.some(p => pairKey(p) === pairKey(s.mathsOptions))) s.mathsOptions = DEFAULT_MATHS_OPTIONS.slice();
   s.papers = (s.papers || []).map(p => ({ topicMarks: {}, weakTopics: [], ...p }));
   // Version 1-2 had no answer history: rebuild some from completed lessons so evidence isn't lost.
   if (!data.history && data.scores) {
@@ -120,7 +126,17 @@ function requestPersistence() { if (navigator.storage?.persist) navigator.storag
 
 /* ---------- Small helpers ---------- */
 const $ = (id) => document.getElementById(id);
-const board = () => BOARDS[state.board];
+// The board as this student sees it: optional (applied) units they don't sit are left out everywhere.
+let _boardView = null, _boardKey = "";
+function board() {
+  const opts = state.mathsOptions || DEFAULT_MATHS_OPTIONS, key = state.board + "|" + opts.join(",");
+  if (_boardView && _boardKey === key) return _boardView;
+  const raw = BOARDS[state.board];
+  _boardKey = key; _points = _pointMap = _unitMap = null;
+  const subjects = Object.fromEntries(Object.entries(raw.subjects).map(([k, s]) =>
+    [k, { ...s, units: s.units.filter(u => !u.optional || opts.includes(u.code)), everyUnit: s.units }]));
+  return (_boardView = { ...raw, subjects });
+}
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -142,6 +158,7 @@ function weekStart(s = todayStr()) { const d = parseDate(s); return addDays(s, -
 /* ---------- The specification: points, topics, units ---------- */
 let _points = null, _pointMap = null;
 function allPoints() {
+  board();                                  // drops the caches if the chosen units changed
   if (_points) return _points;
   _points = [];
   Object.entries(board().subjects).forEach(([subjectKey, subject]) =>
@@ -158,7 +175,7 @@ const unitPoints = (code) => allPoints().filter(p => p.unit.code === code);
 const topicPoints = (topicId) => allPoints().filter(p => p.topic.id === topicId);
 const unitNumber = (code) => Number(code.slice(-1));           // WBI14 -> 4
 let _unitMap = null;
-const unitByCode = (code) => (_unitMap ||= Object.fromEntries(allUnits().map(u => [u.code, u])))[code];
+const unitByCode = (code) => (board(), _unitMap ||= Object.fromEntries(allUnits().map(u => [u.code, u])))[code];
 // A unit can say for itself whether it counts towards the A* rule (a2) and its UMS weight.
 // Science units follow the numbering: units 4-6 are A2, practical units 3 and 6 are worth half.
 const isA2 = (code) => { const u = unitByCode(code); return u && "a2" in u ? u.a2 : unitNumber(code) >= 4; };
