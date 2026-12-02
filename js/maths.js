@@ -157,6 +157,7 @@ function parseAnswerList(text) {
 }
 // Compares the typed numbers with the answer, in any order. Tolerance is relative to the size of each answer.
 function checkAnswer(text, check) {
+  if (check.unit !== undefined && typeof checkPhysics === "function") return checkPhysics(text, check);   // physics: units and significant figures
   const got = parseAnswerList(text);
   if (!got) return { status: "unreadable" };
   const want = check.v.slice(), tol = check.tol ?? 0.005;
@@ -171,6 +172,7 @@ function checkAnswer(text, check) {
 const answerChecks = {};   // qid -> { text, result } for this session only
 function answerCheckHtml(qid, q) {
   if (!q.check) return "";
+  if (q.check.unit !== undefined && typeof physicsCheckHtml === "function") return physicsCheckHtml(qid, q);
   const st = answerChecks[qid] || { text: "" };
   const r = st.result;
   const msg = !r ? "" : r.status === "right" ? `<p class="ac-msg good" role="status">${icon("check", 16)} That matches the answer. Now check your method against the mark scheme.</p>`
@@ -208,7 +210,7 @@ function initAnswerChecks() {
 
 // Pearson's mark types, explained once under each maths mark scheme.
 function msLegend(q) {
-  return q.kind ? `<p class="ms-legend muted">M: method (earned even with a slip) · A: accuracy (needs the method mark) · B: stands alone</p>` : "";
+  return q.kind && q.ms.some(m => /^d?[MAB]\d/.test(m)) ? `<p class="ms-legend muted">M: method (earned even with a slip) · A: accuracy (needs the method mark) · B: stands alone</p>` : "";
 }
 
 // Final answer and full worked solution, shown with the mark scheme.

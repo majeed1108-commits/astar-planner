@@ -143,7 +143,7 @@ function escapeHtml(text) {
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const round = (h) => Math.round(h * 2) / 2;
 const pct = (x) => Math.round(x * 100);
-const shortSubject = (key) => ({ chemistry: "Chem", maths: "Maths", biology: "Bio" })[key] || board().subjects[key]?.name || "";
+const shortSubject = (key) => ({ chemistry: "Chem", maths: "Maths", biology: "Bio", physics: "Phys" })[key] || board().subjects[key]?.name || "";
 const mean = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
 
 /* ---------- Dates (local time, "YYYY-MM-DD") ---------- */

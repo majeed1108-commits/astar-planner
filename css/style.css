@@ -371,6 +371,7 @@ details.topic > summary > span:first-child, details.unit > summary > div { flex:
 .week .check { align-items: flex-start; } .week .check input { margin-top: 2px; flex-shrink: 0; }
 .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); margin-right: 6px; }
 .tag.chemistry { background: var(--tip-bg); color: var(--focus); }
+.tag.physics { background: color-mix(in srgb, var(--phys) 14%, var(--surface)); color: color-mix(in srgb, var(--phys) 80%, var(--ink)); }
 .tag.maths { background: color-mix(in srgb, var(--maths) 14%, var(--surface)); color: color-mix(in srgb, var(--maths) 80%, var(--ink)); }
 .tag.pp { background: var(--warn-bg); color: var(--warn); }
 .done { text-decoration: line-through; color: var(--muted); }
@@ -1211,19 +1212,20 @@ body.sheet-open { overflow: hidden; }
    Overview home with a card per subject; a switcher in the top bar (phones)
    or side rail (computers). Subject colours mark the space you're in.
    ======================================================================= */
-:root { --bio: #0f9f6e; --chem: #0b84c6; --maths: #c2410c; }
-:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; } }
+:root { --bio: #0f9f6e; --chem: #0b84c6; --maths: #c2410c; --phys: #7c3aed; }
+:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; --phys: #a78bfa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; --phys: #a78bfa; } }
 
 /* Switcher */
 .subject-switch { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; margin-left: auto; flex-shrink: 0;
   border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-1); }
 .subject-switch:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .subject-switch svg { color: var(--muted); }
-.sw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: conic-gradient(var(--bio) 0 120deg, var(--chem) 120deg 240deg, var(--maths) 240deg 360deg); }
+.sw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: conic-gradient(var(--bio) 0 90deg, var(--chem) 90deg 180deg, var(--maths) 180deg 270deg, var(--phys) 270deg 360deg); }
 .subject-switch[data-scope="biology"] .sw-dot, .sw-biology .sw-dot { background: var(--bio); }
 .subject-switch[data-scope="chemistry"] .sw-dot, .sw-chemistry .sw-dot { background: var(--chem); }
 .subject-switch[data-scope="maths"] .sw-dot, .sw-maths .sw-dot { background: var(--maths); }
+.subject-switch[data-scope="physics"] .sw-dot, .sw-physics .sw-dot { background: var(--phys); }
 .subject-switch[data-scope="home"] .sw-dot, .sw-home .sw-dot { background: var(--accent); }
 .switch-backdrop { position: fixed; inset: 0; z-index: 140; }
 .switch-menu { position: fixed; min-width: 240px; max-width: calc(100vw - 20px); padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line);
@@ -1256,6 +1258,7 @@ body.sheet-open { overflow: hidden; }
 .sc-biology { --sc: var(--bio); }
 .sc-chemistry { --sc: var(--chem); }
 .sc-maths { --sc: var(--maths); }
+.sc-physics { --sc: var(--phys); }
 .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sc-head h3 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
 .sc-head .eyebrow { margin: 0 0 2px; color: var(--muted); }

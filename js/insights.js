@@ -286,7 +286,7 @@ function renderInsights() {
         <li>A unit's prediction is 65% your recent past papers (converted to UMS) and 35% mastery. With no papers it's mastery alone, with low confidence.</li>
         <li>Confidence depends on how much of the unit you've shown evidence on, how many papers you've logged, and how many answers.</li>
         <li>Grade chances come from 2,000 simulated exam seasons: each unit's score varies within its likely range, partly together and partly on its own, and the IAL rules are applied to each one.</li>
-        <li>Subject grade follows IAL rules. Biology and Chemistry: units 3 and 6 count half, and A* needs an A overall plus 90% average UMS across units 4, 5 and 6. Mathematics: all six units count equally, and A* needs an A overall (480 of 600 UMS) plus 180 of the 200 UMS across P3 and P4.</li>
+        <li>Subject grade follows IAL rules. Biology and Chemistry: units 3 and 6 count half, and A* needs an A overall plus 90% average UMS across units 4, 5 and 6. Mathematics: all six units count equally, and A* needs an A overall (480 of 600 UMS) plus 180 of the 200 UMS across P3 and P4. Physics follows the Biology and Chemistry rule.</li>
         <li>Official results you enter replace the prediction for that unit.</li>
       </ul></details></div>
     ${sectionHead("Strengths and weaknesses", "measured", "From your marked answers, recent ones counting most.")}

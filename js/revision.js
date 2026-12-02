@@ -12,7 +12,7 @@
    - A calendar file for daily reminders (phones can't be woken by a web
      app reliably, so the calendar does the reminding).
    ======================================================================= */
-const MCQ = Object.assign({}, typeof MCQ_BIO !== "undefined" ? MCQ_BIO : {}, typeof MCQ_CHEM !== "undefined" ? MCQ_CHEM : {}, typeof MCQ_MATHS !== "undefined" ? MCQ_MATHS : {});
+const MCQ = Object.assign({}, typeof MCQ_BIO !== "undefined" ? MCQ_BIO : {}, typeof MCQ_CHEM !== "undefined" ? MCQ_CHEM : {}, typeof MCQ_MATHS !== "undefined" ? MCQ_MATHS : {}, typeof MCQ_PHYS !== "undefined" ? MCQ_PHYS : {});
 const CONFIDENCE = { 3: "Sure", 2: "Unsure", 1: "Guessing" };
 const PACE = { secondsPerMark: 78 };   // about 1.3 minutes per mark in IAL papers
 

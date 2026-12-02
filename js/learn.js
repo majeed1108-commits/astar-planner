@@ -64,7 +64,7 @@ function renderLesson() {
       <div><p class="eyebrow">${escapeHtml(p.unit.code)} · ${escapeHtml(p.topic.title)}</p><h3 class="lesson-title">${escapeHtml(L.title)}</h3></div>
       <span class="mastery-pill ${masteryClass(pm.m, pm.known)}" data-tip="${pm.known ? `Mastery ${pct(pm.m)}% from ${plural(pm.n, "answer")}` : "No evidence yet"}">${pm.known ? pct(pm.m) + "%" : "New"}</span>
     </div>
-    <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}</p>
+    <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}${L.spec ? ` <span class="spec-ref">· ${/^\d/.test(L.spec) ? `specification statement${/[,–-]/.test(L.spec) ? "s" : ""} ${escapeHtml(L.spec)}` : escapeHtml(L.spec)}</span>` : ""}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
     <h4>Notes</h4>${listHtml(L.notes)}
     ${(L.examples || []).map(workedExampleHtml).join("")}

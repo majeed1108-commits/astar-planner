@@ -520,6 +520,145 @@ const BOARDS = {
             ]}
           ]}
         ]
+      },
+
+      // Physics: units 1, 2, 4 and 5 are 120 UMS, units 3 and 6 are 60 (the default weights).
+      // A* = an A overall (480/600) and 270 of the 300 UMS across units 4, 5 and 6, the same rule as Biology and Chemistry.
+      physics: {
+        name: "Physics",
+        code: "YPH11",
+        aStar: "90% average UMS across units 4, 5 and 6",
+        specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/physics-2018.html",
+        papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/physics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
+        units: [
+          { code: "WPH11", title: "Unit 1: Mechanics and Materials", topics: [
+            { id: "ph-mech", title: "Mechanics", points: [
+              "Equations of uniformly accelerated motion (suvat) in one dimension",
+              "Displacement–time, velocity–time and acceleration–time graphs: gradients and areas, including non-uniform acceleration",
+              "Scalars and vectors; resolving a vector into perpendicular components; adding two vectors by drawing and calculation",
+              "Projectile motion: independence of horizontal and vertical motion",
+              "Free-body force diagrams; Newton's first and second laws (ΣF = ma); terminal velocity",
+              "Weight and gravitational field strength (W = mg); core practical 1: acceleration of free fall",
+              "Newton's third law and the properties of force pairs",
+              "Momentum (p = mv) and its conservation in one dimension",
+              "Moments, centre of gravity and the principle of moments for bodies in equilibrium",
+              "Work done (ΔW = FΔs), kinetic energy and change in gravitational potential energy",
+              "Conservation of energy, including work done against resistive forces",
+              "Power (P = E/t = W/t) and efficiency"
+            ]},
+            { id: "ph-mat", title: "Materials", points: [
+              "Density and upthrust (upthrust = weight of fluid displaced)",
+              "Viscous drag and Stokes' law (F = 6πηrv), its conditions, and viscosity's dependence on temperature; core practical 2: falling-ball viscosity",
+              "Hooke's law (ΔF = kΔx), force–extension and force–compression graphs; elastic and plastic deformation, elastic limit and yield point",
+              "Stress, strain and the Young modulus; stress–strain graphs and breaking stress; core practical 3: Young modulus",
+              "Elastic strain energy (½FΔx) and the area under a force–extension graph"
+            ]}
+          ]},
+          { code: "WPH12", title: "Unit 2: Waves and Electricity", topics: [
+            { id: "ph-wave", title: "Waves and the Particle Nature of Light", points: [
+              "Amplitude, frequency, period, speed and wavelength; v = fλ; transverse and longitudinal waves and their graphs",
+              "Core practical 4: the speed of sound in air using a two-beam oscilloscope",
+              "Wavefronts, coherence, superposition, interference; path difference and phase difference",
+              "Standing waves: nodes and antinodes; wave speed on a string v = √(T/μ); core practical 5: frequency of a vibrating string",
+              "Intensity I = P/A",
+              "Refraction and refractive index (n₁ sin θ₁ = n₂ sin θ₂, n = c/v), critical angle and total internal reflection; measuring n",
+              "Plane polarisation",
+              "Diffraction and Huygens' construction; the diffraction grating nλ = d sin θ; core practical 6: wavelength by diffraction grating",
+              "Electron diffraction as evidence for the wave nature of electrons; the de Broglie equation λ = h/p",
+              "Transmission and reflection at interfaces; pulse-echo techniques and their limits",
+              "Wave and photon models of electromagnetic radiation; E = hf; the electronvolt",
+              "The photoelectric effect: threshold frequency, work function, hf = φ + ½mv²max, and evidence for photons",
+              "Atomic line spectra and transitions between discrete energy levels"
+            ]},
+            { id: "ph-elec", title: "Electric Circuits", points: [
+              "Current as rate of flow of charge (I = ΔQ/Δt) and potential difference (W = QV)",
+              "Resistance (R = V/I) and Ohm's law; I–V characteristics of ohmic conductors, filament lamps, thermistors and diodes",
+              "Current and p.d. in series and parallel circuits from conservation of charge and energy; resistor combinations",
+              "Electrical power and energy: P = VI = I²R = V²/R, W = VIt",
+              "Resistivity (R = ρl/A); core practical 7: resistivity of a material",
+              "I = nqvA and the range of resistivities of conductors, semiconductors and insulators",
+              "Potential along a uniform wire; potential dividers, including thermistors and LDRs",
+              "E.m.f. and internal resistance; core practical 8: e.m.f. and internal resistance of a cell",
+              "How resistance changes with temperature (metals, NTC thermistors) and illumination (LDRs)"
+            ]}
+          ]},
+          { code: "WPH13", title: "Unit 3: Practical Skills in Physics I", topics: [
+            { id: "ph-p1", title: "Practical skills (Units 1 and 2)", points: [
+              "Planning experiments: variables, apparatus, range of readings and safety",
+              "Measurement techniques: resolution, parallax, zero errors, repeats and timing",
+              "Uncertainties: absolute and percentage, combining them, and comparing with accepted values",
+              "Processing results: tables, significant figures, graphs, gradients and linearising equations",
+              "Evaluating results: random and systematic errors, improvements and conclusions",
+              "Recall the method, apparatus and safety for core practicals 1 to 8"
+            ]}
+          ]},
+          { code: "WPH14", title: "Unit 4: Further Mechanics, Fields and Particles", topics: [
+            { id: "ph-fmech", title: "Further Mechanics", points: [
+              "Impulse: FΔt = Δp; core practical 9: force and change of momentum",
+              "Conservation of linear momentum in two dimensions; core practical 10: collisions analysed with ICT",
+              "Elastic and inelastic collisions; Ek = p²/2m",
+              "Radians; angular velocity, v = ωr and ω = 2π/T",
+              "Centripetal acceleration and force: a = v²/r = rω², F = mv²/r = mrω²"
+            ]},
+            { id: "ph-field", title: "Electric and Magnetic Fields", points: [
+              "Electric fields: E = F/Q, Coulomb's law and the field of a point charge",
+              "Electric potential; uniform fields (E = V/d), radial potential, field lines and equipotentials",
+              "Capacitance (C = Q/V) and the energy stored (W = ½QV)",
+              "Charging and discharging capacitors: the time constant RC and exponential equations; core practical 11",
+              "Magnetic flux density, flux and flux linkage",
+              "Forces on moving charges and currents: F = Bqv sin θ, F = BIl sin θ, Fleming's left-hand rule",
+              "Electromagnetic induction: Faraday's and Lenz's laws"
+            ]},
+            { id: "ph-part", title: "Nuclear and Particle Physics", points: [
+              "Nucleon and proton numbers; alpha-particle scattering and the nuclear model of the atom",
+              "Thermionic emission; linear accelerators, cyclotrons and particle detectors",
+              "r = p/BQ for charged particles in magnetic fields; conservation laws and particle tracks",
+              "Why high energies are needed; ΔE = c²Δm, pair production and annihilation; MeV and GeV/c²; relativistic lifetimes",
+              "The standard model: quarks, leptons, baryons, mesons and antiparticles",
+              "Conservation of charge, baryon number and lepton number; particle equations"
+            ]}
+          ]},
+          { code: "WPH15", title: "Unit 5: Thermodynamics, Radiation, Oscillations and Cosmology", topics: [
+            { id: "ph-therm", title: "Thermodynamics", points: [
+              "Specific heat capacity (ΔE = mcΔθ) and specific latent heat (ΔE = LΔm); core practical 13: specific latent heat",
+              "Core practical 12: calibrating a thermistor in a potential divider as a thermostat",
+              "Internal energy; absolute zero and the link between molecular kinetic energy and absolute temperature",
+              "The ideal gas equation pV = NkT; core practical 14: pressure and volume at constant temperature",
+              "Kinetic theory: ½m⟨c²⟩ = 3/2 kT"
+            ]},
+            { id: "ph-nuc", title: "Nuclear Decay", points: [
+              "Binding energy and mass deficit (ΔE = c²Δm); the atomic mass unit",
+              "Fission and fusion and the binding energy per nucleon curve; conditions for fusion",
+              "Alpha, beta and gamma radiation; background radiation; nuclear equations; core practical 15: absorption of gamma radiation by lead",
+              "Random, spontaneous decay; activity, decay constant and half-life; exponential decay equations"
+            ]},
+            { id: "ph-osc", title: "Oscillations", points: [
+              "Conditions for simple harmonic motion (F = −kx) and the SHM equations",
+              "Periods of a mass–spring system and a simple pendulum",
+              "Displacement–time and velocity–time graphs for SHM; energy in damped and undamped oscillations",
+              "Free and forced oscillations, resonance and damping; core practical 16: unknown mass from resonant frequencies"
+            ]},
+            { id: "ph-astro", title: "Astrophysics and Cosmology", points: [
+              "Gravitational fields: g = F/m, Newton's law of gravitation and g = GM/r²",
+              "Gravitational potential (V = −GM/r) and comparing gravitational and electric fields",
+              "Orbital motion using Newton's laws and gravitation",
+              "Black-body radiation; the Stefan–Boltzmann law (L = σAT⁴) and Wien's law",
+              "Intensity and luminosity (I = L/4πd²); distances by trigonometric parallax and standard candles",
+              "The Hertzsprung–Russell diagram and the life cycle of stars",
+              "The Doppler effect, redshift (z = Δλ/λ ≈ v/c) and Hubble's law (v = H₀d)",
+              "The age and ultimate fate of the universe; the Hubble constant and dark matter"
+            ]}
+          ]},
+          { code: "WPH16", title: "Unit 6: Practical Skills in Physics II", topics: [
+            { id: "ph-p2", title: "Practical skills (Units 4 and 5)", points: [
+              "Recall the method, apparatus and safety for core practicals 9 to 16",
+              "Logarithmic graphs for exponential and power-law relationships",
+              "Uncertainties from graphs: error bars and worst-fit lines",
+              "Planning and evaluating A2 experiments",
+              "Using data loggers, sensors, video and spreadsheets"
+            ]}
+          ]}
+        ]
       }
     }
   }
