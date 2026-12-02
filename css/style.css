@@ -1692,3 +1692,23 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
   .t-fig { padding: 8px; margin-left: -4px; margin-right: -4px; }
 }
 .t-exam { font-size: 14px; margin: 10px 0 0; }
+/* Teaching lessons v2: warm-up, your-turn examples, recall */
+.t-warm { margin: 18px 0 4px; padding: 4px 16px 8px; border-radius: var(--r-md); background: var(--surface-2); border: 1px dashed var(--line-2); }
+.t-warm > p { font-size: 14px; }
+.t-gate { font-size: 14px; margin: 0 0 8px; }
+.t-next .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.box.t-turn { background: var(--surface); border: 1px solid var(--accent); border-left-width: 4px; }
+.t-turn textarea, .t-recall textarea { width: 100%; min-height: 96px; margin-top: 6px; }
+.t-model { margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+.t-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.t-rate > span { font-size: 14px; font-weight: 600; margin-right: 4px; }
+.t-rate .btn.small { margin-top: 0; }
+.t-rate .btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.t-rate-msg { font-size: 14px; margin: 8px 0 0; }
+.t-recall { margin-top: 26px; padding: 4px 18px 16px; border-radius: var(--r-md); background: var(--accent-soft); border: 1px solid var(--line-2); }
+.lesson .t-recall h4 { border: 0; padding-top: 10px; margin-top: 8px; }
+.t-had { list-style: none; padding: 0; margin: 8px 0; }
+.t-had li { margin: 6px 0; }
+.lesson .t-had { padding-left: 0; }
+.lesson .t-had label { font-weight: 400; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; line-height: 1.55; cursor: pointer; padding: 6px 8px; border-radius: 10px; background: var(--surface); }
+.t-had input { margin-top: 4px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
