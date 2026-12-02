@@ -1677,7 +1677,9 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .t-tag.bad { background: var(--surface); color: var(--danger); border: 1px solid var(--warn-line); }
 .t-tag.good { background: var(--good-bg); color: var(--good); border: 1px solid var(--good-line); }
 .t-mis-why { color: var(--ink-2); }
-.t-table td, .t-table th { text-align: center; }
+.t-table { width: 100%; min-width: min(calc(var(--cols, 3) * 8em), 46rem); }
+.t-table td, .t-table th { text-align: left; vertical-align: top; white-space: normal; min-width: 6.5em; line-height: 1.45; }
+.t-table td:first-child { font-weight: 600; }
 .t-next { margin: 22px 0 6px; }
 .t-next .btn { width: 100%; justify-content: center; text-align: center; white-space: normal; line-height: 1.35; padding: 12px 16px; }
 .t-summary { margin-top: 26px; padding: 4px 18px 16px; border-radius: var(--r-md); background: var(--good-bg); border: 1px solid var(--good-line); }

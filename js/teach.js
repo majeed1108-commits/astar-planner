@@ -168,7 +168,7 @@ function teachBlock(id, pi, bi, b, key = `${id}|${pi}|${bi}`) {
     case "p": return `<p class="t-p">${teachText(b.x)}</p>`;
     case "key": return `<div class="box t-key">${b.h ? `<strong>${teachText(b.h)}</strong>` : ""}${Array.isArray(b.x) ? `<ul>${b.x.map(x => `<li>${teachText(x)}</li>`).join("")}</ul>` : `<div>${teachText(b.x)}</div>`}</div>`;
     case "list": return `<ul class="t-list">${b.x.map(x => `<li>${teachText(x)}</li>`).join("")}</ul>`;
-    case "table": return `<div class="qtable-wrap"><table class="qtable t-table"><thead><tr>${b.head.map(h => `<th scope="col">${teachText(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${teachText(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    case "table": return `<div class="qtable-wrap"><table class="qtable t-table" style="--cols:${b.head.length}"><thead><tr>${b.head.map(h => `<th scope="col">${teachText(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${teachText(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     case "svg": return `<figure class="t-fig">${b.svg}${b.cap ? `<figcaption>${teachText(b.cap)}</figcaption>` : ""}</figure>`;
     case "mis": return `<div class="box t-mis"><p class="t-mis-w"><span class="t-tag bad">Common wrong idea</span> ${teachText(b.w)}</p><p class="t-mis-r"><span class="t-tag good">What's true</span> ${teachText(b.r)}</p>${b.why ? `<p class="t-mis-why">${teachText(b.why)}</p>` : ""}</div>`;
     case "ex": {
@@ -318,7 +318,7 @@ function initTeach() {
     if (d.tCheck) {
       const key = d.tCheck, { b } = teachBlockAt(key);
       const input = root.querySelector(`[data-t-input="${CSS.escape(key)}"]`);
-      const result = checkAnswer(input.value, { v: b.v, tol: b.tol ?? 0.002 });
+      const result = checkAnswer(input.value.replace(/\s*%\s*$/, ""), { v: b.v, tol: b.tol ?? 0.002 });
       const first = !teachChecks[key]?.result || teachChecks[key].result.status === "unreadable";
       teachChecks[key] = { ...(teachChecks[key] || {}), text: input.value, result };
       if (result.status !== "unreadable" && first && !teachChecks[key].reveal) teachAnswered(key, result.status === "right");
