@@ -48,6 +48,7 @@
 <script src="../js/lessons-physics-u4.js"></script>
 <script src="../js/lessons-physics-u5.js"></script>
 <script src="../js/lessons-physics-practical.js"></script>
+<script src="../js/mcq-physics-more.js"></script>
 <script src="../js/exam-physics.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
@@ -355,7 +356,7 @@ test("extra multiple choice: valid, weighted by exam frequency, and served in ro
     ok(MCQ[id], id + " extra MCQs for an unknown point");
     for (const m of qs) ok(m[1].length === 4 && new Set(m[1]).size === 4 && m[2] >= 0 && m[2] < 4 && m[3].length >= 40 && m[0] !== MCQ[id][0], id + " has a bad extra MCQ");
   }
-  for (const [name, set] of [["Chemistry", MCQ_CHEM], ["Biology", MCQ_BIO]]) {
+  for (const [name, set] of [["Chemistry", MCQ_CHEM], ["Biology", MCQ_BIO], ["Physics", MCQ_PHYS]]) {
     const ids = Object.keys(set);
     ok(ids.every(id => mcqPool(id).length >= 3), name + ": every point has at least 3 multiple-choice questions");
     ok(ids.filter(id => (EXAM_FREQ.weights[id] || 1) >= 1.3).every(id => mcqPool(id).length >= 5), name + ": heavily examined points get more questions");
