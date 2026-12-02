@@ -3,7 +3,7 @@
    average share of the parts in each paper, scaled so an average point is about 1 (range 0.75 to 1.6).
    Older C12 (WMA01) and C34 (WMA02) examiner reports are mapped to the current units and count at half weight.
    The reports describe every question, so this counts how often a point is tested, not exact marks. */
-Object.assign(EXAM_FREQ.sessions, {"WMA11": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA12": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA13": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA14": ["Jun 2023", "Oct 2023", "Jun 2024", "Jan 2025", "Jun 2025"], "WME01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WDM11": ["Jun 2023", "Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WME02": ["Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST02": ["Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WFM01": ["Jun 2024", "Jan 2025", "Jun 2025"], "WFM02": ["Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WFM03": ["Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"]});
+Object.assign(EXAM_FREQ.sessions, {"WMA11": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA12": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA13": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA14": ["Jun 2023", "Oct 2023", "Jun 2024", "Jan 2025", "Jun 2025"], "WME01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WDM11": ["Jun 2023", "Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WME02": ["Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST02": ["Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WFM01": ["Jun 2024", "Jan 2025", "Jun 2025"], "WFM02": ["Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WFM03": ["Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WME03": ["Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WST03": ["Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"]});
 Object.assign(EXAM_FREQ.weights, {
 "ma-p1-alg.0": 1.6,
 "ma-p1-alg.1": 0.77,
@@ -143,6 +143,32 @@ Object.assign(EXAM_FREQ.weights, {
 "ma-s2-hyp.1": 0.75,
 "ma-s2-hyp.2": 0.75,
 "ma-s2-hyp.3": 0.96,
+"ma-m3-kin.0": 0.77,
+"ma-m3-kin.1": 0.89,
+"ma-m3-ela.0": 1.13,
+"ma-m3-ela.1": 1.05,
+"ma-m3-dyn.0": 0.75,
+"ma-m3-dyn.1": 1.6,
+"ma-m3-dyn.2": 0.75,
+"ma-m3-cir.0": 0.75,
+"ma-m3-cir.1": 1.18,
+"ma-m3-cir.2": 1.6,
+"ma-m3-sta.0": 1.02,
+"ma-m3-sta.1": 0.9,
+"ma-m3-sta.2": 0.82,
+"ma-s3-cmb.0": 1.6,
+"ma-s3-smp.0": 0.75,
+"ma-s3-smp.1": 1.34,
+"ma-s3-est.0": 1.6,
+"ma-s3-est.1": 1.14,
+"ma-s3-est.2": 1.03,
+"ma-s3-est.3": 0.75,
+"ma-s3-est.4": 0.88,
+"ma-s3-gof.0": 1.6,
+"ma-s3-gof.1": 0.75,
+"ma-s3-gof.2": 0.75,
+"ma-s3-cor.0": 0.87,
+"ma-s3-cor.1": 0.9,
 "fm-fp1-cx.0": 0.75,
 "fm-fp1-cx.1": 1.6,
 "fm-fp1-cx.2": 1.6,
@@ -195,5 +221,5 @@ Object.assign(EXAM_FREQ.weights, {
 "fm-fp3-mat.1": 1.6,
 "fm-fp3-mat.2": 0.75
 });
-EXAM_FREQ.source = Object.assign(EXAM_FREQ.source || {}, { WMA11: "examiner reports", WMA12: "examiner reports", WMA13: "examiner reports", WMA14: "examiner reports", WME01: "examiner reports", WST01: "examiner reports", WDM11: "examiner reports", WME02: "examiner reports", WST02: "examiner reports", WFM01: "examiner reports", WFM02: "examiner reports", WFM03: "examiner reports" });
+EXAM_FREQ.source = Object.assign(EXAM_FREQ.source || {}, { WMA11: "examiner reports", WMA12: "examiner reports", WMA13: "examiner reports", WMA14: "examiner reports", WME01: "examiner reports", WST01: "examiner reports", WDM11: "examiner reports", WME02: "examiner reports", WST02: "examiner reports", WME03: "examiner reports", WST03: "examiner reports", WFM01: "examiner reports", WFM02: "examiner reports", WFM03: "examiner reports" });
 EXAM_FREQ.legacy = Object.assign(EXAM_FREQ.legacy || {}, {"WMA11": "Older C12 papers (Jun 2015, Jan 2018, Oct 2019) were added at half weight.", "WMA12": "Older C12 papers (Jun 2015, Jan 2018, Oct 2019) were added at half weight.", "WMA13": "Older C34 papers (Jan 2014, Oct 2017, Jun 2019) were added at half weight.", "WMA14": "Older C34 papers (Jan 2014, Oct 2017, Jun 2019) were added at half weight."});

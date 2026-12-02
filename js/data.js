@@ -568,6 +568,57 @@ const BOARDS = {
               "One- and two-tailed tests for a binomial proportion, including with a normal approximation",
               "One- and two-tailed tests for the mean of a Poisson distribution"
             ]}
+          ]},
+          // M3 and S3 count only towards Further Maths (no Maths pair uses them).
+          { code: "WME03", title: "M3: Mechanics 3", weight: 1, a2: true, optional: true, topics: [
+            { id: "ma-m3-kin", title: "Further kinematics", points: [
+              "Variable acceleration given in terms of time or velocity",
+              "Acceleration given in terms of displacement, using v dv/dx"
+            ]},
+            { id: "ma-m3-ela", title: "Elastic strings and springs", points: [
+              "Hooke's law, the modulus of elasticity and equilibrium with elastic strings and springs",
+              "Elastic potential energy and work-energy problems"
+            ]},
+            { id: "ma-m3-dyn", title: "Further dynamics", points: [
+              "Newton's laws with a variable force, including the inverse square law of gravitation",
+              "Simple harmonic motion: proving SHM and using the standard formulae",
+              "Oscillations of a particle on an elastic string or spring"
+            ]},
+            { id: "ma-m3-cir", title: "Motion in a circle", points: [
+              "Angular speed and radial acceleration",
+              "Uniform motion in a horizontal circle: conical pendulums and banked tracks",
+              "Motion in a vertical circle"
+            ]},
+            { id: "ma-m3-sta", title: "Statics of rigid bodies", points: [
+              "Centres of mass by integration, and standard results",
+              "Centres of mass of composite bodies",
+              "Equilibrium of rigid bodies: suspension, sliding and toppling"
+            ]}
+          ]},
+          { code: "WST03", title: "S3: Statistics 3", weight: 1, a2: true, optional: true, topics: [
+            { id: "ma-s3-cmb", title: "Combinations of random variables", points: [
+              "Linear combinations of independent normal random variables"
+            ]},
+            { id: "ma-s3-smp", title: "Sampling", points: [
+              "Simple random sampling and the use of random numbers",
+              "Stratified, systematic and quota sampling: uses, advantages and disadvantages"
+            ]},
+            { id: "ma-s3-est", title: "Estimation, confidence intervals and tests", points: [
+              "Estimators, bias, unbiased estimates of mean and variance, and standard error",
+              "The distribution of the sample mean and the Central Limit Theorem",
+              "Confidence intervals for a population mean",
+              "Hypothesis tests for a population mean (known variance or large sample)",
+              "Comparing two population means"
+            ]},
+            { id: "ma-s3-gof", title: "Goodness of fit and contingency tables", points: [
+              "Chi-squared goodness of fit tests for discrete distributions, degrees of freedom and combining cells",
+              "Goodness of fit tests for the normal and continuous uniform distributions",
+              "Contingency tables and tests for independence"
+            ]},
+            { id: "ma-s3-cor", title: "Regression and correlation", points: [
+              "Spearman's rank correlation coefficient",
+              "Testing for zero correlation with Spearman's and the product moment coefficient"
+            ]}
           ]}
         ]
       },
@@ -583,9 +634,8 @@ const BOARDS = {
         optIn: true,
         a2Best: 3,
         appliedFrom: "maths",
-        aStar: "270 of the 300 UMS across your best three IA2 units, such as FP2, FP3, M2 and S2 (90%)",
-        coverage: "FP1, plus FP2 and/or FP3 and the applied units you chose in Settings. M3 and S3 are being added next.",
-        comingSoon: ["M3: Mechanics 3", "S3: Statistics 3"],
+        aStar: "270 of the 300 UMS across your best three IA2 units, such as FP2, FP3, M2, M3, S2 and S3 (90%)",
+        coverage: "FP1, plus FP2 and/or FP3 and the applied units you chose in Settings (from M1 to M3, S1 to S3 and D1).",
         specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.html",
         papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
         units: [

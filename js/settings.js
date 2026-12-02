@@ -121,6 +121,7 @@ function furtherCard() {
     ${on ? `<p class="muted">FP1 is always included. Further Maths is six units, so tick FP2, FP3 or both, then the applied units you sit for it (up to ${max} now). A unit can count for Maths or Further Maths, not both, so the ones Maths uses are greyed out.</p>
     <p class="fm-group">Further Pure</p><div class="fm-units">${pureRows}</div>
     <p class="fm-group">Applied units</p><div class="fm-units">${appliedRows}</div>
+    ${full ? `<p class="muted small">That makes six units. Untick one to choose a different unit.</p>` : ""}
     ${fm.comingSoon?.length ? `<p class="muted small">Coming next: ${escapeHtml(fm.comingSoon.map(t => t.split(":")[0]).join(", "))}. If you sit one of those, your predicted grade is based on the units that are here until it's added.</p>` : ""}`
     : `<p class="muted">Adds Further Maths as its own subject, with FP1, FP2, FP3 and the applied units you choose. Progress you make in an applied unit is kept wherever it's counted.</p>`}</div>`;
 }

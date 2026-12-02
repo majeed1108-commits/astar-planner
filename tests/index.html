@@ -35,6 +35,8 @@
 <script src="../js/lessons-maths-fp1.js"></script>
 <script src="../js/lessons-maths-fp2.js"></script>
 <script src="../js/lessons-maths-fp3.js"></script>
+<script src="../js/lessons-maths-m3.js"></script>
+<script src="../js/lessons-maths-s3.js"></script>
 <script src="../js/frequency-physics.js"></script>
 <script src="../js/lessons-physics-u1.js"></script>
 <script src="../js/lessons-physics-u2.js"></script>
@@ -76,7 +78,9 @@ function withMathsPair(pair, fn, further) {
   try { return fn(); } finally { state.mathsOptions = keep; state.furtherOptions = keepF; board(); }
 }
 // Every pair, with Further Maths taking the applied units the pair leaves (so every unit is seen).
-const everyPointId = () => [...new Set(MATHS_PAIRS.flatMap(p => withMathsPair(p, () => allPoints().map(x => x.id), FURTHER_PURE.concat(appliedCodes().filter(c => !p.includes(c))))))];
+// Every point the app can show: each Maths pair, with Further Maths taking (in two passes) every applied unit left over.
+const everyPointId = () => [...new Set(MATHS_PAIRS.flatMap(p => { const rest = appliedCodes().filter(c => !p.includes(c));
+  return [rest.slice(0, 3), rest.slice(-3)].flatMap(r => withMathsPair(p, () => allPoints().map(x => x.id), FURTHER_PURE.concat(r))); }))];
 const isMathsId = (id) => /^(ma|fm)-/.test(id);
 test("every learning point has a lesson, and every lesson has a point", () => {
   const pts = everyPointId();
@@ -434,7 +438,7 @@ test("Maths uses equal unit weights and the P3 + P4 rule for A*", () => {
 });
 test("Maths exam weights cover every point and stay in range", () => {
   const pts = everyPointId().filter(isMathsId);
-  eq(pts.length, 189);   // P1-P4 63, M1 16, S1 15, D1 17, M2 14, S2 13, FP1 16, FP2 18, FP3 17
+  eq(pts.length, 215);   // P1-P4 63, M1 16, S1 15, D1 17, M2 14, S2 13, M3 13, S3 13, FP1 16, FP2 18, FP3 17
   for (const id of pts) { const w = EXAM_FREQ.weights[id]; ok(w >= 0.75 && w <= 1.6, id + " weight " + w); }
   ok(examFreqNote("ma-p4-vec.2").text.includes("half weight"), "legacy papers are mentioned");
 });
@@ -490,6 +494,16 @@ test("a unit counts for Maths or Further Maths, never both", () => {
     eq(seen.length, new Set(seen).size, "a unit appears twice");
   }, ["WME02", "WST01"]);
 });
+test("M3 and S3 count only for Further Maths", () => {
+  for (const p of MATHS_PAIRS) withMathsPair(p, () => {
+    const m = board().subjects.maths.units.map(u => u.code);
+    ok(!m.includes("WME03") && !m.includes("WST03"), p.join());
+  }, null);
+  withMathsPair(["WME01", "WST01"], () => {
+    eq(board().subjects.further.units.map(u => u.code), ["WFM01", "WFM02", "WME03", "WST03"]);
+    eq(pointInfo("ma-m3-dyn.1").subjectKey, "further"); eq(pointInfo("ma-s3-cor.1").unit.code, "WST03");
+  }, ["WFM02", "WST03", "WME03"]);
+});
 test("Further Maths choices are checked when loaded", () => {
   eq(migrate({}).furtherOptions, null);
   eq(migrate({ furtherOptions: [] }).furtherOptions, ["WFM02"]);   // FP2 or FP3 is always kept
@@ -498,6 +512,7 @@ test("Further Maths choices are checked when loaded", () => {
   eq(migrate({ mathsOptions: ["WST01", "WDM11"], furtherOptions: ["WME01", "WME02", "WST02", "WDM11"] }).furtherOptions, ["WFM02", "WME01", "WME02", "WST02"]);
   eq(migrate({ furtherOptions: ["WDM11", "WFM03", "WME02", "WFM02", "WST02"] }).furtherOptions, ["WFM02", "WFM03", "WDM11", "WME02", "WST02"]);
   eq([furtherMaxApplied(["WFM02"]), furtherMaxApplied(["WFM02", "WFM03"])], [4, 3]);
+  eq(migrate({ furtherOptions: ["WFM02", "WFM03", "WME02", "WME03", "WST03", "WDM11"] }).furtherOptions, ["WFM02", "WFM03", "WME02", "WME03", "WST03"]);   // six units at most
   eq(migrate({ mathsOptions: ["WST01", "WDM11"], furtherOptions: ["WFM02", "WFM03", "WME01", "WME02", "WST02", "WST01"] }).furtherOptions.length, 5);
   eq(migrate({ furtherOptions: "yes" }).furtherOptions, null);
   const m = migrate({ focus: "further", subject: "further" });
