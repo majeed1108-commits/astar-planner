@@ -30,6 +30,9 @@
 <script src="../js/lessons-maths-m1.js"></script>
 <script src="../js/lessons-maths-s1.js"></script>
 <script src="../js/lessons-maths-d1.js"></script>
+<script src="../js/lessons-maths-m2.js"></script>
+<script src="../js/lessons-maths-s2.js"></script>
+<script src="../js/lessons-maths-fp1.js"></script>
 <script src="../js/frequency-physics.js"></script>
 <script src="../js/lessons-physics-u1.js"></script>
 <script src="../js/lessons-physics-u2.js"></script>
@@ -65,11 +68,14 @@ const T = todayStr(), ago = (n) => addDays(T, -n);
 
 /* ---------- Content ---------- */
 /* Points across every allowed choice of applied Maths units (the app shows one pair at a time). */
-function withMathsPair(pair, fn) {
-  const keep = state.mathsOptions; state.mathsOptions = pair.slice();
-  try { return fn(); } finally { state.mathsOptions = keep; board(); }
+function withMathsPair(pair, fn, further) {
+  const keep = state.mathsOptions, keepF = state.furtherOptions;
+  state.mathsOptions = pair.slice(); if (further !== undefined) state.furtherOptions = further;
+  try { return fn(); } finally { state.mathsOptions = keep; state.furtherOptions = keepF; board(); }
 }
-const everyPointId = () => [...new Set(MATHS_PAIRS.flatMap(p => withMathsPair(p, () => allPoints().map(x => x.id))))];
+// Every pair, with Further Maths taking the applied units the pair leaves (so every unit is seen).
+const everyPointId = () => [...new Set(MATHS_PAIRS.flatMap(p => withMathsPair(p, () => allPoints().map(x => x.id), appliedCodes().filter(c => !p.includes(c)))))];
+const isMathsId = (id) => /^(ma|fm)-/.test(id);
 test("every learning point has a lesson, and every lesson has a point", () => {
   const pts = everyPointId();
   eq(pts.filter(id => !LESSONS[id]), [], "points without lessons:");
@@ -205,7 +211,7 @@ test("every question has an explanation that points at real notes", () => {
   for (const [id, L] of Object.entries(LESSONS)) L.questions.forEach((q, qi) => {
     const e = explainParts(id, qi);
     // maths and physics explanations are the worked steps, which can be short lines of algebra
-    const longEnough = /^(ma|ph)-/.test(id) ? e.ideas.every(i => i.text) && e.ideas.map(i => i.text).join(" ").length > 40 : e.ideas.every(i => i.text && i.text.length > 20);
+    const longEnough = /^(ma|fm|ph)-/.test(id) ? e.ideas.every(i => i.text) && e.ideas.map(i => i.text).join(" ").length > 40 : e.ideas.every(i => i.text && i.text.length > 20);
     ok(e.ideas.length >= 1 && longEnough, id + "#" + qi + " has no key idea");
     ok(KIND_INFO[e.kind], id + "#" + qi + " unknown kind " + e.kind);
     eq(e.missedPoints.length, q.ms.length, id + "#" + qi);
@@ -383,6 +389,16 @@ test("typed maths answers are read correctly", () => {
   const pm = v("(7 ± √73)/6"); near(pm[0], (7 + Math.sqrt(73)) / 6); near(pm[1], (7 - Math.sqrt(73)) / 6);
   eq(v("hello"), null);
 });
+test("complex numbers and quadratic equations are read where the question asks for them", () => {
+  const z = (t) => parseAnswerList(t, { complex: true }), qd = (t) => parseAnswerList(t, { form: "quadratic" });
+  eq(z("3 - 2i, -3 + 2i"), [3, -2, -3, 2]); eq(z("z = 2i"), [0, 2]); eq(z("4 - i"), [4, -1]); eq(z("2 ± 3i"), [2, 3, 2, -3]);
+  const f = z("-5/17 - 14i/17"); near(f[0], -5 / 17); near(f[1], -14 / 17);
+  const g = z("√2 + √2i"); near(g[0], Math.SQRT2); near(g[1], Math.SQRT2);
+  eq(z("1, 2"), [1, 2]);                        // real answers still read as before
+  eq(parseAnswerList("3i - 4j"), null);          // vectors are not complex numbers unless the question says so
+  eq(qd("x^2 + 5x + 49 = 0"), [5, 49]); eq(qd("7x² + 5x + 7 = 0"), [5 / 7, 1]); eq(qd("2x^2 - x = 0"), [-0.5, 0]); eq(qd("5, 49"), [5, 49]);
+  eq(checkAnswer("x^2 + 5x + 49 = 0", { v: [5, 49], form: "quadratic" }).status, "right");
+});
 test("the answer check is order-free and reports partial answers", () => {
   eq(checkAnswer("-1, 3, 4", { v: [4, -1, 3] }).status, "right");
   eq(checkAnswer("4, -1", { v: [4, -1, 3] }).status, "partial");
@@ -393,7 +409,7 @@ test("the answer check is order-free and reports partial answers", () => {
 });
 test("every maths answer check matches its own stated answer where that answer is plain numbers", () => {
   let n = 0;
-  for (const [id, L] of Object.entries(LESSONS)) if (id.startsWith("ma-")) L.questions.forEach((q, i) => {
+  for (const [id, L] of Object.entries(LESSONS)) if (isMathsId(id)) L.questions.forEach((q, i) => {
     if (!q.check) return;
     const r = checkAnswer(mathToText(q.ans), q.check);
     ok(r.status !== "wrong", `${id}#${i}: stated answer ${q.ans} disagrees with its check`);
@@ -402,7 +418,7 @@ test("every maths answer check matches its own stated answer where that answer i
   ok(n >= 90, "too few stated answers were readable: " + n);
 });
 test("every maths question has a mark scheme with one point per mark, and a worked solution", () => {
-  for (const [id, L] of Object.entries(LESSONS)) if (id.startsWith("ma-")) {
+  for (const [id, L] of Object.entries(LESSONS)) if (isMathsId(id)) {
     ok(L.examples?.length, id + " has no worked example");
     for (const q of L.questions) { eq(q.ms.length, q.marks, id + " marks"); ok(q.worked?.length && q.ans, id + " solution"); ok(["method", "proof", "sketch"].includes(q.kind), id + " kind"); }
     ok(MCQ_MATHS[id] && MCQ_MATHS[id][1].length === 4, id + " quiz question");
@@ -415,8 +431,8 @@ test("Maths uses equal unit weights and the P3 + P4 rule for A*", () => {
   ok(board().subjects.maths.aStar.includes("P3 and P4"));
 });
 test("Maths exam weights cover every point and stay in range", () => {
-  const pts = everyPointId().filter(id => id.startsWith("ma-"));
-  eq(pts.length, 111);   // P1-P4 63, M1 16, S1 15, D1 17
+  const pts = everyPointId().filter(isMathsId);
+  eq(pts.length, 154);   // P1-P4 63, M1 16, S1 15, D1 17, M2 14, S2 13, FP1 16
   for (const id of pts) { const w = EXAM_FREQ.weights[id]; ok(w >= 0.75 && w <= 1.6, id + " weight " + w); }
   ok(examFreqNote("ma-p4-vec.2").text.includes("half weight"), "legacy papers are mentioned");
 });
@@ -426,7 +442,7 @@ test("Maths applied units: one pair at a time, saved, and progress kept", () => 
   const codes = () => board().subjects.maths.units.map(u => u.code);
   for (const pair of MATHS_PAIRS) withMathsPair(pair, () => {
     eq(codes(), ["WMA11", "WMA12", "WMA13", "WMA14", ...board().subjects.maths.everyUnit.filter(u => pair.includes(u.code)).map(u => u.code)]);
-    eq(allPoints().filter(p => p.id.startsWith("ma-")).length, 63 + pair.reduce((n, c) => n + { WME01: 16, WST01: 15, WDM11: 17 }[c], 0));
+    eq(allPoints().filter(p => p.id.startsWith("ma-")).length, 63 + pair.reduce((n, c) => n + { WME01: 16, WST01: 15, WDM11: 17, WME02: 14, WST02: 13 }[c], 0));
     ok(pointInfo("ma-d1-lp.1") ? pair.includes("WDM11") : !pair.includes("WDM11"), "D1 points follow the pair");
   });
   // saved choices survive a reload in either order; anything else falls back to M1 + S1
@@ -440,6 +456,66 @@ test("Maths applied units: one pair at a time, saved, and progress kept", () => 
   eq(m.ratings["ma-d1-lp.1"], 3); eq(m.history["ma-d1-lp.1"].length, 1);
   // other subjects are untouched by the choice
   eq(withMathsPair(["WST01", "WDM11"], () => allPoints().filter(p => !p.id.startsWith("ma-")).length), allPoints().filter(p => !p.id.startsWith("ma-")).length);
+});
+test("Maths A* looks at P3 and P4 only, even with M2 or S2", () => {
+  withMathsPair(["WME01", "WME02"], () => {
+    state.results = { WMA11: 95, WMA12: 95, WMA13: 95, WMA14: 95, WME01: 95, WME02: 40 };
+    const s = subjectPrediction("maths");
+    near(s.a2, 95, 1e-9); eq(s.grade, "A*");   // 485/600 overall, P3 + P4 = 190/200
+    ok(isA2("WME02") && !aStarUnit("WME02"), "M2 is an A2 unit but not a Maths A* unit");
+  });
+});
+/* ---------- Further Mathematics ---------- */
+test("Further Maths is off until chosen, then has FP1 and the applied units picked", () => {
+  eq(freshState().furtherOptions, null);
+  ok(!board().subjects.further, "hidden by default");
+  ok(!pointInfo("fm-fp1-cx.0"), "FP1 points hidden by default");
+  withMathsPair(["WME01", "WST01"], () => {
+    eq(board().subjects.further.units.map(u => u.code), ["WFM01", "WDM11", "WME02"]);   // FP1, then the board's order
+    eq(pointInfo("ma-m2-kin.0").subjectKey, "further");
+    eq(pointInfo("fm-fp1-cx.0").subjectKey, "further");
+    eq(board().subjects.maths.units.map(u => u.code), ["WMA11", "WMA12", "WMA13", "WMA14", "WME01", "WST01"]);
+    eq(allPoints().filter(p => p.subjectKey === "further").length, 16 + 14 + 17);
+  }, ["WME02", "WDM11"]);
+  withMathsPair(["WME01", "WST01"], () => eq(board().subjects.further.units.map(u => u.code), ["WFM01"]), []);
+});
+test("a unit counts for Maths or Further Maths, never both", () => {
+  withMathsPair(["WME01", "WME02"], () => {
+    eq(furtherUnits(), ["WST01"]);   // M2 is Maths' now, so Further Maths drops it
+    const seen = allUnits().map(u => u.code);
+    eq(seen.length, new Set(seen).size, "a unit appears twice");
+  }, ["WME02", "WST01"]);
+});
+test("Further Maths choices are checked when loaded", () => {
+  eq(migrate({}).furtherOptions, null);
+  eq(migrate({ furtherOptions: [] }).furtherOptions, []);
+  eq(migrate({ furtherOptions: ["WME02", "WME02", "WFM01", "nope"] }).furtherOptions, ["WME02"]);
+  eq(migrate({ furtherOptions: ["WME01", "WST02"] }).furtherOptions, ["WST02"]);          // M1 is a Maths unit by default
+  eq(migrate({ mathsOptions: ["WST01", "WDM11"], furtherOptions: ["WME01", "WME02", "WST02", "WDM11"] }).furtherOptions, ["WME01", "WME02", "WST02"]);
+  eq(migrate({ furtherOptions: "yes" }).furtherOptions, null);
+  const m = migrate({ focus: "further", subject: "further" });
+  eq([m.focus, m.subject], [null, "maths"]);
+  eq(migrate({ furtherOptions: ["WME02"], focus: "further" }).focus, "further");
+});
+test("Further Maths A* uses the best three A2 units", () => {
+  withMathsPair(["WME01", "WST01"], () => {
+    state.results = { WFM01: 90, WME02: 95, WST02: 92, WDM11: 70 };
+    let s = subjectPrediction("further");
+    eq(s.a2Best, 3); near(s.a2, 93.5, 1e-9);   // only two A2 units chosen so far: their average
+    eq(s.grade, "A*");
+    state.results = { WFM01: 90, WME02: 95, WST02: 80, WDM11: 90 };
+    s = subjectPrediction("further"); near(s.a2, 87.5, 1e-9); eq(s.grade, "A");
+    ok(aStarText(s).startsWith("best 2 A2"), aStarText(s));
+  }, ["WME02", "WST02", "WDM11"]);
+  withMathsPair(["WME01", "WST01"], () => {
+    state.results = { WFM01: 95, WDM11: 95 };
+    const s = subjectPrediction("further");
+    eq(s.a2, null); eq(s.grade, "A"); eq(aStarText(s), "no A2 units yet");
+    eq(gradeChances("further", s)["A*"], 0);
+  }, ["WDM11"]);
+  withMathsPair(["WME01", "WST01"], () =>
+    near(aStarAverage([{ code: "WME02", x: 99 }, { code: "WST02", x: 91 }, { code: "WDM11", x: 90 }, { code: "WFM01", x: 60 }], "x", 3), (99 + 91 + 90) / 3, 1e-9),
+    ["WME02", "WST02", "WDM11"]);
 });
 /* ---------- Physics ---------- */
 test("physics answers are read with their units and prefixes", () => {

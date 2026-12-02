@@ -372,6 +372,7 @@ details.topic > summary > span:first-child, details.unit > summary > div { flex:
 .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); margin-right: 6px; }
 .tag.chemistry { background: var(--tip-bg); color: var(--focus); }
 .tag.physics { background: color-mix(in srgb, var(--phys) 14%, var(--surface)); color: color-mix(in srgb, var(--phys) 80%, var(--ink)); }
+.tag.further { background: color-mix(in srgb, var(--further) 14%, var(--surface)); color: color-mix(in srgb, var(--further) 80%, var(--ink)); }
 .tag.maths { background: color-mix(in srgb, var(--maths) 14%, var(--surface)); color: color-mix(in srgb, var(--maths) 80%, var(--ink)); }
 .tag.pp { background: var(--warn-bg); color: var(--warn); }
 .done { text-decoration: line-through; color: var(--muted); }
@@ -1212,9 +1213,9 @@ body.sheet-open { overflow: hidden; }
    Overview home with a card per subject; a switcher in the top bar (phones)
    or side rail (computers). Subject colours mark the space you're in.
    ======================================================================= */
-:root { --bio: #0f9f6e; --chem: #0b84c6; --maths: #c2410c; --phys: #7c3aed; }
-:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; --phys: #a78bfa; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; --phys: #a78bfa; } }
+:root { --bio: #0f9f6e; --chem: #0b84c6; --maths: #c2410c; --phys: #7c3aed; --further: #be185d; }
+:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; --phys: #a78bfa; --further: #f472b6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; --phys: #a78bfa; --further: #f472b6; } }
 
 /* Switcher */
 .subject-switch { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; margin-left: auto; flex-shrink: 0;
@@ -1222,10 +1223,12 @@ body.sheet-open { overflow: hidden; }
 .subject-switch:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .subject-switch svg { color: var(--muted); }
 .sw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: conic-gradient(var(--bio) 0 90deg, var(--chem) 90deg 180deg, var(--maths) 180deg 270deg, var(--phys) 270deg 360deg); }
+.has-further .sw-dot { background: conic-gradient(var(--bio) 0 72deg, var(--chem) 72deg 144deg, var(--maths) 144deg 216deg, var(--further) 216deg 288deg, var(--phys) 288deg 360deg); }
 .subject-switch[data-scope="biology"] .sw-dot, .sw-biology .sw-dot { background: var(--bio); }
 .subject-switch[data-scope="chemistry"] .sw-dot, .sw-chemistry .sw-dot { background: var(--chem); }
 .subject-switch[data-scope="maths"] .sw-dot, .sw-maths .sw-dot { background: var(--maths); }
 .subject-switch[data-scope="physics"] .sw-dot, .sw-physics .sw-dot { background: var(--phys); }
+.subject-switch[data-scope="further"] .sw-dot, .sw-further .sw-dot { background: var(--further); }
 .subject-switch[data-scope="home"] .sw-dot, .sw-home .sw-dot { background: var(--accent); }
 .switch-backdrop { position: fixed; inset: 0; z-index: 140; }
 .switch-menu { position: fixed; min-width: 240px; max-width: calc(100vw - 20px); padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line);
@@ -1259,6 +1262,7 @@ body.sheet-open { overflow: hidden; }
 .sc-chemistry { --sc: var(--chem); }
 .sc-maths { --sc: var(--maths); }
 .sc-physics { --sc: var(--phys); }
+.sc-further { --sc: var(--further); }
 .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sc-head h3 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
 .sc-head .eyebrow { margin: 0 0 2px; color: var(--muted); }
@@ -1327,3 +1331,12 @@ body.sheet-open { overflow: hidden; }
   .seg-short { display: inline; }
 }
 .sc-note { margin: 0; }
+
+/* Settings: the Maths pair choice wraps (five pairs), and the Further Maths unit list */
+.seg.pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); overflow: visible; }
+.fm-units { display: grid; gap: 2px; margin: 6px 0 8px; }
+.fm-unit.is-used { color: var(--muted); }
+.fm-unit input { flex-shrink: 0; }
+/* v5.4: up to six subjects in the Insights filter. On the narrowest phones the buttons tighten so all fit. */
+.filter-group { max-width: 100%; min-width: 0; }
+@media (max-width: 400px) { .filter-group .seg button { padding-left: 9px; padding-right: 9px; } }

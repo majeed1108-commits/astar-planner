@@ -320,12 +320,13 @@ const BOARDS = {
       },
 
       // Mathematics: every unit is 100 UMS. A* = 480/600 overall and 180/200 across P3 and P4,
-      // so only P3 and P4 are marked a2 here (that flag drives the A* rule and the readiness target).
+      // so aStarUnits names P3 and P4 (M2 and S2 are a2 as well, which matters for Further Maths).
       maths: {
         name: "Mathematics",
         code: "YMA01",
+        aStarUnits: ["WMA13", "WMA14"], // M2 and S2 are A2 units too, but the Maths A* rule only looks at P3 and P4
         aStar: "180 of the 200 UMS across P3 and P4 (90%)",
-        coverage: "P1 to P4 plus two applied units: M1 and S1 unless you pick another pair in Settings. Further Maths is being added next.",
+        coverage: "P1 to P4 plus two applied units: M1 and S1 unless you pick another pair in Settings.",
         specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.html",
         papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
         units: [
@@ -517,6 +518,108 @@ const BOARDS = {
               "Formulating a linear programming problem",
               "Graphical solution: feasible region, objective line and vertex methods",
               "Integer solutions"
+            ]}
+          ]},
+          { code: "WME02", title: "M2: Mechanics 2", weight: 1, a2: true, optional: true, topics: [
+            { id: "ma-m2-kin", title: "Kinematics", points: [
+              "Projectiles: horizontal and vertical motion, range, greatest height and time of flight",
+              "Variable acceleration in a straight line: calculus with displacement, velocity and acceleration",
+              "Motion in two dimensions: differentiating and integrating position and velocity vectors"
+            ]},
+            { id: "ma-m2-com", title: "Centres of mass", points: [
+              "Centre of mass of a system of particles on a line and in a plane",
+              "Centres of mass of uniform laminas, rods and composite shapes",
+              "Equilibrium of a lamina: hanging freely, on a pivot, and toppling"
+            ]},
+            { id: "ma-m2-wen", title: "Work, energy and power", points: [
+              "Work done by a force; kinetic and gravitational potential energy",
+              "The work-energy principle, including resistances and inclined planes",
+              "Power: driving force, tractive force and maximum speed"
+            ]},
+            { id: "ma-m2-col", title: "Collisions", points: [
+              "Impulse and momentum in vector form",
+              "Newton's law of restitution, direct impact and loss of kinetic energy",
+              "Successive direct impacts, including with a smooth wall"
+            ]},
+            { id: "ma-m2-sta", title: "Statics of rigid bodies", points: [
+              "Moments and equilibrium of a rigid body under coplanar forces",
+              "Ladders and rods resting against walls, with friction"
+            ]}
+          ]},
+          { code: "WST02", title: "S2: Statistics 2", weight: 1, a2: true, optional: true, topics: [
+            { id: "ma-s2-bp", title: "Binomial and Poisson distributions", points: [
+              "The binomial distribution: conditions and probabilities",
+              "The Poisson distribution: conditions, probabilities and adding independent Poisson variables",
+              "Mean and variance of the binomial and Poisson distributions",
+              "The Poisson approximation to the binomial"
+            ]},
+            { id: "ma-s2-crv", title: "Continuous random variables", points: [
+              "Probability density functions",
+              "Cumulative distribution functions, and moving between f(x) and F(x)",
+              "Mean, variance, mode, median and quartiles of a continuous random variable"
+            ]},
+            { id: "ma-s2-cd", title: "Continuous distributions", points: [
+              "The continuous uniform (rectangular) distribution",
+              "Normal approximations to the binomial and Poisson, with a continuity correction"
+            ]},
+            { id: "ma-s2-hyp", title: "Sampling and hypothesis tests", points: [
+              "Populations, samples, censuses, sampling frames, statistics and sampling distributions",
+              "Hypothesis tests: null and alternative hypotheses, critical regions and actual significance levels",
+              "One- and two-tailed tests for a binomial proportion, including with a normal approximation",
+              "One- and two-tailed tests for the mean of a Poisson distribution"
+            ]}
+          ]}
+        ]
+      },
+
+      // Further Mathematics (shown only if the student says they take it, in Settings). Every unit is 100 UMS.
+      // A* = an A overall (480/600) and at least 270 of the 300 UMS across the best three IA2 units, so a2Best: 3.
+      // FP1 is compulsory, plus FP2 or FP3; the other units come from the applied units, which are defined once
+      // under Mathematics (a unit result can't count for both qualifications, so each is shown in one subject only).
+      further: {
+        name: "Further Mathematics",
+        code: "YFM01",
+        optIn: true,
+        a2Best: 3,
+        appliedFrom: "maths",
+        aStar: "270 of the 300 UMS across your best three IA2 units, such as FP2, FP3, M2 and S2 (90%)",
+        coverage: "FP1 plus the applied units you chose in Settings. FP2 and FP3 (you sit at least one), M3 and S3 are being added next.",
+        comingSoon: ["FP2: Further Pure Mathematics 2", "FP3: Further Pure Mathematics 3", "M3: Mechanics 3", "S3: Statistics 3"],
+        specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.html",
+        papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
+        units: [
+          { code: "WFM01", title: "FP1: Further Pure Mathematics 1", weight: 1, a2: false, topics: [
+            { id: "fm-fp1-cx", title: "Complex numbers", points: [
+              "Complex numbers: arithmetic, conjugates and equating real and imaginary parts",
+              "Modulus and argument, and the Argand diagram",
+              "Complex roots of quadratic, cubic and quartic equations with real coefficients"
+            ]},
+            { id: "fm-fp1-rts", title: "Roots of quadratic equations", points: [
+              "Sum and product of the roots of a quadratic, and expressions in them",
+              "Forming a quadratic whose roots are related to the roots of another"
+            ]},
+            { id: "fm-fp1-num", title: "Numerical solution of equations", points: [
+              "Interval bisection, linear interpolation and the Newton-Raphson method"
+            ]},
+            { id: "fm-fp1-crd", title: "Coordinate systems", points: [
+              "The parabola: Cartesian and parametric equations, focus and directrix",
+              "The rectangular hyperbola xy = c² and its parametric form",
+              "Tangents and normals to the parabola and the rectangular hyperbola"
+            ]},
+            { id: "fm-fp1-mat", title: "Matrix algebra", points: [
+              "Matrix addition, scalar multiples and products",
+              "Determinants, singular matrices and the inverse of a 2 × 2 matrix"
+            ]},
+            { id: "fm-fp1-trf", title: "Transformations using matrices", points: [
+              "Linear transformations as 2 × 2 matrices: rotations, reflections, enlargements and stretches",
+              "Combined and inverse transformations, and the determinant as an area scale factor"
+            ]},
+            { id: "fm-fp1-ser", title: "Series", points: [
+              "Sums of series using the standard results for Σr, Σr² and Σr³"
+            ]},
+            { id: "fm-fp1-prf", title: "Proof by induction", points: [
+              "Proof by induction: sums of series",
+              "Proof by induction: divisibility, recurrence relations and powers of matrices"
             ]}
           ]}
         ]

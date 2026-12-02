@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "5.3";
+const APP_VERSION = "5.4";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -52,6 +52,7 @@ function renderSettings() {
       <p class="muted">${Object.values(board().subjects).map(s => `${escapeHtml(s.name)} (${escapeHtml(s.code || "")}): <a href="${s.specUrl}" target="_blank" rel="noopener">official specification</a>`).join(" · ")}</p>
       <p class="muted">Only Pearson Edexcel IAL is covered at the moment. The topic list was checked against the specification; lesson notes paraphrase it, so use the official document for exact wording. Other boards (AQA, OCR, CIE) have different content and are not supported yet.</p></div>
     ${mathsUnitsCard()}
+    ${furtherCard()}
     <div class="card"><h3>Goals</h3>
       <div class="row">
         <div><label for="goal-daily">Questions per day</label><input type="number" inputmode="numeric" id="goal-daily" min="1" max="200" class="num" value="${state.goals.daily}"></div>
@@ -93,8 +94,35 @@ function mathsUnitsCard() {
   const cur = [...(state.mathsOptions || DEFAULT_MATHS_OPTIONS)].sort().join();
   return `<div class="card"><h3>Maths: your applied units</h3>
     <p class="muted">For the International A Level you sit P1 to P4 and two applied units. Pick yours: lessons, quizzes, the plan and your predicted grade then use only these. Progress in the others is kept, in case you change.</p>
-    <div class="seg" role="radiogroup" aria-label="Applied units">${MATHS_PAIRS.map(p =>
+    <div class="seg pairs" role="radiogroup" aria-label="Applied units">${MATHS_PAIRS.map(p =>
       `<button role="radio" data-maths-pair="${p.join()}" aria-checked="${[...p].sort().join() === cur}">${p.map(unitShort).join(" + ")}</button>`).join("")}</div></div>`;
+}
+
+// Further Mathematics: off unless the student takes it. FP1 is always in; they tick the applied units it uses.
+function furtherCard() {
+  const fm = BOARDS[state.board].subjects.further;
+  if (!fm) return "";
+  const on = Array.isArray(state.furtherOptions), chosen = furtherUnits() || [], full = chosen.length >= FURTHER_MAX_APPLIED;
+  const maths = state.mathsOptions || DEFAULT_MATHS_OPTIONS;
+  const rows = appliedCodes().map(c => {
+    const t = BOARDS[state.board].subjects.maths.units.find(u => u.code === c).title, used = maths.includes(c), ticked = chosen.includes(c);
+    return `<label class="check fm-unit${used ? " is-used" : ""}"><input type="checkbox" data-further-unit="${c}"${ticked ? " checked" : ""}${used || (full && !ticked) ? " disabled" : ""}>
+      <span>${escapeHtml(t)}${used ? ` <span class="muted">· used for Maths</span>` : ""}</span></label>`;
+  }).join("");
+  return `<div class="card"><h3>Further Maths</h3>
+    <label class="check"><input type="checkbox" id="further-on"${on ? " checked" : ""}><span>I take Further Mathematics (${escapeHtml(fm.code)})</span></label>
+    ${on ? `<p class="muted">FP1 is always included. Tick the applied units you sit for Further Maths (up to ${FURTHER_MAX_APPLIED}). A unit can count for Maths or Further Maths, not both, so the ones Maths uses are greyed out.</p>
+    <div class="fm-units">${rows}</div>
+    <p class="muted small">Coming next: ${escapeHtml(fm.comingSoon.map(t => t.split(":")[0]).join(", "))}. You sit FP2 or FP3 (or both), so your predicted Further Maths grade is based on part of the qualification until they're added.</p>`
+    : `<p class="muted">Adds Further Maths as its own subject, with FP1 and the applied units you choose. Progress you make in an applied unit is kept wherever it's counted.</p>`}</div>`;
+}
+// After the units change: drop anything that no longer exists and refresh what's on screen.
+function unitsChanged() {
+  if (state.lesson && !pointInfo(state.lesson)) state.lesson = null;
+  if (state.focus && !board().subjects[state.focus]) state.focus = null;
+  if (!board().subjects[state.subject]) state.subject = Object.keys(board().subjects)[0];
+  adaptCache = null; save();
+  setScope(state.focus); renderSettings();
 }
 
 function applyTheme() {
@@ -116,6 +144,19 @@ function initSettings() {
   document.addEventListener("click", (e) => { if (e.target.closest("[data-backup]")) downloadBackup(); });
   root.addEventListener("change", async (e) => {
     const t = e.target;
+    if (t.id === "further-on") {
+      state.furtherOptions = t.checked ? [] : null;
+      unitsChanged();
+      toast(t.checked ? "Further Maths added. Tick the applied units you sit for it." : "Further Maths hidden. Your progress in it is kept.");
+      if (t.checked) $("further-on")?.focus();
+    }
+    if (t.dataset.furtherUnit) {
+      const c = t.dataset.furtherUnit, cur = furtherUnits() || [];
+      state.furtherOptions = t.checked ? [...cur, c] : cur.filter(x => x !== c);
+      state.furtherOptions = furtherUnits();
+      unitsChanged();
+      document.querySelector(`[data-further-unit="${c}"]`)?.focus();
+    }
     if (t.id === "goal-daily") { state.goals.daily = clamp(Math.round(Number(t.value)) || 10, 1, 200); t.value = state.goals.daily; save(); toast("Goal saved."); }
     if (t.id === "remind-time" && /^\d\d:\d\d$/.test(t.value)) { state.reminder = { time: t.value }; save(); }
     if (t.id === "goal-papers") { state.goals.weeklyPapers = clamp(Math.round(Number(t.value)) || 0, 0, 20); t.value = state.goals.weeklyPapers; save(); toast("Goal saved."); }
@@ -137,10 +178,12 @@ function initSettings() {
     if (!t) return;
     if (t.dataset.mathsPair) {
       state.mathsOptions = t.dataset.mathsPair.split(",");
-      if (state.lesson && !pointInfo(state.lesson)) state.lesson = null;
-      adaptCache = null; save();
-      setScope(state.focus); renderSettings();
-      toast(`Maths now uses P1 to P4 with ${state.mathsOptions.map(unitShort).join(" and ")}.`);
+      const before = state.furtherOptions || [];
+      if (Array.isArray(state.furtherOptions)) state.furtherOptions = furtherUnits();
+      const moved = before.filter(c => !state.furtherOptions.includes(c));
+      unitsChanged();
+      toast(`Maths now uses P1 to P4 with ${state.mathsOptions.map(unitShort).join(" and ")}.` +
+        (moved.length ? ` ${moved.map(unitShort).join(" and ")} moved from Further Maths.` : ""));
     }
     if (t.dataset.themeChoice) { state.theme = t.dataset.themeChoice; save(); applyTheme(); renderSettings(); }
     if (t.id === "remind-dl") { downloadReminders({ time: $("remind-time").value || "18:00" }); toast("Calendar file downloaded. Open it to add the reminders."); }

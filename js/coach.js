@@ -19,7 +19,7 @@ function coachHero() {
       <span class="eyebrow">${escapeHtml(s.name)}</span>
       ${s.noEvidence ? `<span class="grade-row"><span class="grade grade-none" aria-hidden="true">?</span><strong class="no-grade">No grade yet</strong></span><span class="muted">Answer a few questions to see one</span>` : `
       <span class="grade-row">${gradeBadge(s.grade)}<span class="muted">${s.gradeLow === s.gradeHigh ? "" : `likely ${s.gradeLow} to ${s.gradeHigh}`}</span></span>
-      <span class="muted">${Math.round(s.overall)}% UMS · A2 ${Math.round(s.a2)}%</span>
+      <span class="muted">${Math.round(s.overall)}% UMS · ${aStarText(s)}</span>
       ${confChip(s.label)}`}
     </button>`).join("");
   return `<div class="card hero">

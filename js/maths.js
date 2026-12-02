@@ -139,18 +139,44 @@ function lineCoefficients(t) {
   }
   return [c.x, c.y, c.k];
 }
-function parseAnswerList(text) {
+// "x^2 + 5x + 49 = 0" or "7x² + 5x + 7 = 0" -> [p, q] in x² + px + q = 0, for answers asked as a quadratic equation
+function quadraticCoefficients(t) {
+  const m = /^\s*([^=]*x[^=]*)=\s*0\s*$/i.exec(t);
+  if (!m) return null;
+  const c = [0, 0, 0];   // x², x, constant
+  const terms = m[1].replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/\*/g, "").match(/[+-]?[^+-]+/g) || [];
+  for (const term of terms) {
+    const v = /^([+-]?)([\d.\/]*)(x(\^2)?)?$/i.exec(term);
+    if (!v || (v[2] === "" && !v[3])) return null;
+    let n = v[2] === "" ? 1 : parseMathValue(v[2]); if (v[1] === "-") n = -n;
+    c[v[4] ? 0 : v[3] ? 1 : 2] += n;
+  }
+  return c[0] ? [c[1] / c[0], c[2] / c[0]] : null;
+}
+// "3 - 2i" -> [3, -2]; "2i" -> [0, 2]; "-5/17 - 14/17i" or "-5/17 - 14i/17" -> [-5/17, -14/17]
+function complexParts(p) {
+  let t = p.split("=").pop().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/(\d)i\/(\d+)/g, "$1/$2i");
+  if (!/i$/i.test(t)) return null;
+  t = t.slice(0, -1).replace(/\*$/, "");
+  let k = -1;   // where the imaginary part starts: the last + or - that isn't a leading sign, a power or a bracket
+  for (let j = t.length - 1; j > 0; j--) if ((t[j] === "+" || t[j] === "-") && !/[e^(*\/]/i.test(t[j - 1])) { k = j; break; }
+  const imS = k > 0 ? t.slice(k) : t;
+  const im = imS === "" || imS === "+" ? 1 : imS === "-" ? -1 : parseMathValue(imS);
+  return [k > 0 ? parseMathValue(t.slice(0, k)) : 0, im];
+}
+function parseAnswerList(text, check = {}) {
   let t = String(text).replace(/[°º]/g, "").replace(/≈/g, "=").replace(/<=/g, "≤").replace(/>=/g, "≥");
+  if (check.form === "quadratic") try { const qc = quadraticCoefficients(t); if (qc) return qc; } catch (e) { /* not an equation */ }
   try { const lc = lineCoefficients(t); if (lc) return lc; } catch (e) { /* not a line */ }
   if (/[<>≤≥]/.test(t))                                  // "4 < x < 6", "x < -1 or x > 3" -> the critical values
     t = t.replace(/[<>≤≥]/g, ",").replace(/(^|[\s,])[a-zθ](?=\s*(,|$))/gi, "$1");
   t = t.replace(/[A-Za-z]?\(([^()]*,[^()]*)\)/g, " $1 ");  // coordinates: (2, 17) or P(1, 2, 3)
   const parts = t.split(/,|;|\bor\b|\band\b/i).map(x => x.trim()).filter(Boolean);
   const vals = [];
-  for (const p of parts) {
+  for (const p of parts.flatMap(p => p.includes("±") ? [p.replace("±", "+"), p.replace("±", "-")] : [p])) {
     try {
-      if (p.includes("±")) vals.push(parseAnswerItem(p.replace("±", "+")), parseAnswerItem(p.replace("±", "-")));
-      else vals.push(parseAnswerItem(p));
+      const z = check.complex ? complexParts(p) : null;   // complex answers give their real and imaginary parts
+      if (z) vals.push(...z); else vals.push(parseAnswerItem(p));
     } catch (e) { return null; }
   }
   return vals.length ? vals : null;
@@ -158,7 +184,7 @@ function parseAnswerList(text) {
 // Compares the typed numbers with the answer, in any order. Tolerance is relative to the size of each answer.
 function checkAnswer(text, check) {
   if (check.unit !== undefined && typeof checkPhysics === "function") return checkPhysics(text, check);   // physics: units and significant figures
-  const got = parseAnswerList(text);
+  const got = parseAnswerList(text, check);
   if (!got) return { status: "unreadable" };
   const want = check.v.slice(), tol = check.tol ?? 0.005;
   const near = (a, b) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));

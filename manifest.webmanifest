@@ -2,7 +2,7 @@
   "id": "./",
   "name": "A* Coach",
   "short_name": "A* Coach",
-  "description": "Offline exam coach for Edexcel IAL Biology, Chemistry, Mathematics and Physics: lessons, smart quizzes, past-paper tracking and an A* readiness score.",
+  "description": "Offline exam coach for Edexcel IAL Biology, Chemistry, Mathematics, Further Mathematics and Physics: lessons, smart quizzes, past-paper tracking and an A* readiness score.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

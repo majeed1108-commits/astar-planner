@@ -1,9 +1,9 @@
-/* Exam frequency weights for Mathematics, from Pearson examiner reports (one per paper):
+/* Exam frequency weights for Mathematics and Further Mathematics, from Pearson examiner reports (one per paper):
    each question part was matched to the learning points it tested, and a point's weight is its
    average share of the parts in each paper, scaled so an average point is about 1 (range 0.75 to 1.6).
    Older C12 (WMA01) and C34 (WMA02) examiner reports are mapped to the current units and count at half weight.
    The reports describe every question, so this counts how often a point is tested, not exact marks. */
-Object.assign(EXAM_FREQ.sessions, {"WMA11": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA12": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA13": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA14": ["Jun 2023", "Oct 2023", "Jun 2024", "Jan 2025", "Jun 2025"], "WME01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WDM11": ["Jun 2023", "Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"]});
+Object.assign(EXAM_FREQ.sessions, {"WMA11": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA12": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA13": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WMA14": ["Jun 2023", "Oct 2023", "Jun 2024", "Jan 2025", "Jun 2025"], "WME01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST01": ["Oct 2023", "Jan 2024", "Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WDM11": ["Jun 2023", "Jan 2024", "Jun 2024", "Jan 2025", "Jun 2025"], "WME02": ["Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WST02": ["Jun 2024", "Oct 2024", "Jan 2025", "Jun 2025"], "WFM01": ["Jun 2024", "Jan 2025", "Jun 2025"]});
 Object.assign(EXAM_FREQ.weights, {
 "ma-p1-alg.0": 1.6,
 "ma-p1-alg.1": 0.77,
@@ -115,7 +115,50 @@ Object.assign(EXAM_FREQ.weights, {
 "ma-d1-cpa.3": 0.84,
 "ma-d1-lp.0": 1.51,
 "ma-d1-lp.1": 1.6,
-"ma-d1-lp.2": 0.75
+"ma-d1-lp.2": 0.75,
+"ma-m2-kin.0": 1.6,
+"ma-m2-kin.1": 1.35,
+"ma-m2-kin.2": 1.12,
+"ma-m2-com.0": 0.75,
+"ma-m2-com.1": 1.17,
+"ma-m2-com.2": 0.78,
+"ma-m2-wen.0": 0.75,
+"ma-m2-wen.1": 0.98,
+"ma-m2-wen.2": 1.0,
+"ma-m2-col.0": 1.27,
+"ma-m2-col.1": 1.34,
+"ma-m2-col.2": 1.05,
+"ma-m2-sta.0": 0.97,
+"ma-m2-sta.1": 0.81,
+"ma-s2-bp.0": 1.59,
+"ma-s2-bp.1": 1.57,
+"ma-s2-bp.2": 0.75,
+"ma-s2-bp.3": 0.75,
+"ma-s2-crv.0": 1.24,
+"ma-s2-crv.1": 0.75,
+"ma-s2-crv.2": 1.48,
+"ma-s2-cd.0": 1.51,
+"ma-s2-cd.1": 0.75,
+"ma-s2-hyp.0": 1.6,
+"ma-s2-hyp.1": 0.75,
+"ma-s2-hyp.2": 0.75,
+"ma-s2-hyp.3": 0.96,
+"fm-fp1-cx.0": 0.75,
+"fm-fp1-cx.1": 1.6,
+"fm-fp1-cx.2": 1.6,
+"fm-fp1-rts.0": 1.23,
+"fm-fp1-rts.1": 0.75,
+"fm-fp1-num.0": 1.6,
+"fm-fp1-crd.0": 0.85,
+"fm-fp1-crd.1": 0.75,
+"fm-fp1-crd.2": 0.92,
+"fm-fp1-mat.0": 0.75,
+"fm-fp1-mat.1": 1.47,
+"fm-fp1-trf.0": 1.23,
+"fm-fp1-trf.1": 1.04,
+"fm-fp1-ser.0": 1.27,
+"fm-fp1-prf.0": 0.75,
+"fm-fp1-prf.1": 0.87
 });
-EXAM_FREQ.source = Object.assign(EXAM_FREQ.source || {}, { WMA11: "examiner reports", WMA12: "examiner reports", WMA13: "examiner reports", WMA14: "examiner reports", WME01: "examiner reports", WST01: "examiner reports", WDM11: "examiner reports" });
+EXAM_FREQ.source = Object.assign(EXAM_FREQ.source || {}, { WMA11: "examiner reports", WMA12: "examiner reports", WMA13: "examiner reports", WMA14: "examiner reports", WME01: "examiner reports", WST01: "examiner reports", WDM11: "examiner reports", WME02: "examiner reports", WST02: "examiner reports", WFM01: "examiner reports" });
 EXAM_FREQ.legacy = Object.assign(EXAM_FREQ.legacy || {}, {"WMA11": "Older C12 papers (Jun 2015, Jan 2018, Oct 2019) were added at half weight.", "WMA12": "Older C12 papers (Jun 2015, Jan 2018, Oct 2019) were added at half weight.", "WMA13": "Older C34 papers (Jan 2014, Oct 2017, Jun 2019) were added at half weight.", "WMA14": "Older C34 papers (Jan 2014, Oct 2017, Jun 2019) were added at half weight."});

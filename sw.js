@@ -4,13 +4,13 @@
   the phone. When the app changes, VERSION is bumped so phones fetch the new
   files. Your saved progress is in localStorage, which updates never touch.
 */
-const VERSION = "astar-v5.3";
+const VERSION = "astar-v5.4";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./js/phone.js",
   "./js/data.js", "./js/frequency.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
   "./js/mcq-biology.js", "./js/mcq-chemistry.js", "./js/core.js", "./js/engine.js", "./js/explain.js", "./js/adapt.js", "./js/weakness.js", "./js/revision.js", "./js/tutor.js", "./js/ui.js", "./js/coach.js", "./js/home.js", "./js/learn.js",
   "./js/practice.js", "./js/feed.js", "./js/insights.js", "./js/plan.js", "./js/settings.js", "./js/main.js",
-  "./js/frequency-maths.js", "./js/lessons-maths-p1.js", "./js/lessons-maths-p2.js", "./js/lessons-maths-p3.js", "./js/lessons-maths-p4.js", "./js/lessons-maths-m1.js", "./js/lessons-maths-s1.js", "./js/lessons-maths-d1.js", "./js/maths.js",
+  "./js/frequency-maths.js", "./js/lessons-maths-p1.js", "./js/lessons-maths-p2.js", "./js/lessons-maths-p3.js", "./js/lessons-maths-p4.js", "./js/lessons-maths-m1.js", "./js/lessons-maths-s1.js", "./js/lessons-maths-d1.js", "./js/lessons-maths-m2.js", "./js/lessons-maths-s2.js", "./js/lessons-maths-fp1.js", "./js/maths.js",
   "./js/frequency-physics.js", "./js/lessons-physics-u1.js", "./js/lessons-physics-u2.js", "./js/lessons-physics-u4.js", "./js/lessons-physics-u5.js",
   "./js/lessons-physics-practical.js", "./js/physics.js",
   "./vendor/katex/katex.min.js", "./vendor/katex/katex.min.css", "./vendor/katex/auto-render.min.js",

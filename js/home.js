@@ -76,13 +76,13 @@ function subjectList() {
   return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0];
 }
 
-// Enter a subject space ("biology", "chemistry", "maths") or all of them (null).
+// Enter a subject space ("biology", "chemistry", "maths", ...) or all of them (null).
 function setScope(k) {
   state.focus = k || null;
   if (k) state.subject = k;                       // the topic map follows
   save();
   insightsFilter.subject = k || "all";
-  if ($("quiz-subject")) $("quiz-subject").value = k || "";
+  if ($("quiz-subject")) { if (typeof renderQuizPickers === "function") renderQuizPickers(); $("quiz-subject").value = k || ""; }
   if ($("subject-select")) $("subject-select").value = state.subject;
   if (typeof lessonSheet !== "undefined") lessonSheet.subject = k || "all";
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderResultsForm();
@@ -104,10 +104,12 @@ function updateSwitch() {
   if (!b) return;
   const onHome = currentTab === "home";
   const name = onHome ? "Overview" : state.focus ? board().subjects[state.focus].name : "All subjects";
-  // "Mathematics" is long for a small phone's top bar, so narrow screens show "Maths"
-  $("subject-switch-label").innerHTML = state.focus === "maths" && !onHome
-    ? `<span class="seg-long">${escapeHtml(name)}</span><span class="seg-short">Maths</span>` : escapeHtml(name);
+  // "Mathematics" is long for a small phone's top bar, so narrow screens show "Maths" (and "Further Maths")
+  const narrow = { maths: "Maths", further: "Further Maths" }[state.focus];
+  $("subject-switch-label").innerHTML = narrow && !onHome
+    ? `<span class="seg-long">${escapeHtml(name)}</span><span class="seg-short">${narrow}</span>` : escapeHtml(name);
   b.dataset.scope = onHome ? "home" : state.focus || "both";
+  document.documentElement.classList.toggle("has-further", !!board().subjects.further);   // the all-subjects dot gains a colour
 }
 function openSwitchMenu() {
   if ($("switch-menu")) return closeSwitchMenu();

@@ -11,8 +11,19 @@ const STORAGE_KEY = "astar-planner-v1";
 const SNAPSHOT_KEY = "astar-planner-snapshots";
 const SCHEMA = 3;
 /* Maths students sit two applied units. These are the pairs Pearson allows for the International A Level. */
-const MATHS_PAIRS = [["WME01", "WST01"], ["WME01", "WDM11"], ["WST01", "WDM11"]];
+const MATHS_PAIRS = [["WME01", "WST01"], ["WME01", "WDM11"], ["WST01", "WDM11"], ["WME01", "WME02"], ["WST01", "WST02"]];
 const DEFAULT_MATHS_OPTIONS = ["WME01", "WST01"];
+/* Further Maths: FP1, FP2 or FP3, and other units from the applied list, six in all. A unit can't count for both
+   Maths and Further Maths, so the applied units chosen here are never ones Maths already uses. Until FP2 and FP3
+   are in the app, at most four applied units can be picked (FP1 + FP2 or FP3 + four makes six). */
+const FURTHER_MAX_APPLIED = 4;
+const appliedCodes = (b = BOARDS[state.board]) => (b.subjects.maths?.units || []).filter(u => u.optional).map(u => u.code);
+// The applied units Further Maths uses: null if the student doesn't take Further Maths.
+function furtherUnits(s = state) {
+  if (!Array.isArray(s.furtherOptions)) return null;
+  const ok = appliedCodes(BOARDS[s.board]), maths = s.mathsOptions || DEFAULT_MATHS_OPTIONS;
+  return [...new Set(s.furtherOptions)].filter(c => ok.includes(c) && !maths.includes(c)).slice(0, FURTHER_MAX_APPLIED);
+}
 
 // Bump when a learning point id is reused for different content, and list the ids in CONTENT_RESETS.
 const CONTENT_VERSION = 1;
@@ -47,7 +58,8 @@ function freshState() {
     milestones: {},   // { key: date earned }
     trimmed: 0,       // answers dropped from history once a point has more than 20
     reminder: { time: "18:00" },
-    mathsOptions: DEFAULT_MATHS_OPTIONS.slice() // the two applied Maths units this student sits
+    mathsOptions: DEFAULT_MATHS_OPTIONS.slice(), // the two applied Maths units this student sits
+    furtherOptions: null // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
   };
 }
 let state = freshState();
@@ -64,6 +76,9 @@ function migrate(data) {
   s.goals = Object.assign(freshState().goals, data.goals || {});
   const pairKey = (p) => [...(p || [])].sort().join();
   if (!MATHS_PAIRS.some(p => pairKey(p) === pairKey(s.mathsOptions))) s.mathsOptions = DEFAULT_MATHS_OPTIONS.slice();
+  s.furtherOptions = furtherUnits(s);
+  if (s.focus === "further" && !s.furtherOptions) s.focus = null;
+  if (s.subject === "further" && !s.furtherOptions) s.subject = "maths";
   s.papers = (s.papers || []).map(p => ({ topicMarks: {}, weakTopics: [], ...p }));
   // Version 1-2 had no answer history: rebuild some from completed lessons so evidence isn't lost.
   if (!data.history && data.scores) {
@@ -126,15 +141,21 @@ function requestPersistence() { if (navigator.storage?.persist) navigator.storag
 
 /* ---------- Small helpers ---------- */
 const $ = (id) => document.getElementById(id);
-// The board as this student sees it: optional (applied) units they don't sit are left out everywhere.
+// The board as this student sees it: optional (applied) units they don't sit are left out everywhere,
+// a subject they opt into (Further Maths) appears only once chosen, and an applied unit chosen for
+// Further Maths moves there (it is listed in one subject only, as Pearson counts it for one only).
 let _boardView = null, _boardKey = "";
 function board() {
-  const opts = state.mathsOptions || DEFAULT_MATHS_OPTIONS, key = state.board + "|" + opts.join(",");
+  const opts = state.mathsOptions || DEFAULT_MATHS_OPTIONS, fo = furtherUnits();
+  const key = state.board + "|" + opts.join(",") + "|" + (fo ? fo.join(",") : "-");
   if (_boardView && _boardKey === key) return _boardView;
   const raw = BOARDS[state.board];
   _boardKey = key; _points = _pointMap = _unitMap = null;
-  const subjects = Object.fromEntries(Object.entries(raw.subjects).map(([k, s]) =>
-    [k, { ...s, units: s.units.filter(u => !u.optional || opts.includes(u.code)), everyUnit: s.units }]));
+  const subjects = Object.fromEntries(Object.entries(raw.subjects).filter(([, s]) => !s.optIn || fo).map(([k, s]) => {
+    const own = s.units.filter(u => !u.optional || opts.includes(u.code));
+    const applied = s.appliedFrom ? raw.subjects[s.appliedFrom].units.filter(u => u.optional && fo.includes(u.code)) : [];
+    return [k, { ...s, units: own.concat(applied), everyUnit: s.units }];
+  }));
   return (_boardView = { ...raw, subjects });
 }
 function escapeHtml(text) {
@@ -143,7 +164,7 @@ function escapeHtml(text) {
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const round = (h) => Math.round(h * 2) / 2;
 const pct = (x) => Math.round(x * 100);
-const shortSubject = (key) => ({ chemistry: "Chem", maths: "Maths", biology: "Bio", physics: "Phys" })[key] || board().subjects[key]?.name || "";
+const shortSubject = (key) => ({ chemistry: "Chem", maths: "Maths", biology: "Bio", physics: "Phys", further: "FM" })[key] || board().subjects[key]?.name || "";
 const mean = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
 
 /* ---------- Dates (local time, "YYYY-MM-DD") ---------- */

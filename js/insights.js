@@ -16,13 +16,14 @@ function gradeChanceBar(ch) {
     `<span class="ch-${label(g)}" style="width:${ch[g] * 100}%" data-tip="<b>${g}</b><br>${pct(ch[g])}% of simulated results">${ch[g] >= 0.08 ? `${g} ${pct(ch[g])}%` : ""}</span>`).join("")}</div>`;
 }
 function predictionCard(s) {
-  const a2Gap = 90 - s.a2, overallGap = 80 - s.overall;
+  const a2Gap = 90 - s.a2, overallGap = 80 - s.overall, rule = board().subjects[s.subjectKey].aStar;
   const advice = s.noEvidence ? "" : s.grade === "A*" ? "On course for A*. Keep the A2 papers at 90%+." :
     overallGap > 0 ? `About ${Math.ceil(overallGap)} more UMS points on average for an A, and an A2 average of 90% for A*.` :
-    `An A is predicted. For A* you need ${board().subjects[s.subjectKey].aStar}: about ${Math.ceil(a2Gap)} more UMS points on average there.`;
+    s.a2 == null ? `An A is predicted. A* needs ${rule}, and none of the units here are A2 units yet.` :
+    `An A is predicted. For A* you need ${rule}: about ${Math.ceil(a2Gap)} more UMS points on average there.`;
   const rows = s.units.map(u => `<div class="pred-row">
       <span class="pred-code">${u.code}<span class="muted">${u.estimated ? "estimate" : isA2(u.code) ? "A2" : "AS"}${umsWeight(u.code) < Math.max(...s.units.map(x => umsWeight(x.code))) ? " · ½" : ""}</span></span>
-      ${rangeBar(u, { a2: isA2(u.code) })}
+      ${rangeBar(u, { a2: aStarUnit(u.code) })}
       <span class="pred-val">${Math.round(u.pred)}%</span></div>`).join("");
   let chances = "";
   if (!s.noEvidence) {
@@ -37,7 +38,7 @@ function predictionCard(s) {
   }
   return `<div class="card">
     <div class="card-head"><div><p class="eyebrow">${escapeHtml(s.name)} · predicted grade</p>
-      <div class="grade-row">${s.noEvidence ? `<span class="grade grade-none" aria-hidden="true">?</span>` : gradeBadge(s.grade)}<span>${s.noEvidence ? "No evidence yet" : `${Math.round(s.overall)}% UMS overall · A2 ${Math.round(s.a2)}%`}</span></div></div>${confChip(s.label)}</div>
+      <div class="grade-row">${s.noEvidence ? `<span class="grade grade-none" aria-hidden="true">?</span>` : gradeBadge(s.grade)}<span>${s.noEvidence ? "No evidence yet" : `${Math.round(s.overall)}% UMS overall · ${aStarText(s)}`}</span></div></div>${confChip(s.label)}</div>
     <p class="muted">${s.noEvidence ? "Answer questions or log a paper in this subject and a prediction appears here. " : ""}${s.noEvidence ? "" : s.gradeLow === s.gradeHigh ? `Likely grade ${s.grade}.` : `Likely between ${s.gradeLow} and ${s.gradeHigh}.`} ${advice}</p>
     ${board().subjects[s.subjectKey].coverage ? `<p class="muted small">${escapeHtml(board().subjects[s.subjectKey].coverage)}</p>` : ""}
     ${chances}
@@ -286,7 +287,7 @@ function renderInsights() {
         <li>A unit's prediction is 65% your recent past papers (converted to UMS) and 35% mastery. With no papers it's mastery alone, with low confidence.</li>
         <li>Confidence depends on how much of the unit you've shown evidence on, how many papers you've logged, and how many answers.</li>
         <li>Grade chances come from 2,000 simulated exam seasons: each unit's score varies within its likely range, partly together and partly on its own, and the IAL rules are applied to each one.</li>
-        <li>Subject grade follows IAL rules. Biology and Chemistry: units 3 and 6 count half, and A* needs an A overall plus 90% average UMS across units 4, 5 and 6. Mathematics: all six units count equally, and A* needs an A overall (480 of 600 UMS) plus 180 of the 200 UMS across P3 and P4. Physics follows the Biology and Chemistry rule.</li>
+        <li>Subject grade follows IAL rules. Biology and Chemistry: units 3 and 6 count half, and A* needs an A overall plus 90% average UMS across units 4, 5 and 6. Mathematics: all six units count equally, and A* needs an A overall (480 of 600 UMS) plus 180 of the 200 UMS across P3 and P4. Physics follows the Biology and Chemistry rule. Further Mathematics: all units count equally, and A* needs an A overall plus 270 of the 300 UMS across your best three A2 units (FP2, FP3, M2, M3, S2, S3).</li>
         <li>Official results you enter replace the prediction for that unit.</li>
       </ul></details></div>
     ${sectionHead("Strengths and weaknesses", "measured", "From your marked answers, recent ones counting most.")}

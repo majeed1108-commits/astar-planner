@@ -131,7 +131,23 @@ function unitPrediction(code) {
 
 /* ---------- Subject prediction (IAL rules) ----------
    Units 1, 2, 4, 5 count double; units 3 and 6 (practical) count single.
-   A* = an A overall (80%+ UMS) and 90%+ average UMS across units 4, 5 and 6. */
+   A* = an A overall (80%+ UMS) and 90%+ average UMS across units 4, 5 and 6.
+   Mathematics: the A* units are P3 and P4 only (aStarUnits), even when M2 or S2 is an applied unit.
+   Further Maths: the A* units are the best three IA2 units (a2Best: 3), whichever they are. */
+const aStarUnit = (code) => { const u = unitByCode(code), sub = u && board().subjects[u.subjectKey];
+  return sub?.aStarUnits ? sub.aStarUnits.includes(code) : isA2(code); };
+// Average over the A* units (the best few, where the rule says so); null when the subject has none yet.
+function aStarAverage(list, key, best) {
+  if (!list.length) return null;
+  const xs = best ? list.slice().sort((x, y) => y[key] - x[key]).slice(0, best) : list;
+  return xs.reduce((s, u) => s + u[key] * umsWeight(u.code), 0) / xs.reduce((s, u) => s + umsWeight(u.code), 0);
+}
+const gradeFrom = (overall, a2avg) => overall >= 80 ? (a2avg != null && a2avg >= 90 ? "A*" : "A") : gradeOf(overall);
+// "A2 86%", "best 3 A2 units 86%", or a note when there are no A* units yet.
+function aStarText(s) {
+  if (s.a2 == null) return "no A2 units yet";
+  return `${s.a2Best ? `best ${Math.min(s.a2Best, s.units.filter(u => aStarUnit(u.code)).length)} A2` : "A2"} ${Math.round(s.a2)}%`;
+}
 function subjectPrediction(subjectKey) {
   let units = board().subjects[subjectKey].units.map(u => unitPrediction(u.code));
   // Units with no evidence yet are filled in from the units you do have evidence on,
@@ -143,15 +159,15 @@ function subjectPrediction(subjectKey) {
     units = units.map(u => hasEv(u) ? u : { ...u, pred: fill, low: Math.max(0, fill - 25), high: Math.min(100, fill + 12), conf: 0, label: "Low", estimated: true });
   }
   const wavg = (list, key) => list.reduce((s, u) => s + u[key] * umsWeight(u.code), 0) / list.reduce((s, u) => s + umsWeight(u.code), 0);
-  const a2 = units.filter(u => isA2(u.code));
-  const grade = (overall, a2avg) => overall >= 80 ? (a2avg >= 90 ? "A*" : "A") : gradeOf(overall);
-  const overall = wavg(units, "pred"), a2avg = wavg(a2, "pred");
+  const best = board().subjects[subjectKey].a2Best || 0;
+  const a2 = units.filter(u => aStarUnit(u.code)), a2of = (key) => aStarAverage(a2, key, best);
+  const overall = wavg(units, "pred"), a2avg = a2of("pred");
   const conf = mean(units.map(u => u.conf));
   return {
-    subjectKey, name: board().subjects[subjectKey].name, units, overall, a2: a2avg,
-    grade: grade(overall, a2avg),
-    gradeLow: grade(wavg(units, "low"), wavg(a2, "low")),
-    gradeHigh: grade(wavg(units, "high"), wavg(a2, "high")),
+    subjectKey, name: board().subjects[subjectKey].name, units, overall, a2: a2avg, a2Best: best,
+    grade: gradeFrom(overall, a2avg),
+    gradeLow: gradeFrom(wavg(units, "low"), a2of("low")),
+    gradeHigh: gradeFrom(wavg(units, "high"), a2of("high")),
     conf, label: conf >= 0.7 ? "High" : conf >= 0.4 ? "Medium" : "Low",
     noEvidence: units.every(u => u.coverage < 0.02 && !u.papers && !u.official)
   };
@@ -170,17 +186,17 @@ function unitSd(u) { return u.official ? 0 : Math.max(1.5, (u.high - u.low) / 2 
 function gradeChances(subjectKey, s = subjectPrediction(subjectKey), bump = null) {
   const rng = seededRng("grades|" + subjectKey + "|" + s.units.map(u => Math.round(u.pred * 10) + ":" + Math.round(unitSd(u) * 10)).join(","));
   const counts = {}, a = GRADE_SIM.shared, b = Math.sqrt(1 - a * a);
-  const units = s.units.map(u => ({ code: u.code, w: umsWeight(u.code), a2: isA2(u.code), mu: u.pred + (bump && bump.code === u.code ? bump.by : 0), sd: unitSd(u) }));
-  const wAll = units.reduce((t, u) => t + u.w, 0), wA2 = units.filter(u => u.a2).reduce((t, u) => t + u.w, 0);
+  const units = s.units.map(u => ({ code: u.code, w: umsWeight(u.code), a2: aStarUnit(u.code), mu: u.pred + (bump && bump.code === u.code ? bump.by : 0), sd: unitSd(u) }));
+  const wAll = units.reduce((t, u) => t + u.w, 0), best = s.a2Best || 0;
   for (let r = 0; r < GRADE_SIM.runs; r++) {
     const common = gaussian(rng);
-    let all = 0, a2 = 0;
+    let all = 0;
+    const a2 = [];
     for (const u of units) {
       const x = clamp(u.mu + u.sd * (a * common + b * gaussian(rng)), 0, 100);
-      all += x * u.w; if (u.a2) a2 += x * u.w;
+      all += x * u.w; if (u.a2) a2.push({ code: u.code, x });
     }
-    const overall = all / wAll, a2avg = a2 / wA2;
-    const g = overall >= 80 ? (a2avg >= 90 ? "A*" : "A") : gradeOf(overall);
+    const g = gradeFrom(all / wAll, aStarAverage(a2, "x", best));
     counts[g] = (counts[g] || 0) + 1;
   }
   return Object.fromEntries(GRADES.map(([g]) => [g, (counts[g] || 0) / GRADE_SIM.runs]));
@@ -203,7 +219,7 @@ function predictionDrivers(subjectKey) {
    (90% for A2 units, which the A* rule needs, and 80% for AS units).
    Weighted like the real qualification. */
 function unitReadiness(u) {
-  const target = isA2(u.code) ? 90 : 80;
+  const target = aStarUnit(u.code) ? 90 : 80;
   return clamp((u.pred - 40) / (target - 40), 0, 1);
 }
 function readiness(subjectKey = null) {

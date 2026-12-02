@@ -276,9 +276,19 @@ function renderQuizSummary() {
   quiz = null;
 }
 
-function initQuiz() {
+// The quiz's subject and unit lists follow the units the student sits (they change in Settings).
+function renderQuizPickers() {
+  const keep = (id) => $(id).value;
+  const subj = keep("quiz-subject"), unit = keep("quiz-unit");
+  $("quiz-subject").innerHTML = '<option value="">All subjects</option>' +
+    Object.entries(board().subjects).map(([k, s]) => `<option value="${k}">${escapeHtml(s.name)}</option>`).join("");
   $("quiz-unit").innerHTML = '<option value="">Any (smart pick)</option>' +
     allUnits().filter(u => u.topics.some(t => LESSONS[t.id + ".0"])).map(u => `<option value="${u.code}">${u.code} · ${escapeHtml(u.subject)}</option>`).join("");
+  if (board().subjects[subj]) $("quiz-subject").value = subj;
+  if (unitByCode(unit)) $("quiz-unit").value = unit;
+}
+function initQuiz() {
+  renderQuizPickers();
   $("quiz-start").addEventListener("click", () => startQuiz({
     mode: $("quiz-mode").value, subjectKey: $("quiz-subject").value || null,
     unitCode: $("quiz-unit").value || null, length: $("quiz-mode").value === "timed" ? 1 : Number($("quiz-length").value)
