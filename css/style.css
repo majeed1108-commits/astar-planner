@@ -1609,3 +1609,86 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 }
 @media print { .mock-bar, .mock-nav, .mock-pill, .mock-foot { display: none !important; } }
 .mock-pill > span:nth-child(2) { flex: 1; text-align: left; min-width: 0; }
+
+/* ---------- Teaching lessons ("Learn it", js/teach.js) ---------- */
+.mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 4px; padding: 4px; border-radius: 18px; background: color-mix(in srgb, var(--line) 55%, var(--surface-2)); }
+.mode-tabs button { display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: none; color: var(--muted); font: inherit; padding: 10px 12px; min-height: 56px; border-radius: 14px; cursor: pointer; transition: background var(--fast), color var(--fast); }
+.mode-tabs button > span:last-child { flex: 1; min-width: 0; text-align: left; }
+.mode-tabs button strong { display: block; font-size: 16px; color: inherit; }
+.mode-tabs button small { display: block; font-size: 13px; line-height: 1.3; }
+.mode-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+.mode-tabs button[aria-selected="true"] small { color: var(--muted); }
+.mt-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 800; font-size: 14px; background: var(--surface); color: var(--muted); border: 1px solid var(--line-2); }
+.mode-tabs button[aria-selected="true"] .mt-num { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.teach { max-width: 72ch; }
+.t-intro { margin-top: 14px; }
+.t-goal { background: var(--accent-soft); border-radius: var(--r-md); padding: 12px 16px; line-height: 1.55; }
+.t-goal strong { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-strong); margin-bottom: 2px; }
+.t-know { margin: 12px 0 0; border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 16px; }
+.t-know summary { cursor: pointer; font-weight: 650; min-height: 28px; }
+.t-know ul { margin: 6px 0 2px; }
+.t-progress { height: 6px; border-radius: 999px; background: var(--line); margin: 16px 0 0; overflow: hidden; }
+.t-progress span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width var(--med) var(--ease); }
+.t-part { animation: rise var(--med) var(--ease) both; }
+.t-part-num { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-strong); }
+.lesson h4.t-h { margin: 2px 0 8px; padding: 0; border: 0; font-size: 21px; letter-spacing: -.015em; text-transform: none; color: var(--ink); }
+.t-h:focus { outline: none; }
+.t-p { line-height: 1.7; margin: 10px 0; }
+.t-list li { line-height: 1.65; }
+.box.t-key { background: var(--tip-bg); border: 1px solid var(--tip-line); border-left: 4px solid var(--accent); }
+.box.t-key > strong { display: block; margin-bottom: 4px; }
+.box.t-key div { line-height: 1.65; }
+.t-fig { margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); text-align: center; }
+.t-fig svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+.t-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.5; text-align: left; }
+.t-fig .ax { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.t-fig .gr { stroke: var(--line-2); stroke-width: .8; fill: none; }
+.t-fig .c1 { stroke: var(--accent); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.t-fig .c2 { stroke: var(--s2); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.t-fig .c3 { stroke: var(--s3); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.t-fig .dash { stroke-dasharray: 6 5; }
+.t-fig .asy { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 5; fill: none; }
+.t-fig .shade { fill: var(--accent); opacity: .14; stroke: none; }
+.t-fig .shade2 { fill: var(--s2); opacity: .16; stroke: none; }
+.t-fig .pt { fill: var(--ink); }
+.t-fig .pt1 { fill: var(--accent); } .t-fig .pt2 { fill: var(--s2); }
+.t-fig .open { fill: var(--surface-2); stroke: var(--ink); stroke-width: 1.6; }
+.t-fig text { fill: var(--ink); font: 14px var(--font); paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; stroke-linejoin: round; }
+.t-fig text.m { fill: var(--muted); font-size: 13px; }
+.t-fig text.i { font-style: italic; font-family: "Times New Roman", serif; font-size: 15px; }
+.t-fig text.a1 { fill: var(--accent-strong); font-weight: 650; } .t-fig text.a2 { fill: var(--s2); font-weight: 650; }
+.box.t-ex { background: var(--surface-2); border: 1px solid var(--line); }
+.t-ex-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.t-lvl { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); }
+.t-ex[data-lvl="A*"] .t-lvl { background: var(--gold-soft); color: var(--gold-strong); }
+.t-ex-q { font-weight: 600; margin: 8px 0; line-height: 1.6; }
+.t-try { margin: 4px 0 0; font-size: 14px; }
+.t-steps { margin: 8px 0 0; padding-left: 22px; }
+.t-steps li { margin: 8px 0; line-height: 1.65; animation: rise var(--med) var(--ease) both; }
+.t-ans { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+.t-ex .row, .t-chk .row { margin-top: 10px; }
+.box.t-chk { border: 1px solid var(--accent); background: var(--surface); }
+.box.t-chk > p { line-height: 1.6; }
+.t-chk .mcq-feedback { margin-top: 10px; }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; margin-top: 8px; }
+.box.t-mis { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+.t-mis p { margin: 6px 0; line-height: 1.6; }
+.t-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-right: 4px; }
+.t-tag.bad { background: var(--surface); color: var(--danger); border: 1px solid var(--warn-line); }
+.t-tag.good { background: var(--good-bg); color: var(--good); border: 1px solid var(--good-line); }
+.t-mis-why { color: var(--ink-2); }
+.t-table td, .t-table th { text-align: center; }
+.t-next { margin: 22px 0 6px; }
+.t-next .btn { width: 100%; justify-content: center; text-align: center; white-space: normal; line-height: 1.35; padding: 12px 16px; }
+.t-summary { margin-top: 26px; padding: 4px 18px 16px; border-radius: var(--r-md); background: var(--good-bg); border: 1px solid var(--good-line); }
+.lesson .t-summary h4 { border: 0; padding-top: 10px; margin-top: 8px; }
+.mode-tabs + .teach, .mode-tabs ~ h4:first-of-type { margin-top: 8px; }
+.t-honest { font-size: 13px; margin-top: 18px; }
+.ls-teach { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); vertical-align: 2px; }
+@media (max-width: 760px) {
+  .mode-tabs button { padding: 8px 10px; gap: 8px; }
+  .mode-tabs button small { font-size: 12px; }
+  .lesson h4.t-h { font-size: 19px; }
+  .t-fig { padding: 8px; margin-left: -4px; margin-right: -4px; }
+}
+.t-exam { font-size: 14px; margin: 10px 0 0; }

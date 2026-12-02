@@ -51,6 +51,7 @@
 <script src="../js/lessons-physics-practical.js"></script>
 <script src="../js/mcq-physics-more.js"></script>
 <script src="../js/exam-physics.js"></script>
+<script src="../js/teach-maths-p1.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/explain.js"></script>
@@ -62,6 +63,7 @@
 <script src="../js/mock.js"></script>
 <script src="../js/maths.js"></script>
 <script src="../js/physics.js"></script>
+<script src="../js/teach.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -790,6 +792,59 @@ test("pausing stops the clock, and a mock left past its time goes to marking", (
 test("old saved data gains an empty mock log", () => {
   const s = migrate({ history: {} });
   eq([s.mock, s.mockLog], [null, []]);
+});
+
+/* ---------- Teaching lessons (js/teach.js, js/teach-*.js) ---------- */
+const TEACH_TYPES = ["p", "key", "list", "svg", "ex", "chk", "mis", "table"];
+const teachBlocks = (fn) => Object.entries(TEACH).forEach(([id, T]) => T.parts.forEach((part, pi) => part.b.forEach((b, bi) => fn(id, pi, bi, b))));
+test("every teaching lesson belongs to a real lesson and spec point", () => {
+  ok(Object.keys(TEACH).length >= 9, "the P1 pilot has 9 teaching lessons");
+  Object.keys(TEACH).forEach(id => ok(LESSONS[id] && pointInfo(id), `${id} has a lesson and a spec point`));
+});
+test("teaching lessons have the full structure", () => {
+  Object.entries(TEACH).forEach(([id, T]) => {
+    ok(T.goal && T.mins > 0 && T.sum?.length >= 3 && T.parts.length >= 3, `${id}: goal, time, summary, parts`);
+    const all = T.parts.flatMap(p => p.b);
+    ok(all.filter(b => b.t === "ex").length >= 2, `${id}: at least 2 worked examples`);
+    ok(all.some(b => b.t === "ex" && (b.lvl === "A*" || b.lvl === "Exam")), `${id}: an exam-level or A* example`);
+    ok(all.filter(b => b.t === "chk").length >= 2, `${id}: at least 2 checks for understanding`);
+    ok(all.some(b => b.t === "mis"), `${id}: at least one misconception`);
+    T.parts.forEach((p, pi) => ok(p.h && p.b.length, `${id} part ${pi + 1} has a heading and content`));
+  });
+  ok(Object.values(TEACH).some(T => T.parts.some(p => p.b.some(b => b.lvl === "A*"))), "A* examples exist");
+});
+test("teaching blocks are well formed", () => {
+  teachBlocks((id, pi, bi, b) => {
+    const where = `${id} ${pi}.${bi}`;
+    ok(TEACH_TYPES.includes(b.t), `${where}: known type ${b.t}`);
+    if (b.t === "ex") ok(b.q && b.s.length >= 2 && b.a, `${where}: question, steps and answer`);
+    if (b.t === "chk" && b.o) ok(b.o.length >= 2 && b.o.length <= 4 && b.c >= 0 && b.c < b.o.length && b.why, `${where}: options and a correct index`);
+    if (b.t === "chk" && !b.o) ok(Array.isArray(b.v) && b.v.length && b.v.every(Number.isFinite) && b.a && b.why, `${where}: typed check values`);
+    if (b.t === "svg") ok(/^<svg [^>]*role="img"[^>]*aria-label="[^"]+"/.test(b.svg) && b.cap, `${where}: labelled diagram with caption`);
+    if (b.t === "mis") ok(b.w && b.r, `${where}: wrong idea and correction`);
+  });
+});
+test("the answer checker accepts each typed check's stated answer", () => {
+  teachBlocks((id, pi, bi, b) => {
+    if (b.t !== "chk" || b.o) return;
+    const typed = mathToText(b.a);
+    eq(checkAnswer(typed, { v: b.v, tol: b.tol ?? 0.002 }).status, "right", `${id} ${pi}.${bi} "${typed}"`);
+  });
+});
+test("teaching progress is saved separately and never changes marks", () => {
+  const id = Object.keys(TEACH)[0];
+  ok(state.teach && Object.keys(state.teach).length === 0, "fresh state has an empty teach record");
+  teachState(id).p = 3; teachState(id).done = true;
+  eq(state.teach[id].p, 3);
+  eq(Object.keys(state.history).length, 0, "no evidence recorded");
+  eq(currentLessonMode(id), "practise", "a finished lesson opens on practice");
+  delete state.teach[id];
+  eq(currentLessonMode(id), "learn", "a new lesson opens on Learn it");
+  eq(currentLessonMode("bio-t1.0"), "practise", "lessons without teaching stay as they were");
+});
+test("old saved data gains an empty teaching record", () => {
+  const s = migrate({ history: {}, scores: { "x#0": 1 } });
+  eq(s.teach, {});
 });
 
 /* ---------- Report ---------- */

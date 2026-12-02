@@ -66,7 +66,9 @@ function renderLesson() {
     </div>
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}${L.spec ? ` <span class="spec-ref">· ${/^\d/.test(L.spec) ? `specification statement${/[,–-]/.test(L.spec) ? "s" : ""} ${escapeHtml(L.spec)}` : escapeHtml(L.spec)}</span>` : ""}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
-    <h4>Notes</h4>${listHtml(L.notes)}
+    ${lessonModeTabs(id)}
+    ${currentLessonMode(id) === "learn" ? teachHtml(id) : `
+    <h4>${hasTeach(id) ? "Summary notes" : "Notes"}</h4>${listHtml(L.notes)}
     ${(L.examples || []).map(workedExampleHtml).join("")}
     <h4>Key terms</h4><div class="chips">${L.terms.map(t => `<span>${escapeHtml(t)}</span>`).join("")}</div>
     <div class="box tip"><strong>Phrases that earn marks</strong>${listHtml(L.examiner)}</div>
@@ -80,7 +82,7 @@ function renderLesson() {
       <textarea id="tutor-q" placeholder="For example: why does the curve shift right?">${escapeHtml(tutorChat.q || "")}</textarea>
       <div class="row"><button class="btn" id="tutor-ask" ${tutorChat.busy ? "disabled" : ""}>${tutorChat.busy ? "Thinking…" : "Ask"}</button></div>
       ${tutorChat.a ? `<div class="tutor-answer" role="status">${escapeHtml(tutorChat.a).replace(/\n/g, "<br>")}</div><p class="muted">AI answers can be wrong. Check them against the notes above.</p>` : ""}
-      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`;
+      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`}`;
   const ids = scopedLessonIds(), i = ids.indexOf(id);
   $("lesson-prev").disabled = i <= 0; $("lesson-next").disabled = i >= ids.length - 1;
 }
@@ -159,7 +161,7 @@ function lessonSheetList() {
       <ul class="ls-list">${ids.map(id => {
         const s = lessonStatus(id), cur = id === state.lesson;
         return `<li><button type="button" class="ls-item${cur ? " current" : ""}" data-pick="${id}"${cur ? ' aria-current="true"' : ""}>
-          <span class="ls-title">${escapeHtml(LESSONS[id].title)}</span><span class="ls-status ${s.cls}">${s.text}</span></button></li>`;
+          <span class="ls-title">${escapeHtml(LESSONS[id].title)}${hasTeach(id) ? `<span class="ls-teach">${state.teach?.[id]?.done ? "Learnt" : "Full lesson"}</span>` : ""}</span><span class="ls-status ${s.cls}">${s.text}</span></button></li>`;
       }).join("")}</ul>`).join("")}
   </section>`).join("");
 }
@@ -218,6 +220,7 @@ function closeLessonSheet(fromHistory = false) {
 }
 
 function initLearn() {
+  initTeach();
   $("lesson-pick").addEventListener("click", openLessonSheet);
   $("lesson-select").addEventListener("change", (e) => openLesson(e.target.value));
   $("lesson-prev").addEventListener("click", () => { const ids = scopedLessonIds(), i = ids.indexOf(state.lesson); if (i > 0) openLesson(ids[i - 1]); });
