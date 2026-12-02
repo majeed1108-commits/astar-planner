@@ -1334,6 +1334,7 @@ body.sheet-open { overflow: hidden; }
 
 /* Settings: the Maths pair choice wraps (five pairs), and the Further Maths unit list */
 .seg.pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); overflow: visible; }
+.fm-group { margin: 10px 0 0; font-size: .85rem; font-weight: 600; }
 .fm-units { display: grid; gap: 2px; margin: 6px 0 8px; }
 .fm-unit.is-used { color: var(--muted); }
 .fm-unit input { flex-shrink: 0; }

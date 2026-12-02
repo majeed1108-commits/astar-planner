@@ -13,16 +13,23 @@ const SCHEMA = 3;
 /* Maths students sit two applied units. These are the pairs Pearson allows for the International A Level. */
 const MATHS_PAIRS = [["WME01", "WST01"], ["WME01", "WDM11"], ["WST01", "WDM11"], ["WME01", "WME02"], ["WST01", "WST02"]];
 const DEFAULT_MATHS_OPTIONS = ["WME01", "WST01"];
-/* Further Maths: FP1, FP2 or FP3, and other units from the applied list, six in all. A unit can't count for both
-   Maths and Further Maths, so the applied units chosen here are never ones Maths already uses. Until FP2 and FP3
-   are in the app, at most four applied units can be picked (FP1 + FP2 or FP3 + four makes six). */
-const FURTHER_MAX_APPLIED = 4;
+/* Further Maths: FP1, then FP2 and/or FP3, then applied units, six in all. A unit can't count for both Maths and
+   Further Maths, so the applied units chosen here are never ones Maths already uses. furtherOptions holds the
+   Further Pure units (FP2, FP3) and the applied units the student ticked; at least one of FP2 and FP3 is kept. */
+const FURTHER_PURE = ["WFM02", "WFM03"];
+const FURTHER_TOTAL = 6;
 const appliedCodes = (b = BOARDS[state.board]) => (b.subjects.maths?.units || []).filter(u => u.optional).map(u => u.code);
-// The applied units Further Maths uses: null if the student doesn't take Further Maths.
+const furtherMaxApplied = (fo) => FURTHER_TOTAL - 1 - (fo || []).filter(c => FURTHER_PURE.includes(c)).length;
+// The FP2/FP3 and applied units Further Maths uses: null if the student doesn't take Further Maths.
 function furtherUnits(s = state) {
   if (!Array.isArray(s.furtherOptions)) return null;
-  const ok = appliedCodes(BOARDS[s.board]), maths = s.mathsOptions || DEFAULT_MATHS_OPTIONS;
-  return [...new Set(s.furtherOptions)].filter(c => ok.includes(c) && !maths.includes(c)).slice(0, FURTHER_MAX_APPLIED);
+  const b = BOARDS[s.board], ok = appliedCodes(b), maths = s.mathsOptions || DEFAULT_MATHS_OPTIONS;
+  const pureHere = FURTHER_PURE.filter(c => b.subjects.further?.units.some(u => u.code === c));
+  const uniq = [...new Set(s.furtherOptions)];
+  let pure = pureHere.filter(c => uniq.includes(c));
+  if (!pure.length && pureHere.length) pure = [pureHere[0]];
+  const applied = uniq.filter(c => ok.includes(c) && !maths.includes(c)).slice(0, FURTHER_TOTAL - 1 - pure.length);
+  return pure.concat(applied);
 }
 
 // Bump when a learning point id is reused for different content, and list the ids in CONTENT_RESETS.
@@ -152,7 +159,7 @@ function board() {
   const raw = BOARDS[state.board];
   _boardKey = key; _points = _pointMap = _unitMap = null;
   const subjects = Object.fromEntries(Object.entries(raw.subjects).filter(([, s]) => !s.optIn || fo).map(([k, s]) => {
-    const own = s.units.filter(u => !u.optional || opts.includes(u.code));
+    const own = s.units.filter(u => !u.optional || (s.optIn ? fo : opts).includes(u.code));
     const applied = s.appliedFrom ? raw.subjects[s.appliedFrom].units.filter(u => u.optional && fo.includes(u.code)) : [];
     return [k, { ...s, units: own.concat(applied), everyUnit: s.units }];
   }));

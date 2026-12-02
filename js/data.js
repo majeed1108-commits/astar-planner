@@ -573,6 +573,7 @@ const BOARDS = {
       },
 
       // Further Mathematics (shown only if the student says they take it, in Settings). Every unit is 100 UMS.
+      // FP1 is always in; FP2 and FP3 are optional (at least one), chosen with the applied units in state.furtherOptions.
       // A* = an A overall (480/600) and at least 270 of the 300 UMS across the best three IA2 units, so a2Best: 3.
       // FP1 is compulsory, plus FP2 or FP3; the other units come from the applied units, which are defined once
       // under Mathematics (a unit result can't count for both qualifications, so each is shown in one subject only).
@@ -583,8 +584,8 @@ const BOARDS = {
         a2Best: 3,
         appliedFrom: "maths",
         aStar: "270 of the 300 UMS across your best three IA2 units, such as FP2, FP3, M2 and S2 (90%)",
-        coverage: "FP1 plus the applied units you chose in Settings. FP2 and FP3 (you sit at least one), M3 and S3 are being added next.",
-        comingSoon: ["FP2: Further Pure Mathematics 2", "FP3: Further Pure Mathematics 3", "M3: Mechanics 3", "S3: Statistics 3"],
+        coverage: "FP1, plus FP2 and/or FP3 and the applied units you chose in Settings. M3 and S3 are being added next.",
+        comingSoon: ["M3: Mechanics 3", "S3: Statistics 3"],
         specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.html",
         papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
         units: [
@@ -620,6 +621,72 @@ const BOARDS = {
             { id: "fm-fp1-prf", title: "Proof by induction", points: [
               "Proof by induction: sums of series",
               "Proof by induction: divisibility, recurrence relations and powers of matrices"
+            ]}
+          ]},
+          // FP2 and FP3: a student sits at least one of them (chosen in Settings, like the applied units).
+          { code: "WFM02", title: "FP2: Further Pure Mathematics 2", weight: 1, a2: true, optional: true, topics: [
+            { id: "fm-fp2-ineq", title: "Inequalities", points: [
+              "Algebraic inequalities, including those with the modulus sign"
+            ]},
+            { id: "fm-fp2-ser", title: "Series", points: [
+              "Summing finite series by the method of differences, using partial fractions"
+            ]},
+            { id: "fm-fp2-cx", title: "Further complex numbers", points: [
+              "Euler's relation and the exponential form re^iθ",
+              "De Moivre's theorem: proof, multiple angles and powers of sin and cos",
+              "Roots of complex numbers, including roots of unity",
+              "Loci and regions in the Argand diagram",
+              "Transformations from the z-plane to the w-plane"
+            ]},
+            { id: "fm-fp2-de1", title: "First order differential equations", points: [
+              "Separable and linear first order equations; the integrating factor",
+              "First order equations reduced to a standard form by a given substitution"
+            ]},
+            { id: "fm-fp2-de2", title: "Second order differential equations", points: [
+              "The auxiliary equation and the complementary function",
+              "Particular integrals and particular solutions from given conditions",
+              "Second order equations reduced by a given substitution"
+            ]},
+            { id: "fm-fp2-mac", title: "Maclaurin and Taylor series", points: [
+              "Higher derivatives and Maclaurin series",
+              "Taylor series about a point",
+              "Series solutions of differential equations"
+            ]},
+            { id: "fm-fp2-pol", title: "Polar coordinates", points: [
+              "Polar coordinates and sketching polar curves",
+              "Areas enclosed by polar curves",
+              "Tangents parallel or perpendicular to the initial line"
+            ]}
+          ]},
+          { code: "WFM03", title: "FP3: Further Pure Mathematics 3", weight: 1, a2: true, optional: true, topics: [
+            { id: "fm-fp3-hyp", title: "Hyperbolic functions", points: [
+              "Definitions, graphs and identities of the hyperbolic functions; solving equations",
+              "Inverse hyperbolic functions and their logarithmic forms"
+            ]},
+            { id: "fm-fp3-con", title: "Further coordinate systems", points: [
+              "Cartesian and parametric equations of the ellipse and hyperbola",
+              "Focus-directrix properties and eccentricity",
+              "Tangents, normals and simple loci"
+            ]},
+            { id: "fm-fp3-dif", title: "Differentiation", points: [
+              "Differentiating hyperbolic functions",
+              "Differentiating inverse trigonometric and inverse hyperbolic functions"
+            ]},
+            { id: "fm-fp3-int", title: "Integration", points: [
+              "Integrating hyperbolic functions and inverse functions",
+              "Integration by hyperbolic and trigonometric substitutions, including quadratic surds",
+              "Reduction formulae",
+              "Arc length and area of a surface of revolution"
+            ]},
+            { id: "fm-fp3-vec", title: "Vectors", points: [
+              "The vector product and the triple scalar product",
+              "Equations of lines and planes",
+              "Distances, angles and intersections of lines and planes"
+            ]},
+            { id: "fm-fp3-mat", title: "Further matrix algebra", points: [
+              "3 × 3 matrices: transformations, transposes, determinants and inverses",
+              "Eigenvalues and eigenvectors of 2 × 2 and 3 × 3 matrices",
+              "Diagonalising symmetric matrices"
             ]}
           ]}
         ]
