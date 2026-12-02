@@ -39,6 +39,7 @@
 <script src="../js/lessons-maths-fp3.js"></script>
 <script src="../js/lessons-maths-m3.js"></script>
 <script src="../js/lessons-maths-s3.js"></script>
+<script src="../js/exam-maths.js"></script>
 <script src="../js/frequency-physics.js"></script>
 <script src="../js/lessons-physics-u1.js"></script>
 <script src="../js/lessons-physics-u2.js"></script>
@@ -443,7 +444,7 @@ test("Maths exam weights cover every point and stay in range", () => {
   const pts = everyPointId().filter(isMathsId);
   eq(pts.length, 215);   // P1-P4 63, M1 16, S1 15, D1 17, M2 14, S2 13, M3 13, S3 13, FP1 16, FP2 18, FP3 17
   for (const id of pts) { const w = EXAM_FREQ.weights[id]; ok(w >= 0.75 && w <= 1.6, id + " weight " + w); }
-  ok(examFreqNote("ma-p4-vec.2").text.includes("half weight"), "legacy papers are mentioned");
+  ok(examFreqNote("ma-p4-vec.2").text.includes("WMA14 mark schemes") && examFreqNote("ma-m1-mom.1").text.includes("examiner reports"), "maths weight sources are named");
 });
 
 test("Maths applied units: one pair at a time, saved, and progress kept", () => {
