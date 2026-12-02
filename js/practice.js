@@ -66,7 +66,18 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
   // Mix topics so neighbouring questions differ (interleaving), unless one topic was asked for.
   if (!topicId && mode !== "due") points = interleave(points, p => p.topic.id);
   if (mode === "cards") return points.map(p => { const c = makeCards(p.id); return c.length ? c[Math.floor(Math.random() * c.length)] : { type: "slot", pointId: p.id, mode }; });
-  if (mode === "mcq") return points.filter(p => hasMcq(p.id)).map(p => mcqItem(p.id));
+  if (mode === "mcq") {
+    // A topic or unit quiz with few points goes round again, with a different question each time.
+    const ps = points.filter(p => hasMcq(p.id)), left = {}, out = [];
+    for (const p of ps) left[p.id] = mcqPool(p.id).map((_, i) => i).sort(() => Math.random() - 0.5);
+    const rounds = topicId || unitCode ? 99 : 1;
+    for (let r = 0; r < rounds && out.length < length; r++) {
+      const before = out.length;
+      for (const p of ps) if (out.length < length && left[p.id].length) out.push(mcqItem(p.id, left[p.id].pop()));
+      if (out.length === before) break;
+    }
+    return out;
+  }
   // Questions are chosen one at a time as you reach them, so the difficulty can follow how you're doing.
   return points.map(p => ({ type: "slot", pointId: p.id, mode, timed: mode === "timed" }));
 }

@@ -18,11 +18,20 @@ const PACE = { secondsPerMark: 78 };   // about 1.3 minutes per mark in IAL pape
 
 /* ---------- Multiple choice ---------- */
 const hasMcq = (id) => !!MCQ[id];
+// Extra multiple-choice questions per point (js/mcq-*-more.js), added to the one in MCQ.
+const mcqPool = (id) => MCQ[id] ? [MCQ[id], ...((typeof MCQ_MORE !== "undefined" && MCQ_MORE[id]) || [])] : [];
+const mcqLast = {};   // the question last shown for each point, so the next one differs
 // Options are shuffled every time, so the position of the answer is never a clue.
-function mcqItem(id) {
-  const [q, options, answer, why] = MCQ[id];
+function mcqItem(id, n) {
+  const pool = mcqPool(id);
+  if (n === undefined) {
+    n = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && n === mcqLast[id]) n = (n + 1) % pool.length;
+  }
+  mcqLast[id] = n;
+  const [q, options, answer, why] = pool[n];
   const order = options.map((_, i) => i).sort(() => Math.random() - 0.5);
-  return { type: "mcq", pointId: id, q, options: order.map(i => options[i]), correct: order.indexOf(answer), why };
+  return { type: "mcq", pointId: id, q, options: order.map(i => options[i]), correct: order.indexOf(answer), why, n, of: pool.length };
 }
 
 /* ---------- Confidence and misconceptions ---------- */

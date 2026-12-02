@@ -97,7 +97,8 @@ function lessonMcqHtml(id) {
       const cls = picked === undefined ? "" : i === it.correct ? "right" : i === picked ? "wrong" : "dim";
       return `<button class="mcq-opt ${cls}" data-lmcq="${i}" ${picked !== undefined ? "disabled" : ""}><span class="mcq-letter">${"ABCD"[i]}</span><span>${escapeHtml(o)}</span></button>`;
     }).join("")}</div>
-    ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status"><strong>${picked === it.correct ? "Correct." : `Not quite. The answer is ${"ABCD"[it.correct]}.`}</strong><p>${escapeHtml(it.why)}</p></div>`}</div>`;
+    ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status"><strong>${picked === it.correct ? "Correct." : `Not quite. The answer is ${"ABCD"[it.correct]}.`}</strong><p>${escapeHtml(it.why)}</p></div>
+    ${it.of > 1 ? `<div class="row"><button class="btn" data-lmcq-next>Try another (${it.of} on this point)</button></div>` : ""}`}</div>`;
 }
 
 function openLesson(id) {
@@ -229,8 +230,14 @@ function initLearn() {
     clearTimeout(typingTimer); typingTimer = setTimeout(save, 400);
   });
   $("lesson").addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score],[data-lmcq],#tutor-ask");
+    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score],[data-lmcq],[data-lmcq-next],#tutor-ask");
     if (!t) return;
+    if (t.dataset.lmcqNext !== undefined && lessonMcq) {
+      lessonMcq = { id: lessonMcq.id, item: mcqItem(lessonMcq.id), picked: undefined };
+      renderLesson();
+      $("lesson").querySelector("[data-lmcq]")?.focus?.();
+      return;
+    }
     if (t.dataset.lmcq !== undefined && lessonMcq && lessonMcq.picked === undefined) {
       lessonMcq.picked = Number(t.dataset.lmcq);
       recordAnswer(lessonMcq.id, lessonMcq.picked === lessonMcq.item.correct ? 1 : 0, 1, "mcq");

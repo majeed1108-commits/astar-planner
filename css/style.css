@@ -702,6 +702,7 @@ button, .btn, summary, [data-learn], [data-go] { -webkit-tap-highlight-color: tr
 .mcq-opt.wrong .mcq-letter { background: var(--danger); border-color: var(--danger); color: var(--surface); }
 .mcq-opt.dim { opacity: .6; }
 .mcq-feedback.good { border-color: var(--good-line); background: var(--good-bg); }
+.mcq-feedback.bad { border-color: var(--warn-line); background: var(--warn-bg); }
 .pill.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
 
 /* Coach: the one next step, and the six questions at a glance */
