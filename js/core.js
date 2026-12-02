@@ -67,7 +67,9 @@ function freshState() {
     reminder: { time: "18:00" },
     mathsOptions: DEFAULT_MATHS_OPTIONS.slice(), // the two applied Maths units this student sits
     furtherOptions: null, // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
-    habit: { restDays: 1, rest: {}, earned: {} } // streak rest days and the motivation loop (habit.js)
+    habit: { restDays: 1, rest: {}, earned: {} }, // streak rest days and the motivation loop (habit.js)
+    mock: null,       // the mock exam in progress (js/mock.js), saved as you type
+    mockLog: []       // finished mocks, newest last, kept for review (the last 12)
   };
 }
 let state = freshState();

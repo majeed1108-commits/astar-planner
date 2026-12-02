@@ -219,7 +219,7 @@ function actionMethod(a) {
   if (r.type === "lesson") return "lesson";
   if (r.type === "quiz") return quizMethod(r.mode);
   if (r.type === "feed") return "feed";
-  if (r.type === "page" && r.view === "papers") return "timed";
+  if (r.type === "page" && (r.view === "papers" || r.view === "mock")) return "timed";
   return null;
 }
 // Due reviews stay first (on-time reviews are what make spacing work);

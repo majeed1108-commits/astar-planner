@@ -57,6 +57,7 @@
 <script src="../js/revision.js"></script>
 <script src="../js/habit.js"></script>
 <script src="../js/practice.js"></script>
+<script src="../js/mock.js"></script>
 <script src="../js/maths.js"></script>
 <script src="../js/physics.js"></script>
 <script>
@@ -676,6 +677,113 @@ test("late-night hours and late reminders are recognised", () => {
   const at = (h) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
   ok(lateNight(at(23)) && lateNight(at(2)) && !lateNight(at(18)) && !lateNight(at(6)));
   ok(lateReminder("22:00") && lateReminder("05:30") && !lateReminder("18:00") && !lateReminder("21:00"));
+});
+/* ---------- Mock exams ---------- */
+// Every unit the app can show, each built inside a Maths/Further Maths choice that includes it.
+function eachMockUnit(fn) {
+  const done = new Set();
+  for (const p of MATHS_PAIRS) {
+    const rest = appliedCodes().filter(c => !p.includes(c));
+    for (const r of [rest.slice(0, 3), rest.slice(-3)]) withMathsPair(p, () => {
+      for (const u of mockUnits()) if (!done.has(u.code)) { done.add(u.code); fn(u); }
+    }, FURTHER_PURE.concat(r));
+  }
+  return done;
+}
+test("mock papers use the real lengths and totals", () => {
+  eq(["WBI11", "WBI14", "WBI13", "WBI16"].map(c => [mockSpec(c).min, mockSpec(c).marks]), [[90, 80], [105, 90], [80, 50], [90, 50]]);
+  eq(["WCH11", "WCH15", "WCH16"].map(c => [mockSpec(c).min, mockSpec(c).marks, mockSpec(c).mcq]), [[90, 80, 20], [105, 90, 20], [80, 50, 0]]);
+  eq(["WPH12", "WPH14", "WPH13"].map(c => [mockSpec(c).min, mockSpec(c).marks, mockSpec(c).mcq]), [[90, 80, 10], [105, 90, 10], [80, 50, 0]]);
+  withMathsPair(["WME01", "WST01"], () => eq(["WMA11", "WMA14", "WME01", "WST01"].map(c => [mockSpec(c).min, mockSpec(c).marks, mockSpec(c).mcq]), [[90, 75, 0], [90, 75, 0], [90, 75, 0], [90, 75, 0]]));
+  eq(fmtMinutes(105), "1 h 45 min"); eq(fmtMinutes(90), "1 h 30 min"); eq(fmtMinutes(45), "45 min");
+  eq(fmtClock(65 * 60000), "1:05:00"); eq(fmtClock(61000), "1:01");
+});
+test("every unit's mock adds up to the paper's marks, with no question twice", () => {
+  const seen = eachMockUnit(u => {
+    const spec = mockSpec(u.code);
+    for (const size of ["full", "half"]) for (let k = 0; k < 3; k++) {
+      const mk = buildMock(u.code, { size });
+      const want = size === "half" ? Math.round(spec.marks / 2) : spec.marks;
+      const sum = mk.items.reduce((s, it) => s + it.m, 0);
+      eq(sum, mk.marks, u.code + " total");
+      if (mk.short) ok(sum < want, u.code + " short but full"); else eq(sum, want, `${u.code} ${size} marks`);
+      const keys = mk.items.map(it => it.t === "q" ? `${it.id}#${it.qi}` : `${it.id}@${it.n}`);
+      eq(keys.length, new Set(keys).size, u.code + " repeats a question");
+      ok(mk.items.every(it => pointInfo(it.id)?.unit.code === u.code), u.code + " has a question from another unit");
+      ok(mk.items.every(it => it.t === "mcq" ? mockMcq(it).options.length === 4 && mockMcq(it).correct >= 0 : mockQ(it).marks === it.m), u.code + " item doesn't resolve");
+      const wantMcq = size === "half" ? Math.round(spec.mcq / 2) : spec.mcq;
+      ok(mk.items.filter(it => it.t === "mcq").length >= wantMcq, u.code + " too few multiple choice");
+      if (spec.sectionA) { const first = mk.items.findIndex(it => it.t === "q"); ok(mk.items.slice(first).every(it => it.t === "q"), u.code + " Section A not first"); }
+      if (!spec.maths && !spec.mcq) ok(mk.items.every(it => it.t === "q"), u.code + " practical has multiple choice");
+      const time = (size === "half" ? spec.min / 2 : spec.min) * (mk.short ? sum / want : 1);
+      ok(Math.abs(mk.minutes - Math.max(5, Math.round(time))) <= 1, `${u.code} ${size} minutes ${mk.minutes}`);
+    }
+  });
+  ok(seen.size >= 32, "units with mocks: " + seen.size);
+  const extra = buildMock("WBI11", { extra: true });
+  eq(extra.minutes, Math.round(90 * 1.25));
+});
+test("mock questions follow the exam weights and prefer ones not yet answered", () => {
+  const w = unitPoints("WBI14").map(p => [p.id, examWeight(p.id)]).sort((a, b) => b[1] - a[1]);
+  const hi = w.slice(0, 4).map(x => x[0]), lo = w.slice(-4).map(x => x[0]);
+  ok(w[0][1] > w[w.length - 1][1], "WBI14 has weights");
+  let nh = 0, nl = 0;
+  for (let k = 0; k < 120; k++) for (const it of buildMock("WBI14").items) { if (hi.includes(it.id)) nh += it.m; if (lo.includes(it.id)) nl += it.m; }
+  ok(nh > nl * 1.2, `often-examined points should get more marks: ${nh} vs ${nl}`);
+  // Mark every WBI14 question on the first half of points as answered: they should appear less.
+  const pts = unitPoints("WBI14").map(p => p.id), half = pts.slice(0, Math.floor(pts.length / 2));
+  half.forEach(id => state.history[id] = LESSONS[id].questions.map((_, qi) => ({ d: T, p: 80, s: "quiz", q: qi })));
+  let seenM = 0, all = 0;
+  for (let k = 0; k < 80; k++) for (const it of buildMock("WBI14").items) if (it.t === "q") { all += it.m; if (half.includes(it.id)) seenM += it.m; }
+  ok(seenM / all < 0.45, "answered questions should come up less: " + (seenM / all).toFixed(2));
+});
+test("finishing a mock records every answer, logs a paper and feeds the prediction", () => {
+  const before = unitPrediction("WCH14").pred;
+  const mk = buildMock("WCH14");
+  state.mock = mk;
+  mockStartClock();
+  ok(mk.endsAt - mk.startedAt === mk.minutes * 60000, "clock length");
+  // Answer everything right except the multiple choice (left blank) and one written answer (left blank).
+  const firstQ = mk.items.findIndex(it => it.t === "q");
+  mk.items.forEach((it, i) => { if (it.t === "q" && i !== firstQ) mk.ans[i] = "my answer"; });
+  mockToMarking(false);
+  eq(mk.phase, "mark");
+  ok(mk.items.every((it, i) => it.t === "q" && i !== firstQ ? !mk.marked[i] : mk.marked[i]?.got === 0), "multiple choice and blanks are marked 0 automatically");
+  finishMock(); ok(state.mock, "can't finish with answers left to mark");
+  toMark(mk).forEach(i => mk.marked[i] = { got: mk.items[i].m, ticks: [] });
+  finishMock();
+  eq(state.mock, null);
+  const paper = state.papers[state.papers.length - 1];
+  const written = mk.items.filter((it, i) => it.t === "q" && i !== firstQ).reduce((s, it) => s + it.m, 0);
+  eq([paper.unit, paper.score, paper.max, paper.mock], ["WCH14", written, mk.marks, mk.id]);
+  eq(Object.values(paper.topicMarks).reduce((s, t) => s + t.of, 0), mk.marks);
+  const entries = Object.values(state.history).flat().filter(e => e.s === "mock");
+  eq(entries.length, mk.items.length);
+  ok(entries.filter(e => e.k === "mcq").length === mk.items.filter(it => it.t === "mcq").length, "multiple choice answers are tagged");
+  eq([state.activity[T].papers, state.activity[T].mocks], [1, 1]);
+  eq(state.mockLog.length, 1);
+  ok(unitPrediction("WCH14").papers === 1 && unitPrediction("WCH14").pred !== before, "the paper feeds the prediction");
+  ok(skillStats().find(s => s.key === "timed").n === mk.items.length, "mock answers count as timed work");
+  ok(kindStats().by.mcq?.n === mk.items.filter(it => it.t === "mcq").length, "mock multiple choice counts as multiple choice");
+});
+test("pausing stops the clock, and a mock left past its time goes to marking", () => {
+  state.mock = buildMock("WPH11");
+  mockStartClock();
+  mockPause(true);
+  const left = state.mock.pausedLeft;
+  ok(left > 0 && mockLeft(state.mock) === left, "paused time is frozen");
+  mockPause(false);
+  ok(Math.abs(mockLeft(state.mock) - left) < 1000 && state.mock.pauses === 1, "resumes where it stopped");
+  state.mock.endsAt = Date.now() - 1000;
+  mockTick();
+  eq([state.mock.phase, state.mock.timeUp], ["mark", true]);
+  mockDiscard();
+  eq(state.mock, null);
+  eq(state.papers.length, 0);
+});
+test("old saved data gains an empty mock log", () => {
+  const s = migrate({ history: {} });
+  eq([s.mock, s.mockLog], [null, []]);
 });
 
 /* ---------- Report ---------- */

@@ -160,7 +160,7 @@ function start() {
   initSegs();
   initTooltips();
   watchMath(); initAnswerChecks();
-  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initMock();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";
@@ -193,6 +193,7 @@ catch (err) {
 // unless the student is in the middle of something, when a banner asks first.
 function busyWithWork() {
   if (typeof quiz !== "undefined" && quiz && quiz.i < quiz.items.length) return true;
+  if (state.mock && state.mock.phase !== "ready") return true;   // a mock in progress waits for the Reload button
   return [...document.querySelectorAll("main textarea, main input:not([type]), main input[type=text]")].some(el => el.value.trim());
 }
 function updateBanner() {

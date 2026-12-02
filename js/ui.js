@@ -133,6 +133,8 @@ function showView(section, view) {
   if (view === "map") renderChecklist();
   if (view === "papers") { renderPaperLog(); renderResultsForm(); }
   if (view === "technique") renderTechnique();
+  if (view === "mock" && typeof renderMock === "function") renderMock();
+  if (typeof mockChrome === "function") mockChrome();
 }
 
 const listHtml = (items) => "<ul>" + items.map(x => `<li>${escapeHtml(x)}</li>`).join("") + "</ul>";

@@ -122,7 +122,7 @@ const SKILLS = [
   { key: "written", label: "Explaining and describing", kinds: ["describe", "explain", "compare"] },
   { key: "calc", label: "Calculations and equations", kinds: ["calc", "equation"] },
   { key: "apply", label: "Data, practical and evaluation", kinds: ["data", "practical", "evaluate"] },
-  { key: "timed", label: "Under timed conditions", source: "timed" }
+  { key: "timed", label: "Under timed conditions", source: ["timed", "mock"] }
 ];
 const SKILL_TARGET = 80;
 function skillStats(days = 90, subjectKey = null) {
@@ -133,7 +133,7 @@ function skillStats(days = 90, subjectKey = null) {
     for (const e of h) {
       if (e.d < since) continue;
       const k = answerKind(id, e);
-      for (const s of SKILLS) if ((s.source && e.s === s.source) || (k && s.kinds?.includes(k))) by[s.key].push(e.p);
+      for (const s of SKILLS) if ((s.source && [].concat(s.source).includes(e.s)) || (k && s.kinds?.includes(k))) by[s.key].push(e.p);
     }
   }
   return SKILLS.map(s => ({ ...s, n: by[s.key].length, pct: by[s.key].length ? mean(by[s.key]) : null }));

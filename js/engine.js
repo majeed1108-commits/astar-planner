@@ -350,9 +350,10 @@ function recommendedActions() {
   // 5. One timed question, or a full timed paper when an exam is close.
   const recentPaper = next && state.papers.some(p => p.unit === next.code && p.date && daysBetween(p.date, today) < 7);
   if (next && daysBetween(today, next.date) <= ENGINE.examSoonDays && !recentPaper) {
+    const spec = typeof mockSpec === "function" ? mockSpec(next.code) : null;
     actions.push({ key: "paper:" + next.code, icon: "timer", title: `Sit a timed ${next.code} paper`,
-      detail: `Exam in ${daysBetween(today, next.date)} days. Download a paper from Pearson, sit it in one go, mark it, and log it with topic marks.`,
-      minutes: 105, run: { type: "page", tab: "practice", view: "papers" } });
+      detail: `Exam in ${daysBetween(today, next.date)} days. Sit a mock in the app with the real timing${spec ? ` (${spec.marks} marks)` : ""}, or a Pearson past paper logged with topic marks.`,
+      minutes: spec ? spec.min : 105, run: { type: "page", tab: "practice", view: spec ? "mock" : "papers" } });
   } else {
     actions.push({ key: "timed", icon: "timer", title: "One timed exam question",
       detail: "A longer question under exam timing (about 1.3 minutes per mark). Builds speed and calm.",
