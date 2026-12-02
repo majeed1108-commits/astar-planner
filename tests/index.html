@@ -41,6 +41,7 @@
 <script src="../js/lessons-maths-fp3.js"></script>
 <script src="../js/lessons-maths-m3.js"></script>
 <script src="../js/lessons-maths-s3.js"></script>
+<script src="../js/mcq-maths-more.js"></script>
 <script src="../js/exam-maths.js"></script>
 <script src="../js/frequency-physics.js"></script>
 <script src="../js/lessons-physics-u1.js"></script>
@@ -363,6 +364,10 @@ test("extra multiple choice: valid, weighted by exam frequency, and served in ro
     const all = new Set(); for (const id of ids) for (const m of mcqPool(id)) all.add(m[0]);
     eq(all.size, ids.reduce((a, id) => a + mcqPool(id).length, 0), name + ": no repeated question text");
   }
+  const mathsIds = Object.keys(MCQ_MATHS), mathsAll = new Set();
+  ok(mathsIds.every(id => mcqPool(id).length >= 2), "Maths: every lesson has at least 2 multiple-choice questions");
+  for (const id of mathsIds) mathsAll.add(MCQ_MATHS[id][0]);
+  for (const id of mathsIds) for (const m of MCQ_MORE[id] || []) { ok(!mathsAll.has(m[0]), "Maths: extra question repeats another: " + m[0]); mathsAll.add(m[0]); }
   const id = "chem-acids.1", seen = new Set();
   for (let i = 0; i < 40; i++) { const it = mcqItem(id); eq(it.options[it.correct], mcqPool(id)[it.n][1][mcqPool(id)[it.n][2]], "answer kept after shuffle"); seen.add(it.n); }
   ok(seen.size >= 3, "questions rotate");
