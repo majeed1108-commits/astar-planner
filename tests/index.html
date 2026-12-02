@@ -440,6 +440,7 @@ test("Maths applied units: one pair at a time, saved, and progress kept", () => 
   eq(m.ratings["ma-d1-lp.1"], 3); eq(m.history["ma-d1-lp.1"].length, 1);
   // other subjects are untouched by the choice
   eq(withMathsPair(["WST01", "WDM11"], () => allPoints().filter(p => !p.id.startsWith("ma-")).length), allPoints().filter(p => !p.id.startsWith("ma-")).length);
+});
 /* ---------- Physics ---------- */
 test("physics answers are read with their units and prefixes", () => {
   const st = (t, c) => checkPhysics(t, c).status;
