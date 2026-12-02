@@ -186,7 +186,7 @@ function renderQuizItem() {
   let body;
   if (it.type === "exam") {
     const q = L.questions[it.qi];
-    body = `<p class="q">${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
+    body = `<div class="q">${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
       <label class="sr-only" for="quiz-answer">Your answer</label>
       <textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer, then check the mark scheme"}">${escapeHtml(quiz.draft || "")}</textarea>
       ${quiz.explain ? "" : answerCheckHtml(it.pointId + "#" + it.qi, q)}

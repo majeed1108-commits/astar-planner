@@ -19,7 +19,7 @@ function feedCard(id, wantRecall) {
   const L = LESSONS[id], level = adaptModel().difficulty.level;
   if (wantRecall) {
     const cards = makeCards(id);
-    const short = L.questions.map((q, qi) => ({ q, qi })).filter(x => x.q.marks <= 3);
+    const short = L.questions.map((q, qi) => ({ q, qi })).filter(x => x.q.marks <= 3 && !x.q.table);
     const preferCard = cards.length && (!short.length || Math.random() < (level === "build" ? 0.65 : level === "stretch" ? 0.3 : 0.5));
     if (preferCard) { const c = cards[Math.floor(Math.random() * cards.length)]; return { kind: "blank", id, front: c.front, back: c.back, full: c.full }; }
     if (short.length) { const x = short[Math.floor(Math.random() * short.length)]; return { kind: "question", id, qi: x.qi, q: x.q.q, marks: x.q.marks, ms: x.q.ms }; }

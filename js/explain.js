@@ -44,7 +44,7 @@ const KIND_INFO = {
 };
 
 function explainParts(id, qi, missed = null) {
-  const L = LESSONS[id], q = L.questions[qi], key = id + "#" + qi, m = EXPLAIN_MAP[key] || { n: [], m: 0 };
+  const L = LESSONS[id], q = L.questions[qi], key = id + "#" + qi, m = EXPLAIN_MAP[key] || { n: q.n || [], m: q.mm ? 1 : 0 };
   const ideas = q.worked ? q.worked.map(text => ({ text, from: null }))
     : EXPLAIN_CUSTOM[key] ? [{ text: EXPLAIN_CUSTOM[key], from: null }]
     : m.n.map(ref => Array.isArray(ref) ? { text: LESSONS[ref[0]]?.notes[ref[1]], from: ref[0] } : { text: L.notes[ref], from: null }).filter(x => x.text);

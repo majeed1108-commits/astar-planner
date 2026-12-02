@@ -47,7 +47,7 @@ function renderLesson() {
     const scoreButtons = Array.from({ length: q.marks + 1 }, (_, m) =>
       `<button class="score-btn ${got === m ? "on" : ""}" data-score="${qid}" data-m="${m}" aria-pressed="${got === m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("");
     return `<div class="question">
-      <p><strong>Q${qi + 1}.</strong> ${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
+      <div class="q-text"><strong>Q${qi + 1}.</strong> ${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
       <label class="sr-only" for="ans-${qi}">Your answer to question ${qi + 1}</label>
       <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer first, then check the mark scheme"}">${escapeHtml(state.answers[qid] || "")}</textarea>
       ${answerCheckHtml(qid, q)}

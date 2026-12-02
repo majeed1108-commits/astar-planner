@@ -1322,6 +1322,15 @@ body.sheet-open { overflow: hidden; }
 .worked { margin: 8px 0 4px; }
 .worked summary { cursor: pointer; font-weight: 700; color: var(--accent-strong); min-height: 32px; display: flex; align-items: center; }
 .ms-legend { font-size: 13.5px; margin: 4px 0 0; }
+.question .q-text { margin: 1em 0; }
+/* Data tables inside exam questions: scroll sideways on a narrow phone rather than squash */
+.qtable-wrap { display: block; overflow-x: auto; margin: 10px 0 4px; -webkit-overflow-scrolling: touch; }
+.qtable { width: auto; min-width: 60%; margin: 0; font-size: 15px; font-weight: 400; }
+.qtable caption { caption-side: top; text-align: left; color: var(--muted); font-size: 14px; padding-bottom: 4px; }
+.qtable th { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.qtable th, .qtable td { border: 1px solid var(--line); padding: 6px 10px; }
+.qtable td { white-space: nowrap; }
+@media (max-width: 600px) { .qtable { font-size: 14px; } .qtable th, .qtable td { padding: 5px 7px; } .qtable th { font-size: 13px; } }
 
 /* v5.1: three subjects in the Insights filter. Short names on narrow phones; the bar can scroll rather than push the page sideways. */
 .filter-group .seg { min-width: 0; }

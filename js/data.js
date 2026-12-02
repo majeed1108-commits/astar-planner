@@ -141,7 +141,8 @@ const BOARDS = {
               "Gene technology: recombinant DNA, GM organisms and drugs from them; benefits, risks and ethics",
               "Reflex arcs; the central and peripheral nervous systems",
               "Core practical 18: gibberellin and amylase production in germinating cereal grains",
-              "DNA microarrays and bioinformatics"
+              "DNA microarrays and bioinformatics",
+              "The pre-released scientific article: preparing for and answering the article questions in the Unit 5 paper"
             ]}
           ]},
           { code: "WBI16", title: "Unit 6: Practical Skills in Biology II", topics: [

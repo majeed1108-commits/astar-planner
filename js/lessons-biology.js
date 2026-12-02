@@ -2003,7 +2003,32 @@ Object.assign(LESSONS, {
       { q: "Explain why bioinformatics is needed to analyse microarray data.", marks: 2,
         ms: ["thousands of genes / very large amount of data", "computers can store, compare and analyse it quickly / find patterns statistically"] }
     ]
+  },
+
+  "bio-t8.12": {
+    title: "The scientific article (Unit 5)",
+    notes: [
+      "The Unit 5 paper (WBI15) includes questions on a scientific article that Pearson releases to schools several weeks before the exam. In recent papers the article question was worth about 20 of the 90 marks, so preparing it well is one of the most valuable things you can do for Unit 5.",
+      "The questions test three things: understanding the article itself (its terms, methods and data), linking it to biology you know from the whole course (synoptic questions often reach back to Units 1, 2 and 4), and judging the science (the methods, sample sizes, controls, data and conclusions of the studies it describes).",
+      "Prepare actively: read it several times; make a glossary of every technical term and abbreviation; for each paragraph write one sentence on what it says and which specification topics it links to; redraw each figure and describe what it shows in words, with numbers.",
+      "Expect calculations from data in the article: percentage change, ratios, rates, magnification and means. Practise them on every table or figure in the article before the exam.",
+      "Write your own questions on the article in the style of the paper, with mark schemes, and swap them with a friend. Ask: what would an examiner want me to explain here, and which part of the specification is that?",
+      "In the exam you get a clean copy of the article. Your own notes are not allowed in, so the preparation has to be in your head. Answer using the article's evidence plus your own knowledge, and quote figures from it where they help.",
+      "Evaluation questions about studies in the article want specific points: sample size and how representative it is, controls and matched groups, how variables were measured, whether results were repeated or statistically tested, and whether a correlation could have another explanation."
+    ],
+    terms: ["pre-released article", "synoptic", "glossary", "evaluate", "sample size", "control group", "correlation"],
+    examiner: ["link to named biology from the specification", "quote data from the article with units", "specific limitation of the study (e.g. small sample, no control)", "correlation does not prove causation"],
+    mistake: "Reading the article only once and hoping to work it out in the exam. Students who make a glossary, link each paragraph to the specification and practise their own questions do much better.",
+    questions: [
+      { q: "Article extract: “Brown adipose tissue (BAT) is specialised for heat production. Its cells contain many mitochondria whose inner membranes contain uncoupling protein 1 (UCP1), a channel that lets protons flow back into the matrix without passing through ATP synthase. Cold exposure increases BAT activity in adults.” Explain how UCP1 allows BAT to produce heat.", marks: 3, n: [1],
+        ms: ["protons are pumped into the intermembrane space by the electron transport chain", "UCP1 lets protons return to the matrix without passing through ATP synthase, so less ATP is made", "the energy from the proton gradient is released as heat instead"] },
+      { q: "Article extract: “In a study of 24 healthy men, BAT activity was measured by PET scanning after two hours at 16 °C. Men with the most active BAT had a lower mean body mass index (22.1) than men with the least active BAT (25.4).” Evaluate whether this study shows that active BAT prevents obesity.", marks: 4, n: [6],
+        ms: ["shows a correlation between BAT activity and lower BMI", "correlation does not prove cause: lower body fat could increase BAT activity, or other factors (exercise, diet, genes) may explain both", "small sample (24) and men only, so not representative", "no statistical test / spread of data given, so the difference may not be significant"] },
+      { q: "Suggest how a PET scan can show which tissues are most active, using a tracer of radioactively labelled glucose.", marks: 2, n: [1],
+        ms: ["active tissues respire more, so take up more glucose (tracer)", "the scanner detects where most radiation is emitted, showing the most active tissue"] }
+    ]
   }
+
 });
 /* END: bio-u5 */
 

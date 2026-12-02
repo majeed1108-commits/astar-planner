@@ -235,8 +235,21 @@ function initAnswerChecks() {
 }
 
 // Pearson's mark types, explained once under each maths mark scheme.
+// Long written answers (q.levels) are level-marked in the real exam, so say how.
 function msLegend(q) {
+  if (q.levels) return `<p class="ms-legend muted">Indicative content. In the exam this is marked in levels: a few relevant points (1–2 marks), several linked points (3–4), or a clear, linked answer covering the whole question with a reasoned conclusion where one is asked for (5–6). Tick the points you made, then judge the level.</p>`;
   return q.kind && q.ms.some(m => /^d?[MAB]\d/.test(m)) ? `<p class="ms-legend muted">M: method (earned even with a slip) · A: accuracy (needs the method mark) · B: stands alone</p>` : "";
+}
+
+// A question's text, plus its data table when it has one (q.table = { cap, head: [], rows: [[]] }).
+function questionHtml(q) {
+  const t = q.table;
+  return escapeHtml(q.q) + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "");
+}
+// The same as plain text, for the AI tutor.
+function questionText(q) {
+  const t = q.table;
+  return q.q + (t ? `\n${t.cap ? t.cap + "\n" : ""}${t.head.join(" | ")}\n${t.rows.map(r => r.join(" | ")).join("\n")}` : "");
 }
 
 // Final answer and full worked solution, shown with the mark scheme.
