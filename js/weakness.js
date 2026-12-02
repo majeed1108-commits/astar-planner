@@ -17,7 +17,7 @@ function answerKind(id, e) {
   if (e.s === "mcq") return "mcq";
   if (e.c || e.s === "card") return "card";
   const q = e.q !== undefined ? LESSONS[id]?.questions[e.q] : null;
-  return q ? questionKind(q.q) : null;
+  return q ? qKindOf(q) : null;
 }
 
 // Accuracy by question type over a window: { kind: { n, pct } } plus everything combined.

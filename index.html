@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>A* Coach · IAL Biology & Chemistry</title>
-<meta name="description" content="Offline exam coach for Pearson Edexcel IAL Biology and Chemistry. Lessons, smart quizzes, past-paper tracking and an A* readiness score.">
+<title>A* Coach · IAL Biology, Chemistry & Maths</title>
+<meta name="description" content="Offline exam coach for Pearson Edexcel IAL Biology, Chemistry and Mathematics. Lessons, smart quizzes, past-paper tracking and an A* readiness score.">
 <!--
   A* COACH (version 3). Works offline in any browser and installs on a phone.
 
@@ -122,7 +122,7 @@
           <div><label for="quiz-mode">Type</label><select id="quiz-mode">
             <option value="smart">Smart mix</option><option value="exam">Exam questions</option><option value="mcq">Multiple choice</option><option value="cards">Quick recall</option>
             <option value="due">Due reviews</option><option value="mistakes">Recent mistakes</option><option value="timed">Timed question</option></select></div>
-          <div><label for="quiz-subject">Subject</label><select id="quiz-subject"><option value="">Both</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option></select></div>
+          <div><label for="quiz-subject">Subject</label><select id="quiz-subject"><option value="">All subjects</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option><option value="maths">Mathematics</option></select></div>
           <div><label for="quiz-unit">Unit</label><select id="quiz-unit"></select></div>
           <div><label for="quiz-length">Questions</label><select id="quiz-length"><option>5</option><option selected>10</option><option>20</option></select></div>
           <button class="btn primary" id="quiz-start">Start</button>
@@ -194,10 +194,15 @@
 
 <script src="js/data.js"></script>
 <script src="js/frequency.js"></script>
+<script src="js/frequency-maths.js"></script>
 <script src="js/lessons-biology.js"></script>
 <script src="js/lessons-chemistry.js"></script>
 <script src="js/mcq-biology.js"></script>
 <script src="js/mcq-chemistry.js"></script>
+<script src="js/lessons-maths-p1.js"></script>
+<script src="js/lessons-maths-p2.js"></script>
+<script src="js/lessons-maths-p3.js"></script>
+<script src="js/lessons-maths-p4.js"></script>
 <script src="js/core.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/explain.js"></script>
@@ -206,6 +211,7 @@
 <script src="js/revision.js"></script>
 <script src="js/tutor.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/maths.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/home.js"></script>
 <script src="js/learn.js"></script>

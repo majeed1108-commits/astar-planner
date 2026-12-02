@@ -49,8 +49,9 @@ function renderLesson() {
     return `<div class="question">
       <p><strong>Q${qi + 1}.</strong> ${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
       <label class="sr-only" for="ans-${qi}">Your answer to question ${qi + 1}</label>
-      <textarea id="ans-${qi}" data-answer="${qid}" placeholder="Write your answer first, then check the mark scheme">${escapeHtml(state.answers[qid] || "")}</textarea>
-      ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(one mark per point, up to ${q.marks})</span>${listHtml(q.ms)}
+      <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer first, then check the mark scheme"}">${escapeHtml(state.answers[qid] || "")}</textarea>
+      ${answerCheckHtml(qid, q)}
+      ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(one mark per point, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}
                  <div class="score" role="group" aria-label="Marks you got">Marks you got: ${scoreButtons}</div></div>
                  ${got !== undefined && got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}`
               : `<button class="btn" data-reveal="${qid}">Show mark scheme</button>`}
@@ -66,6 +67,7 @@ function renderLesson() {
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
     <h4>Notes</h4>${listHtml(L.notes)}
+    ${(L.examples || []).map(workedExampleHtml).join("")}
     <h4>Key terms</h4><div class="chips">${L.terms.map(t => `<span>${escapeHtml(t)}</span>`).join("")}</div>
     <div class="box tip"><strong>Phrases that earn marks</strong>${listHtml(L.examiner)}</div>
     <div class="box warn"><strong>Common mistake:</strong> ${escapeHtml(L.mistake)}</div>
@@ -172,7 +174,7 @@ function openLessonSheet() {
         <button type="button" class="icon-btn sheet-close" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 22)}</button></div>
       <div class="sheet-tools">
         <input type="search" id="ls-search" placeholder="Search lessons or topics" aria-label="Search lessons or topics" autocomplete="off" enterkeyhint="search">
-        <div class="seg" role="radiogroup" aria-label="Subject">${[["all", "Both"], ["biology", "Biology"], ["chemistry", "Chemistry"]].map(([k, l]) =>
+        <div class="seg" role="radiogroup" aria-label="Subject">${[["all", "All"], ...Object.entries(board().subjects).map(([k, s]) => [k, s.name])].map(([k, l]) =>
           `<button type="button" role="radio" aria-checked="${lessonSheet.subject === k}" data-ls-subj="${k}">${l}</button>`).join("")}</div>
       </div>
       <div class="sheet-body" id="ls-body">${lessonSheetList()}</div>

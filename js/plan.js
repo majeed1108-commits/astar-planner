@@ -122,8 +122,8 @@ function renderPlan() {
   if (stale) notices.push(`<div class="card notice"><span>Your evidence has changed since this plan was made on ${niceDate(plan.made)}. Rebuilding puts time where you're weakest now.</span>
      <button class="btn primary" id="rebuild">Rebuild from today</button></div>`);
   if (plan.leftover > 0.5) notices.push(`<div class="card notice warn">About ${round(plan.leftover)} hours of topics didn't fit. Add hours per week or tick fewer units.</div>`);
-  // In a subject space, show that subject's tasks; the plan itself still shares your hours across both.
-  if (scope()) notices.push(`<p class="muted plan-scope">Showing ${escapeHtml(scopeName())} tasks and shared paper practice. Your weekly hours are shared across both subjects.</p>`);
+  // In a subject space, show that subject's tasks; the plan itself still shares your hours across all subjects.
+  if (scope()) notices.push(`<p class="muted plan-scope">Showing ${escapeHtml(scopeName())} tasks and shared paper practice. Your weekly hours are shared across all your subjects.</p>`);
   const show = (it) => !scope() || !it.subjectKey || it.subjectKey === scope();
   $("plan").innerHTML = notices.join("") + plan.weeks.map((wk, w) => {
     const current = wk.start <= todayStr() && todayStr() < addDays(wk.start, 7);

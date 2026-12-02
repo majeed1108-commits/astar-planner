@@ -16,7 +16,9 @@ function makeCards(id) {
     const t = term.split(" / ")[0].trim();
     if (t.length < 4) return;
     const pattern = new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-    const note = L.notes.find(n => pattern.test(n));
+    // The blank must fall in plain words, never inside maths notation.
+    const inMath = (n, at) => [...n.matchAll(/\\\(.*?\\\)|\\\[.*?\\\]/g)].some(m => at >= m.index && at < m.index + m[0].length);
+    const note = L.notes.find(n => { const at = n.search(pattern); return at >= 0 && !inMath(n, at); });
     if (note) cards.push({ type: "card", pointId: id, front: note.replace(pattern, "______"), back: note.match(pattern)[0], full: note });
   });
   return cards;
@@ -38,7 +40,7 @@ function weightedIndex(ws) {
 
 function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, length = 10, pointIds = null, kind = null }) {
   let points;
-  const hasKind = (id) => !kind || LESSONS[id].questions.some(q => questionKind(q.q) === kind);
+  const hasKind = (id) => !kind || LESSONS[id].questions.some(q => qKindOf(q) === kind);
   if (pointIds) {
     // A focused set (e.g. a recurring weakness): weakest first, each point at most twice.
     const ranked = pointIds.filter(id => LESSONS[id] && pointInfo(id) && hasKind(id)).sort((a, b) => pointMastery(a).m - pointMastery(b).m);
@@ -102,7 +104,7 @@ function quizShift(results) {
 function resolveSlot(it, shift) {
   const qs = LESSONS[it.pointId].questions, { level, why } = pointLevel(it.pointId, shift);
   if (it.kind) {
-    const idx = qs.map((q, i) => i).filter(i => questionKind(qs[i].q) === it.kind);
+    const idx = qs.map((q, i) => i).filter(i => qKindOf(qs[i]) === it.kind);
     if (idx.length) return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level)))], level, why };
   }
   if (it.mode === "smart") {
@@ -167,7 +169,7 @@ function confidenceRow() {
     ${[3, 2, 1].map(k => `<button class="conf-btn ${quiz.cf === k ? "on" : ""}" data-cf="${k}" aria-pressed="${quiz.cf === k}">${CONFIDENCE[k]}</button>`).join("")}</div>`;
 }
 function questionMeta(it, L) {
-  const kind = it.type === "mcq" ? "mcq" : it.type === "card" ? "card" : questionKind(L.questions[it.qi].q);
+  const kind = it.type === "mcq" ? "mcq" : it.type === "card" ? "card" : qKindOf(L.questions[it.qi]);
   return `<span class="pill kind-pill" data-tip="${escapeHtml(KIND_INFO[kind].tip)}">${escapeHtml(KIND_INFO[kind].label)}</span>`;
 }
 
@@ -186,11 +188,12 @@ function renderQuizItem() {
     const q = L.questions[it.qi];
     body = `<p class="q">${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
       <label class="sr-only" for="quiz-answer">Your answer</label>
-      <textarea id="quiz-answer" placeholder="Write your answer, then check the mark scheme">${escapeHtml(quiz.draft || "")}</textarea>
+      <textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer, then check the mark scheme"}">${escapeHtml(quiz.draft || "")}</textarea>
+      ${quiz.explain ? "" : answerCheckHtml(it.pointId + "#" + it.qi, q)}
       ${quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}
          <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
-       : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>
-         <ul class="ms-ticks">${q.ms.map((m, i) => `<li><label><input type="checkbox" data-tick="${i}" ${quiz.ticks?.has(i) ? "checked" : ""}> <span>${escapeHtml(m)}</span></label></li>`).join("")}</ul>
+       : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>${msLegend(q)}
+         <ul class="ms-ticks">${q.ms.map((m, i) => `<li><label><input type="checkbox" data-tick="${i}" ${quiz.ticks?.has(i) ? "checked" : ""}> <span>${escapeHtml(m)}</span></label></li>`).join("")}</ul>${solutionHtml(q)}
          <div class="score" role="group" aria-label="Marks you got">Marks you got: ${Array.from({ length: q.marks + 1 }, (_, m) => `<button class="score-btn ${m === Math.min(q.marks, quiz.ticks?.size || 0) && quiz.ticks?.size ? "suggest" : ""}" data-qm="${m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("")}</div></div>`
        : `${confidenceRow()}<button class="btn primary" id="quiz-reveal">Check the mark scheme</button>`}`;
   } else if (it.type === "mcq") {
@@ -434,6 +437,15 @@ const TECHNIQUE_WORDS = [
   ["practical", "Practical methods", "Apparatus, quantities, control variables and safety."],
   ["evaluate", "Evaluate, suggest, deduce", "Use the information given and finish with a judgement."]
 ];
+// The A2 half of the A* rule, for the subject you're in (or each rule when you're working on all).
+function aStarRuleText() {
+  const subs = scope() ? [board().subjects[scope()]] : Object.values(board().subjects);
+  const byRule = {};
+  subs.forEach(s => (byRule[s.aStar.replace(/^90% /, "").replace(/ \(90%\)$/, "")] ||= []).push(s.name));
+  const rules = Object.entries(byRule);
+  if (rules.length === 1) return rules[0][0];
+  return rules.map(([r, names]) => `${names.join(" and ")}: ${r}`).join(". ");
+}
 function renderTechnique() {
   const ks = kindStats(90, scope()), pace = paceStats(90), target = PACE.secondsPerMark;
   const words = TECHNIQUE_WORDS.map(([k, label, short]) => {
@@ -455,7 +467,7 @@ function renderTechnique() {
       <h3>What an A* actually needs</h3>
       <div class="rule-pair">
         <div><strong>80%</strong><span>UMS overall, for an A</span></div>
-        <div><strong>90%</strong><span>average UMS across units 4, 5 and 6</span></div>
+        <div><strong>90%</strong><span>${escapeHtml(aStarRuleText())}</span></div>
       </div>
       <p class="muted">Both must be true. The Coach's grade chances apply exactly this rule.</p>
     </div>

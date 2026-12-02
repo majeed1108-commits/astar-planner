@@ -49,11 +49,11 @@ function freshState() {
 let state = freshState();
 
 // Bring older saved data up to the current format without losing anything.
-/* Subject space: Biology or Chemistry on its own, or both (null). */
+/* Subject space: one subject on its own, or all of them (null). */
 const scope = () => state.focus || null;
 const inScope = (id) => !state.focus || pointInfo(id)?.subjectKey === state.focus;
 const unitInScope = (code) => !state.focus || allUnits().find(u => u.code === code)?.subjectKey === state.focus;
-const scopeName = () => state.focus ? board().subjects[state.focus].name : "Both subjects";
+const scopeName = () => state.focus ? board().subjects[state.focus].name : "All subjects";
 
 function migrate(data) {
   const s = Object.assign(freshState(), data);
@@ -127,7 +127,7 @@ function escapeHtml(text) {
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const round = (h) => Math.round(h * 2) / 2;
 const pct = (x) => Math.round(x * 100);
-const shortSubject = (key) => key === "chemistry" ? "Chem" : "Bio";
+const shortSubject = (key) => ({ chemistry: "Chem", maths: "Maths", biology: "Bio" })[key] || board().subjects[key]?.name || "";
 const mean = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
 
 /* ---------- Dates (local time, "YYYY-MM-DD") ---------- */
@@ -157,8 +157,12 @@ function allUnits() {
 const unitPoints = (code) => allPoints().filter(p => p.unit.code === code);
 const topicPoints = (topicId) => allPoints().filter(p => p.topic.id === topicId);
 const unitNumber = (code) => Number(code.slice(-1));           // WBI14 -> 4
-const isA2 = (code) => unitNumber(code) >= 4;
-const umsWeight = (code) => [3, 6].includes(unitNumber(code)) ? 1 : 2;   // practical units are worth half
+let _unitMap = null;
+const unitByCode = (code) => (_unitMap ||= Object.fromEntries(allUnits().map(u => [u.code, u])))[code];
+// A unit can say for itself whether it counts towards the A* rule (a2) and its UMS weight.
+// Science units follow the numbering: units 4-6 are A2, practical units 3 and 6 are worth half.
+const isA2 = (code) => { const u = unitByCode(code); return u && "a2" in u ? u.a2 : unitNumber(code) >= 4; };
+const umsWeight = (code) => { const u = unitByCode(code); return u && "weight" in u ? u.weight : [3, 6].includes(unitNumber(code)) ? 1 : 2; };
 
 /* ---------- Ratings (self-assessment) ---------- */
 const RATING_LABEL = ["Not rated", "Lost", "Shaky", "Okay", "Exam-ready"];

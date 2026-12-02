@@ -240,7 +240,9 @@ function examFreqNote(id) {
   const level = w >= 1.3 ? "Examined often" : w <= 0.85 ? "Examined less often" : "Examined about as often as average";
   const share = w >= 1.15 ? "extra time" : w <= 0.9 ? "a little less time" : "its normal share of time";
   const range = from.length > 1 ? `${from[0]} to ${from[from.length - 1]}` : from[0];
-  return { level, high: w >= 1.3, text: `${level} in the ${p.unit.code} mark schemes from ${range}, so the coach gives it ${share}.` };
+  const source = EXAM_FREQ.source?.[p.unit.code] || "mark schemes";
+  const legacy = EXAM_FREQ.legacy?.[p.unit.code] ? ` ${EXAM_FREQ.legacy[p.unit.code]}` : "";
+  return { level, high: w >= 1.3, text: `${level} in the ${p.unit.code} ${source} from ${range}, so the coach gives it ${share}.${legacy}` };
 }
 function pointPriority(p, cache = {}) {
   const pm = pointMastery(p.id);

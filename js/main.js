@@ -155,10 +155,11 @@ function start() {
   syncThemeColour();
   takeSnapshot("daily");
   requestPersistence();
-  $("board-name").textContent = "Edexcel IAL Biology & Chemistry";
+  $("board-name").textContent = "Edexcel IAL " + subjectList().replace(" and ", " & ");
   buildNav();
   initSegs();
   initTooltips();
+  watchMath(); initAnswerChecks();
   initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);

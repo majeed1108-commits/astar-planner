@@ -371,6 +371,7 @@ details.topic > summary > span:first-child, details.unit > summary > div { flex:
 .week .check { align-items: flex-start; } .week .check input { margin-top: 2px; flex-shrink: 0; }
 .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); margin-right: 6px; }
 .tag.chemistry { background: var(--tip-bg); color: var(--focus); }
+.tag.maths { background: color-mix(in srgb, var(--maths) 14%, var(--surface)); color: color-mix(in srgb, var(--maths) 80%, var(--ink)); }
 .tag.pp { background: var(--warn-bg); color: var(--warn); }
 .done { text-decoration: line-through; color: var(--muted); }
 
@@ -1210,18 +1211,19 @@ body.sheet-open { overflow: hidden; }
    Overview home with a card per subject; a switcher in the top bar (phones)
    or side rail (computers). Subject colours mark the space you're in.
    ======================================================================= */
-:root { --bio: #0f9f6e; --chem: #0b84c6; }
-:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; } }
+:root { --bio: #0f9f6e; --chem: #0b84c6; --maths: #c2410c; }
+:root[data-theme="dark"] { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bio: #34d399; --chem: #38bdf8; --maths: #fb923c; } }
 
 /* Switcher */
 .subject-switch { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; margin-left: auto; flex-shrink: 0;
   border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-1); }
 .subject-switch:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .subject-switch svg { color: var(--muted); }
-.sw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--bio) 50%, var(--chem) 50%); }
+.sw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: conic-gradient(var(--bio) 0 120deg, var(--chem) 120deg 240deg, var(--maths) 240deg 360deg); }
 .subject-switch[data-scope="biology"] .sw-dot, .sw-biology .sw-dot { background: var(--bio); }
 .subject-switch[data-scope="chemistry"] .sw-dot, .sw-chemistry .sw-dot { background: var(--chem); }
+.subject-switch[data-scope="maths"] .sw-dot, .sw-maths .sw-dot { background: var(--maths); }
 .subject-switch[data-scope="home"] .sw-dot, .sw-home .sw-dot { background: var(--accent); }
 .switch-backdrop { position: fixed; inset: 0; z-index: 140; }
 .switch-menu { position: fixed; min-width: 240px; max-width: calc(100vw - 20px); padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line);
@@ -1247,12 +1249,13 @@ body.sheet-open { overflow: hidden; }
 
 /* Overview */
 .home-lead { color: var(--ink-2); margin: -6px 0 16px; max-width: 62ch; }
-.subject-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.subject-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .subject-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 24px; background: var(--surface);
   border: 1px solid var(--line); box-shadow: var(--shadow-1); overflow: hidden; }
 .subject-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--sc); }
 .sc-biology { --sc: var(--bio); }
 .sc-chemistry { --sc: var(--chem); }
+.sc-maths { --sc: var(--maths); }
 .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sc-head h3 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
 .sc-head .eyebrow { margin: 0 0 2px; color: var(--muted); }
@@ -1286,3 +1289,37 @@ body.sheet-open { overflow: hidden; }
   .home-lead { font-size: 15px; }
   .grade-cards.single { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===================== v5.1 Mathematics ===================== */
+/* Notation: KaTeX at the size of the text around it; long display maths scrolls sideways on its own instead of the page. */
+.katex { font-size: 1.08em; }
+.katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.katex-display > .katex { white-space: nowrap; }
+.chips .katex, .mcq-opt .katex { font-size: 1em; }
+.box.example { background: var(--surface-2); border: 1px solid var(--line); }
+.box.example ol, .worked ol { margin: 8px 0 0; padding-left: 22px; }
+.box.example li, .worked li { margin: 6px 0; }
+.box.example > p { font-weight: 600; margin: 6px 0 0; }
+.answer-check { margin: 10px 0 4px; }
+.answer-check label { display: block; font-weight: 600; margin-bottom: 6px; }
+.answer-check label .muted { font-weight: 400; font-size: .92em; }
+.ac-row { display: flex; gap: 8px; }
+.ac-row input { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.ac-msg { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 0; font-weight: 600; }
+.ac-msg svg { flex: none; margin-top: 3px; }
+.ac-msg.good { color: var(--good, #0f7a4f); }
+.ac-msg.warn { color: var(--gold-strong); }
+.ac-msg.bad { color: var(--bad, #b42318); }
+.ms-answer { margin: 10px 0 4px; }
+.worked { margin: 8px 0 4px; }
+.worked summary { cursor: pointer; font-weight: 700; color: var(--accent-strong); min-height: 32px; display: flex; align-items: center; }
+.ms-legend { font-size: 13.5px; margin: 4px 0 0; }
+
+/* v5.1: three subjects in the Insights filter. Short names on narrow phones; the bar can scroll rather than push the page sideways. */
+.filter-group .seg { min-width: 0; }
+.seg-short { display: none; }
+@media (max-width: 480px) {
+  .seg-long { display: none; }
+  .seg-short { display: inline; }
+}
+.sc-note { margin: 0; }

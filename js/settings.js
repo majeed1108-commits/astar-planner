@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "5.0";
+const APP_VERSION = "5.1";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -81,7 +81,7 @@ function renderSettings() {
     <div class="card"><h3>Privacy</h3>
       <p>${icon("shield", 18)} No account, no tracking, no adverts. Your answers, marks and results never leave this phone unless you download a backup yourself. The app only goes online to update itself, when you open a Pearson link, and, only if you turn on the AI tutor, to send the question you're working on and your answer to Anthropic.</p></div>
     <div class="card"><h3>About</h3>
-      <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL Biology (YBI11) and Chemistry (YCH11). Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
+      <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL ${escapeHtml(Object.values(board().subjects).map(s => `${s.name} (${s.code})`).join(", "))}. Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
       <button class="btn danger" id="reset">Clear all my data</button></div>`;
 }
 

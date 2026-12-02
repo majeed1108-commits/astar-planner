@@ -4,12 +4,34 @@
   the phone. When the app changes, VERSION is bumped so phones fetch the new
   files. Your saved progress is in localStorage, which updates never touch.
 */
-const VERSION = "astar-v5.0";
+const VERSION = "astar-v5.1";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./js/phone.js",
   "./js/data.js", "./js/frequency.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
   "./js/mcq-biology.js", "./js/mcq-chemistry.js", "./js/core.js", "./js/engine.js", "./js/explain.js", "./js/adapt.js", "./js/weakness.js", "./js/revision.js", "./js/tutor.js", "./js/ui.js", "./js/coach.js", "./js/home.js", "./js/learn.js",
   "./js/practice.js", "./js/feed.js", "./js/insights.js", "./js/plan.js", "./js/settings.js", "./js/main.js",
+  "./js/frequency-maths.js", "./js/lessons-maths-p1.js", "./js/lessons-maths-p2.js", "./js/lessons-maths-p3.js", "./js/lessons-maths-p4.js", "./js/maths.js",
+  "./vendor/katex/katex.min.js", "./vendor/katex/katex.min.css", "./vendor/katex/auto-render.min.js",
+  "./vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+  "./vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+  "./vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+  "./vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+  "./vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+  "./vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+  "./vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+  "./vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+  "./vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+  "./vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+  "./vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
   "./icons/logo.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"
 ];

@@ -15,6 +15,7 @@ const BOARDS = {
       biology: {
         name: "Biology",
         code: "YBI11",
+        aStar: "90% average UMS across units 4, 5 and 6",
         specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/biology-2018.html",
         // Past papers, mark schemes and examiner reports are under "Course materials" on this page.
         papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/biology-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
@@ -157,6 +158,7 @@ const BOARDS = {
       chemistry: {
         name: "Chemistry",
         code: "YCH11",
+        aStar: "90% average UMS across units 4, 5 and 6",
         specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/chemistry-2018.html",
         papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/chemistry-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
         units: [
@@ -312,6 +314,120 @@ const BOARDS = {
               "Planning experiments and identifying hazards",
               "Processing data: graphs, gradients, uncertainties",
               "Evaluating results and identifying unknowns from tests and spectra"
+            ]}
+          ]}
+        ]
+      },
+
+      // Mathematics: every unit is 100 UMS. A* = 480/600 overall and 180/200 across P3 and P4,
+      // so only P3 and P4 are marked a2 here (that flag drives the A* rule and the readiness target).
+      maths: {
+        name: "Mathematics",
+        code: "YMA01",
+        aStar: "180 of the 200 UMS across P3 and P4 (90%)",
+        coverage: "Pure units P1 to P4 so far. The applied units (M1, S1 and D1) are being added next, so predictions use the pure units only.",
+        specUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.html",
+        papersUrl: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels/mathematics-2018.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials",
+        units: [
+          { code: "WMA11", title: "P1: Pure Mathematics 1", weight: 1, a2: false, topics: [
+            { id: "ma-p1-alg", title: "Algebra and functions", points: [
+              "Laws of indices for all rational exponents",
+              "Surds: simplifying and rationalising the denominator",
+              "Quadratic functions and their graphs; the discriminant and the nature of the roots",
+              "Completing the square; solving quadratic equations, including hidden quadratics",
+              "Simultaneous equations (one linear, one quadratic) by substitution",
+              "Linear and quadratic inequalities, including regions on a graph",
+              "Polynomials: expanding brackets, collecting terms and factorising",
+              "Sketching cubics, quartics and y = k/x, y = k/x², with asymptotes; using intersections to solve equations",
+              "Transformations y = af(x), y = f(x) + a, y = f(x + a), y = f(ax)"
+            ]},
+            { id: "ma-p1-geo", title: "Coordinate geometry and trigonometry", points: [
+              "Straight lines: gradient, y − y₁ = m(x − x₁), ax + by + c = 0; parallel and perpendicular lines",
+              "Sine rule (including the ambiguous case), cosine rule and area = ½ab sin C",
+              "Radian measure, arc length and sector area",
+              "Graphs of sin, cos and tan: symmetry, periodicity and transformations"
+            ]},
+            { id: "ma-p1-calc", title: "Differentiation and integration", points: [
+              "The derivative as a gradient and a limit; differentiation from first principles; second derivatives",
+              "Differentiating xⁿ and sums of terms; tangents and normals",
+              "Integrating xⁿ (n ≠ −1); the constant of integration; finding a curve from f′(x) and a point"
+            ]}
+          ]},
+          { code: "WMA12", title: "P2: Pure Mathematics 2", weight: 1, a2: false, topics: [
+            { id: "ma-p2-alg", title: "Proof, algebra and circles", points: [
+              "Proof by deduction and by exhaustion; disproof by counter-example",
+              "Algebraic division, the factor theorem and the remainder theorem",
+              "Circles: centre and radius, and the tangent, chord and semicircle properties"
+            ]},
+            { id: "ma-p2-seq", title: "Sequences, series and the binomial expansion", points: [
+              "Sequences: nth term, recurrence relations; increasing, decreasing and periodic sequences",
+              "Arithmetic sequences and series, Σ notation and the sum of the first n natural numbers",
+              "Geometric sequences and series, and the sum to infinity",
+              "Binomial expansion of (a + bx)ⁿ for positive integer n"
+            ]},
+            { id: "ma-p2-exp", title: "Exponentials, logarithms and trigonometry", points: [
+              "y = aˣ and the laws of logarithms",
+              "Solving aˣ = b and equations involving logarithms",
+              "The identities tan θ = sin θ / cos θ and sin²θ + cos²θ = 1",
+              "Solving trigonometric equations in a given interval"
+            ]},
+            { id: "ma-p2-calc", title: "Differentiation and integration", points: [
+              "Stationary points, maxima and minima; increasing and decreasing functions",
+              "Optimisation problems",
+              "Definite integrals and areas, including between a curve and a line",
+              "The trapezium rule"
+            ]}
+          ]},
+          { code: "WMA13", title: "P3: Pure Mathematics 3", weight: 1, a2: true, topics: [
+            { id: "ma-p3-fun", title: "Algebra and functions", points: [
+              "Simplifying rational expressions, including algebraic division",
+              "Functions: domain, range, composite functions and inverse functions",
+              "The modulus function: graphs, equations and inequalities",
+              "Combinations of transformations"
+            ]},
+            { id: "ma-p3-trig", title: "Trigonometry", points: [
+              "sec, cosec and cot; arcsin, arccos and arctan with their graphs",
+              "The identities sec²θ = 1 + tan²θ and cosec²θ = 1 + cot²θ",
+              "Compound angle and double angle formulae",
+              "Writing a cos θ + b sin θ as R cos(θ ± α) or R sin(θ ± α)"
+            ]},
+            { id: "ma-p3-exp", title: "Exponentials and logarithms", points: [
+              "eˣ and ln x, their graphs, and solving equations with them",
+              "Using logarithmic graphs to estimate a and n in y = axⁿ, or k and b in y = kbˣ"
+            ]},
+            { id: "ma-p3-calc", title: "Calculus and numerical methods", points: [
+              "Differentiating eᵏˣ, ln kx, sin kx, cos kx and tan kx",
+              "The product, quotient and chain rules",
+              "dy/dx = 1 ÷ (dx/dy); exponential growth and decay models",
+              "Integrating eᵏˣ, 1/x, sin kx and cos kx",
+              "Integrating by recognition, and using trigonometric identities",
+              "Locating roots by a change of sign; iteration xₙ₊₁ = g(xₙ)"
+            ]}
+          ]},
+          { code: "WMA14", title: "P4: Pure Mathematics 4", weight: 1, a2: true, topics: [
+            { id: "ma-p4-alg", title: "Proof, partial fractions, parametric equations and series", points: [
+              "Proof by contradiction",
+              "Partial fractions, including repeated factors and improper fractions",
+              "Parametric equations and converting to Cartesian form",
+              "The binomial series for any rational n, and when it is valid"
+            ]},
+            { id: "ma-p4-diff", title: "Differentiation", points: [
+              "Implicit differentiation",
+              "Differentiating parametric equations; tangents and normals",
+              "Connected rates of change and forming differential equations"
+            ]},
+            { id: "ma-p4-int", title: "Integration and differential equations", points: [
+              "Integration by substitution",
+              "Integration by parts",
+              "Integration using partial fractions",
+              "Separable first-order differential equations",
+              "Volumes of revolution about the x-axis",
+              "Areas under parametric curves"
+            ]},
+            { id: "ma-p4-vec", title: "Vectors", points: [
+              "Vectors in 2D and 3D: magnitude, unit vectors, position vectors and distance",
+              "Vector equations of lines: parallel, intersecting or skew",
+              "The scalar product and the angle between two lines"
             ]}
           ]}
         ]

@@ -23,6 +23,9 @@ function questionKind(q) {
   return "recall";
 }
 
+// A question can name its own kind (maths questions do); otherwise it comes from the command words.
+const qKindOf = (q) => q.kind || questionKind(q.q);
+
 const KIND_INFO = {
   recall:    { label: "Recall (state, name, define)", tip: "Recall marks need the exact term or definition. Learn the key terms word for word, because a near miss usually scores nothing." },
   describe:  { label: "Describe", tip: "Describe means say what happens, in order, using the correct terms. Give one clear point for each mark." },
@@ -33,18 +36,22 @@ const KIND_INFO = {
   data:      { label: "Data, spectra and statistics", tip: "Quote numbers from the data with units, describe the overall trend first, then say what it shows. For spectra, link each peak to a structure." },
   practical: { label: "Practical methods", tip: "Name the apparatus and its size, give quantities, say how each variable is controlled and measured, and match each hazard with a precaution." },
   evaluate:  { label: "Evaluate and discuss", tip: "Give points on both sides, back them with evidence, and finish with a judgement that answers the question." },
+  method:    { label: "Maths methods", tip: "Write the method line before the answer. M marks are for a correct method even when the arithmetic slips; A marks need the accurate answer that follows from it. Don't round until the end, and give exact answers (surds, fractions, π) when asked." },
+  proof:     { label: "Proof and show that", tip: "Start from what you're given, write every step on its own line, and never work backwards from the answer. Finish with a sentence that states what has been shown." },
+  sketch:    { label: "Graphs and sketches", tip: "Get the shape right first, then label every point where the curve meets the axes, give asymptotes as equations (x = 2, y = 0), and mark turning points with coordinates." },
   mcq:       { label: "Multiple choice", tip: "Read every option before choosing. Wrong options are usually built from common mistakes, so rule each one out with a reason." },
   card:      { label: "Recall cards", tip: "Quick recall cards build the vocabulary that longer answers need." }
 };
 
 function explainParts(id, qi, missed = null) {
   const L = LESSONS[id], q = L.questions[qi], key = id + "#" + qi, m = EXPLAIN_MAP[key] || { n: [], m: 0 };
-  const ideas = EXPLAIN_CUSTOM[key] ? [{ text: EXPLAIN_CUSTOM[key], from: null }]
+  const ideas = q.worked ? q.worked.map(text => ({ text, from: null }))
+    : EXPLAIN_CUSTOM[key] ? [{ text: EXPLAIN_CUSTOM[key], from: null }]
     : m.n.map(ref => Array.isArray(ref) ? { text: LESSONS[ref[0]]?.notes[ref[1]], from: ref[0] } : { text: L.notes[ref], from: null }).filter(x => x.text);
   const allMissed = !missed || !missed.length;
   const missedPoints = (allMissed ? q.ms.map((_, i) => i) : missed).map(i => q.ms[i]).filter(Boolean);
-  const kind = questionKind(q.q);
-  return { ideas, missedPoints, allMissed, kind, kindInfo: KIND_INFO[kind], mistake: m.m ? L.mistake : null, worked: !!EXPLAIN_CUSTOM[key] };
+  const kind = qKindOf(q);
+  return { ideas, missedPoints, allMissed, kind, kindInfo: KIND_INFO[kind], mistake: m.m || q.mistake ? L.mistake : null, worked: !!(EXPLAIN_CUSTOM[key] || q.worked) };
 }
 
 function explainHtml(id, qi, got, missed = null) {

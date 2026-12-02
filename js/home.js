@@ -40,6 +40,7 @@ function subjectCard(k) {
         <p class="sc-stat"><strong>${x.withEvidence}/${x.total}</strong> <span>points with evidence</span></p>
       </div>
     </div>
+    ${sub.coverage ? `<p class="muted small sc-note">${escapeHtml(sub.coverage)}</p>` : ""}
     <ul class="sc-facts">
       <li>${icon("calendar", 16)}${x.next ? `${x.next.code} exam ${relDays(daysBetween(todayStr(), x.next.date))}` : "No exam date yet"}</li>
       <li>${icon("review", 16)}${x.due ? `${plural(x.due, "review")} due` : "No reviews due"}</li>
@@ -65,11 +66,17 @@ function renderHome() {
     </div>
     <p class="home-lead">Choose a subject to work on. Everything inside it, from the Coach to the plan, is just that subject.</p>
     <div class="subject-cards">${Object.keys(board().subjects).map(subjectCard).join("")}</div>
-    <button class="both-link" data-enter="both">${icon("coach", 18)}<span><strong>Work on both together</strong><span class="muted">One coach and plan across Biology and Chemistry · overall readiness ${readiness()}/100</span></span></button>
+    <button class="both-link" data-enter="both">${icon("coach", 18)}<span><strong>Work on all subjects together</strong><span class="muted">One coach and plan across ${escapeHtml(subjectList())} · overall readiness ${readiness()}/100</span></span></button>
     ${backupNotice()}`;
 }
 
-// Enter a subject space ("biology", "chemistry") or both (null).
+// "Biology, Chemistry and Mathematics"
+function subjectList() {
+  const n = Object.values(board().subjects).map(s => s.name);
+  return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0];
+}
+
+// Enter a subject space ("biology", "chemistry", "maths") or all of them (null).
 function setScope(k) {
   state.focus = k || null;
   if (k) state.subject = k;                       // the topic map follows
@@ -96,15 +103,18 @@ function updateSwitch() {
   const b = $("subject-switch");
   if (!b) return;
   const onHome = currentTab === "home";
-  $("subject-switch-label").textContent = onHome ? "Overview" : state.focus ? board().subjects[state.focus].name : "Both";
+  const name = onHome ? "Overview" : state.focus ? board().subjects[state.focus].name : "All subjects";
+  // "Mathematics" is long for a small phone's top bar, so narrow screens show "Maths"
+  $("subject-switch-label").innerHTML = state.focus === "maths" && !onHome
+    ? `<span class="seg-long">${escapeHtml(name)}</span><span class="seg-short">Maths</span>` : escapeHtml(name);
   b.dataset.scope = onHome ? "home" : state.focus || "both";
 }
 function openSwitchMenu() {
   if ($("switch-menu")) return closeSwitchMenu();
   const cur = currentTab === "home" ? "home" : state.focus || "both";
-  const opts = [["home", "Overview", "Both subjects at a glance"],
+  const opts = [["home", "Overview", "Every subject at a glance"],
     ...Object.entries(board().subjects).map(([k, s]) => [k, s.name, `${s.code} · readiness ${readiness(k)}/100`]),
-    ["both", "Both together", "One coach across both subjects"]];
+    ["both", "All together", "One coach across every subject"]];
   const b = $("subject-switch"), r = b.getBoundingClientRect();
   document.body.insertAdjacentHTML("beforeend", `<div class="switch-backdrop" id="switch-menu"><div class="switch-menu" role="menu" aria-label="Choose a subject">
     ${opts.map(([k, l, d]) => `<button role="menuitemradio" aria-checked="${k === cur}" class="switch-opt sw-${k}" data-scope="${k}"><span class="sw-dot" aria-hidden="true"></span><span><strong>${l}</strong><span class="muted">${escapeHtml(d)}</span></span></button>`).join("")}
