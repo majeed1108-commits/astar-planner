@@ -54,8 +54,8 @@ Object.assign(LESSONS, {
         ms: ["Ba²⁺(aq) + SO4²⁻(aq) → BaSO4(s)", "correct state symbols"] },
       { q: "Balance: Al + O2 → Al2O3", marks: 1,
         ms: ["4Al + 3O2 → 2Al2O3"] },
-      { q: "Write the ionic equation, with state symbols, for the reaction of aqueous barium chloride with aqueous sodium sulfate.", marks: 2,
-        ms: ["Ba²⁺(aq) + SO4²⁻(aq) → BaSO4(s)", "correct state symbols, with spectator ions (Na⁺, Cl⁻) left out"] }
+      { q: "Write the ionic equation, with state symbols, for the reaction of solid calcium carbonate with dilute hydrochloric acid.", marks: 2,
+        ms: ["CaCO3(s) + 2H⁺(aq) → Ca²⁺(aq) + CO2(g) + H2O(l)", "correct state symbols, with the spectator Cl⁻ left out and CaCO3 not split (it is a solid)"] }
     ]
   },
   "chem-amounts.3": {
@@ -1298,7 +1298,7 @@ Object.assign(LESSONS, {
       { q: "Calculate the pH of 0.050 mol dm⁻³ NaOH.", marks: 2,
         ms: ["[H⁺] = 1.0 × 10⁻¹⁴ ÷ 0.050 = 2.0 × 10⁻¹³", "pH = 12.70"] },
       { q: "Calculate the pH of 0.10 mol dm⁻³ ethanoic acid (Ka = 1.7 × 10⁻⁵ mol dm⁻³).", marks: 2,
-        ms: ["[H⁺] = √(1.7 × 10⁻⁵ × 0.10) = 1.30 × 10⁻³", "pH = 2.89"] },
+        ms: ["[H⁺] = √(1.7 × 10⁻⁵ × 0.10) = 1.30 × 10⁻³", "pH = 2.88"] },
       { q: "0.600 g of ethanoic acid (Mr 60.0) was dissolved to make 100 cm³ of solution. Its pH was 2.88. Calculate Ka.", marks: 3,
         ms: ["c = 0.600 ÷ 60.0 ÷ 0.100 = 0.100 mol dm⁻³", "[H⁺] = 10^−2.88 = 1.32 × 10⁻³ mol dm⁻³", "Ka = (1.32 × 10⁻³)² ÷ 0.100 = 1.74 × 10⁻⁵ mol dm⁻³"] }
     ]

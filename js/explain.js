@@ -97,7 +97,7 @@ const EXPLAIN_CUSTOM = {
  "chem-halo-alc.0#0": "The rate depends on how easily the carbon-halogen bond breaks, not on its polarity. C–I is longer and weaker (lower bond enthalpy) than C–Cl, so it needs less energy to break and hydrolysis is faster.",
  "chem-kinetics2.0#0": "Raise each concentration factor to its order, then multiply. [NO] is second order: 3² = 9. [O2] is first order: 0.5¹ = 0.5. 9 × 0.5 = 4.5 times faster.",
  "chem-acids.1#0": "NaOH is a strong base, so [OH⁻] = 0.050 mol dm⁻³. Use Kw to find [H⁺] = 1.0 × 10⁻¹⁴ ÷ 0.050 = 2.0 × 10⁻¹³, then pH = −log[H⁺] = 12.70.",
- "chem-acids.1#1": "Ethanoic acid is weak, so use Ka. Assume [H⁺] = [A⁻] and that [HA] stays about 0.10, so [H⁺] = √(Ka × c) = √(1.7 × 10⁻⁵ × 0.10) = 1.30 × 10⁻³, and pH = 2.89.",
+ "chem-acids.1#1": "Ethanoic acid is weak, so use Ka. Assume [H⁺] = [A⁻] and that [HA] stays about 0.10, so [H⁺] = √(Ka × c) = √(1.7 × 10⁻⁵ × 0.10) = 1.30 × 10⁻³, and pH = −log(1.30 × 10⁻³) = 2.88.",
  "chem-carbonyls.2#0": "An acyl chloride reacts with an alcohol to give an ester and HCl, with no catalyst. The ester is named alcohol part first: methanol gives methyl, and the acid part, ethanoyl, gives ethanoate, so methyl ethanoate.",
  "chem-tm.0#1": "Chromium is [Ar] 3d⁵ 4s¹ (a half-full d sub-shell is more stable). To make Cr³⁺, remove the 4s electron first, then two 3d electrons: [Ar] 3d³.",
  "chem-tm.1#0": "Coordination number counts dative bonds, not ligands. 'en' is bidentate (two N atoms each donate a lone pair), so 3 en ligands make 6 bonds, which gives an octahedral shape.",
