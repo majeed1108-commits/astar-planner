@@ -22,6 +22,7 @@
 <script src="../js/lessons-biology.js"></script>
 <script src="../js/lessons-chemistry.js"></script>
 <script src="../js/mcq-biology.js"></script>
+<script src="../js/mcq-biology-more.js"></script>
 <script src="../js/mcq-chemistry.js"></script>
 <script src="../js/mcq-chemistry-more.js"></script>
 <script src="../js/exam-biology.js"></script>
@@ -345,20 +346,20 @@ test("every lesson has one valid multiple-choice question", () => {
   for (const [id, m] of Object.entries(MCQ)) ok(m[1].length === 4 && new Set(m[1]).size === 4 && m[2] >= 0 && m[2] < 4 && m[3].length >= 40, id + " has a bad MCQ");
 });
 test("shuffled options keep the right answer", () => {
-  for (const id of Object.keys(MCQ).slice(0, 40)) { const it = mcqItem(id); eq(it.options[it.correct], MCQ[id][1][MCQ[id][2]], id); }
+  for (const id of Object.keys(MCQ).slice(0, 40)) { const it = mcqItem(id), m = mcqPool(id)[it.n]; eq(it.options[it.correct], m[1][m[2]], id); }
 });
-test("extra Chemistry multiple choice: valid, weighted by exam frequency, and served in rotation", () => {
-  const chem = Object.keys(MCQ_CHEM);
+test("extra multiple choice: valid, weighted by exam frequency, and served in rotation", () => {
   for (const [id, qs] of Object.entries(MCQ_MORE)) {
     ok(MCQ[id], id + " extra MCQs for an unknown point");
     for (const m of qs) ok(m[1].length === 4 && new Set(m[1]).size === 4 && m[2] >= 0 && m[2] < 4 && m[3].length >= 40 && m[0] !== MCQ[id][0], id + " has a bad extra MCQ");
   }
-  const qs = chem.map(id => mcqPool(id).length);
-  ok(qs.every(n => n >= 3), "every Chemistry point has at least 3 multiple-choice questions");
-  const heavy = chem.filter(id => (EXAM_FREQ.weights[id] || 1) >= 1.3), light = chem.filter(id => (EXAM_FREQ.weights[id] || 1) < 0.9);
-  ok(heavy.every(id => mcqPool(id).length >= 5) && light.every(id => mcqPool(id).length >= 3), "heavily examined points get more questions");
-  const all = new Set(); for (const id of chem) for (const m of mcqPool(id)) all.add(m[0]);
-  eq(all.size, chem.reduce((a, id) => a + mcqPool(id).length, 0), "no repeated Chemistry question text");
+  for (const [name, set] of [["Chemistry", MCQ_CHEM], ["Biology", MCQ_BIO]]) {
+    const ids = Object.keys(set);
+    ok(ids.every(id => mcqPool(id).length >= 3), name + ": every point has at least 3 multiple-choice questions");
+    ok(ids.filter(id => (EXAM_FREQ.weights[id] || 1) >= 1.3).every(id => mcqPool(id).length >= 5), name + ": heavily examined points get more questions");
+    const all = new Set(); for (const id of ids) for (const m of mcqPool(id)) all.add(m[0]);
+    eq(all.size, ids.reduce((a, id) => a + mcqPool(id).length, 0), name + ": no repeated question text");
+  }
   const id = "chem-acids.1", seen = new Set();
   for (let i = 0; i < 40; i++) { const it = mcqItem(id); eq(it.options[it.correct], mcqPool(id)[it.n][1][mcqPool(id)[it.n][2]], "answer kept after shuffle"); seen.add(it.n); }
   ok(seen.size >= 3, "questions rotate");
