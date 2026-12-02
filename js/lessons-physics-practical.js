@@ -581,7 +581,7 @@ Object.assign(LESSONS, {
   "mistake": "Not comparing with y = mx + c when explaining the linearisation, or reading an 'intercept' from an axis that doesn't start at zero.",
   "questions": [
    {
-    "q": "A capacitor discharges with V = V₀e^(−t/RC). A graph of ln(V / V) (V in volts) against t / s has a gradient of −0.025 s⁻¹. The resistance is 100 kΩ. Calculate the capacitance.",
+    "q": "A capacitor discharges with V = V₀e^(−t/RC). A graph of ln V (with V in volts) against t (in s) has a gradient of −0.025 s⁻¹. The resistance is 100 kΩ. Calculate the capacitance.",
     "marks": 3,
     "ms": [
      "Gradient = −1/RC (1)",

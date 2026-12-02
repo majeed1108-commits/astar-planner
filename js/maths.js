@@ -237,6 +237,7 @@ function initAnswerChecks() {
 // Pearson's mark types, explained once under each maths mark scheme.
 // Long written answers (q.levels) are level-marked in the real exam, so say how.
 function msLegend(q) {
+  if (q.levels === "physics") return `<p class="ms-legend muted">Pearson marks this as up to 4 marks for the points you make (6 points: 4 marks, 4 or 5: 3, 2 or 3: 2, 1: 1) plus up to 2 marks for an answer that is clearly structured, with linked lines of reasoning all the way through. Tick the points you made.</p>`;
   if (q.levels) return `<p class="ms-legend muted">Indicative content. In the exam this is marked in levels: a few relevant points (1–2 marks), several linked points (3–4), or a clear, linked answer covering the whole question with a reasoned conclusion where one is asked for (5–6). Tick the points you made, then judge the level.</p>`;
   return q.kind && q.ms.some(m => /^d?[MAB]\d/.test(m)) ? `<p class="ms-legend muted">M: method (earned even with a slip) · A: accuracy (needs the method mark) · B: stands alone</p>` : "";
 }

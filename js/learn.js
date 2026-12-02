@@ -51,7 +51,7 @@ function renderLesson() {
       <label class="sr-only" for="ans-${qi}">Your answer to question ${qi + 1}</label>
       <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer first, then check the mark scheme"}">${escapeHtml(state.answers[qid] || "")}</textarea>
       ${answerCheckHtml(qid, q)}
-      ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(one mark per point, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}
+      ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(${q.levels ? "indicative content" : "one mark per point"}, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}
                  <div class="score" role="group" aria-label="Marks you got">Marks you got: ${scoreButtons}</div></div>
                  ${got !== undefined && got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}`
               : `<button class="btn" data-reveal="${qid}">Show mark scheme</button>`}
