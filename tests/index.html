@@ -52,6 +52,7 @@
 <script src="../js/mcq-physics-more.js"></script>
 <script src="../js/exam-physics.js"></script>
 <script src="../js/teach-maths-p1.js"></script>
+<script src="../js/teach-bio-u1.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/explain.js"></script>
@@ -840,7 +841,7 @@ test("teaching progress is saved separately and never changes marks", () => {
   eq(currentLessonMode(id), "practise", "a finished lesson opens on practice");
   delete state.teach[id];
   eq(currentLessonMode(id), "learn", "a new lesson opens on Learn it");
-  eq(currentLessonMode("bio-t1.0"), "practise", "lessons without teaching stay as they were");
+  eq(currentLessonMode("chem-atomic.0"), "practise", "lessons without teaching stay as they were");
 });
 test("old saved data gains an empty teaching record", () => {
   const s = migrate({ history: {}, scores: { "x#0": 1 } });

@@ -211,3 +211,10 @@ All saved progress from earlier versions loads unchanged; the new fields are opt
 - **Tests:** six new tests: every teaching lesson maps to a real lesson and spec point, has the full structure (goal, summary, at least 2 worked examples including an Exam or A* one, at least 2 checks, a misconception), every block is well formed, the answer checker accepts each typed check's stated answer, teaching progress never records evidence, and old saved data gains an empty record. 92 of 92 tests pass.
 - **Display:** checked on a 390 px phone and a 1280 px desktop, light and dark, with every formula rendered by KaTeX without error.
 - **Still limited:** AI-written and not reviewed by a teacher. Only P1 Algebra and functions is done; the rest follows once the style is agreed.
+
+## 23. Version 6.6: teaching lessons for Biology Topic 1 (WBI11)
+- **Scope:** all 13 points of Topic 1, Molecules, Transport and Health, 15 to 30 minutes each: 27 worked examples (13 at A* level), 30 checks for understanding, 18 misconceptions and 14 diagrams.
+- **Biology worked examples** are exam-style questions answered one marking point at a time, so the student sees what earns each mark, including 'explain', 'compare' and 'evaluate' answers with a judgement.
+- **Diagrams** are schematics drawn in code. The cardiac cycle graph's valve events are found from the plotted curves, and `verify_bio.py` checks they occur in the right order (AV closes, semilunar opens, semilunar closes, AV opens) and that aortic pressure stays high in diastole. The dissociation curves come from a Hill model (n = 2.7) and the script checks the Bohr curve lies right of the adult curve and the fetal curve left of it.
+- **Accuracy:** all 13 calculations recomputed independently; each fact was read against the existing Topic 1 lessons, the specification and the WBI11 mark-scheme mapping. The structure tests now cover these lessons too, and the answer checker accepts each stated answer (with units). 92 of 92 tests pass.
+- **Still limited:** AI-written and not reviewed by a teacher. Topic 2 (membranes, proteins, DNA and gene expression) is next.
