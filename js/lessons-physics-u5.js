@@ -1108,7 +1108,7 @@ Object.assign(LESSONS, {
    "damping reduces the amplitude because energy is transferred to the surroundings",
    "plastic deformation absorbs energy"
   ],
-  "mistake": "Using vague words such as 'large swaying' instead of 'maximum amplitude', mixing up the driver and the driven system, or saying dampers should avoid resonance when they're designed to absorb energy.",
+  "mistake": "Using vague words such as 'large swaying' instead of 'maximum amplitude', mixing up the driver and the driven system, or saying a damper stops resonance happening: damping only reduces the amplitude at resonance and makes the peak broader.",
   "questions": [
    {
     "q": "Explain what is meant by resonance.",
@@ -1463,10 +1463,10 @@ Object.assign(LESSONS, {
      "T = 2.898 × 10⁻³ / 900 × 10⁻⁹ (= 3220 K) (1)",
      "L = σ4πr²T⁴ rearranged (1)",
      "r² = L/(4πσT⁴) (1)",
-     "r = 6.2 × 10¹⁰ m (1)"
+     "r = 6.3 × 10¹⁰ m (1)"
     ],
     "kind": "calc",
-    "ans": "6.2 × 10¹⁰ m",
+    "ans": "6.3 × 10¹⁰ m",
     "check": {
      "v": [
       62582400000.0
@@ -1477,7 +1477,7 @@ Object.assign(LESSONS, {
     "worked": [
      "Wien: T = 2.898 × 10⁻³ ÷ 9.00 × 10⁻⁷ = 3220 K.",
      "\\(r = \\sqrt{\\dfrac{L}{4\\pi\\sigma T^4}} = \\sqrt{\\dfrac{3.0 \\times 10^{29}}{4\\pi \\times 5.67 \\times 10^{-8} \\times 3220^4}}\\).",
-     "r = 6.2 × 10¹⁰ m (almost 100 times the Sun's radius)."
+     "r = 6.26 × 10¹⁰ m, about 6.3 × 10¹⁰ m (almost 100 times the Sun's radius)."
     ]
    }
   ]

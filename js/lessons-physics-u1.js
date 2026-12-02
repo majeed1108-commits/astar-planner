@@ -389,7 +389,7 @@ Object.assign(LESSONS, {
   "spec": "8, 9",
   "notes": [
    "A free-body diagram shows one object and every force acting on it, as labelled arrows starting from the object (weight acts from the centre of gravity). It never shows the forces the object exerts on other things.",
-   "Label forces by name: weight (W or mg), normal contact force (reaction), tension, friction, drag, upthrust. Examiners don't accept 'G' for weight or a separate 'resultant force' arrow.",
+   "Label forces by name: weight (W or mg), normal contact force (reaction), tension, friction, drag, upthrust. Don't label weight as 'gravity', and don't draw a separate 'resultant force' arrow.",
    "Newton's first law: an object stays at rest or moves at constant velocity unless a resultant force acts on it. Constant velocity means zero resultant force.",
    "Newton's second law: \\(\\Sigma F = ma\\). Use the resultant force, and the acceleration is in the direction of the resultant.",
    "Terminal velocity: as an object speeds up, drag increases until it equals the driving force (or weight). The resultant force is then zero, so acceleration is zero and the velocity is constant."
@@ -960,7 +960,7 @@ Object.assign(LESSONS, {
    "work done against friction is transferred to thermal energy",
    "the acceleration is not constant so the equations of motion cannot be used"
   ],
-  "mistake": "Using the equations of motion on a curved slide, where acceleration is not constant (this scored zero in a recent paper), or forgetting the initial kinetic energy.",
+  "mistake": "Using the equations of motion on a curved slide, where acceleration is not constant, or forgetting the initial kinetic energy.",
   "questions": [
    {
     "q": "A roller-coaster car passes the top of a hill 18 m high at 4.0 m s⁻¹. Ignoring friction, calculate its speed at the bottom (0 m).",
@@ -1045,7 +1045,7 @@ Object.assign(LESSONS, {
    "rate of energy transfer",
    "P = Fv at constant velocity"
   ],
-  "mistake": "Using wasted power as the useful output, or adding the wasted power to the input (examiners saw both in recent papers).",
+  "mistake": "Using wasted power as the useful output, or adding the wasted power to the input (both are common mistakes).",
   "questions": [
    {
     "q": "A car's engine provides a driving force of 2.4 kN while the car travels at a constant 25 m s⁻¹. Calculate the useful power output.",
@@ -1224,7 +1224,7 @@ Object.assign(LESSONS, {
   "mistake": "Using the diameter for r (which doubles the answer), using the sphere's area instead of its volume when finding its weight, or forgetting the upthrust.",
   "questions": [
    {
-    "q": "A steel ball of radius 1.5 mm falls at a terminal velocity of 0.12 m s⁻¹ through glycerol. The weight of the ball is 1.09 × 10⁻³ N and the upthrust is 1.75 × 10⁻⁴ N. Calculate the viscosity of the glycerol.",
+    "q": "A steel ball of radius 1.5 mm falls at a terminal velocity of 0.12 m s⁻¹ through an oil. The weight of the ball is 1.09 × 10⁻³ N and the upthrust is 1.75 × 10⁻⁴ N. Calculate the viscosity of the oil.",
     "marks": 3,
     "ms": [
      "Drag = weight − upthrust (= 9.15 × 10⁻⁴ N) (1)",
@@ -1384,12 +1384,12 @@ Object.assign(LESSONS, {
   ],
   "examples": [
    {
-    "q": "A steel wire 2.00 m long and 0.50 mm in diameter stretches 1.2 mm under a 40 N load. Find the Young modulus.",
+    "q": "A steel wire 2.00 m long and 0.50 mm in diameter stretches 2.0 mm under a 40 N load. Find the Young modulus.",
     "steps": [
      "\\(A = \\dfrac{\\pi (0.50 \\times 10^{-3})^2}{4} = 1.96 \\times 10^{-7}\\) m².",
      "Stress = 40 ÷ 1.96 × 10⁻⁷ = 2.04 × 10⁸ Pa.",
-     "Strain = 1.2 × 10⁻³ ÷ 2.00 = 6.0 × 10⁻⁴.",
-     "E = 2.04 × 10⁸ ÷ 6.0 × 10⁻⁴ = 3.4 × 10¹¹ Pa."
+     "Strain = 2.0 × 10⁻³ ÷ 2.00 = 1.0 × 10⁻³.",
+     "E = 2.04 × 10⁸ ÷ 1.0 × 10⁻³ = 2.0 × 10¹¹ Pa, a typical value for steel."
     ]
    }
   ],

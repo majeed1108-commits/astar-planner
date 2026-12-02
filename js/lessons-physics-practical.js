@@ -442,26 +442,26 @@ Object.assign(LESSONS, {
     ]
    },
    {
-    "q": "In CP6, the first-order maxima are 0.18 m either side of the centre on a screen 1.20 m from a grating of 100 lines per mm. Calculate the wavelength.",
+    "q": "In CP6, the first-order maxima are 0.18 m either side of the centre on a screen 1.20 m from a grating of 300 lines per mm. Calculate the wavelength.",
     "marks": 3,
     "ms": [
      "θ from tan θ = 0.18/1.20 (= 8.5°) (1)",
-     "d = 1.0 × 10⁻⁵ m and nλ = d sin θ (1)",
-     "λ = 1.5 × 10⁻⁶ m (1)"
+     "d = 3.3 × 10⁻⁶ m and nλ = d sin θ (1)",
+     "λ = 4.9 × 10⁻⁷ m (1)"
     ],
     "kind": "calc",
-    "ans": "1.5 × 10⁻⁶ m",
+    "ans": "4.9 × 10⁻⁷ m",
     "check": {
      "v": [
-      1.4834e-06
+      4.94468e-07
      ],
      "unit": "m",
      "sf": 2
     },
     "worked": [
      "tan θ = 0.18 ÷ 1.20 = 0.15, so θ = 8.53°.",
-     "d = 1 ÷ (100 × 1000) = 1.0 × 10⁻⁵ m.",
-     "λ = d sin θ = 1.0 × 10⁻⁵ × 0.148 = 1.48 × 10⁻⁶ m."
+     "d = 1 ÷ (300 × 1000) = 3.33 × 10⁻⁶ m.",
+     "λ = d sin θ = 3.33 × 10⁻⁶ × 0.148 = 4.94 × 10⁻⁷ m (494 nm, visible blue-green light)."
     ]
    }
   ]
@@ -551,7 +551,7 @@ Object.assign(LESSONS, {
   "notes": [
    "Exponential: \\(y = y_0e^{-kx}\\). Take natural logs: \\(\\ln y = \\ln y_0 - kx\\). Plot ln y against x: gradient −k, intercept ln y₀. Used for capacitor discharge, radioactive decay and gamma absorption.",
    "Power law: \\(y = ax^n\\). Take logs: \\(\\log y = \\log a + n\\log x\\). Plot log y against log x: gradient n, intercept log a. Used to find an unknown power (e.g. T against l for a pendulum gives n = ½).",
-   "Logarithms have no units, but label the axis with the quantity and its unit inside the log, e.g. ln(V / V).",
+   "Logarithms have no units, but label the axis with the quantity and its unit inside the log, e.g. ln(V / V), meaning the log of the voltage measured in volts.",
    "When reading an intercept on a log graph, the axis must start at x = 0 (or log x = 0); otherwise calculate it from the line's equation.",
    "Calculate log values to the same number of decimal places as the data has significant figures."
   ],
@@ -581,7 +581,7 @@ Object.assign(LESSONS, {
   "mistake": "Not comparing with y = mx + c when explaining the linearisation, or reading an 'intercept' from an axis that doesn't start at zero.",
   "questions": [
    {
-    "q": "A capacitor discharges with V = V₀e^(−t/RC). A graph of ln(V/V) against t/s has a gradient of −0.025 s⁻¹. The resistance is 100 kΩ. Calculate the capacitance.",
+    "q": "A capacitor discharges with V = V₀e^(−t/RC). A graph of ln(V / V) (V in volts) against t / s has a gradient of −0.025 s⁻¹. The resistance is 100 kΩ. Calculate the capacitance.",
     "marks": 3,
     "ms": [
      "Gradient = −1/RC (1)",

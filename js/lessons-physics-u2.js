@@ -610,7 +610,7 @@ Object.assign(LESSONS, {
      "λ = 6.2 × 10⁻⁷ m (616 nm) (1)"
     ],
     "kind": "calc",
-    "ans": "6.16 × 10⁻⁷ m (616 nm)",
+    "ans": "6.2 × 10⁻⁷ m (616 nm)",
     "check": {
      "v": [
       6.15661e-07
@@ -1077,7 +1077,7 @@ Object.assign(LESSONS, {
    "6 J of energy per coulomb",
    "convert minutes to seconds"
   ],
-  "mistake": "Defining the volt as 'work per coulomb' without the numbers (examiners want '6 J per coulomb' for a 6 V supply), or forgetting to convert minutes to seconds.",
+  "mistake": "When asked what 6 V means, writing only 'work per charge': examiners want '6 J of energy per coulomb'. Also, don't forget to convert minutes to seconds.",
   "questions": [
    {
     "q": "A phone battery delivers 0.50 A for 3.0 hours. Calculate the charge that flows and the number of electrons this represents.",

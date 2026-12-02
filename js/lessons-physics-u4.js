@@ -435,7 +435,7 @@ Object.assign(LESSONS, {
     "ms": [
      "At the top, the resultant downward force must equal mv²/r (1)",
      "Weight (plus the normal force from the bucket) provides this centripetal force (1)",
-     "If mv²/r ≥ mg, weight alone is not enough, so the bucket must push down on the water and the water stays in contact (1)"
+     "If mv²/r > mg, weight alone is not enough, so the bucket base must also push down on the water and it stays in contact; the minimum speed is when mv²/r = mg (1)"
     ],
     "kind": "explain",
     "ans": "At the top the water needs a downward resultant of mv²/r. If that is more than its weight, the bucket base must push on it, so it stays in.",
@@ -1514,7 +1514,8 @@ Object.assign(LESSONS, {
     "ans": "Lepton number changes from 0 to −1; a neutrino νₑ must be added.",
     "worked": [
      "Charge (+1 = 0 + 1) and baryon number (1 = 1) are conserved.",
-     "Lepton number: 0 before, but the positron has −1 after. Adding an electron neutrino (+1) makes the total 0: p → n + e⁺ + νₑ."
+     "Lepton number: 0 before, but the positron has −1 after. Adding an electron neutrino (+1) makes the total 0: p → n + e⁺ + νₑ.",
+     "This only happens inside a nucleus: a free proton cannot decay this way because the neutron has more mass than the proton."
     ]
    }
   ]
