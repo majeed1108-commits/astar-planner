@@ -447,3 +447,138 @@ AR_DAYS[2] = {
     "Voice-note challenge: record a 90-second message to a friend introducing your family, in one dialect only."
   ]
 };
+
+(() => {
+  // Numbers 1-12, 15 and 20, Egyptian vs Levantine.
+  const N = [
+    ["0", "صفر", "sifr", "صفر", "sifr"], ["1", "واحد", "waa7id", "واحد", "waa7ad"], ["2", "اتنين", "itneen", "تنين", "tneen"], ["3", "تلاتة", "talaata", "تلاتة", "tlaate"],
+    ["4", "أربعة", "arba3a", "أربعة", "arba3a"], ["5", "خمسة", "khamsa", "خمسة", "khamse"], ["6", "ستة", "sitta", "ستة", "sitte"], ["7", "سبعة", "sab3a", "سبعة", "sab3a"],
+    ["8", "تمانية", "tamanya", "تمانة", "tmaane"], ["9", "تسعة", "tis3a", "تسعة", "tis3a"], ["10", "عشرة", "3ashara", "عشرة", "3ashra"],
+    ["11", "حداشر", "7idaashar", "حدعش", "7da3sh"], ["12", "اتناشر", "itnaashar", "تنعش", "tna3sh"], ["15", "خمستاشر", "khamastaashar", "خمسطعش", "khamsta3sh"], ["20", "عشرين", "3ishriin", "عشرين", "3ishriin"]
+  ];
+  const nums = N.map(([n, ea, et, la, lt]) => ({ id: "n" + n, en: `${n}`, shared: et === lt, eg: { ar: ea, tr: et }, lv: { ar: la, tr: lt }, note: "" }));
+  nums.find(x => x.id === "n0").note = "Phone numbers are read digit by digit. Some people also say zeero.";
+  nums.find(x => x.id === "n3").note = "The ending again: Egyptian -a, Levantine -e. Before a noun it shortens: talat / tlat.";
+  nums.find(x => x.id === "n11").note = "11–19: Egyptian ends in -aashar, Levantine in -a3sh. Pure dialect giveaway.";
+  nums.find(x => x.id === "n20").note = "From 11 up, the thing you count stays singular: 3ishriin sana / sene (20 years).";
+
+  AR_DAYS[3] = {
+    title: "Numbers 1–20, age and phone numbers",
+    goal: "Count, give and ask for ages and phone numbers, and ask prices, in both dialects.",
+    targets: ["Count 0–12 in both dialects without hesitating", "Ask and give an age the way each dialect does it", "Swap phone numbers digit by digit", "Ask \"how much?\" and \"how many?\""],
+    vocab: nums.concat([
+      { id: "age-q", en: "How old are you? (to a man)", eg: { ar: "عندك كام سنة؟", tr: "3andak kaam sana?" }, lv: { ar: "قديش عمرك؟", tr: "2addeesh 3umrak?" }, note: "Egyptian: \"you have how many years?\" Levantine: \"how much is your age?\"" },
+      { id: "age-a", en: "I'm 20 (years old)", eg: { ar: "عندي عشرين سنة", tr: "3andi 3ishriin sana" }, lv: { ar: "عمري عشرين سنة", tr: "3umri 3ishriin sene" }, note: "" },
+      { id: "how-many", en: "How many?", eg: { ar: "كام؟", tr: "kaam?" }, lv: { ar: "كم؟", tr: "kam?" }, note: "Followed by a singular noun: kaam sana? / kam sene?" },
+      { id: "how-much", en: "How much is it? (price)", eg: { ar: "بكام؟", tr: "bikaam?" }, lv: { ar: "بقديش؟", tr: "b2addeesh?" }, note: "You'll use this every single day in a market." },
+      { id: "number-q", en: "What's your number? (to a man)", eg: { ar: "رقمك كام؟", tr: "ra2amak kaam?" }, lv: { ar: "شو رقمك؟", tr: "shu ra2mak?" }, note: "Egyptian literally \"your number is how much?\"" },
+      { id: "can-i", en: "Can I …? / May I …?", eg: { ar: "ممكن …؟", tr: "mumkin …?" }, lv: { ar: "فيني …؟", tr: "fiini …?" }, note: "fiik = can you (Day 1), fiini = can I. Egyptian uses mumkin for both." },
+      { id: "year", en: "Year", eg: { ar: "سنة", tr: "sana" }, lv: { ar: "سنة", tr: "sene" }, note: "" },
+      { id: "older", en: "Older / bigger than you", shared: true, eg: { ar: "أكبر منك", tr: "akbar minnak" }, lv: { ar: "أكبر منك", tr: "akbar minnak" }, note: "Younger / smaller: aSghar minnak." },
+      { id: "sure", en: "Of course / sure", shared: true, eg: { ar: "أكيد", tr: "akiid" }, lv: { ar: "أكيد", tr: "akiid" }, note: "" },
+      { id: "yislamu", en: "Thanks (warm, everyday)", eg: { ar: "تسلم", tr: "tislam" }, lv: { ar: "يسلمو", tr: "yislamu" }, note: "Egyptian tislam (to a man) / tislami (to a woman). Levantine yislamu works for anyone." }
+    ]),
+    grammar: [
+      { title: "Counting things", body: "3–10: number + plural (talat sniin / tlat sniin = 3 years). 11 and up: number + singular (3ishriin sana / 3ishriin sene). Before a noun, 3–10 lose their ending: talaata → talat, tlaate → tlat.",
+        ex: [{ eg: "عشرين سنة — 3ishriin sana", lv: "عشرين سنة — 3ishriin sene", en: "20 years" }] },
+      { title: "Age: two different ideas", body: "Egyptian \"has\" years: 3andi 3ishriin sana, 3andu khamastaashar sana. Levantine talks about your age (3umr): 3umri 3ishriin sene, 3umro khamsta3sh sene.",
+        ex: [{ eg: "أخويا عنده خمستاشر سنة — akhuuya 3andu khamastaashar sana", lv: "خيي عمره خمسطعش سنة — khayyi 3umro khamsta3sh sene", en: "My brother is 15" }] },
+      { title: "Asking how many and how much", body: "Egyptian: kaam (how many) and bikaam (for how much). Levantine: kam / 2addeesh (how many / how much) and b2addeesh (for how much). Egyptian leaves kaam at the end: ra2amak kaam?",
+        ex: [{ eg: "ده بكام؟ — da bikaam?", lv: "هاد بقديش؟ — haad b2addeesh?", en: "How much is this?" }] }
+    ],
+    build: [
+      { en: "I'm 20 years old.", d: "eg", a: ["3andi 3ishriin sana", "ana 3andi 3ishriin sana", "عندي عشرين سنة"], uses: ["age-a", "n20"] },
+      { en: "I'm 20 years old.", d: "lv", a: ["3umri 3ishriin sene", "عمري عشرين سنة"], uses: ["age-a", "n20"] },
+      { en: "My brother is 15.", d: "eg", a: ["akhuuya 3andu khamastaashar sana", "اخويا عنده خمستاشر سنة"], uses: ["n15", "brother"] },
+      { en: "My brother is 15.", d: "lv", a: ["khayyi 3umro khamsta3sh sene", "خيي عمره خمسطعش سنة"], uses: ["n15", "brother"] },
+      { en: "How much is this?", d: "eg", a: ["da bikaam", "bikaam da", "ده بكام"], uses: ["how-much", "this-m"] },
+      { en: "How much is this?", d: "lv", a: ["haad b2addeesh", "b2addeesh haad", "هاد بقديش"], uses: ["how-much", "this-m"] },
+      { en: "What's your number? (to a man)", d: "eg", a: ["ra2amak kaam", "رقمك كام"], uses: ["number-q"] },
+      { en: "What's your number? (to a man)", d: "lv", a: ["shu ra2mak", "شو رقمك"], uses: ["number-q"] },
+      { en: "Can I have your number? (to a man)", d: "eg", a: ["mumkin ra2amak", "ممكن رقمك"], uses: ["can-i", "number-q"] },
+      { en: "Can I have your number? (to a man)", d: "lv", a: ["fiini aakhod ra2mak", "fiini aakhud ra2mak", "فيني اخد رقمك"], uses: ["can-i", "number-q"] },
+      { en: "How old is your sister? (asking a man)", d: "eg", a: ["ukhtak 3andaha kaam sana", "اختك عندها كام سنة"], uses: ["age-q", "sister"] },
+      { en: "How old is your sister? (asking a man)", d: "lv", a: ["2addeesh 3umr ikhtak", "ikhtak 2addeesh 3umra", "قديش عمر اختك"], uses: ["age-q", "sister"] }
+    ],
+    speak: {
+      scenario: "You're swapping numbers with someone you've just met. Ask and answer ages, family sizes and phone numbers. Read your number digit by digit, and ask them to slow down if they go too fast.",
+      eg: { partner: "Kariim", prompts: [
+        { ar: "عندك كام سنة؟", tr: "3andak kaam sana?", en: "How old are you?", accept: ["sana", "3andi", "سنه", "عندي"], model: "3andi 3ishriin sana." },
+        { ar: "عندك كام أخ؟", tr: "3andak kaam akh?", en: "How many brothers do you have?", accept: ["waa7id", "itneen", "talaata", "akh", "ma3andiish", "واحد", "اتنين", "تلاته", "اخ", "ماعنديش"], model: "3andi akh waa7id." },
+        { ar: "رقمك كام؟", tr: "ra2amak kaam?", en: "What's your number?", accept: ["sifr", "waa7id", "itneen", "talaata", "arba3a", "khamsa", "sitta", "sab3a", "tamanya", "tis3a", "صفر", "واحد", "اتنين", "تلاته", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه"], model: "sifr sab3a, talaata tamanya, …" },
+        { ar: "أبوك عنده كام سنة؟", tr: "abuuk 3andu kaam sana?", en: "How old is your father?", accept: ["3andu", "عنده", "sana", "سنه"], model: "abuuya 3andu … sana." },
+        { ar: "عد من واحد لعشرة!", tr: "3idd min waa7id li-3ashara!", en: "Count from 1 to 10!", accept: ["khamsa", "sitta", "tamanya", "خمسه", "سته", "تمانيه"], model: "waa7id, itneen, talaata, arba3a, khamsa, sitta, sab3a, tamanya, tis3a, 3ashara" }
+      ] },
+      lv: { partner: "Raami", prompts: [
+        { ar: "قديش عمرك؟", tr: "2addeesh 3umrak?", en: "How old are you?", accept: ["3umri", "عمري", "sene", "سنه"], model: "3umri 3ishriin sene." },
+        { ar: "كم خي عندك؟", tr: "kam khayy 3andak?", en: "How many brothers do you have?", accept: ["waa7ad", "tneen", "tlaate", "khayy", "ma", "واحد", "تنين", "تلاته", "خي", "ما"], model: "3andi khayy waa7ad." },
+        { ar: "شو رقمك؟", tr: "shu ra2mak?", en: "What's your number?", accept: ["sifr", "waa7ad", "tneen", "tlaate", "arba3a", "khamse", "sitte", "sab3a", "tmaane", "tis3a", "صفر", "واحد", "تنين", "تلاته", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه"], model: "sifr sab3a, tlaate tmaane, …" },
+        { ar: "قديش عمر بيك؟", tr: "2addeesh 3umr bayyak?", en: "How old is your father?", accept: ["3umro", "عمره", "sene", "سنه"], model: "bayyi 3umro … sene." },
+        { ar: "عد من واحد لعشرة!", tr: "3idd min waa7ad la-3ashra!", en: "Count from 1 to 10!", accept: ["khamse", "sitte", "tmaane", "خمسه", "سته", "تمانيه"], model: "waa7ad, tneen, tlaate, arba3a, khamse, sitte, sab3a, tmaane, tis3a, 3ashra" }
+      ] }
+    },
+    listen: {
+      eg: { title: "Swapping numbers with Kariim", lines: [
+        { s: "Kariim", ar: "إنت عندك كام سنة يا سام؟", tr: "inta 3andak kaam sana ya Sam?", en: "How old are you, Sam?" },
+        { s: "Sam", ar: "عندي عشرين سنة. وإنت؟", tr: "3andi 3ishriin sana. w inta?", en: "I'm twenty. And you?" },
+        { s: "Kariim", ar: "أنا أكبر منك شوية.", tr: "ana akbar minnak shwayya.", en: "I'm a bit older than you." },
+        { s: "Sam", ar: "ممكن رقمك؟", tr: "mumkin ra2amak?", en: "Can I have your number?" },
+        { s: "Kariim", ar: "أكيد. صفر واحد واحد، تلاتة خمسة، سبعة تمانية، اتنين تسعة.", tr: "akiid. sifr waa7id waa7id, talaata khamsa, sab3a tamanya, itneen tis3a.", en: "Sure. 0 1 1, 3 5, 7 8, 2 9." },
+        { s: "Sam", ar: "تاني بالراحة لو سمحت.", tr: "taani bir-raa7a law sama7t.", en: "Again, slowly please." },
+        { s: "Kariim", ar: "صفر... واحد... واحد... تلاتة... خمسة...", tr: "sifr... waa7id... waa7id... talaata... khamsa...", en: "0... 1... 1... 3... 5..." },
+        { s: "Sam", ar: "تمام، تسلم!", tr: "tamaam, tislam!", en: "Great, thanks!" }
+      ], qs: [
+        { q: "How old is Sam?", o: ["20", "12", "15", "2"], a: 0 },
+        { q: "Who is older?", o: ["Kariim", "Sam", "They're the same age", "We don't know"], a: 0 },
+        { q: "What are the first three digits of Kariim's number?", o: ["0 1 1", "0 7 7", "1 1 0", "0 2 2"], a: 0 }
+      ] },
+      lv: { title: "Swapping numbers with Raami", lines: [
+        { s: "Raami", ar: "قديش عمرك يا سام؟", tr: "2addeesh 3umrak ya Sam?", en: "How old are you, Sam?" },
+        { s: "Sam", ar: "عمري عشرين سنة. وإنت؟", tr: "3umri 3ishriin sene. w inte?", en: "I'm twenty. And you?" },
+        { s: "Raami", ar: "أنا أكبر منك بشوي.", tr: "ana akbar minnak bi-shway.", en: "I'm a little older than you." },
+        { s: "Sam", ar: "فيني آخد رقمك؟", tr: "fiini aakhod ra2mak?", en: "Can I take your number?" },
+        { s: "Raami", ar: "أكيد. صفر تسعة، تلاتة واحد، خمسة ستة، تمانية سبعة.", tr: "akiid. sifr tis3a, tlaate waa7ad, khamse sitte, tmaane sab3a.", en: "Sure. 0 9, 3 1, 5 6, 8 7." },
+        { s: "Sam", ar: "كمان مرة شوي شوي.", tr: "kamaan marra, shway shway.", en: "Once more, slowly." },
+        { s: "Raami", ar: "صفر... تسعة... تلاتة... واحد...", tr: "sifr... tis3a... tlaate... waa7ad...", en: "0... 9... 3... 1..." },
+        { s: "Sam", ar: "تمام، يسلمو!", tr: "tamaam, yislamu!", en: "Great, thanks!" }
+      ], qs: [
+        { q: "\"fiini aakhod ra2mak?\" means…", o: ["Can I take your number?", "What's your number?", "Is this your number?", "Can you repeat it?"], a: 0 },
+        { q: "What are the first two digits of Raami's number?", o: ["0 9", "0 1", "9 0", "1 9"], a: 0 },
+        { q: "\"yislamu\" is used to…", o: ["say thanks", "say goodbye", "ask a price", "say sorry"], a: 0 }
+      ] }
+    },
+    compare: {
+      pairs: [
+        ["2", "itneen", "tneen"], ["3", "talaata", "tlaate"], ["5", "khamsa", "khamse"], ["8", "tamanya", "tmaane"], ["10", "3ashara", "3ashra"],
+        ["11", "7idaashar", "7da3sh"], ["12", "itnaashar", "tna3sh"], ["How old are you?", "3andak kaam sana?", "2addeesh 3umrak?"],
+        ["How much (price)?", "bikaam?", "b2addeesh?"], ["Can I…?", "mumkin…?", "fiini…?"], ["thanks", "tislam", "yislamu"]
+      ],
+      sounds: [
+        "Levantine drops the first vowel: itneen → tneen, talaata → tlaate, tamanya → tmaane.",
+        "11–19: Egyptian -aashar, Levantine -a3sh.",
+        "Ages: Egyptian 3andi … sana, Levantine 3umri … sene."
+      ],
+      sort: [
+        { ar: "حداشر", tr: "7idaashar", d: "eg" }, { ar: "حدعش", tr: "7da3sh", d: "lv" }, { ar: "بقديش؟", tr: "b2addeesh?", d: "lv" }, { ar: "بكام؟", tr: "bikaam?", d: "eg" },
+        { ar: "قديش عمرك؟", tr: "2addeesh 3umrak?", d: "lv" }, { ar: "عندك كام سنة؟", tr: "3andak kaam sana?", d: "eg" }, { ar: "تمانية", tr: "tamanya", d: "eg" }, { ar: "تمانة", tr: "tmaane", d: "lv" },
+        { ar: "فيني؟", tr: "fiini?", d: "lv" }, { ar: "رقمك كام؟", tr: "ra2amak kaam?", d: "eg" }, { ar: "يسلمو", tr: "yislamu", d: "lv" }, { ar: "اتناشر", tr: "itnaashar", d: "eg" }
+      ],
+      switch: [
+        { from: "eg", ar: "عندك كام سنة؟", tr: "3andak kaam sana?", en: "How old are you?", a: ["2addeesh 3umrak", "قديش عمرك"] },
+        { from: "eg", ar: "ده بكام؟", tr: "da bikaam?", en: "How much is this?", a: ["haad b2addeesh", "b2addeesh haad", "هاد بقديش"] },
+        { from: "eg", ar: "تلاتة", tr: "talaata", en: "3", a: ["tlaate", "تلاته"] },
+        { from: "eg", ar: "حداشر", tr: "7idaashar", en: "11", a: ["7da3sh", "حدعش"] },
+        { from: "lv", ar: "عمري عشرين سنة", tr: "3umri 3ishriin sene", en: "I'm 20", a: ["3andi 3ishriin sana", "عندي عشرين سنه"] },
+        { from: "lv", ar: "شو رقمك؟", tr: "shu ra2mak?", en: "What's your number?", a: ["ra2amak kaam", "رقمك كام"] },
+        { from: "lv", ar: "تنعش", tr: "tna3sh", en: "12", a: ["itnaashar", "اتناشر"] },
+        { from: "lv", ar: "خمسة", tr: "khamse", en: "5", a: ["khamsa", "خمسه"] }
+      ]
+    },
+    extra: [
+      "Read every phone number in your contacts out loud, one dialect per contact, alternating.",
+      "Count down from 20 to 0 in Egyptian, then in Levantine, as fast as you can without mistakes. Time yourself.",
+      "Ask your AI partner the ages of everyone in their (imaginary) family and write the answers down in digits.",
+      "Look at prices around you today and say each one out loud with bikaam / b2addeesh."
+    ]
+  };
+})();

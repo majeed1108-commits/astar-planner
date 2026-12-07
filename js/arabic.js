@@ -344,10 +344,12 @@ function arProduceStep(it, dl, { day, hint = false, ctx = false, src = "vocab" }
   const en = it.self ? it.en : it.en;
   return { t: "produce", dl: it.shared ? "both" : dl, prompt: en, answers: arAnswers(it, dl), others: other, show: f, ids: [[day, it.id]], hint, src, skill: "vocab", ctx };
 }
+// The day a word was taught (a build item can reuse words from earlier days).
+function arFindDay(id, day) { for (let d = day; d >= 1; d--) if (AR_DAYS[d]?.vocab.some(v => v.id === id)) return d; return day; }
 function arBuildStep(b, day) {
   const g = arGender(), ans = Array.isArray(b.a) ? b.a : b.a[g];
   const others = (arDayContent(day)?.build || []).filter(x => x.en === b.en && x.d !== b.d).flatMap(x => Array.isArray(x.a) ? x.a : x.a[g]);
-  return { t: "produce", dl: b.d, prompt: b.en, answers: ans, others, show: { ar: ans.find(a => AR_RE.test(a)) || "", tr: ans.find(a => !AR_RE.test(a)) || ans[0] }, ids: (b.uses || []).map(u => [day, u]), src: "build", skill: "grammar", ctx: true };
+  return { t: "produce", dl: b.d, prompt: b.en, answers: ans, others, show: { ar: ans.find(a => AR_RE.test(a)) || "", tr: ans.find(a => !AR_RE.test(a)) || ans[0] }, ids: (b.uses || []).map(u => [arFindDay(u, day), u]), src: "build", skill: "grammar", ctx: true };
 }
 function arVocabSteps(day) {
   const C = arDayContent(day), items = C.vocab, steps = [];
