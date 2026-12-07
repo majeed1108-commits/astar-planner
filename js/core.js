@@ -70,6 +70,8 @@ function freshState() {
     habit: { restDays: 1, rest: {}, earned: {} }, // streak rest days and the motivation loop (habit.js)
     mock: null,       // the mock exam in progress (js/mock.js), saved as you type
     mockLog: [],      // finished mocks, newest last, kept for review (the last 12)
+    arabic: null,     // the 90-day Arabic course (js/arabic.js)
+    arabicMode: false, // true while the Arabic space is your start screen
     teach: {}         // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
   };
 }

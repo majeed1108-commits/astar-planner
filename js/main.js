@@ -15,8 +15,8 @@ const TABS = [
   { id: "insights", label: "Insights" },
   { id: "plan", label: "Plan" }
 ];
-const TAB_TITLES = { home: "Overview", coach: "Coach", learn: "Learn", practice: "Practice", insights: "Insights", plan: "Plan", settings: "Settings" };
-const RENDER = { home: renderHome, coach: renderCoach, insights: renderInsights, plan: renderPlan, settings: renderSettings };
+const TAB_TITLES = { home: "Overview", coach: "Coach", learn: "Learn", practice: "Practice", insights: "Insights", plan: "Plan", settings: "Settings", arabic: "Arabic" };
+const RENDER = { home: renderHome, coach: renderCoach, insights: renderInsights, plan: renderPlan, settings: renderSettings, arabic: renderArabic };
 const tabScroll = {};
 let currentTab = null;
 let skipPop = 0;
@@ -61,7 +61,7 @@ function showTab(id, opts = {}) {
    an overlay step while the swipe feed or lesson picker is open. The start
    screen is the Coach inside a subject, or the Overview when no subject is chosen,
    so Back from the start screen leaves the app as people expect. */
-function rootTab() { return state.focus ? "coach" : "home"; }
+function rootTab() { return state.arabicMode ? "arabic" : state.focus ? "coach" : "home"; }
 function syncHistory(id) {
   const st = history.state || {};
   if (st.overlay) return;                       // the feed manages its own step
@@ -99,6 +99,7 @@ function initHistory(first) {
     }
     if ($("feed") && !st.overlay) { closeFeed(false, true); }
     if ($("lesson-sheet") && !st.overlay) { closeLessonSheet(true); }
+    if (typeof arStageOpen === "function" && arStageOpen() && !st.overlay) { arCloseStage(true); }
     if (!st.overlay && st.tab !== currentTab) showTab(st.tab, { fromHistory: true, keepScroll: true });
   });
 }
@@ -160,12 +161,12 @@ function start() {
   initSegs();
   initTooltips();
   watchMath(); initAnswerChecks();
-  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initMock();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initMock(); initArabic();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";
   // Returning to a subject you were working in skips the overview.
-  const first = $("tab-" + asked) ? asked : wantFeed ? "learn" : state.focus ? "coach" : "home";
+  const first = $("tab-" + asked) ? asked : wantFeed ? "learn" : rootTab();
   setScope(state.focus);
   $("subject-switch").addEventListener("click", openSwitchMenu);
   document.querySelector(".bar-id img")?.addEventListener("click", () => showTab("home"));
@@ -193,7 +194,8 @@ catch (err) {
 // unless the student is in the middle of something, when a banner asks first.
 function busyWithWork() {
   if (typeof quiz !== "undefined" && quiz && quiz.i < quiz.items.length) return true;
-  if (state.mock && state.mock.phase !== "ready") return true;   // a mock in progress waits for the Reload button
+  if (state.mock && state.mock.phase !== "ready") return true;
+  if (typeof arStageOpen === "function" && arStageOpen()) return true;   // a mock in progress waits for the Reload button
   return [...document.querySelectorAll("main textarea, main input:not([type]), main input[type=text]")].some(el => el.value.trim());
 }
 function updateBanner() {

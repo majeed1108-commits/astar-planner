@@ -88,7 +88,7 @@ function renderHome() {
     ${fresh ? starterCard(true) : comebackCard()}
     ${fresh ? "" : weekOneCard()}
     <p class="home-lead">${fresh ? "Or open a subject to look around first." : "Choose a subject to work on. Everything inside it, from the Coach to the plan, is just that subject."}</p>
-    <div class="subject-cards">${Object.keys(board().subjects).map(subjectCard).join("")}</div>
+    <div class="subject-cards">${Object.keys(board().subjects).map(subjectCard).join("")}${arabicHomeCard()}</div>
     <button class="both-link" data-enter="both">${icon("coach", 18)}<span><strong>Work on all subjects together</strong><span class="muted">One coach and plan across ${escapeHtml(subjectList())}${Object.keys(board().subjects).every(subjectEarly) ? "" : ` · overall readiness ${readiness()}/100`}</span></span></button>
     ${backupNotice()}`;
 }
@@ -116,6 +116,8 @@ function initHome() {
   $("home").addEventListener("click", (e) => {
     const t = e.target.closest("[data-enter],[data-backup]");
     if (!t || !t.dataset.enter) return;
+    if (t.dataset.enter === "arabic") { state.arabicMode = true; save(); showTab("arabic"); return; }
+    state.arabicMode = false;
     setScope(t.dataset.enter === "both" ? null : t.dataset.enter);
     showTab("coach");
   });
@@ -125,7 +127,8 @@ function initHome() {
 function updateSwitch() {
   const b = $("subject-switch");
   if (!b) return;
-  const onHome = currentTab === "home";
+  const onHome = currentTab === "home", onAr = currentTab === "arabic" || (currentTab === "settings" && state.arabicMode);
+  if (onAr) { $("subject-switch-label").textContent = "Arabic"; b.dataset.scope = "arabic"; return; }
   const name = onHome ? "Overview" : state.focus ? board().subjects[state.focus].name : "All subjects";
   // "Mathematics" is long for a small phone's top bar, so narrow screens show "Maths" (and "Further Maths")
   const narrow = { maths: "Maths", further: "Further Maths" }[state.focus];
@@ -136,10 +139,11 @@ function updateSwitch() {
 }
 function openSwitchMenu() {
   if ($("switch-menu")) return closeSwitchMenu();
-  const cur = currentTab === "home" ? "home" : state.focus || "both";
+  const cur = currentTab === "home" ? "home" : currentTab === "arabic" ? "arabic" : state.focus || "both";
   const opts = [["home", "Overview", "Every subject at a glance"],
     ...Object.entries(board().subjects).map(([k, s]) => [k, s.name, `${s.code} · readiness ${readiness(k)}/100`]),
-    ["both", "All together", "One coach across every subject"]];
+    ["both", "All together", "One coach across every subject"],
+    ["arabic", "Arabic", state.arabic?.start ? `Day ${state.arabic.day} of 90 · Masri + Shami` : "90-day fluency mission"]];
   const b = $("subject-switch"), r = b.getBoundingClientRect();
   document.body.insertAdjacentHTML("beforeend", `<div class="switch-backdrop" id="switch-menu"><div class="switch-menu" role="menu" aria-label="Choose a subject">
     ${opts.map(([k, l, d]) => `<button role="menuitemradio" aria-checked="${k === cur}" class="switch-opt sw-${k}" data-scope="${k}"><span class="sw-dot" aria-hidden="true"></span><span><strong>${l}</strong><span class="muted">${escapeHtml(d)}</span></span></button>`).join("")}
@@ -154,8 +158,10 @@ function openSwitchMenu() {
     closeSwitchMenu();
     if (!o) return;
     const k = o.dataset.scope;
+    if (k === "arabic") { state.arabicMode = true; save(); showTab("arabic"); return; }
+    state.arabicMode = false;
     if (k === "home") showTab("home");
-    else { setScope(k === "both" ? null : k); if (currentTab === "home") showTab("coach"); else showTab(currentTab); }
+    else { setScope(k === "both" ? null : k); if (currentTab === "home" || currentTab === "arabic") showTab("coach"); else showTab(currentTab); }
   });
   $("switch-menu").addEventListener("keydown", (e) => {
     const items = [...menu.querySelectorAll("[data-scope]")], i = items.indexOf(document.activeElement);
