@@ -44,8 +44,19 @@ const ar = () => (state.arabic ||= arFresh());
 const arReady = () => !!ar().setup && !!ar().start;
 const arGender = () => ar().setup?.gender === "f" ? "f" : "m";
 const arCalDay = () => ar().start ? clamp(daysBetween(ar().start, todayStr()) + 1, 1, 999) : 1;
-const arDayContent = (d) => AR_DAYS[d] || null;
-const arIsExam = (d) => AR_EXAM_DAYS.includes(d) || d === 30 || d === 60 || d === 90;
+function arDayContent(d) {
+  if (AR_DAYS[d]) return AR_DAYS[d];
+  if (!arIsExamDay(d)) return null;
+  const from = Math.max(1, d - 6), days = []; for (let x = from; x < d; x++) if (AR_DAYS[x]) days.push(x);
+  if (!days.length) return null;
+  const final = d === 90, phase = AR_PHASE_TESTS[d];
+  return { exam: true, days, title: phase ? phase.split(":")[0] : `Week ${Math.ceil(d / 7)} exam`,
+    goal: phase || `A proper assessment of Days ${days[0]}–${days[days.length - 1]}: vocabulary, sentences, grammar, listening, dialect control and a simulated conversation in each dialect.`,
+    targets: ["Produce the week's words in both dialects from memory", "Build sentences you haven't seen before", "Hold a conversation in each dialect without English", final ? "Show you can switch dialects on demand" : "Find out exactly what to fix next week"],
+    vocab: days.flatMap(x => AR_DAYS[x].vocab.map(v => ({ ...v, day: x }))), extra: [] };
+}
+const arIsExamDay = (d) => AR_EXAM_DAYS.includes(d) || d === 30 || d === 60 || d === 90;
+const arIsExam = (d) => arIsExamDay(d);
 function arDayRec(d = ar().day) { const A = ar(); return (A.days[d] ||= { opened: todayStr(), blocks: {}, score: null }); }
 
 /* ---------- Text: normalising and checking answers ---------- */
@@ -411,18 +422,91 @@ function arTestSteps(day) {
   return steps;
 }
 function arWarmSteps(day) {
-  const steps = [], due = arDueItems(14), A = ar();
-  const yMistakes = A.mistakes.filter(m => !m.fixed && m.redo).slice(-8);
+  const A = ar(), repair = A.adjust?.repair && A.adjust.from === day - 1;
+  const steps = [], due = arDueItems(repair ? 30 : 14);
+  const yMistakes = A.mistakes.filter(m => !m.fixed && m.redo).slice(repair ? -20 : -8);
   steps.push({ t: "info", html: `<p class="ar-kicker">Warm-up · 10 minutes</p><h3>What stuck from yesterday?</h3><p>${due.length} words due for review${yMistakes.length ? ` and ${yMistakes.length} of your mistakes to put right` : ""}. These tell us what you actually retained.</p>` });
   due.forEach(({ it, dl }) => steps.push(arProduceStep(it, dl, { day: it.day, src: "warm" })));
   yMistakes.forEach(m => steps.push({ t: "produce", dl: m.dl, prompt: m.en, answers: m.redo, others: [], show: { ar: m.ar || "", tr: m.right }, ids: m.ids || [], src: "warm", skill: m.skill || "vocab", fixKey: m.key }));
   if (steps.length === 1) steps.push({ t: "info", html: `<h3>Nothing due today</h3><p>No words are due and no mistakes are waiting. Straight on to new material.</p>` });
   return steps;
 }
+const arBlockDef = (k) => AR_BLOCKS.find(b => b.k === k) || AR_EXAM_BLOCKS.find(b => b.k === k);
 const AR_STEP_BUILDERS = { warm: arWarmSteps, vocab: arVocabSteps, grammar: arGrammarSteps, speak: arSpeakSteps, listen: arListenSteps, compare: arCompareSteps, test: arTestSteps };
 
+/* ---------- Exams (every 7th day, the phase tests and Day 90) ---------- */
+const AR_EXAM_BLOCKS = [
+  { k: "x-vocab", min: 20, name: "Vocabulary retention", sub: "The week's words, both dialects, no hints", w: 25 },
+  { k: "x-build", min: 20, name: "Sentences and grammar", sub: "Build them from English", w: 20 },
+  { k: "x-listen", min: 15, name: "Listening", sub: "Dialogues at normal speed, text hidden", w: 15 },
+  { k: "x-dialect", min: 15, name: "Egyptian vs Levantine", sub: "Sort and switch", w: 10 },
+  { k: "x-speak", min: 40, name: "Simulated conversations", sub: "One in each dialect, scored", w: 30 }
+];
+function arExamSteps(k, day) {
+  const C = arDayContent(day), days = C.days, steps = [];
+  const pick = (arr, n) => arShuffle(arr).slice(0, n);
+  if (k === "x-vocab") {
+    steps.push({ t: "info", html: `<p class="ar-kicker">${escapeHtml(C.title)}</p><h3>Vocabulary retention</h3><p>Words from Days ${days[0]}–${days[days.length - 1]}, each in one dialect, chosen at random. No cards first.</p>` });
+    pick(C.vocab.filter(v => !v.shared), 24).forEach((it, i) => steps.push(arProduceStep(it, i % 2 ? "lv" : "eg", { day: it.day, src: "exam" })));
+  }
+  if (k === "x-build") {
+    steps.push({ t: "info", html: `<h3>Sentences and grammar</h3><p>Build each sentence in the dialect shown.</p>` });
+    pick(days.flatMap(d => AR_DAYS[d].build.map(b => ({ b, d }))), 12).forEach(({ b, d }) => steps.push(arBuildStep(b, d)));
+  }
+  if (k === "x-listen") {
+    steps.push({ t: "info", html: `<h3>Listening</h3><p>Play each dialogue once or twice with the text hidden, then answer. You've met these dialogues before; the questions check you understood them at speed.</p>` });
+    pick(days, 2).forEach((d, i) => { const dl = i % 2 ? "lv" : "eg", L = AR_DAYS[d].listen[dl]; steps.push({ t: "dialogue", dl, L, exam: true }); L.qs.forEach(q => steps.push({ t: "mcq", dl, q: q.q, o: q.o, a: q.a, skill: "listen" })); });
+  }
+  if (k === "x-dialect") {
+    steps.push({ t: "info", html: `<h3>Egyptian vs Levantine</h3><p>Sort each phrase, then switch phrases from one dialect to the other.</p>` });
+    pick(days.flatMap(d => AR_DAYS[d].compare.sort), 10).forEach(x => steps.push({ t: "sort", s: x }));
+    pick(days.flatMap(d => AR_DAYS[d].compare.switch), 6).forEach(x => steps.push({ t: "produce", dl: AR_OTHER[x.from], prompt: `Switch it to ${AR_DL[AR_OTHER[x.from]].en}`, from: x, answers: x.a, others: [x.ar, x.tr], show: { ar: x.a.find(a => AR_RE.test(a)) || "", tr: x.a.find(a => !AR_RE.test(a)) }, ids: [], src: "exam", skill: "dialect" }));
+  }
+  if (k === "x-speak") {
+    const turns = day === 90 ? 30 : day === 60 ? 20 : day === 30 ? 12 : 8;
+    steps.push({ t: "info", html: `<h3>Simulated conversations</h3><p>A realistic conversation in each dialect about everything you've covered. ${aiOn() ? `At least ${turns} replies each, then it's scored strictly.` : "Without the AI partner this section uses quick-fire questions from the week; add an API key in Settings for the real conversation."}</p>` });
+    for (const dl of ["eg", "lv"]) {
+      if (aiOn()) steps.push({ t: "chat", dl, day: days[days.length - 1], minTurns: turns, exam: true, scenario: `This is the learner's ${C.title}. Run a realistic, friendly conversation covering: ${days.map(d => AR_DAYS[d].title).join("; ")}. Ask unexpected questions and follow-ups, not just the textbook ones.` });
+      else pick(days.flatMap(d => AR_DAYS[d].speak[dl].prompts.map(p => ({ p, partner: AR_DAYS[d].speak[dl].partner }))), 8).forEach(({ p, partner }) => steps.push({ t: "speakq", dl, p, partner }));
+    }
+  }
+  return steps;
+}
+function arCompleteExam(day) {
+  const A = ar(), rec = arDayRec(day), C = arDayContent(day);
+  rec.score = arDayScore(day); rec.finished ||= todayStr();
+  const secs = AR_EXAM_BLOCKS.map(b => ({ name: b.name, score: rec.blocks[b.k]?.score ?? 0, eg: rec.blocks[b.k]?.eg, lv: rec.blocks[b.k]?.lv }));
+  const egS = mean(secs.map(x => x.eg).filter(x => x != null)), lvS = mean(secs.map(x => x.lv).filter(x => x != null));
+  const chats = A.chats.filter(c => c.d === todayStr() && c.exam);
+  const levels = {}; for (const dl of ["eg", "lv"]) { const c = chats.filter(x => x.dl === dl).slice(-1)[0]; if (c) levels[dl] = c.level; }
+  // what's mastered and what isn't, from the week's words
+  const status = (it, dl) => arWordStatus(A.words[arWordKey(it.day, it.id, dl)]);
+  const strong = C.vocab.filter(it => ["eg", "lv"].every(dl => ["active", "mastered"].includes(status(it, it.shared ? "eg" : dl))));
+  const weakW = C.vocab.filter(it => ["eg", "lv"].some(dl => !["active", "mastered"].includes(status(it, it.shared ? "eg" : dl))));
+  const weakest = secs.slice().sort((a, b) => a.score - b.score).slice(0, 2).filter(x => x.score < 80);
+  const recurring = A.mistakes.filter(m => !m.fixed && m.n >= 2).sort((a, b) => b.n - a.n).slice(0, 5);
+  const onTrack = rec.score >= 70 ? "on" : rec.score >= 55 ? "edge" : "behind";
+  const changes = [];
+  if (onTrack === "behind") changes.push("Next week starts with a repair day: the warm-up doubles in size and the new-words block is cut to what you can actually produce.");
+  if (weakest.find(x => x.name.startsWith("Simulated"))) changes.push("More speaking: do the AI conversation twice a day, and answer every quick-fire prompt out loud.");
+  if (weakest.find(x => x.name.startsWith("Vocab"))) changes.push("Review due words twice a day (morning and evening) from the Words tab.");
+  if (weakest.find(x => x.name.startsWith("Egyptian vs"))) changes.push("You're mixing dialects: alternate days, Egyptian-only one day and Levantine-only the next, in every free conversation.");
+  if (weakest.find(x => x.name.startsWith("Listening"))) changes.push("Listening: shadow every dialogue line twice, and add 15 minutes of native video a day.");
+  if (Math.abs(egS - lvS) >= 10) changes.push(`${egS < lvS ? "Egyptian" : "Levantine"} is behind: speak it first every day this week.`);
+  if (onTrack === "on" && rec.score >= 85) changes.push("You're ahead: next week, aim for answers in under 5 seconds and longer conversations.");
+  if (!changes.length) changes.push("Keep the same routine. Fix the logged mistakes first each morning.");
+  A.adjust = { from: day, repair: onTrack === "behind" };
+  rec.report = { exam: true, score: rec.score, eg: Math.round(egS), lv: Math.round(lvS), secs, strong: strong.length, total: C.vocab.length, weakWords: weakW.slice(0, 12).map(it => it.en), weakest: weakest.map(x => x.name), recurring: recurring.map(m => `${m.en} → ${m.right}`), onTrack, changes, levels,
+    mistakes: A.mistakes.filter(m => m.last === todayStr() && !m.fixed).map(m => ({ dl: m.dl, en: m.en, said: m.said, right: m.right })), targets: changes };
+  A.exams = A.exams.filter(e => e.day !== day); A.exams.push({ day, d: todayStr(), score: rec.score, sections: secs.map(x => x.score), levels });
+}
+
 /* ---------- Day score ---------- */
-function arBlocksFor(day) { return AR_BLOCKS.filter(b => b.k !== "warm" || day > 1); }
+function arBlocksFor(day) {
+  if (!AR_DAYS[day] && arIsExamDay(day)) return AR_EXAM_BLOCKS;
+  const repair = ar().adjust?.repair && ar().adjust.from === day - 1;
+  return AR_BLOCKS.filter(b => b.k !== "warm" || day > 1).map(b => repair && b.k === "warm" ? { ...b, min: 25, sub: "Repair day: everything you missed last week" } : b);
+}
 function arDayScore(day = ar().day) {
   const rec = ar().days[day]; if (!rec) return null;
   const bl = arBlocksFor(day), tw = bl.reduce((s, b) => s + b.w, 0);
@@ -453,7 +537,7 @@ function arHero() {
       <p class="ar-kicker">Phase ${ph.n} · ${escapeHtml(ph.name)}</p>
       <h2 class="ar-day">Day ${day}<span> of 90</span></h2>
       <p class="ar-theme">${escapeHtml(arDayContent(day)?.title || AR_SYLLABUS[day] || "")}</p>
-      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.blocks.test ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}</div>
+      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}</div>
     </div>
     ${ring(Math.min(day, 90) / 90, `<span>${Math.max(0, 90 - day + 1)}</span>`, "days left", { size: 88, stroke: 8, cls: "ar-ring" })}
   </header>`;
@@ -464,7 +548,7 @@ function arTodayView() {
   if (!C) return arNotReadyCard(day);
   const blocks = arBlocksFor(day), next = blocks.find(b => !rec?.blocks[b.k]);
   const total = blocks.reduce((s, b) => s + b.min, 0);
-  const finished = !!rec?.blocks.test;
+  const finished = !!rec?.report;
   return `
     ${finished ? arFinishedCard(day) : ""}
     <section class="ar-card ar-goal"><p class="ar-kicker">Today's mission</p><p class="ar-goal-text">${escapeHtml(C.goal)}</p>
@@ -634,7 +718,7 @@ function arFinishPlacement() {
 /* ---------- The stage: running a block ---------- */
 function arStartBlock(k, opts = {}) {
   const A = ar(), day = opts.day || A.day;
-  const steps = opts.steps || AR_STEP_BUILDERS[k](day);
+  const steps = opts.steps || (k.startsWith("x-") ? arExamSteps(k, day) : AR_STEP_BUILDERS[k](day));
   arRun = { block: k, day, steps, i: 0, results: [], started: Date.now(), practice: !!opts.practice, title: opts.title };
   if (typeof overlayOpened === "function") overlayOpened("arstage");
   arRenderStage();
@@ -652,7 +736,7 @@ const arStageOpen = () => !!arRun;
 
 function arRenderStage() {
   const R = arRun, root = $("arabic"), step = R.steps[R.i];
-  const b = AR_BLOCKS.find(x => x.k === R.block);
+  const b = arBlockDef(R.block);
   const scored = R.steps.filter(s => arScored(s)).length, done = R.results.length;
   root.innerHTML = `<div class="ar-stage">
     <div class="ar-stage-top"><button class="btn ghost ar-x" data-arclose="1" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
@@ -814,11 +898,13 @@ function arFinishBlock() {
   rec.blocks[R.block] = { score: prev ? Math.max(prev.score, score) : score, last: score, eg: byDl.eg, lv: byDl.lv, n: res.length, at: todayStr(), mins: Math.round((Date.now() - R.started) / 60000), tries: (prev?.tries || 0) + 1 };
   // mistakes from today come back in tomorrow's warm-up
   A.mistakes.filter(m => !m.fixed && m.last === todayStr()).forEach(m => { m.redo ||= [m.right]; });
+  const examDone = R.block.startsWith("x-") && AR_EXAM_BLOCKS.every(b => rec.blocks[b.k]);
   if (R.block === "test") arCompleteDay(R.day);
+  if (examDone) arCompleteExam(R.day);
   save();
   arRun = null; if (typeof overlayClosed === "function") overlayClosed("arstage");
-  if (R.block === "test") { arShowReport(R.day); return; }
-  toast(`${AR_BLOCKS.find(b => b.k === R.block).name}: ${score}/100`);
+  if (R.block === "test" || examDone) { arShowReport(R.day); return; }
+  toast(`${arBlockDef(R.block)?.name || "Block"}: ${score}/100`);
   renderArabic(); window.scrollTo(0, 0);
 }
 function arCompleteDay(day) {
@@ -840,13 +926,17 @@ function arCompleteDay(day) {
 function arShowReport(day) {
   const rec = ar().days[day], r = rec.report;
   arRun = { block: "report", day, steps: [], i: 0, results: [], started: Date.now(), title: `Day ${day} report` };
-  $("arabic").innerHTML = `<div class="ar-stage"><div class="ar-stage-top"><button class="btn ghost ar-x" data-arclose="1" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button><span class="ar-kicker">Day ${day} assessment</span></div>
+  $("arabic").innerHTML = `<div class="ar-stage"><div class="ar-stage-top"><button class="btn ghost ar-x" data-arclose="1" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button><span class="ar-kicker">${r.exam ? escapeHtml(arDayContent(day)?.title || "Exam") + " report" : `Day ${day} assessment`}</span></div>
     <div class="ar-step ar-report">
       <p class="ar-big">${r.score}<span>/100</span></p><p>${escapeHtml(arVerdict(r.score))}</p>
       <div class="ar-levels">${["eg", "lv"].map(dl => `<div class="ar-level ${dl}"><span lang="ar">${AR_DL[dl].ar}</span><strong>${isNaN(r[dl]) ? "–" : r[dl]}</strong><span>${AR_DL[dl].en} today</span></div>`).join("")}</div>
       <h4>Blocks</h4><ul class="ar-list">${arBlocksFor(day).map(b => `<li>${escapeHtml(b.name)}: <strong>${rec.blocks[b.k] ? rec.blocks[b.k].score : "skipped (0)"}</strong></li>`).join("")}</ul>
+      ${r.exam ? `<div class="ar-onTrack ${r.onTrack}"><strong>${r.onTrack === "on" ? "On track for Day 90" : r.onTrack === "edge" ? "Just on track: no slack left" : "Falling behind"}</strong></div>
+        <h4>Mastered this week</h4><p>${r.strong} of ${r.total} words you can produce in both dialects.</p>
+        ${r.weakWords.length ? `<h4>Still struggling with</h4><p>${r.weakWords.map(escapeHtml).join(" · ")}</p>` : ""}
+        ${r.weakest.length ? `<h4>Biggest weaknesses</h4><p>${r.weakest.map(escapeHtml).join(", ")}${r.recurring.length ? `. Recurring: ${r.recurring.map(escapeHtml).join("; ")}` : ""}</p>` : ""}` : ""}
       <h4>Mistakes logged today (${r.mistakes.length})</h4>${r.mistakes.length ? `<ul class="ar-mistakes">${r.mistakes.slice(0, 15).map(m => `<li>${arDlChip(m.dl)}<span><strong>${escapeHtml(m.en)}</strong><br><s>${escapeHtml(m.said || "(no answer)")}</s> → <b>${escapeHtml(m.right)}</b></span></li>`).join("")}</ul>` : "<p>None. Clean day.</p>"}
-      <h4>Targets for tomorrow</h4><ul class="ar-targets">${r.targets.map(t => `<li>${icon("target", 16)}${escapeHtml(t)}</li>`).join("")}</ul>
+      <h4>${r.exam ? "What changes next week" : "Targets for tomorrow"}</h4><ul class="ar-targets">${r.targets.map(t => `<li>${icon("target", 16)}${escapeHtml(t)}</li>`).join("")}</ul>
       <p class="muted small">Scored from what you produced, not what you saw. Skipped blocks count as zero.</p>
       <button class="btn primary ar-go" data-arclose="1">Done</button></div></div>`;
   window.scrollTo(0, 0);
@@ -907,7 +997,7 @@ async function arChatScore() {
     r.score = clamp(Math.round(r.score), 0, 100);
     C.scored = r;
     const turns = C.msgs.filter(m => m.role === "user").length - 1;
-    ar().chats.push({ d: todayStr(), day: C.day, dl: C.dl, turns, score: r.score, level: clamp(r.level, 0, 100), summary: r.summary });
+    ar().chats.push({ d: todayStr(), day: C.day, dl: C.dl, turns, score: r.score, level: clamp(r.level, 0, 100), summary: r.summary, exam: !!C.step?.exam });
     if (ar().chats.length > 120) ar().chats = ar().chats.slice(-120);
     arLog("speak", C.dl, r.score); arLog("spont", C.dl, r.spontaneity); arLog("dialect", C.dl, r.purity); arLog("grammar", C.dl, r.accuracy);
     (r.mistakes || []).slice(0, 8).forEach(m => arMistake({ dl: C.dl, en: `Said: ${m.said}`, said: m.said, right: m.tr, ar: m.ar, redo: [m.tr, m.ar], why: m.why, skill: "speak" }));
