@@ -300,3 +300,150 @@ const AR_PLACEMENT = [
   { d: "eg", ar: "لو كنت أعرف إنك جاي كنت استنيتك", tr: "law kunt a3raf innak gaay kunt istannitak", o: ["If I'd known you were coming, I'd have waited for you", "I know you're coming, so I'll wait", "You came and I wasn't waiting", "Wait for me, I'm coming"], a: 0, lvl: 5 },
   { d: "lv", ar: "لو بعرف إنك جاي كنت استنيتك", tr: "law ba3rif innak jaaye kint stanneitak", o: ["If I'd known you were coming, I'd have waited for you", "I know you're coming, so I'll wait", "You came and I wasn't waiting", "Wait for me, I'm coming"], a: 0, lvl: 5 }
 ];
+
+AR_DAYS[2] = {
+  title: "Me and my family",
+  goal: "Talk about your family in both dialects: who's who, names, where they live, and the polite replies people expect.",
+  targets: ["Say my father, mother, brother, sister in both dialects without mixing", "Point at a photo: \"this is…\", \"his/her name is…\"", "Say what you have and don't have (Egyptian ma…sh vs Levantine ma)", "React politely when someone mentions their family"],
+  vocab: [
+    { id: "family", en: "Family", eg: { ar: "عيلة", tr: "3eela" }, lv: { ar: "عيلة", tr: "3eile" }, note: "Same word, and you can hear the Levantine final -e again." },
+    { id: "ahl", en: "My family / my parents", shared: true, eg: { ar: "أهلي", tr: "ahli" }, lv: { ar: "أهلي", tr: "ahli" }, note: "ahl means your people: parents and close family. Very common in both." },
+    { id: "father", en: "My father", eg: { ar: "أبويا", tr: "abuuya" }, lv: { ar: "بيي", tr: "bayyi" }, note: "Both also say baba. Your father: abuuk (Egyptian), bayyak (Levantine)." },
+    { id: "mother", en: "My mother", eg: { ar: "أمي", tr: "ummi" }, lv: { ar: "إمي", tr: "immi" }, note: "Both also say mama. Notice u in Egypt, i in the Levant." },
+    { id: "brother", en: "My brother", eg: { ar: "أخويا", tr: "akhuuya" }, lv: { ar: "خيي", tr: "khayyi" }, note: "A brother: akh (Egyptian), khayy (Levantine)." },
+    { id: "sister", en: "My sister", eg: { ar: "أختي", tr: "ukhti" }, lv: { ar: "أختي", tr: "ikhti" }, note: "Same spelling. Egyptian says ukhti, Levantine ikhti." },
+    { id: "son", en: "My son", shared: true, eg: { ar: "ابني", tr: "ibni" }, lv: { ar: "ابني", tr: "ibni" }, note: "" },
+    { id: "daughter", en: "My daughter", shared: true, eg: { ar: "بنتي", tr: "binti" }, lv: { ar: "بنتي", tr: "binti" }, note: "bint also means girl." },
+    { id: "husband", en: "My husband", eg: { ar: "جوزي", tr: "goozi" }, lv: { ar: "جوزي", tr: "jozi" }, note: "The ج rule again: g in Egypt, j in the Levant." },
+    { id: "wife", en: "My wife", eg: { ar: "مراتي", tr: "miraati" }, lv: { ar: "مرتي", tr: "marti" }, note: "" },
+    { id: "kids", en: "The kids", eg: { ar: "العيال", tr: "il-3iyaal" }, lv: { ar: "الولاد", tr: "il-wlaad" }, note: "Egyptians also say il-wilaad; il-3iyaal is the everyday Egyptian word." },
+    { id: "friend", en: "My friend (a man)", eg: { ar: "صاحبي", tr: "saa7bi" }, lv: { ar: "رفيقي", tr: "rfii2i" }, note: "For a female friend: sa7biti (Egyptian), rfii2ti (Levantine)." },
+    { id: "siblings-q", en: "Do you have brothers and sisters? (to a man)", eg: { ar: "عندك إخوات؟", tr: "3andak ikhwaat?" }, lv: { ar: "عندك إخوة؟", tr: "3andak ikhwe?" }, note: "3and = \"at\": 3andi = I have, 3andak = you have (man), 3andik = you have (woman)." },
+    { id: "have-bro-sis", en: "I have a brother and a sister", eg: { ar: "عندي أخ وأخت", tr: "3andi akh w ukht" }, lv: { ar: "عندي خي وأخت", tr: "3andi khayy w ikht" }, note: "" },
+    { id: "dont-have", en: "I don't have …", eg: { ar: "ماعنديش …", tr: "ma3andiish …" }, lv: { ar: "ما عندي …", tr: "ma 3andi …" }, note: "Egyptian wraps the word: ma-…-sh. Levantine just puts ma in front. A huge dialect marker." },
+    { id: "married-q", en: "Are you married? (to a man)", eg: { ar: "إنت متجوز؟", tr: "inta mitgawwiz?", f: { ar: "إنتي متجوزة؟", tr: "inti mitgawwiza?" } }, lv: { ar: "إنت متجوز؟", tr: "inte mjawwaz?", f: { ar: "إنتي متجوزة؟", tr: "inti mjawwaze?" } }, note: "Same spelling, different sounds: mitgawwiz vs mjawwaz." },
+    { id: "not-yet", en: "Not yet", shared: true, eg: { ar: "لسه", tr: "lissa" }, lv: { ar: "لسا", tr: "lissa" }, note: "Also \"still\": lissa hina = still here." },
+    { id: "who-this", en: "Who's this? (a man)", eg: { ar: "ده مين؟", tr: "da miin?" }, lv: { ar: "مين هاد؟", tr: "miin haad?" }, note: "Egyptian puts \"who\" last again; Levantine first." },
+    { id: "this-m", en: "This is … (a man)", eg: { ar: "ده …", tr: "da …" }, lv: { ar: "هاد …", tr: "haad …" }, note: "In Lebanon you'll also hear hayda." },
+    { id: "this-f", en: "This is … (a woman)", eg: { ar: "دي …", tr: "di …" }, lv: { ar: "هاي …", tr: "hayy …" }, note: "In Lebanon you'll also hear hayde." },
+    { id: "his-name", en: "His name is …", eg: { ar: "اسمه …", tr: "ismu …" }, lv: { ar: "اسمه …", tr: "ismo …" }, note: "\"His\" is -u in Egyptian and -o in Levantine. Same letter ه." },
+    { id: "her-name", en: "What's her name?", eg: { ar: "اسمها إيه؟", tr: "ismaha eh?" }, lv: { ar: "شو اسمها؟", tr: "shu ismha?" }, note: "In Lebanon often shortened to isma." },
+    { id: "where-family", en: "Where does your family live? (to a man)", eg: { ar: "أهلك ساكنين فين؟", tr: "ahlak sakniin feen?" }, lv: { ar: "وين ساكنين أهلك؟", tr: "ween saakniin ahlak?" }, note: "" },
+    { id: "love-family", self: true, en: "I love my family", eg: { ar: "بحب عيلتي", tr: "ba7ibb 3eelti" }, lv: { ar: "بحب عيلتي", tr: "b7ibb 3eelti" }, note: "Present tense starts with b- in both: Egyptian ba-, Levantine often just b-." },
+    { id: "mashallah", en: "Mashallah (admiring someone's family)", shared: true, eg: { ar: "ما شاء الله", tr: "ma shaa2 allaah" }, lv: { ar: "ما شاء الله", tr: "ma shaa2 alla" }, note: "Said when you see a photo of someone's children or hear good family news." },
+    { id: "god-keep", en: "God keep them for you (reply about family)", eg: { ar: "ربنا يخليهوملك", tr: "rabbina ykhalliihumlak" }, lv: { ar: "الله يخليلك ياهن", tr: "alla ykhalliilak yaahun" }, note: "The polite reaction when someone talks about their family. Egyptian says rabbina (our Lord), Levantine says alla." }
+  ],
+  grammar: [
+    { title: "Possession is an ending", body: "Add an ending to the noun: -i my, -ak your (man), -ik your (woman), -u / -o his (Egyptian / Levantine), -ha her. ism → ismi, ismak, ismik, ismu (EG) / ismo (LV), ismaha (EG) / ismha (LV).",
+      ex: [{ eg: "اسمه آدم — ismu Adam", lv: "اسمه آدم — ismo Adam", en: "His name is Adam" }, { eg: "أختي — ukhti", lv: "أختي — ikhti", en: "my sister" }] },
+    { title: "\"Have\" is 3and + ending", body: "There's no verb \"to have\". 3andi = at me = I have. 3andak = you have (man). 3andu (EG) / 3ando (LV) = he has. 3andaha (EG) / 3anda (LV) = she has.",
+      ex: [{ eg: "عندي أخ — 3andi akh", lv: "عندي خي — 3andi khayy", en: "I have a brother" }] },
+    { title: "\"Don't have\": ma…sh vs ma", body: "Egyptian wraps the word in ma- … -sh: ma3andiish. Levantine just puts ma in front: ma 3andi. Saying ma3andiish in Beirut, or ma 3andi in Cairo, instantly marks the other dialect.",
+      ex: [{ eg: "ماعنديش إخوات — ma3andiish ikhwaat", lv: "ما عندي إخوة — ma 3andi ikhwe", en: "I don't have brothers or sisters" }] },
+    { title: "This: da / di vs haad / hayy", body: "Egyptian: da (man/thing), di (woman/thing). Levantine: haad (man/thing), hayy (woman/thing). Egyptian often puts it after the question: da miin? Levantine before: miin haad?",
+      ex: [{ eg: "دي أمي — di ummi", lv: "هاي إمي — hayy immi", en: "This is my mother" }] }
+  ],
+  build: [
+    { en: "My brother's name is Adam.", d: "eg", a: ["akhuuya ismu Adam", "ism akhuuya Adam", "اخويا اسمه ادم"], uses: ["brother", "his-name"] },
+    { en: "My brother's name is Adam.", d: "lv", a: ["khayyi ismo Adam", "ism khayyi Adam", "خيي اسمه ادم"], uses: ["brother", "his-name"] },
+    { en: "I don't have a sister.", d: "eg", a: ["ma3andiish ukht", "ana ma3andiish ukht", "ماعنديش اخت"], uses: ["dont-have"] },
+    { en: "I don't have a sister.", d: "lv", a: ["ma 3andi ikht", "ana ma 3andi ikht", "ما عندي اخت"], uses: ["dont-have"] },
+    { en: "Who's this? (pointing at a man)", d: "eg", a: ["da miin", "miin da", "ده مين"], uses: ["who-this"] },
+    { en: "Who's this? (pointing at a man)", d: "lv", a: ["miin haad", "haad miin", "مين هاد"], uses: ["who-this"] },
+    { en: "This is my mother.", d: "eg", a: ["di ummi", "دي امي"], uses: ["this-f", "mother"] },
+    { en: "This is my mother.", d: "lv", a: ["hayy immi", "هاي امي"], uses: ["this-f", "mother"] },
+    { en: "Where does your family live? (to a man)", d: "eg", a: ["ahlak sakniin feen", "اهلك ساكنين فين"], uses: ["where-family"] },
+    { en: "Where does your family live? (to a man)", d: "lv", a: ["ween saakniin ahlak", "ahlak ween saakniin", "وين ساكنين اهلك"], uses: ["where-family"] },
+    { en: "I have a brother and a sister.", d: "eg", a: ["3andi akh w ukht", "عندي اخ واخت"], uses: ["have-bro-sis"] },
+    { en: "I have a brother and a sister.", d: "lv", a: ["3andi khayy w ikht", "3andi akh w ikht", "عندي خي واخت"], uses: ["have-bro-sis"] },
+    { en: "This is my friend. His name is Omar.", d: "eg", a: ["da saa7bi ismu Omar", "ده صاحبي اسمه عمر"], uses: ["this-m", "friend", "his-name"] },
+    { en: "This is my friend. His name is Omar.", d: "lv", a: ["haad rfii2i ismo Omar", "هاد رفيقي اسمه عمر"], uses: ["this-m", "friend", "his-name"] }
+  ],
+  speak: {
+    scenario: "Your new friend is looking at family photos on your phone. They ask who everyone is. Describe your family (real or invented), ask about theirs, and react politely.",
+    eg: { partner: "Kariim", prompts: [
+      { ar: "عندك إخوات؟", tr: "3andak ikhwaat?", en: "Do you have brothers and sisters?", accept: ["3andi", "ma3andiish", "aywa", "la2", "عندي", "ماعنديش", "ايوه", "لا"], model: "aywa, 3andi akh w ukht." },
+      { ar: "أبوك اسمه إيه؟", tr: "abuuk ismu eh?", en: "What's your father's name?", accept: ["ismu", "اسمه", "abuuya", "ابويا"], model: "abuuya ismu Yusuf." },
+      { ar: "إنت متجوز؟", tr: "inta mitgawwiz?", en: "Are you married?", accept: ["la2", "aywa", "lissa", "mitgawwiz", "mitgawwiza", "لا", "ايوه", "لسه", "متجوز", "متجوزه"], model: "la2, lissa." },
+      { ar: "أهلك ساكنين فين؟", tr: "ahlak sakniin feen?", en: "Where does your family live?", accept: ["sakniin", "ساكنين", "fi", "في"], model: "ahli sakniin fi London." },
+      { ar: "ده مين؟", tr: "da miin?", en: "Who's this? (pointing at a man in a photo)", accept: ["da", "ده", "akhuuya", "abuuya", "saa7bi", "اخويا", "ابويا", "صاحبي"], model: "da akhuuya. ismu Adam." },
+      { ar: "وعندي بنتين، ما شاء الله عليهم.", tr: "w 3andi bintein, ma shaa2 allaah 3aleehum.", en: "And I have two daughters, mashallah.", accept: ["rabbina", "ykhalli", "ربنا", "يخلي", "shaa2", "شاء"], model: "ma shaa2 allaah! rabbina ykhalliihumlak." }
+    ] },
+    lv: { partner: "Raami", prompts: [
+      { ar: "عندك إخوة؟", tr: "3andak ikhwe?", en: "Do you have brothers and sisters?", accept: ["3andi", "ma", "ee", "la2", "عندي", "ما", "اي", "لا"], model: "ee, 3andi khayy w ikht." },
+      { ar: "شو اسم بيك؟", tr: "shu ism bayyak?", en: "What's your father's name?", accept: ["ismo", "اسمه", "bayyi", "بيي"], model: "bayyi ismo Yusuf." },
+      { ar: "إنت متجوز؟", tr: "inte mjawwaz?", en: "Are you married?", accept: ["la2", "ee", "lissa", "mjawwaz", "mjawwaze", "لا", "اي", "لسا", "متجوز", "متجوزه"], model: "la2, lissa." },
+      { ar: "وين ساكنين أهلك؟", tr: "ween saakniin ahlak?", en: "Where does your family live?", accept: ["saakniin", "ساكنين", "b", "ب"], model: "ahli saakniin b-London." },
+      { ar: "مين هاد؟", tr: "miin haad?", en: "Who's this? (pointing at a man in a photo)", accept: ["haad", "هاد", "khayyi", "bayyi", "rfii2i", "خيي", "بيي", "رفيقي"], model: "haad khayyi. ismo Adam." },
+      { ar: "وعندي بنتين، ما شاء الله.", tr: "w 3andi bintein, ma shaa2 alla.", en: "And I have two daughters, mashallah.", accept: ["alla", "ykhalli", "الله", "يخلي", "shaa2", "شاء"], model: "ma shaa2 alla! alla ykhalliilak yaahun." }
+    ] }
+  },
+  listen: {
+    eg: { title: "Family photos with Kariim", lines: [
+      { s: "Kariim", ar: "ده مين؟", tr: "da miin?", en: "Who's this?" },
+      { s: "Sam", ar: "ده أخويا. اسمه آدم.", tr: "da akhuuya. ismu Adam.", en: "That's my brother. His name's Adam." },
+      { s: "Kariim", ar: "وده؟", tr: "w da?", en: "And this?" },
+      { s: "Sam", ar: "ده أبويا، ودي أمي.", tr: "da abuuya, w di ummi.", en: "That's my dad, and that's my mum." },
+      { s: "Kariim", ar: "ما شاء الله! عندك إخوات تانيين؟", tr: "ma shaa2 allaah! 3andak ikhwaat tanyiin?", en: "Mashallah! Do you have other brothers or sisters?" },
+      { s: "Sam", ar: "عندي أخت كمان. اسمها سارة.", tr: "3andi ukht kamaan. ismaha Saara.", en: "I've got a sister too. Her name's Sara." },
+      { s: "Kariim", ar: "وإنت متجوز؟", tr: "w inta mitgawwiz?", en: "And are you married?" },
+      { s: "Sam", ar: "لأ، لسه. وإنت؟", tr: "la2, lissa. w inta?", en: "No, not yet. And you?" },
+      { s: "Kariim", ar: "أيوه، متجوز وعندي بنت.", tr: "aywa, mitgawwiz w 3andi bint.", en: "Yes, I'm married and I have a daughter." },
+      { s: "Sam", ar: "ربنا يخليهالك!", tr: "rabbina ykhalliihaalak!", en: "God keep her for you!" }
+    ], qs: [
+      { q: "Who is Adam?", o: ["Sam's brother", "Sam's father", "Kariim's son", "Sam's friend"], a: 0 },
+      { q: "What's Sam's sister called?", o: ["Sara", "Mona", "Nour", "Sam doesn't have a sister"], a: 0 },
+      { q: "What do we learn about Kariim?", o: ["He's married with a daughter", "He isn't married yet", "He has two brothers", "He lives with his parents"], a: 0 }
+    ] },
+    lv: { title: "Family photos with Raami", lines: [
+      { s: "Raami", ar: "مين هاد؟", tr: "miin haad?", en: "Who's this?" },
+      { s: "Sam", ar: "هاد خيي. اسمه آدم.", tr: "haad khayyi. ismo Adam.", en: "That's my brother. His name's Adam." },
+      { s: "Raami", ar: "وهاد؟", tr: "w haad?", en: "And this?" },
+      { s: "Sam", ar: "هاد بيي، وهاي إمي.", tr: "haad bayyi, w hayy immi.", en: "That's my dad, and that's my mum." },
+      { s: "Raami", ar: "ما شاء الله! عندك إخوة غيرو؟", tr: "ma shaa2 alla! 3andak ikhwe gheiro?", en: "Mashallah! Do you have any other brothers or sisters?" },
+      { s: "Sam", ar: "عندي أخت كمان. اسمها سارة.", tr: "3andi ikht kamaan. ismha Saara.", en: "I've got a sister too. Her name's Sara." },
+      { s: "Raami", ar: "وإنت متجوز؟", tr: "w inte mjawwaz?", en: "And are you married?" },
+      { s: "Sam", ar: "لأ، لسا. وإنت؟", tr: "la2, lissa. w inte?", en: "No, not yet. And you?" },
+      { s: "Raami", ar: "إي، متجوز وعندي بنت.", tr: "ee, mjawwaz w 3andi bint.", en: "Yes, I'm married and I have a daughter." },
+      { s: "Sam", ar: "الله يخليلك ياها!", tr: "alla ykhalliilak yaaha!", en: "God keep her for you!" }
+    ], qs: [
+      { q: "Who is in the photo with Sam's mum?", o: ["Sam's dad", "Raami's dad", "Sam's sister", "Sam's friend"], a: 0 },
+      { q: "\"gheiro\" in \"3andak ikhwe gheiro?\" means…", o: ["other than him", "older", "here", "now"], a: 0 },
+      { q: "How does Raami answer \"w inte?\"", o: ["Yes, married with a daughter", "No, not yet", "He has a son", "He doesn't say"], a: 0 }
+    ] }
+  },
+  compare: {
+    pairs: [
+      ["my father", "abuuya", "bayyi"], ["my mother", "ummi", "immi"], ["my brother", "akhuuya", "khayyi"], ["my sister", "ukhti", "ikhti"],
+      ["my husband", "goozi", "jozi"], ["my wife", "miraati", "marti"], ["the kids", "il-3iyaal", "il-wlaad"], ["my friend", "saa7bi", "rfii2i"],
+      ["this (m / f)", "da / di", "haad / hayy"], ["his name", "ismu", "ismo"], ["I don't have", "ma3andiish", "ma 3andi"], ["married", "mitgawwiz", "mjawwaz"]
+    ],
+    sounds: [
+      "\"His\" is -u in Egypt and -o in the Levant: ismu / ismo, 3andu / 3ando.",
+      "Egyptian negation wraps the word (ma…sh); Levantine just uses ma.",
+      "ج again: goozi vs jozi, mitgawwiz vs mjawwaz.",
+      "Levantine drops short vowels more: Egyptian mitgawwiz has 3 syllables, Levantine mjawwaz starts with a cluster."
+    ],
+    sort: [
+      { ar: "أبويا", tr: "abuuya", d: "eg" }, { ar: "بيي", tr: "bayyi", d: "lv" }, { ar: "خيي", tr: "khayyi", d: "lv" }, { ar: "أخويا", tr: "akhuuya", d: "eg" },
+      { ar: "ماعنديش", tr: "ma3andiish", d: "eg" }, { ar: "ما عندي", tr: "ma 3andi", d: "lv" }, { ar: "هاي إمي", tr: "hayy immi", d: "lv" }, { ar: "دي أمي", tr: "di ummi", d: "eg" },
+      { ar: "رفيقي", tr: "rfii2i", d: "lv" }, { ar: "صاحبي", tr: "saa7bi", d: "eg" }, { ar: "العيال", tr: "il-3iyaal", d: "eg" }, { ar: "مرتي", tr: "marti", d: "lv" }
+    ],
+    switch: [
+      { from: "eg", ar: "ده أخويا", tr: "da akhuuya", en: "This is my brother", a: ["haad khayyi", "هاد خيي"] },
+      { from: "eg", ar: "ماعنديش أخت", tr: "ma3andiish ukht", en: "I don't have a sister", a: ["ma 3andi ikht", "ما عندي اخت"] },
+      { from: "eg", ar: "أبويا اسمه يوسف", tr: "abuuya ismu Yusuf", en: "My father's name is Yusuf", a: ["bayyi ismo Yusuf", "بيي اسمه يوسف"] },
+      { from: "eg", ar: "إنت متجوز؟", tr: "inta mitgawwiz?", en: "Are you married?", a: ["inte mjawwaz", "انت متجوز"] },
+      { from: "lv", ar: "هاي مرتي", tr: "hayy marti", en: "This is my wife", a: ["di miraati", "دي مراتي"] },
+      { from: "lv", ar: "مين هاد؟", tr: "miin haad?", en: "Who's this?", a: ["da miin", "ده مين"] },
+      { from: "lv", ar: "رفيقي ساكن بلندن", tr: "rfii2i saakin b-London", en: "My friend lives in London", a: ["saa7bi saakin fi London", "صاحبي ساكن في لندن"] },
+      { from: "lv", ar: "وين ساكنين أهلك؟", tr: "ween saakniin ahlak?", en: "Where does your family live?", a: ["ahlak sakniin feen", "اهلك ساكنين فين"] }
+    ]
+  },
+  extra: [
+    "Pick five real family photos. Describe each one out loud in Egyptian, then again in Levantine: who, their name, where they live.",
+    "Draw your family tree and label it twice: Egyptian words on the left, Levantine on the right.",
+    "Ask your AI partner about their family and keep asking follow-up questions for 5 minutes.",
+    "Voice-note challenge: record a 90-second message to a friend introducing your family, in one dialect only."
+  ]
+};
