@@ -4188,3 +4188,243 @@ arDef(55, {
   sw: [["eg", "أشطة", "ashTa", "Cool", ["zaabeT", "زابط"]], ["eg", "إيه الحكاية؟", "eh il-7ikaaya?", "What's going on?", ["shu l-2iSSa", "شو القصه"]], ["lv", "دخيلك", "dakhiilak", "I'm begging you", ["abuus iidak", "ابوس ايدك"]], ["lv", "ما إلي خلق", "ma ili khil2", "I can't be bothered", ["maliish mazaag", "مليش مزاج"]], ["eg", "يا فضيحتي!", "ya faDi7ti!", "How embarrassing!", ["ya 3eeb ish-shoom", "يا عيب الشوم"]], ["lv", "خيو", "khayyo", "Bro", ["ya Sa7bi", "يا صاحبي"]]],
   extra: ["Spend one hour \"being Egyptian\" (only Egyptian slang in your head), then one hour \"being Levantine\".", "Ask your AI partner for five more slang words in each dialect and when to use them.", "Tomorrow is the Week 8 exam. Review Days 50–55."]
 });
+
+arDef(57, {
+  title: "Explaining a process step by step",
+  goal: "Explain how to do something clearly: a recipe, a form, an app, directions, in order and with warnings.",
+  targets: ["Give instructions with commands to a man and a woman", "Order steps: first, then, after that, finally", "Add warnings: be careful, don't…", "Check understanding: got it? / clear?"],
+  v: [
+    ["step-one", "The first step", "أول خطوة", "awwil khaTwa", "أول خطوة", "awwal khaTwa", ""],
+    ["put", "Put", "حط", "7uTT", "حط", "7uTT", "To a woman: 7uTTi."],
+    ["mix", "Mix", "اخلط", "ukhluT", "خلط", "khalleT", ""],
+    ["cut", "Cut / chop", "قطع", "2aTTa3", "قطع", "2aTTe3", ""],
+    ["pour", "Pour", "صب", "Subb", "كب", "kubb", ""],
+    ["leave-it", "Leave it (for a while)", "سيبه", "sibu", "اتركو", "truko", ""],
+    ["press", "Press (a button)", "دوس على", "duus 3ala", "كبس على", "kbuus 3ala", ""],
+    ["fill-form", "Fill in the form", "املا الاستمارة", "imla il-istimaara", "عبي الاستمارة", "3abbi il-istimaara", ""],
+    ["careful", "Be careful!", "خلي بالك!", "khalli baalak!", "انتبه!", "ntibih!", "Also Levantine: diir baalak (Day 19)."],
+    ["like-this", "Like this", "كده", "kida", "هيك", "heek", ""],
+    ["got-it", "Got it? / Understand?", "فهمت؟", "fihimt?", "فهمت؟", "fhimt?", "Also: waaDi7? (is it clear?) in both."],
+    ["until-ready", "Until it's ready", "لحد ما يستوي", "li-7add ma yistiwi", "لحد ما يستوي", "la-7atta yistiwi", ""],
+    ["finally", "Finally / at the end", "وفي الآخر", "w fil-aakhir", "وبالآخر", "w bil-aakher", ""],
+    ["the-trick", "The trick is…", "السر إن …", "is-sirr inn …", "السر إنو …", "is-sirr inno …", ""],
+    ["boil", "Boil the water", "غلي المية", "ghalli il-mayya", "غلي المي", "ghalli il-mayy", ""],
+    ["download-app", "Download the app", "نزل الأبليكيشن", "nazzil il-ablikeeshan", "نزل التطبيق", "nazzel it-taTbii2", ""]
+  ],
+  g: [
+    ["Commands: man, woman, group", "Man: base form (7uTT, ukhluT / khalleT). Woman: add -i (7uTTi, ukhluTi / khalleTi). Group: add -u (7uTTu). Negative: mat7uTTish / la t7uTT.",
+      [["Put it in the oven (to a woman)", "حطيه في الفرن — 7uTTiih fil-furn", "حطيه بالفرن — 7uTTii bil-furn"]]],
+    ["Sequencing", "il-awwil / bil-awwal (first), w ba3deen (then), ba3d kida / ba3d heek (after that), w fil-aakhir / w bil-aakher (finally). Keep every step short.",
+      [["First cut the onion, after that put it in the pan", "الأول قطع البصل، بعد كده حطه في الطاسة — il-awwil 2aTTa3 il-baSal, ba3d kida 7uTTu fiT-Taasa", "بالأول قطع البصل، بعد هيك حطو بالمقلاية — bil-awwal 2aTTe3 il-baSal, ba3d heek 7uTTo bil-ma2laaye"]]],
+    ["Until: li-7add ma / la-7atta", "Egyptian li-7add ma + verb; Levantine la-7atta or la-7add ma + verb: li-7add ma yighli / la-7atta yighli (until it boils).",
+      [["Stir until it thickens", "قلب لحد ما يتقل — 2allib li-7add ma yit2al", "حرك لحتى يتقل — 7arrek la-7atta yit2al"]]]
+  ],
+  b: [
+    ["First, boil the water.", ["il-awwil, ghalli il-mayya", "الاول غلي الميه"], ["bil-awwal, ghalli il-mayy", "بالاول غلي المي"], ["first", "boil"]],
+    ["Put the rice and leave it for ten minutes.", ["7uTT ir-ruzz w sibu 3ashar da2aayi2", "حط الرز وسيبه عشر دقايق"], ["7uTT ir-rizz w truko 3ashr da2aayi2", "حط الرز واتركو عشر دقايق"], ["put", "leave-it", "rice"]],
+    ["Be careful, it's hot!", ["khalli baalak, sukhn", "خلي بالك سخن"], ["ntibih, sukhn", "انتبه سخن"], ["careful"]],
+    ["Press here, like this. Got it?", ["duus hina, kida. fihimt", "دوس هنا كده فهمت"], ["kbuus hon, heek. fhimt", "كبوس هون هيك فهمت"], ["press", "like-this", "got-it"]],
+    ["Fill in the form, and finally sign.", ["imla il-istimaara, w fil-aakhir imDi", "املا الاستماره وفي الاخر امضي"], ["3abbi il-istimaara, w bil-aakher waqqe3", "عبي الاستماره وبالاخر وقع"], ["fill-form", "finally"]],
+    ["The trick is not to stir too much.", ["is-sirr inn matu2allibsh kitiir", "السر ان ما تقلبش كتير"], ["is-sirr inno ma t7arrek ktiir", "السر انو ما تحرك كتير"], ["the-trick"]]
+  ],
+  scen: "Teach your AI partner how to do three things, step by step: make your favourite drink or dish, use an app on your phone, and get from the station to your home. Check they've understood after each step.",
+  sp: {
+    eg: [
+      ["إزاي أعمل شاي بالنعناع؟", "izzaay a3mil shaay bin-ni3naa3?", "How do I make mint tea?", ["il-awwil", "الاول", "ghalli", "غلي", "7uTT", "حط"], "il-awwil ghalli il-mayya, w ba3deen 7uTT ish-shaay win-ni3naa3 w sibu khamas da2aayi2."],
+      ["وبعدين؟", "w ba3deen?", "And then?", ["ba3d kida", "بعد كده", "fil-aakhir", "في الاخر", "7uTT", "حط"], "ba3d kida 7uTT sukkar, w fil-aakhir ishrab!"],
+      ["إزاي أنزل الأبليكيشن؟", "izzaay anazzil il-ablikeeshan?", "How do I download the app?", ["duus", "دوس", "nazzil", "نزل", "iftaH", "افتح"], "iftaH il-store, w duus 3ala ''nazzil''. kida!"],
+      ["إزاي أوصل بيتك من المحطة؟", "izzaay awSal beetak mil-ma7aTTa?", "How do I get to yours from the station?", ["ga7ad", "imshi", "امشي", "khud", "خد", "yimiin", "يمين", "shimaal", "شمال"], "imshi 3ala Tuul, w ba3deen khud awwil shaari3 yimiin."],
+      ["مش فاهم.", "mish faahim.", "I don't understand.", ["ma3lesh", "معلش", "tani", "taani", "تاني", "ha2uul", "هقول", "kida", "كده"], "ma3lesh, ha2ullak taani bi-raa7a."]
+    ],
+    lv: [
+      ["كيف بعمل شاي بالنعنع؟", "kiif ba3mel shaay bin-na3na3?", "How do I make mint tea?", ["bil-awwal", "بالاول", "ghalli", "غلي", "7uTT", "حط"], "bil-awwal ghalli il-mayy, w ba3deen 7uTT ish-shaay win-na3na3 w truko khams da2aayi2."],
+      ["وبعدين؟", "w ba3deen?", "And then?", ["ba3d heek", "بعد هيك", "bil-aakher", "بالاخر", "7uTT", "حط"], "ba3d heek 7uTT sikkar, w bil-aakher shrab!"],
+      ["كيف بنزل التطبيق؟", "kiif bnazzel it-taTbii2?", "How do I download the app?", ["kbuus", "كبوس", "nazzel", "نزل", "ifta7", "افتح"], "ifta7 il-store, w kbuus 3ala ''nazzel''. heek!"],
+      ["كيف بوصل لعندك من المحطة؟", "kiif booSal la-3andak min il-ma7aTTa?", "How do I get to yours from the station?", ["mshi", "امشي", "khood", "خود", "yamiin", "يمين", "shmaal", "شمال"], "mshi dighri, w ba3deen khood awwal shaare3 3al-yamiin."],
+      ["مش فاهم.", "mish faahem.", "I don't understand.", ["ma3leesh", "معليش", "kamaan marra", "كمان مره", "b2illak", "بقلك", "heek", "هيك"], "ma3leesh, b2illak kamaan marra 3a-mahli."]
+    ]
+  },
+  li: {
+    eg: ["How to make koshari (the short version)", [
+      ["Mona", "عايز تتعلم الكشري؟ بص، أول خطوة: اسلق العدس والرز.", "3aayiz tit3allim il-kushari? buSS, awwil khaTwa: isli2 il-3ads wir-ruzz.", "Want to learn koshari? Look, first step: boil the lentils and rice."],
+      ["Sam", "مع بعض؟", "ma3a ba3D?", "Together?"],
+      ["Mona", "آه، وسيبهم لحد ما يستووا. وفي نفس الوقت اسلق المكرونة.", "aah, w sibhum li-7add ma yistiwu. w fi nafs il-wa2t isli2 il-makaruuna.", "Yes, and leave them until they're cooked. At the same time, boil the pasta."],
+      ["Sam", "وبعد كده؟", "w ba3d kida?", "And after that?"],
+      ["Mona", "حمر البصل لحد ما يبقى بني، بس خلي بالك ما يتحرقش!", "7ammar il-baSal li-7add ma yib2a bunni, bass khalli baalak ma yit7ira2sh!", "Fry the onions until they're brown, but be careful they don't burn!"],
+      ["Mona", "وفي الآخر حط الصلصة. السر إن الصلصة تبقى حراقة شوية. فهمت؟", "w fil-aakhir 7uTT iS-SalSa. is-sirr inn iS-SalSa tib2a 7araa2a shwayya. fihimt?", "Finally add the tomato sauce. The trick is for the sauce to be a bit spicy. Got it?"]
+    ], [["What's the first step?", ["Boil the lentils and rice", "Fry the onions", "Make the sauce", "Boil the pasta"]], ["What's the warning?", ["Don't burn the onions", "Don't add salt", "Don't stir", "Don't use too much rice"]], ["What's the trick?", ["A slightly spicy sauce", "Lots of onions", "Cooking it slowly", "Using butter"]]]],
+    lv: ["How to make hummus (the short version)", [
+      ["Lina", "بدك تتعلم الحمص؟ شوف، أول خطوة: نقع الحمص بالمي ليلة كاملة.", "baddak tit3allam il-7ummuS? shuuf, awwal khaTwa: na22e3 il-7ummuS bil-mayy leele kaamle.", "Want to learn hummus? Look, first step: soak the chickpeas in water for a whole night."],
+      ["Sam", "ليلة كاملة؟", "leele kaamle?", "A whole night?"],
+      ["Lina", "إي، وبعدين اسلقو لحتى يصير كتير طري.", "ee, w ba3deen sla2o la-7atta ySiir ktiir Tari.", "Yes, and then boil them until they're really soft."],
+      ["Sam", "وبعد هيك؟", "w ba3d heek?", "And after that?"],
+      ["Lina", "حطو بالخلاط مع طحينة وليمون وتوم. بس انتبه، شوي توم بس!", "7uTTo bil-khallaaT ma3 T7iine w laymuun w toom. bass ntibih, shway toom bass!", "Put them in the blender with tahini, lemon and garlic. But careful, just a little garlic!"],
+      ["Lina", "وبالآخر كب زيت زيتون فوقو. السر إنو تحط شوي تلج. فهمت؟", "w bil-aakher kubb zeet zeetuun foo2o. is-sirr inno t7uTT shway talj. fhimt?", "Finally pour olive oil on top. The trick is to add a bit of ice. Got it?"]
+    ], [["How long do you soak the chickpeas?", ["A whole night", "An hour", "Ten minutes", "Two days"]], ["\"ntibih\" means…", ["Be careful", "Wait", "Look", "Stir"]], ["What's the trick?", ["Adding a bit of ice", "Lots of garlic", "Hot water", "No lemon"]]]]
+  },
+  pairs: [["Mix", "ukhluT", "khalleT"], ["Pour", "Subb", "kubb"], ["Leave it", "sibu", "truko"], ["Press", "duus", "kbuus"], ["Fill in", "imla", "3abbi"], ["Be careful!", "khalli baalak!", "ntibih!"], ["until", "li-7add ma", "la-7atta"], ["after that", "ba3d kida", "ba3d heek"], ["straight on", "3ala Tuul", "dighri"]],
+  sounds: ["Leave: Egyptian saab (sibu), Levantine tarak (truko).", "Pour: Egyptian Subb, Levantine kubb (which means \"throw away\" in Egypt!).", "Press: Egyptian daas (duus), Levantine kabas (kbuus)."],
+  sort: [["سيبه", "sibu", "eg"], ["اتركو", "truko", "lv"], ["دوس", "duus", "eg"], ["كبوس", "kbuus", "lv"], ["املا", "imla", "eg"], ["عبي", "3abbi", "lv"], ["خلي بالك", "khalli baalak", "eg"], ["انتبه", "ntibih", "lv"], ["لحد ما", "li-7add ma", "eg"], ["لحتى", "la-7atta", "lv"]],
+  sw: [["eg", "سيبه عشر دقايق", "sibu 3ashar da2aayi2", "Leave it ten minutes", ["truko 3ashr da2aayi2", "اتركو عشر دقايق"]], ["eg", "دوس هنا", "duus hina", "Press here", ["kbuus hon", "كبوس هون"]], ["lv", "عبي الاستمارة", "3abbi il-istimaara", "Fill in the form", ["imla il-istimaara", "املا الاستماره"]], ["lv", "انتبه!", "ntibih!", "Be careful!", ["khalli baalak", "خلي بالك"]], ["eg", "بعد كده", "ba3d kida", "After that", ["ba3d heek", "بعد هيك"]], ["lv", "كب الزيت", "kubb iz-zeet", "Pour the oil", ["Subb iz-zeet", "صب الزيت"]]],
+  extra: ["Explain how to make your morning drink, step by step, in both dialects.", "Teach your AI partner to use one app on your phone using only Arabic.", "Explain the route from the nearest station to your home in both dialects."]
+});
+
+arDef(58, {
+  title: "Pros and cons: weighing choices",
+  goal: "Weigh up a decision out loud: advantages, disadvantages, what matters most, and your final choice.",
+  targets: ["List pros and cons: the good thing is… the problem is…", "Balance: but at the same time, on the other hand", "Say you're torn, then decide", "Use either… or and the comparatives from Day 22"],
+  v: [
+    ["advantage", "Advantage / plus", "ميزة", "miiza", "ميزة", "miize", ""],
+    ["disadvantage", "Disadvantage / downside", "عيب", "3eeb", "سلبية", "salbiyye", ""],
+    ["good-thing", "The good thing is…", "الحلو إن …", "il-7ilw inn …", "المنيح إنو …", "il-mnii7 inno …", ""],
+    ["problem-is", "The problem is…", "المشكلة إن …", "il-mushkila inn …", "المشكلة إنو …", "il-mushkle inno …", ""],
+    ["same-time", "But at the same time", "بس في نفس الوقت", "bass fi nafs il-wa2t", "بس بنفس الوقت", "bass b-nafs il-wa2t", ""],
+    ["torn", "I'm torn / can't decide", "أنا محتار", "ana mi7taar", "أنا محتار", "ana m7taar", "Woman: mi7taara / m7taara."],
+    ["decided", "I've decided", "قررت", "2arrart", "قررت", "2arraret", ""],
+    ["choose", "Choose", "أختار", "akhtaar", "اختار", "ikhtaar", ""],
+    ["either-or", "Either… or…", "يا … يا …", "ya … ya …", "يا … يا …", "ya … ya …", "ya nruu7 bukra ya ba3d bukra."],
+    ["risk", "Risk", "مخاطرة", "mukhaTra", "مخاطرة", "mkhaaTara", ""],
+    ["worth", "Worth it", "يستاهل", "yistaahil", "بيستاهل", "byistaahel", ""],
+    ["matters", "What matters to me is…", "اللي يهمني …", "illi yhimmini …", "يلي بيهمني …", "yalli byhimmni …", ""],
+    ["long-term", "In the long run", "على المدى البعيد", "3ala l-mada il-ba3iid", "عالمدى البعيد", "3al-mada l-b3iid", ""],
+    ["safer", "Safer", "أضمن", "aDman", "أضمن", "aDman", "Literally \"more guaranteed\"."],
+    ["final-answer", "My final answer", "آخر كلام", "aakhir kalaam", "آخر حكي", "aakher 7aki", "kalaam vs 7aki again (Day 52)."],
+    ["no-harm", "There's no harm in trying", "مفيهاش حاجة لو جربت", "mafihaash 7aaga law garrabt", "ما فيها شي إذا جربت", "ma fiiha shi iza jarrabt", ""]
+  ],
+  g: [
+    ["The good thing / the problem", "Frame each side: il-7ilw inn… / il-mnii7 inno… and il-mushkila inn… / il-mushkle inno… Then: bass fi nafs il-wa2t / bass b-nafs il-wa2t.",
+      [["The good thing is it's cheap, the problem is it's far", "الحلو إنه رخيص، المشكلة إنه بعيد — il-7ilw innu rikhiiS, il-mushkila innu bi3iid", "المنيح إنو رخيص، المشكلة إنو بعيد — il-mnii7 inno rkhiiS, il-mushkle inno b3iid"]]],
+    ["Either… or: ya… ya", "Both dialects: ya + option + ya + option. walla / willa = or (in questions). aw = or (in statements).",
+      [["Either we buy it now or we forget it", "يا نشتريه دلوقتي يا ننساه — ya nishtiriih dilwa2ti ya ninsaah", "يا منشتريه هلق يا منتساه — ya mnishtriih hala2 ya mninsaah"]]],
+    ["What matters: illi yhimmini / yalli byhimmni", "Literally \"what concerns me\": illi yhimmini il-murattab / yalli byhimmni il-ma3aash. Also: il-muhimm 3andi / il-mhimm 3andi.",
+      [["What matters to me is my family", "اللي يهمني عيلتي — illi yhimmini 3eelti", "يلي بيهمني عيلتي — yalli byhimmni 3eelti"]]]
+  ],
+  b: [
+    ["The good thing is it's close, but the problem is it's expensive.", ["il-7ilw innu 2urayyib, bass il-mushkila innu gaali", "الحلو انه قريب بس المشكله انه غالي"], ["il-mnii7 inno 2riib, bass il-mushkle inno ghaali", "المنيح انو قريب بس المشكله انو غالي"], ["good-thing", "problem-is"]],
+    ["I'm torn, I can't choose.", ["ana mi7taar, mish 3aarif akhtaar", "ana mi7taara mish 3arfa akhtaar", "انا محتار مش عارف اختار"], ["ana m7taar, ma ba3ref ikhtaar", "ana m7taara ma ba3ref ikhtaar", "انا محتار ما بعرف اختار"], ["torn", "choose"]],
+    ["Either London or Cairo.", ["ya landan ya il-qaahira", "يا لندن يا القاهره"], ["ya landan ya il-qaahira", "يا لندن يا القاهره"], ["either-or"]],
+    ["It's a risk, but it's worth it.", ["hiyya mukhaTra, bass tistaahil", "di mukhaTra bass tistaahil", "هي مخاطره بس تستاهل"], ["hiyye mkhaaTara, bass btistaahel", "هي مخاطره بس بتستاهل"], ["risk", "worth"]],
+    ["What matters to me is the salary.", ["illi yhimmini il-murattab", "اللي يهمني المرتب"], ["yalli byhimmni il-ma3aash", "يلي بيهمني المعاش"], ["matters", "salary"]],
+    ["I've decided. That's my final answer.", ["2arrart. da aakhir kalaam", "قررت ده اخر كلام"], ["2arraret. hayda aakher 7aki", "قررت هيدا اخر حكي"], ["decided", "final-answer"]]
+  ],
+  scen: "You have a big decision: a job in Dubai with a great salary vs staying at home near family and friends. Talk it through with your AI partner: list the pros and cons, say what matters to you, and make your final decision.",
+  sp: {
+    eg: [
+      ["إيه الحلو في الشغل الجديد؟", "eh il-7ilw fish-shughl ig-gidiid?", "What's good about the new job?", ["il-7ilw", "الحلو", "il-murattab", "المرتب", "miiza", "ميزه"], "il-7ilw inn il-murattab a7san bi-kitiir."],
+      ["وإيه المشكلة؟", "w eh il-mushkila?", "And what's the problem?", ["il-mushkila", "المشكله", "bi3iid", "بعيد", "ahli", "اهلي"], "il-mushkila innu bi3iid 3an ahli w S7aabi."],
+      ["طب إيه اللي يهمك أكتر؟", "Tab eh illi yhimmak aktar?", "So what matters to you most?", ["illi yhimmini", "اللي يهمني", "il-muhimm", "المهم"], "illi yhimmini aktar 3eelti, bass il-filuus muhimma kamaan."],
+      ["يعني قررت؟", "ya3ni 2arrart?", "So have you decided?", ["2arrart", "قررت", "mi7taar", "محتار", "lissa", "لسه"], "lissa mi7taar... bass ana shaayif inn il-mukhaTra tistaahil."],
+      ["آخر كلام؟", "aakhir kalaam?", "Final answer?", ["aakhir kalaam", "اخر كلام", "hasaafir", "هسافر", "ha2a3ud", "هقعد"], "aakhir kalaam: hasaafir sana w nshuuf."]
+    ],
+    lv: [
+      ["شو المنيح بالشغل الجديد؟", "shu l-mnii7 bish-shighl ij-jdiid?", "What's good about the new job?", ["il-mnii7", "المنيح", "il-ma3aash", "المعاش", "miize", "ميزه"], "il-mnii7 inno il-ma3aash a7san b-ktiir."],
+      ["وشو المشكلة؟", "w shu l-mushkle?", "And what's the problem?", ["il-mushkle", "المشكله", "b3iid", "بعيد", "ahli", "اهلي"], "il-mushkle inno b3iid 3an ahli w rif2aati."],
+      ["طيب شو يلي بيهمك أكتر؟", "Tayyeb shu yalli byhimmak aktar?", "So what matters to you most?", ["yalli byhimmni", "يلي بيهمني", "il-mhimm", "المهم"], "yalli byhimmni aktar 3eelti, bass il-maSaari mhimme kamaan."],
+      ["يعني قررت؟", "ya3ni 2arraret?", "So have you decided?", ["2arraret", "قررت", "m7taar", "محتار", "lissa", "لسا"], "lissa m7taar... bass bZunn inno il-mkhaaTara btistaahel."],
+      ["آخر حكي؟", "aakher 7aki?", "Final answer?", ["aakher 7aki", "اخر حكي", "ra7 saafer", "رح سافر", "ra7 Dall", "رح ضل"], "aakher 7aki: ra7 saafer sene w mnshuuf."]
+    ]
+  },
+  li: {
+    eg: ["Car or no car?", [
+      ["Kariim", "أنا محتار. أشتري عربية ولا لأ؟", "ana mi7taar. ashtiri 3arabiyya walla la2?", "I'm torn. Should I buy a car or not?"],
+      ["Sam", "الحلو إنك هتبقى حر، تروح أي مكان.", "il-7ilw innak hatib2a 7urr, truu7 ayy makaan.", "The good thing is you'll be free, you can go anywhere."],
+      ["Kariim", "آه، بس المشكلة إن البنزين غالي والركنة صعبة.", "aah, bass il-mushkila inn il-banziin gaali wir-rakna Sa3ba.", "Yeah, but the problem is petrol's expensive and parking's hard."],
+      ["Sam", "صح. بس في نفس الوقت، المترو زحمة أوي.", "Sa77. bass fi nafs il-wa2t, il-metro za7ma awi.", "True. But at the same time, the metro is really crowded."],
+      ["Kariim", "اللي يهمني إني أوصل الشغل بدري.", "illi yhimmini inni awSal ish-shughl badri.", "What matters to me is getting to work early."],
+      ["Sam", "يبقى خلاص: يا تشتري عربية يا تصحى بدري كل يوم!", "yib2a khalaaS: ya tishtiri 3arabiyya ya tiS7a badri kull yoom!", "Then that's it: either buy a car or get up early every day!"]
+    ], [["What's Kariim's dilemma?", ["Whether to buy a car", "Whether to move house", "Which job to take", "Where to travel"]], ["What are the downsides?", ["Petrol and parking", "Insurance and repairs", "Traffic and noise", "The price of the car"]], ["What matters most to Kariim?", ["Getting to work early", "Saving money", "Being free", "Comfort"]]]],
+    lv: ["Car or no car?", [
+      ["Raami", "أنا محتار. بشتري سيارة ولا لا؟", "ana m7taar. bishtiri sayyaara willa la2?", "I'm torn. Should I buy a car or not?"],
+      ["Sam", "المنيح إنك رح تكون حر، بتروح لأي محل.", "il-mnii7 innak ra7 tkuun 7urr, btruu7 la-ayya ma7all.", "The good thing is you'll be free, you can go anywhere."],
+      ["Raami", "إي، بس المشكلة إنو البنزين غالي والصفة صعبة.", "ee, bass il-mushkle inno il-banziin ghaali wiS-Saffe Sa3be.", "Yeah, but the problem is petrol's expensive and parking's hard."],
+      ["Sam", "صح. بس بنفس الوقت، الباصات عجقة كتير.", "Sa77. bass b-nafs il-wa2t, il-baaSaat 3aj2a ktiir.", "True. But at the same time, the buses are really crowded."],
+      ["Raami", "يلي بيهمني إني وصل عالشغل بكير.", "yalli byhimmni inni ooSal 3ash-shighl bakkiir.", "What matters to me is getting to work early."],
+      ["Sam", "يعني خلص: يا بتشتري سيارة يا بتفيق بكير كل يوم!", "ya3ni khalaS: ya btishtiri sayyaara ya btfii2 bakkiir kill yoom!", "Then that's it: either buy a car or get up early every day!"]
+    ], [["\"il-mnii7 inno\" means…", ["The good thing is", "The problem is", "The trick is", "The truth is"]], ["\"yalli byhimmni\" means…", ["What matters to me", "What worries me", "What I want", "What I heard"]], ["What's Sam's conclusion?", ["Buy a car or get up early", "Don't buy a car", "Take the bus", "Move closer to work"]]]]
+  },
+  pairs: [["The good thing is", "il-7ilw inn", "il-mnii7 inno"], ["The problem is", "il-mushkila inn", "il-mushkle inno"], ["downside", "3eeb", "salbiyye"], ["I'm torn", "mi7taar", "m7taar"], ["What matters to me", "illi yhimmini", "yalli byhimmni"], ["final answer", "aakhir kalaam", "aakher 7aki"], ["wake up", "aS7a", "fii2"], ["It's worth it", "yistaahil", "byistaahel"]],
+  sounds: ["\"Good\" as a noun: Egyptian il-7ilw, Levantine il-mnii7.", "Wake up: Egyptian Si7i (aS7a), Levantine fe2 (fii2).", "kalaam vs 7aki keeps coming back."],
+  sort: [["الحلو إن", "il-7ilw inn", "eg"], ["المنيح إنو", "il-mnii7 inno", "lv"], ["اللي يهمني", "illi yhimmini", "eg"], ["يلي بيهمني", "yalli byhimmni", "lv"], ["آخر كلام", "aakhir kalaam", "eg"], ["آخر حكي", "aakher 7aki", "lv"], ["بتفيق بكير", "btfii2 bakkiir", "lv"], ["تصحى بدري", "tiS7a badri", "eg"], ["المشكلة إن", "il-mushkila inn", "eg"], ["المشكلة إنو", "il-mushkle inno", "lv"]],
+  sw: [["eg", "الحلو إنه رخيص", "il-7ilw innu rikhiiS", "The good thing is it's cheap", ["il-mnii7 inno rkhiiS", "المنيح انو رخيص"]], ["eg", "اللي يهمني", "illi yhimmini", "What matters to me", ["yalli byhimmni", "يلي بيهمني"]], ["lv", "آخر حكي", "aakher 7aki", "Final answer", ["aakhir kalaam", "اخر كلام"]], ["lv", "بفيق بكير", "bfii2 bakkiir", "I wake up early", ["baS7a badri", "بصحى بدري"]], ["eg", "أنا محتار", "ana mi7taar", "I'm torn", ["ana m7taar", "انا محتار"]], ["lv", "المشكلة إنو بعيد", "il-mushkle inno b3iid", "The problem is it's far", ["il-mushkila innu bi3iid", "المشكله انه بعيد"]]],
+  extra: ["Pick a real decision you're facing and talk through pros and cons for two minutes in each dialect.", "Debate city vs countryside life with your AI partner.", "Practise ya… ya…: make five either/or sentences."]
+});
+
+arDef(59, {
+  title: "Telling a long story with suspense",
+  goal: "Hold someone's attention for three minutes: build suspense, describe feelings in the moment, and land the ending.",
+  targets: ["Hook the listener: you won't believe what happened", "Build suspense: at that moment, suddenly, my heart stopped", "Describe reactions: I screamed, I froze, I nearly died of fear", "Land the ending: the funny thing is… I'll never forget"],
+  v: [
+    ["wont-believe", "You won't believe what happened", "مش هتصدق اللي حصل", "mish hatSadda2 illi 7aSal", "ما رح تصدق شو صار", "ma ra7 tSadde2 shu Saar", ""],
+    ["listen-this", "Listen to this", "اسمع دي", "isma3 di", "اسمع هيدي", "sma3 hayde", ""],
+    ["wait-more", "Wait, there's more", "استنى، لسه", "istanna, lissa", "استنى، لسا ما خلصت", "stanna, lissa ma khallaSt", ""],
+    ["that-moment", "At that moment", "في اللحظة دي", "fil-la7Za di", "بهاللحظة", "b-hal-la7Za", ""],
+    ["heart-stopped", "My heart stopped", "قلبي وقف", "2albi wi2if", "قلبي وقف", "2albi wi2ef", ""],
+    ["froze", "I froze on the spot", "اتسمرت مكاني", "itsammart makaani", "تسمرت محلي", "tsammart ma7alli", ""],
+    ["scared-death", "I nearly died of fear", "كنت هموت من الخوف", "kunt hamuut mil-khoof", "كنت رح موت من الخوف", "kint ra7 muut min il-khoof", ""],
+    ["knock-door", "Someone knocked on the door", "حد خبط على الباب", "7add khabaT 3al-baab", "حدا دق عالباب", "7ada da22 3al-baab", ""],
+    ["shouted", "I shouted", "زعقت", "za3a2t", "عيطت", "3ayyaTt", "Careful: in Egypt 3ayyaT means CRY; in the Levant it means shout."],
+    ["cried", "I cried", "عيطت", "3ayyaTt", "بكيت", "bkiit", "The famous false friend!"],
+    ["funny-thing", "The funny thing is…", "والمضحك إن …", "wil-muD7ik inn …", "والمضحك إنو …", "wil-muD7ek inno …", ""],
+    ["never-forget", "I'll never forget it", "عمري ما هنساها", "3umri ma hansaaha", "عمري ما رح انساها", "3omri ma ra7 insaaha", ""],
+    ["guess-who", "Guess who it was!", "تخيل مين كان!", "tikhayyal miin kaan!", "تخيل مين كان!", "tkhayyal miin kaan!", ""],
+    ["dark", "It was pitch dark", "كانت الدنيا ضلمة", "kaanit id-dunya Dalma", "كانت الدنيا عتمة", "kaanet id-dinye 3atme", ""],
+    ["slowly", "Slowly / quietly", "بالراحة", "bir-raa7a", "عمهل", "3a-mahl", ""],
+    ["imagine", "Imagine!", "تخيل!", "tikhayyal!", "تخيل!", "tkhayyal!", ""]
+  ],
+  g: [
+    ["Pacing: past background + sudden action", "Set the scene with kunt / kint + -ing (kunt naayim / kint naayem = I was asleep), then hit with a single past verb: w fag2a 7add khabaT / w faj2a 7ada da22.",
+      [["I was asleep, and suddenly the phone rang", "كنت نايم، وفجأة الموبايل رن — kunt naayim, w fag2a il-mobaayl rann", "كنت نايم، وفجأة التلفون رن — kint naayem, w faj2a it-telefoon rann"]]],
+    ["False friends: 3ayyaT", "Egyptian 3ayyaT = cry. Levantine 3ayyaT = shout (cry = biki). Mixing these makes a sad story funny or a funny story sad!",
+      [["The child started crying", "العيل بدأ يعيط — il-3ayyil bada2 y3ayyaT", "الولد بلش يبكي — il-walad ballash yibki"]]],
+    ["Hooks and cliffhangers", "Open: mish hatSadda2 / ma ra7 tSadde2. Pause: w ba3deen? istanna! / stanna! Close: wil-muD7ik inn… / 3umri ma hansaaha.",
+      [["And guess who was at the door?", "وتخيل مين كان على الباب؟ — w tikhayyal miin kaan 3al-baab?", "وتخيل مين كان عالباب؟ — w tkhayyal miin kaan 3al-baab?"]]]
+  ],
+  b: [
+    ["You won't believe what happened!", ["mish hatSadda2 illi 7aSal", "مش هتصدق اللي حصل"], ["ma ra7 tSadde2 shu Saar", "ما رح تصدق شو صار"], ["wont-believe"]],
+    ["It was pitch dark, and someone knocked on the door.", ["kaanit id-dunya Dalma, w 7add khabaT 3al-baab", "كانت الدنيا ضلمه وحد خبط على الباب"], ["kaanet id-dinye 3atme, w 7ada da22 3al-baab", "كانت الدنيا عتمه وحدا دق عالباب"], ["dark", "knock-door"]],
+    ["At that moment my heart stopped.", ["fil-la7Za di 2albi wi2if", "في اللحظه دي قلبي وقف"], ["b-hal-la7Za 2albi wi2ef", "بهاللحظه قلبي وقف"], ["that-moment", "heart-stopped"]],
+    ["I nearly died of fear!", ["kunt hamuut mil-khoof", "كنت هموت من الخوف"], ["kint ra7 muut min il-khoof", "كنت رح موت من الخوف"], ["scared-death"]],
+    ["The funny thing is it was my neighbour!", ["wil-muD7ik inn kaan gaari", "والمضحك ان كان جاري", "wil-muD7ik innu kaan gaari"], ["wil-muD7ek inno kaan jaari", "والمضحك انو كان جاري"], ["funny-thing", "neighbour"]],
+    ["I'll never forget it.", ["3umri ma hansaaha", "عمري ما هنساها"], ["3omri ma ra7 insaaha", "عمري ما رح انساها"], ["never-forget"]]
+  ],
+  scen: "Tell your AI partner a long story (three minutes) with real suspense: a strange noise at night, a mystery at work, or a surprise that went wrong. Build it slowly, describe how you felt in each moment, and save the twist for the end.",
+  sp: {
+    eg: [
+      ["احكيلي حاجة غريبة حصلتلك.", "i7kiili 7aaga ghariiba 7aSalitlak.", "Tell me about something strange that happened to you.", ["mish hatSadda2", "مش هتصدق", "marra", "مره", "kunt", "كنت"], "mish hatSadda2! marra kunt li-wa7di fil-beet bil-leel..."],
+      ["وبعدين؟ كمل!", "w ba3deen? kammil!", "And then? Go on!", ["fag2a", "فجأة", "7add", "حد", "khabaT", "خبط", "fil-la7Za", "في اللحظه"], "w fag2a 7add khabaT 3al-baab. is-saa3a itneen bil-leel!"],
+      ["يا نهار! وعملت إيه؟", "ya nahaar! w 3amalt eh?", "Oh no! What did you do?", ["itsammart", "اتسمرت", "kunt hamuut", "كنت هموت", "2albi", "قلبي"], "itsammart makaani. kunt hamuut mil-khoof!"],
+      ["مين كان؟", "miin kaan?", "Who was it?", ["tikhayyal", "تخيل", "wil-muD7ik", "والمضحك", "kaan", "كان"], "tikhayyal! kaan gaari, nisi il-mafatii7 bitaa3tu!"],
+      ["هههه! حصلتلك حاجة زي كده تاني؟", "hahaha! 7aSalitlak 7aaga zayy kida taani?", "Haha! Has anything like that happened to you again?", ["la2", "لا", "3umri ma", "عمري ما", "il-7amdu", "الحمد"], "la2, il-7amdu lillaah. bass 3umri ma hansaaha!"]
+    ],
+    lv: [
+      ["احكيلي شي غريب صار معك.", "i7kiili shi ghariib Saar ma3ak.", "Tell me about something strange that happened to you.", ["ma ra7 tSadde2", "ما رح تصدق", "marra", "مره", "kint", "كنت"], "ma ra7 tSadde2! marra kint la-7aali bil-beet bil-leel..."],
+      ["وبعدين؟ كمل!", "w ba3deen? kammel!", "And then? Go on!", ["faj2a", "فجأة", "7ada", "حدا", "da22", "دق", "b-hal-la7Za", "بهاللحظه"], "w faj2a 7ada da22 3al-baab. is-se3a tinteen bil-leel!"],
+      ["يا ويلي! وشو عملت؟", "ya weeli! w shu 3milt?", "Oh no! What did you do?", ["tsammart", "تسمرت", "kint ra7 muut", "كنت رح موت", "2albi", "قلبي"], "tsammart ma7alli. kint ra7 muut min il-khoof!"],
+      ["مين كان؟", "miin kaan?", "Who was it?", ["tkhayyal", "تخيل", "wil-muD7ek", "والمضحك", "kaan", "كان"], "tkhayyal! kaan jaari, nisi il-mfatii7 taba3o!"],
+      ["هههه! صار معك شي متل هيك كمان؟", "hahaha! Saar ma3ak shi mitl heek kamaan?", "Haha! Has anything like that happened to you again?", ["la2", "لا", "3omri ma", "عمري ما", "il-7amdilla", "الحمدلله"], "la2, il-7amdilla. bass 3omri ma ra7 insaaha!"]
+    ]
+  },
+  li: {
+    eg: ["The night visitor", [
+      ["Sam", "مش هتصدق اللي حصل امبارح. كنت نايم لوحدي، والدنيا ضلمة.", "mish hatSadda2 illi 7aSal imbaari7. kunt naayim li-wa7di, wid-dunya Dalma.", "You won't believe what happened yesterday. I was asleep alone, and it was pitch dark."],
+      ["Sam", "وفجأة سمعت حد بيفتح الباب بالراحة...", "w fag2a simi3t 7add biyiftaH il-baab bir-raa7a...", "And suddenly I heard someone opening the door slowly..."],
+      ["Mona", "يا ساتر! وبعدين؟", "ya saatir! w ba3deen?", "Good grief! And then?"],
+      ["Sam", "في اللحظة دي قلبي وقف. اتسمرت مكاني، وزعقت بأعلى صوتي!", "fil-la7Za di 2albi wi2if. itsammart makaani, w za3a2t bi-a3la Sooti!", "At that moment my heart stopped. I froze, and I shouted at the top of my voice!"],
+      ["Mona", "ومين كان؟!", "w miin kaan?!", "And who was it?!"],
+      ["Sam", "والمضحك إنه كان أخويا! جه من السفر بدري ونسي يقولي. عمري ما هنساها!", "wil-muD7ik innu kaan akhuuya! geh mis-safar badri w nisi y2ulli. 3umri ma hansaaha!", "The funny thing is it was my brother! He came back from his trip early and forgot to tell me. I'll never forget it!"]
+    ], [["What was Sam doing?", ["Sleeping alone", "Watching TV", "Cooking", "Working late"]], ["What did Sam do when he heard the door?", ["Froze and shouted", "Called the police", "Hid", "Cried"]], ["Who was it?", ["His brother", "A thief", "His neighbour", "His friend Kariim"]]]],
+    lv: ["The night visitor", [
+      ["Sam", "ما رح تصدق شو صار مبارح. كنت نايم لحالي، والدنيا عتمة.", "ma ra7 tSadde2 shu Saar mbaare7. kint naayem la-7aali, wid-dinye 3atme.", "You won't believe what happened yesterday. I was asleep alone, and it was pitch dark."],
+      ["Sam", "وفجأة سمعت حدا عم يفتح الباب عمهل...", "w faj2a smi3et 7ada 3am yifta7 il-baab 3a-mahl...", "And suddenly I heard someone opening the door slowly..."],
+      ["Lina", "يا الله! وبعدين؟", "ya alla! w ba3deen?", "Oh my God! And then?"],
+      ["Sam", "بهاللحظة قلبي وقف. تسمرت محلي، وعيطت بأعلى صوتي!", "b-hal-la7Za 2albi wi2ef. tsammart ma7alli, w 3ayyaTt b-a3la Sooti!", "At that moment my heart stopped. I froze, and I shouted at the top of my voice!"],
+      ["Lina", "ومين كان؟!", "w miin kaan?!", "And who was it?!"],
+      ["Sam", "والمضحك إنو كان خيي! إجا من السفر بكير ونسي يقلي. عمري ما رح انساها!", "wil-muD7ek inno kaan khayyi! ija min is-safar bakkiir w nisi y2illi. 3omri ma ra7 insaaha!", "The funny thing is it was my brother! He came back from his trip early and forgot to tell me. I'll never forget it!"]
+    ], [["\"3ayyaTt\" in this Levantine story means…", ["I shouted", "I cried", "I laughed", "I ran"]], ["\"3a-mahl\" means…", ["Slowly", "Loudly", "Suddenly", "Quickly"]], ["Who was it?", ["His brother", "A thief", "His neighbour", "His friend Raami"]]]]
+  },
+  pairs: [["You won't believe it", "mish hatSadda2", "ma ra7 tSadde2"], ["at that moment", "fil-la7Za di", "b-hal-la7Za"], ["I froze", "itsammart makaani", "tsammart ma7alli"], ["Someone knocked", "7add khabaT", "7ada da22"], ["I shouted", "za3a2t", "3ayyaTt"], ["I cried", "3ayyaTt", "bkiit"], ["dark", "Dalma", "3atme"], ["slowly", "bir-raa7a", "3a-mahl"], ["I'll never forget it", "3umri ma hansaaha", "3omri ma ra7 insaaha"]],
+  sounds: ["The 3ayyaT false friend: Egyptian = cry, Levantine = shout.", "Knock: Egyptian khabaT, Levantine da22 (which is also \"ring\" on the phone).", "Dark: Egyptian Dalma, Levantine 3atme."],
+  sort: [["زعقت", "za3a2t", "eg"], ["بكيت", "bkiit", "lv"], ["ضلمة", "Dalma", "eg"], ["عتمة", "3atme", "lv"], ["حد خبط", "7add khabaT", "eg"], ["حدا دق", "7ada da22", "lv"], ["بالراحة", "bir-raa7a", "eg"], ["عمهل", "3a-mahl", "lv"], ["مش هتصدق", "mish hatSadda2", "eg"], ["ما رح تصدق", "ma ra7 tSadde2", "lv"]],
+  sw: [["eg", "مش هتصدق", "mish hatSadda2", "You won't believe it", ["ma ra7 tSadde2", "ما رح تصدق"]], ["eg", "عيطت", "3ayyaTt", "I cried", ["bkiit", "بكيت"]], ["lv", "عيطت", "3ayyaTt", "I shouted", ["za3a2t", "زعقت"]], ["lv", "حدا دق عالباب", "7ada da22 3al-baab", "Someone knocked on the door", ["7add khabaT 3al-baab", "حد خبط على الباب"]], ["eg", "الدنيا ضلمة", "id-dunya Dalma", "It's dark", ["id-dinye 3atme", "الدنيا عتمه"]], ["lv", "بهاللحظة", "b-hal-la7Za", "At that moment", ["fil-la7Za di", "في اللحظه دي"]]],
+  extra: ["Tell a three-minute story with at least two cliffhangers, in each dialect.", "Record it and check: did 3ayyaT mean the right thing in each version?", "Tomorrow is the Phase 2 test: a 15–20 minute conversation. Rest, review your mistake log, and sleep well."]
+});
