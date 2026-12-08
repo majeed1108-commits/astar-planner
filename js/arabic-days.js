@@ -3230,3 +3230,482 @@ arDef(41, {
   sw: [["eg", "بقالي ساعة مستني", "ba2aali saa3a mistanni", "I've been waiting an hour", ["Sarli se3a naaTer", "صرلي ساعه ناطر"]], ["eg", "عايز فلوسي", "3aayiz filuusi", "I want my money back", ["baddi maSriyyaati", "بدي مصرياتي"]], ["lv", "هيدا مش يلي طلبتو", "hayda mish yalli Talabto", "This isn't what I ordered", ["da mish illi Talabtu", "ده مش اللي طلبته"]], ["lv", "بدي احكي مع المدير", "baddi i7ki ma3 il-mudiir", "I want to speak to the manager", ["3aayiz akallim il-mudiir", "عايز اكلم المدير"]], ["eg", "حصل خير", "7aSal kheer", "No harm done", ["ma Saar shi", "ما صار شي"]], ["lv", "في ضجة كتير", "fi Dajje ktiir", "There's a lot of noise", ["fiih dawsha kitiir", "فيه دوشه كتير"]]],
   extra: ["Rehearse three complaints (restaurant, shop, neighbour) at all three levels: polite, firm, manager.", "Ask your AI partner to be a difficult shop assistant who won't give refunds.", "Tomorrow is the Week 6 exam. Review Days 36–41."]
 });
+
+arDef(43, {
+  title: "Giving advice: if I were you",
+  goal: "Ask for advice and give it: you should, if I were you, don't, try, it's up to you.",
+  targets: ["Ask: what should I do?", "Advise: if I were you, you should, you'd better", "Warn: don't do that", "Hand the decision back: it's up to you"],
+  v: [
+    ["what-do-i", "What should I do?", "أعمل إيه؟", "a3mil eh?", "شو بعمل؟", "shu ba3mel?", ""],
+    ["if-i-were", "If I were you…", "لو أنا مكانك …", "law ana makaanak …", "لو أنا محلك …", "law ana ma7allak …", "Egyptian makaan, Levantine ma7all: both mean \"place\"."],
+    ["should", "You should…", "المفروض …", "il-mafruuD …", "لازم …", "laazem …", "Egyptian il-mafruuD tiruu7 = you're supposed to go."],
+    ["better-you", "You'd better…", "أحسنلك …", "a7sanlak …", "أحسنلك …", "a7sanlak …", ""],
+    ["my-advice", "My advice to you", "نصيحتي ليك", "naSii7ti liik", "نصيحتي إلك", "naSii7ti ilak", ""],
+    ["try", "Try…!", "جرب", "garrab", "جرب", "jarreb", "Egyptian g, Levantine j."],
+    ["dont-do", "Don't do that", "ما تعملش كده", "mati3milsh kida", "لا تعمل هيك", "la ta3mel heek", ""],
+    ["think-it", "Think about it", "فكر فيها", "fakkar fiiha", "فكر فيها", "fakker fiiha", ""],
+    ["talk-him", "Talk to him", "كلمه", "kallimu", "احكي معه", "i7ki ma3o", ""],
+    ["ignore", "Ignore him", "طنشه", "Tannishu", "لا تعبرو", "la t3abbro", ""],
+    ["up-to-you", "It's up to you", "براحتك", "bi-raa7tak", "عراحتك", "3a-raa7tak", "Literally \"at your ease\"."],
+    ["be-patient", "Be patient", "اصبر", "iSbur", "اصبر", "Sbor", ""],
+    ["trust-me", "Trust me", "صدقني", "Sadda2ni", "صدقني", "Sadde2ni", ""],
+    ["no-point", "There's no point", "مفيش فايدة", "mafiish fayda", "ما في فايدة", "ma fi faayde", ""],
+    ["worth-try", "It's worth a try", "تستاهل تجرب", "tistaahil tigarrab", "بتستاهل تجرب", "btistaahel tjarreb", ""],
+    ["in-your-place", "In your place, I'd…", "مكانك كنت …", "makaanak kunt …", "محلك كنت …", "ma7allak kint …", "kunt + past verb = I would have: makaanak kunt sibtu."]
+  ],
+  g: [
+    ["If I were you + kunt", "law ana makaanak / ma7allak, kunt + past: law ana makaanak, kunt kallimtu (I'd have talked to him). Or present: kunt akallimu / kint i7ki ma3o (I'd talk to him).",
+      [["If I were you, I'd leave the job", "لو أنا مكانك، كنت سبت الشغل — law ana makaanak, kunt sibt ish-shughl", "لو أنا محلك، كنت تركت الشغل — law ana ma7allak, kint tarakt ish-shighl"]]],
+    ["Should: il-mafruuD / laazem / a7sanlak", "Egyptian il-mafruuD + present (il-mafruuD tinaam badri). laazim / laazem = must (Day 6). a7sanlak = you'd better, in both.",
+      [["You should sleep early", "المفروض تنام بدري — il-mafruuD tinaam badri", "لازم تنام بكير — laazem tnaam bakkiir"]]],
+    ["Don't (Day 13 again)", "Egyptian ma-…-sh: mati3milsh, matruu7sh, matitkallimsh. Levantine la + verb: la ta3mel, la truu7, la ti7ki.",
+      [["Don't tell him anything", "ما تقولوش حاجة — mat2uluush 7aaga", "لا تقلو شي — la t2illo shi"]]]
+  ],
+  b: [
+    ["What should I do?", ["a3mil eh", "اعمل ايه"], ["shu ba3mel", "شو بعمل"], ["what-do-i"]],
+    ["If I were you, I'd talk to him.", ["law ana makaanak, kunt kallimtu", "law ana makaanak kunt akallimu", "لو انا مكانك كنت كلمته"], ["law ana ma7allak, kint 7akeet ma3o", "law ana ma7allak kint i7ki ma3o", "لو انا محلك كنت حكيت معه"], ["if-i-were", "talk-him"]],
+    ["Don't do that, trust me.", ["mati3milsh kida, Sadda2ni", "ما تعملش كده صدقني"], ["la ta3mel heek, Sadde2ni", "لا تعمل هيك صدقني"], ["dont-do", "trust-me"]],
+    ["It's up to you.", ["bi-raa7tak", "براحتك"], ["3a-raa7tak", "عراحتك"], ["up-to-you"]],
+    ["You'd better be patient.", ["a7sanlak tiSbur", "احسنلك تصبر"], ["a7sanlak tuSbor", "a7sanlak tiSbor", "احسنلك تصبر"], ["better-you", "be-patient"]],
+    ["Try it, it's worth a try.", ["garrab, tistaahil tigarrab", "جرب تستاهل تجرب"], ["jarreb, btistaahel tjarreb", "جرب بتستاهل تجرب"], ["try", "worth-try"]]
+  ],
+  scen: "Your friend has three problems: a boss who doesn't appreciate them, a flatmate who never cleans, and they can't decide whether to move abroad. Ask questions, then give real advice for each one.",
+  sp: {
+    eg: [
+      ["المدير مش بيقدرني خالص. أعمل إيه؟", "il-mudiir mish bi2adarni khaaliS. a3mil eh?", "My boss doesn't appreciate me at all. What should I do?", ["law ana makaanak", "لو انا مكانك", "il-mafruuD", "المفروض", "a7sanlak", "احسنلك", "kallimu", "كلمه"], "law ana makaanak, kunt kallimtu w Talabt ziyaada."],
+      ["اللي ساكن معايا مش بينضف أبدا.", "illi saakin ma3aaya mish biynaDDaf abadan.", "My flatmate never cleans.", ["kallimu", "كلمه", "il-mafruuD", "المفروض", "a7sanlak", "احسنلك"], "kallimu bi-hdoo2, w law mafiish fayda dawwar 3ala sha22a tanya."],
+      ["أسافر برة ولا أفضل هنا؟", "asaafir barra walla afDal hina?", "Should I go abroad or stay here?", ["bi-raa7tak", "براحتك", "law ana makaanak", "لو انا مكانك", "fakkar", "فكر"], "bi-raa7tak, bass law ana makaanak kunt garrabt sana."],
+      ["أنا خايف أغلط.", "ana khaayif aghlaT.", "I'm afraid of making a mistake.", ["matikhafsh", "ما تخافش", "garrab", "جرب", "Sadda2ni", "صدقني"], "matikhafsh, garrab. Sadda2ni, tistaahil."],
+      ["طب أعمل إيه مع زميلي الرخم؟", "Tab a3mil eh ma3a zimiili ir-rikhim?", "So what do I do about my annoying colleague?", ["Tannishu", "طنشه", "mati3milsh", "ما تعملش", "a7sanlak", "احسنلك"], "Tannishu, w mati3milsh mashaakil."]
+    ],
+    lv: [
+      ["المدير ما بيقدرني أبدا. شو بعمل؟", "il-mudiir ma bi2adderni abadan. shu ba3mel?", "My boss doesn't appreciate me at all. What should I do?", ["law ana ma7allak", "لو انا محلك", "laazem", "لازم", "a7sanlak", "احسنلك", "i7ki ma3o", "احكي معه"], "law ana ma7allak, kint 7akeet ma3o w Talabt zyaade."],
+      ["يلي ساكن معي ما بينضف أبدا.", "yalli saaken ma3i ma binaDDef abadan.", "My flatmate never cleans.", ["i7ki ma3o", "احكي معه", "laazem", "لازم", "a7sanlak", "احسنلك"], "i7ki ma3o b-hduu2, w iza ma fi faayde dawwer 3ala sha22a tenye."],
+      ["بسافر برا ولا بضل هون؟", "bsaafer barra willa bDall hon?", "Should I go abroad or stay here?", ["3a-raa7tak", "عراحتك", "law ana ma7allak", "لو انا محلك", "fakker", "فكر"], "3a-raa7tak, bass law ana ma7allak kint jarrabt sene."],
+      ["أنا خايف اغلط.", "ana khaayef ighlaT.", "I'm afraid of making a mistake.", ["la tkhaaf", "لا تخاف", "jarreb", "جرب", "Sadde2ni", "صدقني"], "la tkhaaf, jarreb. Sadde2ni, btistaahel."],
+      ["طيب شو بعمل مع زميلي التقيل؟", "Tayyeb shu ba3mel ma3 zamiili it-t2iil?", "So what do I do about my annoying colleague?", ["la t3abbro", "لا تعبرو", "la ta3mel", "لا تعمل", "a7sanlak", "احسنلك"], "la t3abbro, w la ta3mel mashaakel."]
+    ]
+  },
+  li: {
+    eg: ["Mona's dilemma", [
+      ["Mona", "يا سام، جالي شغل في دبي. أعمل إيه؟", "ya Sam, gaali shughl fi dubayy. a3mil eh?", "Sam, I've been offered a job in Dubai. What should I do?"],
+      ["Sam", "المرتب أحسن؟", "il-murattab a7san?", "Is the salary better?"],
+      ["Mona", "أحسن بكتير، بس أهلي هنا وأنا خايفة.", "a7san bi-kitiir, bass ahli hina w ana khayfa.", "Much better, but my family's here and I'm scared."],
+      ["Sam", "بصراحة، لو أنا مكانك كنت جربت سنة. تستاهل.", "bi-Saraa7a, law ana makaanik kunt garrabt sana. tistaahil.", "Honestly, if I were you I'd try it for a year. It's worth it."],
+      ["Mona", "وماما؟ هتزعل أوي.", "w maama? hatiz3al awi.", "And Mum? She'll be so upset."],
+      ["Sam", "المفروض تكلميها الأول. بس في الآخر، براحتك.", "il-mafruuD tkallimiiha il-awwil. bass fil-aakhir, bi-raa7tik.", "You should talk to her first. But in the end, it's up to you."]
+    ], [["Where is the job?", ["Dubai", "London", "Cairo", "Beirut"]], ["What does Sam suggest?", ["Try it for a year", "Stay in Cairo", "Ask for more money", "Take her mum"]], ["What should Mona do first?", ["Talk to her mum", "Accept the job", "Book a flight", "Ask her boss"]]]],
+    lv: ["Lina's dilemma", [
+      ["Lina", "يا سام، إجاني شغل بدبي. شو بعمل؟", "ya Sam, ijaani shighl b-dubayy. shu ba3mel?", "Sam, I've been offered a job in Dubai. What should I do?"],
+      ["Sam", "المعاش أحسن؟", "il-ma3aash a7san?", "Is the salary better?"],
+      ["Lina", "أحسن بكتير، بس أهلي هون وأنا خايفة.", "a7san b-ktiir, bass ahli hon w ana khaayfe.", "Much better, but my family's here and I'm scared."],
+      ["Sam", "بصراحة، لو أنا محلك كنت جربت سنة. بتستاهل.", "b-Saraa7a, law ana ma7allik kint jarrabt sene. btistaahel.", "Honestly, if I were you I'd try it for a year. It's worth it."],
+      ["Lina", "وماما؟ رح تزعل كتير.", "w maama? ra7 tiz3al ktiir.", "And Mum? She'll be so upset."],
+      ["Sam", "لازم تحكي معها بالأول. بس بالآخر، عراحتك.", "laazem ti7ki ma3a bil-awwal. bass bil-aakher, 3a-raa7tik.", "You should talk to her first. But in the end, it's up to you."]
+    ], [["\"law ana ma7allik\" means…", ["If I were you", "If you were me", "In your house", "If I had time"]], ["What does Sam suggest?", ["Try it for a year", "Stay in Beirut", "Ask for more money", "Take her mum"]], ["\"3a-raa7tik\" means…", ["It's up to you", "Take a rest", "Calm down", "As you like it, slowly"]]]]
+  },
+  pairs: [["What should I do?", "a3mil eh?", "shu ba3mel?"], ["If I were you", "law ana makaanak", "law ana ma7allak"], ["You should", "il-mafruuD", "laazem"], ["Don't do that", "mati3milsh kida", "la ta3mel heek"], ["Ignore him", "Tannishu", "la t3abbro"], ["It's up to you", "bi-raa7tak", "3a-raa7tak"], ["Try!", "garrab", "jarreb"], ["Don't be afraid", "matkhafsh", "la tkhaaf"], ["calmly", "bi-hdoo2", "b-hduu2"]],
+  sounds: ["makaan vs ma7all: \"place\" in if-I-were-you.", "kida (Egypt) vs heek (Levant) in \"like that\".", "Egyptian negative command wraps (ma…sh); Levantine just la."],
+  sort: [["لو أنا مكانك", "law ana makaanak", "eg"], ["لو أنا محلك", "law ana ma7allak", "lv"], ["براحتك", "bi-raa7tak", "eg"], ["عراحتك", "3a-raa7tak", "lv"], ["ما تعملش كده", "mati3milsh kida", "eg"], ["لا تعمل هيك", "la ta3mel heek", "lv"], ["طنشه", "Tannishu", "eg"], ["لا تعبرو", "la t3abbro", "lv"], ["أعمل إيه؟", "a3mil eh?", "eg"], ["شو بعمل؟", "shu ba3mel?", "lv"]],
+  sw: [["eg", "لو أنا مكانك", "law ana makaanak", "If I were you", ["law ana ma7allak", "لو انا محلك"]], ["eg", "براحتك", "bi-raa7tak", "It's up to you", ["3a-raa7tak", "عراحتك"]], ["lv", "لا تعمل هيك", "la ta3mel heek", "Don't do that", ["mati3milsh kida", "ما تعملش كده"]], ["lv", "شو بعمل؟", "shu ba3mel?", "What should I do?", ["a3mil eh", "اعمل ايه"]], ["eg", "جرب", "garrab", "Try", ["jarreb", "جرب"]], ["lv", "ما في فايدة", "ma fi faayde", "There's no point", ["mafiish fayda", "مفيش فايده"]]],
+  extra: ["Give advice to five imaginary friends with five different problems, in both dialects.", "Ask your AI partner for advice on a real decision in your life.", "Use \"if I were you\" in every answer today."]
+});
+
+arDef(44, {
+  title: "Conditionals: if, when, unless",
+  goal: "Talk about possibilities, plans that depend on something, and things that would or would have happened.",
+  targets: ["Real conditions: law (Egypt) vs iza (Levant)", "\"When\" for the future: lamma / bass", "Unless and otherwise", "Unreal: if I had…, I would…"],
+  v: [
+    ["if", "If", "لو", "law", "إذا", "iza", "Levantines use law too, but only for unreal \"if\". Real \"if\" is iza."],
+    ["if-you-want", "If you want", "لو عايز", "law 3aayiz", "إذا بدك", "iza baddak", ""],
+    ["if-can", "If you can", "لو تقدر", "law ti2dar", "إذا فيك", "iza fiik", ""],
+    ["if-not", "If not / otherwise", "لو لأ", "law la2", "إذا لا", "iza la2", ""],
+    ["when-fut", "When (you arrive)", "لما", "lamma", "بس", "bass", "Levantine bass = as soon as / when: bass tooSal, di22li."],
+    ["as-soon", "As soon as", "أول ما", "awwil ma", "أول ما", "awwal ma", ""],
+    ["unless", "Unless", "إلا لو", "illa law", "إلا إذا", "illa iza", ""],
+    ["otherwise", "Otherwise / or else", "وإلا", "w illa", "وإلا", "willa", ""],
+    ["even-if", "Even if", "حتى لو", "7atta law", "حتى لو", "7atta law", ""],
+    ["whatever", "Whatever happens", "مهما حصل", "mahma 7aSal", "مهما صار", "mahma Saar", ""],
+    ["if-had", "If I had money…", "لو معايا فلوس …", "law ma3aaya filuus …", "لو معي مصاري …", "law ma3i maSaari …", ""],
+    ["would-travel", "I would travel", "كنت سافرت", "kunt saafirt", "كنت سافرت", "kint saafart", "kunt / kint + past = would (have)."],
+    ["if-knew", "If I'd known…", "لو كنت أعرف …", "law kunt a3raf …", "لو كنت بعرف …", "law kint ba3ref …", ""],
+    ["rains", "If it rains", "لو الدنيا مطرت", "law id-dunya maTarit", "إذا شتت", "iza shattet", ""],
+    ["in-case", "Just in case", "احتياطي", "i7tiyaaTi", "احتياط", "i7tiyaaT", ""]
+  ],
+  g: [
+    ["Real if: law vs iza + past", "Both use the past after if, even for the future: law gibt / iza jibt (if you bring). Main clause in future or present: law gat, hanruu7 / iza ijet, mnruu7.",
+      [["If you come, we'll go to the sea", "لو جيت، هنروح البحر — law geet, hanruu7 il-ba7r", "إذا إجيت، منروح عالبحر — iza jiit, mnruu7 3al-ba7r"]]],
+    ["Unreal if: law + kunt", "For impossible / past things, both use law, then kunt / kint + past: law kunt a3raf, kunt gayt / law kint ba3ref, kint jiit (if I'd known, I'd have come).",
+      [["If I had time, I'd learn Chinese", "لو عندي وقت، كنت اتعلمت صيني — law 3andi wa2t, kunt it3allimt Siini", "لو عندي وقت، كنت تعلمت صيني — law 3andi wa2t, kint t3allamt Siini"]]],
+    ["When (future): lamma / bass", "Egyptian lamma + past or present: lamma tooSal, kallimni. Levantine bass (as soon as) or lamma: bass tooSal, di22li.",
+      [["When you get home, text me", "لما توصل البيت ابعتلي — lamma tiwSal il-beet ib3atli", "بس توصل عالبيت بعتلي — bass tooSal 3al-beet ba3atli"]]]
+  ],
+  b: [
+    ["If you want, we'll go tomorrow.", ["law 3aayiz, hanruu7 bukra", "law 3ayza hanruu7 bukra", "لو عايز هنروح بكره"], ["iza baddak, mnruu7 bukra", "iza baddak ra7 nruu7 bukra", "اذا بدك منروح بكرا"], ["if-you-want"]],
+    ["If it rains, we'll stay home.", ["law id-dunya maTarit, han2u3ud fil-beet", "لو الدنيا مطرت هنقعد في البيت"], ["iza shattet, mnDall bil-beet", "iza shattet ra7 nDall bil-beet", "اذا شتت منضل بالبيت"], ["rains"]],
+    ["When you arrive, call me.", ["lamma tiwSal, kallimni", "لما توصل كلمني"], ["bass tooSal, di22li", "lamma tooSal di22li", "بس توصل دقلي"], ["when-fut", "call-me"]],
+    ["If I had money, I'd travel.", ["law ma3aaya filuus, kunt saafirt", "لو معايا فلوس كنت سافرت"], ["law ma3i maSaari, kint saafart", "لو معي مصاري كنت سافرت"], ["if-had", "would-travel"]],
+    ["I'll come, unless I have work.", ["haagi, illa law 3andi shughl", "هاجي الا لو عندي شغل"], ["ra7 iiji, illa iza 3andi shighl", "رح اجي الا اذا عندي شغل"], ["unless", "ill-come"]],
+    ["Whatever happens, I'm with you.", ["mahma 7aSal, ana ma3aak", "مهما حصل انا معاك"], ["mahma Saar, ana ma3ak", "مهما صار انا معك"], ["whatever", "agree"]]
+  ],
+  scen: "You're planning a weekend with a friend, but everything depends on something: the weather, money, work. Make plans with if / when / unless, then dream with \"if I had… I would…\".",
+  sp: {
+    eg: [
+      ["هنعمل إيه لو الدنيا مطرت؟", "hani3mil eh law id-dunya maTarit?", "What will we do if it rains?", ["law", "لو", "han", "ه", "nit3ashsha", "sinima", "سينما"], "law id-dunya maTarit, hanruu7 is-sinima."],
+      ["هتيجي الحفلة؟", "hatiigi il-7afla?", "Will you come to the party?", ["illa law", "الا لو", "haagi", "هاجي", "law", "لو"], "haagi, illa law 3andi shughl."],
+      ["لو معاك مليون جنيه، هتعمل إيه؟", "law ma3aak milyoon gineeh, hati3mil eh?", "If you had a million pounds, what would you do?", ["kunt", "كنت", "law", "لو"], "kunt ishtareet beet 3ala l-ba7r w saafirt il-3aalam."],
+      ["لما توصل كلمني، ماشي؟", "lamma tiwSal kallimni, maashi?", "Call me when you arrive, OK?", ["maashi", "ماشي", "awwil ma", "اول ما", "7aaDir", "حاضر", "lamma", "لما"], "maashi, awwil ma awSal hakallimak."],
+      ["لو كنت تعرف العربي من زمان، كنت عملت إيه؟", "law kunt ti3raf il-3arabi min zamaan, kunt 3amalt eh?", "If you'd known Arabic long ago, what would you have done?", ["kunt", "كنت", "law", "لو"], "kunt 3isht fil-qaahira sana!"]
+    ],
+    lv: [
+      ["شو منعمل إذا شتت؟", "shu mna3mel iza shattet?", "What will we do if it rains?", ["iza", "اذا", "mn", "من", "sinama", "سينما"], "iza shattet, mnruu7 3as-sinama."],
+      ["رح تيجي عالحفلة؟", "ra7 tiiji 3al-7afle?", "Will you come to the party?", ["illa iza", "الا اذا", "ra7 iiji", "رح اجي", "iza", "اذا"], "ra7 iiji, illa iza 3andi shighl."],
+      ["لو معك مليون دولار، شو كنت عملت؟", "law ma3ak milyoon dolaar, shu kint 3milt?", "If you had a million dollars, what would you do?", ["kint", "كنت", "law", "لو"], "kint shtareet beet 3al-ba7r w saafart 3al-3aalam."],
+      ["بس توصل دقلي، ماشي؟", "bass tooSal di22li, maashi?", "Ring me when you arrive, OK?", ["maashi", "ماشي", "awwal ma", "اول ما", "tikram", "تكرم", "bass", "بس"], "maashi, awwal ma ooSal bdi22lak."],
+      ["لو كنت بتعرف عربي من زمان، شو كنت عملت؟", "law kint bta3ref 3arabi min zamaan, shu kint 3milt?", "If you'd known Arabic long ago, what would you have done?", ["kint", "كنت", "law", "لو"], "kint 3isht b-beeruut sene!"]
+    ]
+  },
+  li: {
+    eg: ["Weekend plans", [
+      ["Kariim", "لو الجو حلو يوم الجمعة، نروح العين السخنة؟", "law ig-gaww 7ilw yoom il-gum3a, nruu7 il-3een is-sukhna?", "If the weather's nice on Friday, shall we go to Ain Sokhna?"],
+      ["Sam", "ماشي، إلا لو عندي شغل. المدير ممكن يكلمني.", "maashi, illa law 3andi shughl. il-mudiir mumkin yikallimni.", "OK, unless I have work. The boss might call me."],
+      ["Kariim", "حتى لو كلمك، قوله إنك مسافر!", "7atta law kallimak, 2ullu innak msaafir!", "Even if he calls you, tell him you're travelling!"],
+      ["Sam", "هههه، لو قلتله كده، هيرفدني!", "hahaha, law 2ultilu kida, hayirfidni!", "Haha, if I told him that, he'd fire me!"],
+      ["Kariim", "طب لما تعرف، ابعتلي.", "Tab lamma ti3raf, ib3atli.", "Well, when you find out, text me."],
+      ["Sam", "أول ما أعرف هقولك. ولو مقدرتش، نروح الأسبوع الجاي.", "awwil ma a3raf ha2ullak. w law ma2dirtish, nruu7 il-usbuu3 ig-gaay.", "As soon as I know I'll tell you. And if I can't, we'll go next week."]
+    ], [["What does the plan depend on?", ["The weather and Sam's work", "Money", "Kariim's car", "Mona"]], ["What does Kariim joke Sam should say?", ["That he's travelling", "That he's ill", "That he quit", "Nothing"]], ["What's the backup plan?", ["Go next week", "Go to the cinema", "Stay at home", "Go without Sam"]]]],
+    lv: ["Weekend plans", [
+      ["Raami", "إذا الطقس حلو يوم الجمعة، منروح عالبحر؟", "iza iT-Ta2s 7ilu yoom ij-jum3a, mnruu7 3al-ba7r?", "If the weather's nice on Friday, shall we go to the beach?"],
+      ["Sam", "ماشي، إلا إذا عندي شغل. المدير ممكن يدقلي.", "maashi, illa iza 3andi shighl. il-mudiir mumkin ydi22li.", "OK, unless I have work. The boss might ring me."],
+      ["Raami", "حتى لو دقلك، قلو إنك مسافر!", "7atta law da22lak, 2illo innak msaafer!", "Even if he rings you, tell him you're travelling!"],
+      ["Sam", "هههه، لو قلتلو هيك، كان طردني!", "hahaha, law 2iltillo heek, kaan Taradni!", "Haha, if I told him that, he'd fire me!"],
+      ["Raami", "طيب بس تعرف، بعتلي.", "Tayyeb bass ta3ref, ba3atli.", "Well, when you find out, text me."],
+      ["Sam", "أول ما اعرف بقلك. وإذا ما قدرت، منروح الجمعة الجاية.", "awwal ma a3ref b2illak. w iza ma 2dirt, mnruu7 ij-jim3a ij-jaaye.", "As soon as I know I'll tell you. And if I can't, we'll go next week."]
+    ], [["\"illa iza\" means…", ["Unless", "Even if", "As soon as", "Otherwise"]], ["\"bass ta3ref\" here means…", ["When you find out", "But you know", "Only you know", "Do you know?"]], ["What's the backup plan?", ["Go next week", "Go to the cinema", "Stay at home", "Go without Sam"]]]]
+  },
+  pairs: [["if", "law", "iza"], ["if you want", "law 3aayiz", "iza baddak"], ["if you can", "law ti2dar", "iza fiik"], ["when (you arrive)", "lamma", "bass"], ["unless", "illa law", "illa iza"], ["whatever happens", "mahma 7aSal", "mahma Saar"], ["next week", "il-usbuu3 ig-gaay", "ij-jim3a ij-jaaye"], ["If I'd known", "law kunt a3raf", "law kint ba3ref"]],
+  sounds: ["Real \"if\": Egyptian law, Levantine iza. Unreal \"if\": law in both.", "Levantine bass has three jobs: but, only, and when / as soon as.", "Levantine jim3a = week; Egyptian usbuu3."],
+  sort: [["لو عايز", "law 3aayiz", "eg"], ["إذا بدك", "iza baddak", "lv"], ["إلا لو", "illa law", "eg"], ["إلا إذا", "illa iza", "lv"], ["مهما حصل", "mahma 7aSal", "eg"], ["مهما صار", "mahma Saar", "lv"], ["بس توصل", "bass tooSal", "lv"], ["لما توصل", "lamma tiwSal", "eg"], ["إذا فيك", "iza fiik", "lv"], ["لو تقدر", "law ti2dar", "eg"]],
+  sw: [["eg", "لو عايز", "law 3aayiz", "If you want", ["iza baddak", "اذا بدك"]], ["eg", "إلا لو عندي شغل", "illa law 3andi shughl", "Unless I have work", ["illa iza 3andi shighl", "الا اذا عندي شغل"]], ["lv", "إذا شتت", "iza shattet", "If it rains", ["law id-dunya maTarit", "لو الدنيا مطرت"]], ["lv", "بس توصل دقلي", "bass tooSal di22li", "When you arrive, ring me", ["lamma tiwSal kallimni", "لما توصل كلمني"]], ["eg", "مهما حصل", "mahma 7aSal", "Whatever happens", ["mahma Saar", "مهما صار"]], ["lv", "لو كنت بعرف", "law kint ba3ref", "If I'd known", ["law kunt a3raf", "لو كنت اعرف"]]],
+  extra: ["Make ten \"if\" sentences about your week: five with law, five with iza.", "Answer \"what would you do with a million?\" for one minute in each dialect.", "Plan something with your AI partner where everything depends on something else."]
+});
+
+arDef(45, {
+  title: "Dreams and future plans",
+  goal: "Talk about your dreams, ambitions and where you see yourself, with confidence.",
+  targets: ["Say what you want to become: ab2a / Siir", "Talk about dreams and wishes: nifsi / bitmanna", "Say when: one day, in five years", "Describe your plan step by step"],
+  v: [
+    ["my-dream", "My dream is to…", "حلمي إني …", "7ilmi inni …", "حلمي إنو …", "7elmi inno …", ""],
+    ["become", "I want to become…", "عايز أبقى …", "3aayiz ab2a …", "بدي صير …", "baddi Siir …", "Egyptian bi2i (become, be), Levantine Saar. A key difference."],
+    ["i-wish", "I really wish / I'd love to…", "نفسي …", "nifsi …", "بتمنى …", "bitmanna …", "Egyptian nifsi asaafir = I'd love to travel. Very Egyptian."],
+    ["one-day", "One day", "في يوم من الأيام", "fi yoom mil-ayyaam", "شي يوم", "shi yoom", ""],
+    ["in-years", "In five years", "بعد خمس سنين", "ba3d khamas siniin", "بعد خمس سنين", "ba3d khams sniin", ""],
+    ["own-business", "My own business", "مشروعي الخاص", "mashruu3i il-khaaS", "مشروعي الخاص", "mashruu3i il-khaaS", ""],
+    ["abroad", "Abroad", "برة", "barra", "برا", "barra", "Live abroad: a3iish barra / 3iish barra."],
+    ["planning", "I'm planning to…", "ناوي …", "naawi …", "ناوي …", "naawi …", "Woman: nawya / naawye."],
+    ["achieve", "I'll achieve my dream", "هحقق حلمي", "ha7a22a2 7ilmi", "رح حقق حلمي", "ra7 7a22e2 7elmi", ""],
+    ["goal", "Goal / aim", "هدف", "hadaf", "هدف", "hadaf", ""],
+    ["who-knows", "Who knows?", "مين عارف؟", "miin 3aarif?", "مين بيعرف؟", "miin bya3ref?", ""],
+    ["step-by-step", "Step by step", "خطوة خطوة", "khaTwa khaTwa", "خطوة خطوة", "khaTwa khaTwa", ""],
+    ["fluently", "Fluently", "بطلاقة", "bi-Talaa2a", "بطلاقة", "b-Talaa2a", ""],
+    ["settle", "Settle down", "أستقر", "asta2arr", "استقر", "sta2err", ""],
+    ["not-impossible", "Nothing's impossible", "مفيش حاجة مستحيلة", "mafiish 7aaga musta7iila", "ما في شي مستحيل", "ma fi shi mista7iil", ""],
+    ["when-older", "When I'm older", "لما أكبر", "lamma akbar", "لما اكبر", "lamma ikbar", ""]
+  ],
+  g: [
+    ["Become: bi2i / Saar", "Egyptian bi2i (yib2a): 3aayiz ab2a doktoor, hab2a mudiir. Levantine Saar (ySiir): baddi Siir doktoor, ra7 Siir mudiir. This is one of the most frequent verbs in each dialect.",
+      [["I want to become a teacher", "عايز أبقى مدرس — 3aayiz ab2a mudarris", "بدي صير معلم — baddi Siir m3allem"]]],
+    ["Wishing: nifsi / bitmanna / ya reet", "Egyptian nifsi + verb (nifsi asaafir). Levantine bitmanna + verb (bitmanna saafer). Both: ya reet (if only).",
+      [["I'd love to live by the sea", "نفسي أعيش جنب البحر — nifsi a3iish gamb il-ba7r", "بتمنى عيش حد البحر — bitmanna 3iish 7add il-ba7r"]]],
+    ["Future recap: ha- / ra7", "Plans use the future (Day 12): ha7a22a2 / ra7 7a22e2, hasaafir / ra7 saafer, or naawi + verb (I intend to).",
+      [["Next year I'm going to open a café", "السنة الجاية هفتح كافيه — is-sana ig-gayya haftaH kafeeh", "السنة الجاية رح افتح كافيه — is-sene ij-jaaye ra7 ifta7 kafeeh"]]]
+  ],
+  b: [
+    ["My dream is to live abroad.", ["7ilmi inni a3iish barra", "حلمي اني اعيش بره"], ["7elmi inno 3iish barra", "حلمي انو عيش برا"], ["my-dream", "abroad"]],
+    ["I want to become a doctor.", ["3aayiz ab2a doktoor", "3ayza ab2a doktoora", "عايز ابقى دكتور"], ["baddi Siir doktoor", "baddi Siir doktoora", "بدي صير دكتور"], ["become", "doctor"]],
+    ["I'd love to speak Arabic fluently.", ["nifsi atkallim 3arabi bi-Talaa2a", "نفسي اتكلم عربي بطلاقه"], ["bitmanna i7ki 3arabi b-Talaa2a", "بتمنى احكي عربي بطلاقه"], ["i-wish", "fluently"]],
+    ["In five years, I'll have my own business.", ["ba3d khamas siniin hayib2a 3andi mashruu3i il-khaaS", "ba3d khamas siniin ha-ykuun 3andi mashruu3i il-khaaS", "بعد خمس سنين هيبقى عندي مشروعي الخاص"], ["ba3d khams sniin ra7 ykuun 3andi mashruu3i il-khaaS", "بعد خمس سنين رح يكون عندي مشروعي الخاص"], ["in-years", "own-business"]],
+    ["Who knows? Nothing's impossible.", ["miin 3aarif? mafiish 7aaga musta7iila", "مين عارف مفيش حاجه مستحيله"], ["miin bya3ref? ma fi shi mista7iil", "مين بيعرف ما في شي مستحيل"], ["who-knows", "not-impossible"]],
+    ["Step by step, I'll achieve my dream.", ["khaTwa khaTwa, ha7a22a2 7ilmi", "خطوه خطوه هحقق حلمي"], ["khaTwa khaTwa, ra7 7a22e2 7elmi", "خطوه خطوه رح حقق حلمي"], ["step-by-step", "achieve"]]
+  ],
+  scen: "It's late, and you and a friend are talking about the future. Share your biggest dream, what you want to become, where you'll be in five years, and how you'll get there. Ask about their dreams and encourage them.",
+  sp: {
+    eg: [
+      ["إيه حلمك؟", "eh 7ilmak?", "What's your dream?", ["7ilmi", "حلمي", "inni", "اني", "nifsi", "نفسي"], "7ilmi inni a3iish fil-qaahira w atkallim 3arabi bi-Talaa2a."],
+      ["عايز تبقى إيه؟", "3aayiz tib2a eh?", "What do you want to become?", ["ab2a", "ابقى", "3aayiz", "عايز"], "3aayiz ab2a mudiir sharika kibiira."],
+      ["تفتكر هتكون فين بعد خمس سنين؟", "tiftikir hatkuun feen ba3d khamas siniin?", "Where do you think you'll be in five years?", ["ba3d", "بعد", "hakuun", "هكون", "hab2a", "هبقى", "miin 3aarif", "مين عارف"], "miin 3aarif? bass nifsi ab2a 3aayish barra."],
+      ["ده صعب أوي!", "da Sa3b awi!", "That's really hard!", ["mafiish", "مفيش", "musta7iil", "مستحيل", "khaTwa", "خطوه"], "Sa77, bass mafiish 7aaga musta7iila. khaTwa khaTwa."],
+      ["ناوي تعمل إيه السنة الجاية؟", "naawi ti3mil eh is-sana ig-gayya?", "What are you planning to do next year?", ["naawi", "ناوي", "ha", "ه"], "naawi asaafir maSr w a7a22a2 7ilmi."]
+    ],
+    lv: [
+      ["شو حلمك؟", "shu 7elmak?", "What's your dream?", ["7elmi", "حلمي", "inno", "انو", "bitmanna", "بتمنى"], "7elmi inno 3iish b-beeruut w i7ki 3arabi b-Talaa2a."],
+      ["شو بدك تصير؟", "shu baddak tSiir?", "What do you want to become?", ["Siir", "صير", "baddi", "بدي"], "baddi Siir mudiir sharike kbiire."],
+      ["وين بتتوقع تكون بعد خمس سنين؟", "ween btitwa22a3 tkuun ba3d khams sniin?", "Where do you expect to be in five years?", ["ba3d", "بعد", "ra7 kuun", "رح كون", "miin bya3ref", "مين بيعرف"], "miin bya3ref? bass bitmanna kuun 3aayesh barra."],
+      ["هيدا كتير صعب!", "hayda ktiir Sa3b!", "That's really hard!", ["ma fi", "ما في", "mista7iil", "مستحيل", "khaTwa", "خطوه"], "Sa77, bass ma fi shi mista7iil. khaTwa khaTwa."],
+      ["شو ناوي تعمل السنة الجاية؟", "shu naawi ta3mel is-sene ij-jaaye?", "What are you planning to do next year?", ["naawi", "ناوي", "ra7", "رح"], "naawi saafer 3a-libnaan w 7a22e2 7elmi."]
+    ]
+  },
+  li: {
+    eg: ["Late-night dreams", [
+      ["Kariim", "سام، إنت عايز تبقى إيه بجد؟", "Sam, inta 3aayiz tib2a eh bi-gad?", "Sam, what do you really want to become?"],
+      ["Sam", "نفسي أفتح مشروعي الخاص، مطعم صغير.", "nifsi aftaH mashruu3i il-khaaS, maT3am Sughayyar.", "I'd love to open my own business, a small restaurant."],
+      ["Kariim", "فين؟ هنا ولا في لندن؟", "feen? hina walla fi landan?", "Where? Here or in London?"],
+      ["Sam", "مين عارف؟ يمكن في القاهرة. وإنت؟", "miin 3aarif? yimkin fil-qaahira. w inta?", "Who knows? Maybe in Cairo. And you?"],
+      ["Kariim", "أنا حلمي إني أبقى ممثل. عارف إنه صعب...", "ana 7ilmi inni ab2a mumassil. 3aarif innu Sa3b...", "My dream is to become an actor. I know it's hard..."],
+      ["Sam", "مفيش حاجة مستحيلة يا كريم. خطوة خطوة!", "mafiish 7aaga musta7iila ya Kariim. khaTwa khaTwa!", "Nothing's impossible, Kariim. Step by step!"]
+    ], [["What's Sam's dream?", ["A small restaurant", "Becoming an actor", "Living abroad", "Being a teacher"]], ["Where might it be?", ["Maybe in Cairo", "Definitely London", "Dubai", "Alexandria"]], ["What does Kariim want to be?", ["An actor", "A chef", "A doctor", "A footballer"]]]],
+    lv: ["Late-night dreams", [
+      ["Raami", "سام، شو بدك تصير عن جد؟", "Sam, shu baddak tSiir 3an jad?", "Sam, what do you really want to become?"],
+      ["Sam", "بتمنى افتح مشروعي الخاص، مطعم زغير.", "bitmanna ifta7 mashruu3i il-khaaS, maT3am zghiir.", "I'd love to open my own business, a small restaurant."],
+      ["Raami", "وين؟ هون ولا بلندن؟", "ween? hon willa b-landan?", "Where? Here or in London?"],
+      ["Sam", "مين بيعرف؟ يمكن ببيروت. وإنت؟", "miin bya3ref? yimkin b-beeruut. w inte?", "Who knows? Maybe in Beirut. And you?"],
+      ["Raami", "أنا حلمي إنو صير ممثل. بعرف إنو صعب...", "ana 7elmi inno Siir mumassel. ba3ref inno Sa3b...", "My dream is to become an actor. I know it's hard..."],
+      ["Sam", "ما في شي مستحيل يا رامي. خطوة خطوة!", "ma fi shi mista7iil ya Raami. khaTwa khaTwa!", "Nothing's impossible, Raami. Step by step!"]
+    ], [["\"baddak tSiir\" means…", ["You want to become", "You want to go", "You want to stay", "You want to see"]], ["Where might Sam's restaurant be?", ["Maybe in Beirut", "Definitely London", "Dubai", "Damascus"]], ["\"bitmanna\" means…", ["I wish / I'd love to", "I'm planning", "I'm afraid", "I'm sure"]]]]
+  },
+  pairs: [["I want to become", "3aayiz ab2a", "baddi Siir"], ["I'd love to", "nifsi", "bitmanna"], ["one day", "fi yoom mil-ayyaam", "shi yoom"], ["Who knows?", "miin 3aarif?", "miin bya3ref?"], ["Nothing's impossible", "mafiish 7aaga musta7iila", "ma fi shi mista7iil"], ["my dream is that I", "7ilmi inni", "7elmi inno"], ["it will be", "hayib2a / hayikuun", "ra7 ykuun"], ["Where do you think…?", "tiftikir…?", "btitwa22a3…?"]],
+  sounds: ["bi2i (Egypt) vs Saar (Levant): become / get. Watch for it everywhere.", "Egyptian nifsi = I'd love to (literally \"my soul\").", "Levantine shi yoom = some day; shi also means \"some\"."],
+  sort: [["عايز أبقى", "3aayiz ab2a", "eg"], ["بدي صير", "baddi Siir", "lv"], ["نفسي", "nifsi", "eg"], ["بتمنى", "bitmanna", "lv"], ["شي يوم", "shi yoom", "lv"], ["في يوم من الأيام", "fi yoom mil-ayyaam", "eg"], ["مين عارف؟", "miin 3aarif?", "eg"], ["مين بيعرف؟", "miin bya3ref?", "lv"], ["هيبقى", "hayib2a", "eg"], ["رح يصير", "ra7 ySiir", "lv"]],
+  sw: [["eg", "عايز أبقى مدرس", "3aayiz ab2a mudarris", "I want to become a teacher", ["baddi Siir m3allem", "بدي صير معلم", "baddi Siir mudarris"]], ["eg", "نفسي أسافر", "nifsi asaafir", "I'd love to travel", ["bitmanna saafer", "بتمنى سافر"]], ["lv", "شي يوم", "shi yoom", "One day", ["fi yoom mil-ayyaam", "في يوم من الايام", "yoom min il-ayyaam"]], ["lv", "مين بيعرف؟", "miin bya3ref?", "Who knows?", ["miin 3aarif", "مين عارف"]], ["eg", "مفيش حاجة مستحيلة", "mafiish 7aaga musta7iila", "Nothing's impossible", ["ma fi shi mista7iil", "ما في شي مستحيل"]], ["lv", "رح صير مدير", "ra7 Siir mudiir", "I'll become a manager", ["hab2a mudiir", "هبقى مدير"]]],
+  extra: ["Describe your life in five years for two minutes in each dialect.", "Say ten sentences with bi2i (Egyptian) and ten with Saar (Levantine).", "Interview your AI partner about their dreams like a journalist."]
+});
+
+arDef(46, {
+  title: "Family life: arguments and opinions",
+  goal: "Talk about family dynamics: strict parents, nagging, marriage pressure, and the generation gap.",
+  targets: ["Describe family members' attitudes: strict, spoiled, old-fashioned", "Talk about what you argue about", "Handle the classic question: when are you getting married?", "Defend your independence politely"],
+  v: [
+    ["strict", "Strict", "شديد", "shadiid", "شديد", "shdiid", ""],
+    ["spoiled", "Spoiled (child)", "مدلع", "mdalla3", "مدلل", "mdallal", "Woman: mdalla3a / mdallale."],
+    ["interfere", "They interfere in everything", "بيدخلوا في كل حاجة", "biyidkhulu fi kull 7aaga", "بيتدخلوا بكل شي", "byitdakhkhalu b-kill shi", ""],
+    ["old-fashioned", "Old-fashioned", "دقة قديمة", "da22a 2adiima", "عقلية قديمة", "3a2liyye 2adiime", ""],
+    ["generation", "Generation", "جيل", "giil", "جيل", "jiil", "Egyptian g, Levantine j."],
+    ["nags", "She nags", "بتزن", "bitzinn", "بتنق", "bitni22", "Egyptian zann = to nag (like a buzzing fly). Levantine na22."],
+    ["when-married", "When are you getting married?", "هتتجوز إمتى؟", "hatitgawwiz imta?", "أيمتى رح تتجوز؟", "aymta ra7 titjawwaz?", "The question every family asks."],
+    ["mind-business", "Mind your own business", "خليك في حالك", "khalliik fi 7aalak", "خليك بحالك", "khalliik b-7aalak", "Not to your mum!"],
+    ["argue-about", "We argue about…", "بنتخانق على …", "binitkhaani2 3ala …", "منتخانق على …", "mnitkhaana2 3ala …", ""],
+    ["they-right", "They're right, in a way", "عندهم حق شوية", "3anduhum 7a22 shwayya", "معهن حق شوي", "ma3on 7a22 shway", ""],
+    ["freedom", "Freedom", "حرية", "7urriyya", "حرية", "7urriyye", ""],
+    ["independent", "Independent", "مستقل", "musta2ill", "مستقل", "mista2ell", ""],
+    ["respect-elders", "We must respect our elders", "لازم نحترم الكبير", "laazim ni7tirim il-kibiir", "لازم نحترم الكبير", "laazem ni7tirem il-kbiir", ""],
+    ["worry-about", "They worry about me", "بيخافوا عليا", "biykhaafu 3alayya", "بيخافوا علي", "bikhaafu 3layyi", "Fear FOR someone = khaaf 3ala."],
+    ["back-home", "Come home before ten", "ارجع قبل عشرة", "irga3 2abl 3ashara", "ارجع قبل العشرة", "irja3 2abel il-3ashra", ""],
+    ["meddler", "Nosy", "حشري", "7ashari", "حشري", "7ishri", ""]
+  ],
+  g: [
+    ["They: -u verbs + humma / hinne", "They-verbs end in -u in both: biyidkhulu / byitdakhkhalu, biykhaafu / bikhaafu. Their / them: -hum (Egypt), -on (Levant): 3anduhum 7a22 / ma3on 7a22.",
+      [["My parents love me but they're strict", "أهلي بيحبوني بس شديدين — ahli bi7ibbuuni bass shadidiin", "أهلي بيحبوني بس شديدين — ahli bi7ibbuuni bass shdiidiin"]]],
+    ["Fear for: khaaf 3ala", "khaaf min = afraid of; khaaf 3ala = worried for. Mum biykhaaf 3alayya / bikhaaf 3layyi = Mum worries about me.",
+      [["My mum worries about me a lot", "ماما بتخاف عليا أوي — maama bitkhaaf 3alayya awi", "ماما كتير بتخاف علي — maama ktiir btkhaaf 3layyi"]]],
+    ["Polite disagreement with family", "Soften with: 3andak 7a22, bass… / ma3ak 7a22, bass… and ana fahim / ana faahem (I understand), bass dah 7ayaati / hayde 7ayaati (but it's my life).",
+      [["I understand, but it's my life", "أنا فاهم، بس دي حياتي — ana faahim, bass di 7ayaati", "أنا فاهم، بس هيدي حياتي — ana faahem, bass hayde 7ayaati"]]]
+  ],
+  b: [
+    ["When are you getting married?", ["hatitgawwiz imta", "هتتجوز امتى"], ["aymta ra7 titjawwaz", "ايمتى رح تتجوز"], ["when-married"]],
+    ["My mum nags me every day.", ["maama bitzinn 3alayya kull yoom", "ماما بتزن عليا كل يوم"], ["maama bitni22 3layyi kill yoom", "ماما بتنق علي كل يوم"], ["nags"]],
+    ["They're right in a way, but I want freedom.", ["3anduhum 7a22 shwayya, bass ana 3aayiz 7urriyya", "عندهم حق شويه بس انا عايز حريه"], ["ma3on 7a22 shway, bass ana baddi 7urriyye", "معهن حق شوي بس انا بدي حريه"], ["they-right", "freedom"]],
+    ["They interfere in everything.", ["biyidkhulu fi kull 7aaga", "بيدخلوا في كل حاجه"], ["byitdakhkhalu b-kill shi", "بيتدخلوا بكل شي"], ["interfere"]],
+    ["My parents worry about me.", ["ahli biykhaafu 3alayya", "اهلي بيخافوا عليا"], ["ahli bikhaafu 3layyi", "اهلي بيخافوا علي"], ["worry-about"]],
+    ["My little brother is spoiled.", ["akhuuya iS-Sughayyar mdalla3", "اخويا الصغير مدلع"], ["khayyi iz-zghiir mdallal", "خيي الزغير مدلل"], ["spoiled", "brother"]]
+  ],
+  scen: "Your AI partner plays your nosy auntie at a family lunch. She asks when you're getting married, why you live alone, and why you don't visit more. Answer politely, defend your choices, and keep her happy.",
+  sp: {
+    eg: [
+      ["هتتجوز إمتى يا حبيبي؟", "hatitgawwiz imta ya 7abiibi?", "When are you getting married, dear?", ["lissa", "لسه", "in shaa2", "ان شاء", "lamma", "لما", "ya TanT", "يا طنط"], "lissa ya TanT, in shaa2 allaah lamma al2a il-insaana il-munaasba."],
+      ["ليه ساكن لوحدك؟ أهلك زعلانين!", "leeh saakin li-wa7dak? ahlak za3laniin!", "Why do you live alone? Your parents are upset!", ["musta2ill", "مستقل", "7urriyya", "حريه", "faahim", "فاهم", "bass", "بس"], "ana faahim, bass ana 3aayiz ab2a musta2ill."],
+      ["مامتك بتقول إنك مش بتزورها.", "mamtak bit2uul innak mish bitzurha.", "Your mum says you don't visit her.", ["3andaha 7a22", "عندها حق", "hazurha", "هزورها", "ma3lesh", "معلش"], "3andaha 7a22, ma3lesh. hazurha il-usbuu3 da."],
+      ["الجيل ده مش بيسمع الكلام!", "ig-giil da mish biysma3 il-kalaam!", "This generation doesn't listen!", ["ig-giil", "الجيل", "bass", "بس", "3andik 7a22", "عندك حق"], "3andik 7a22 shwayya, bass ig-giil da 3aayiz 7urriyya."],
+      ["عيلتك بتتخانقوا على إيه؟", "3eeltak bititkhaan2u 3ala eh?", "What does your family argue about?", ["binitkhaani2", "بنتخانق", "3ala", "على"], "binitkhaani2 3ala is-siyaasa w ig-gawaaz!"]
+    ],
+    lv: [
+      ["أيمتى رح تتجوز يا حبيبي؟", "aymta ra7 titjawwaz ya 7abiibi?", "When are you getting married, dear?", ["lissa", "لسا", "in shaa2", "ان شاء", "lamma", "لما", "ya khaalto", "يا خالتو"], "lissa ya khaalto, in shaa2 alla lamma la2i il-insaane il-mnaasbe."],
+      ["ليش ساكن لحالك؟ أهلك زعلانين!", "leesh saaken la-7aalak? ahlak za3laniin!", "Why do you live alone? Your parents are upset!", ["mista2ell", "مستقل", "7urriyye", "حريه", "faahem", "فاهم", "bass", "بس"], "ana faahem, bass baddi kuun mista2ell."],
+      ["إمك عم تقول إنك ما بتزورها.", "immak 3am t2uul innak ma bitzuura.", "Your mum says you don't visit her.", ["ma3a 7a22", "معها حق", "ra7 zuura", "رح زورها", "ma3leesh", "معليش"], "ma3a 7a22, ma3leesh. ra7 zuura hal-jim3a."],
+      ["هالجيل ما بيسمع الكلمة!", "hal-jiil ma byisma3 il-kilme!", "This generation doesn't listen!", ["ij-jiil", "الجيل", "bass", "بس", "ma3ik 7a22", "معك حق"], "ma3ik 7a22 shway, bass hal-jiil baddo 7urriyye."],
+      ["على شو بتتخانقو بالعيلة؟", "3ala shu btitkhaan2u bil-3eele?", "What does your family argue about?", ["mnitkhaana2", "منتخانق", "3ala", "على"], "mnitkhaana2 3ala is-siyaase w ij-jawaaz!"]
+    ]
+  },
+  li: {
+    eg: ["Sunday lunch", [
+      ["Auntie", "إزيك يا سام؟ لسه مش متجوز؟", "izzayyak ya Sam? lissa mish mitgawwiz?", "How are you, Sam? Still not married?"],
+      ["Sam", "لسه يا طنط. إن شاء الله قريب.", "lissa ya TanT. in shaa2 allaah 2urayyib.", "Not yet, auntie. Soon, God willing."],
+      ["Auntie", "وساكن لوحدك ليه؟ أمك بتخاف عليك.", "w saakin li-wa7dak leeh? ummak bitkhaaf 3aleek.", "And why do you live alone? Your mother worries about you."],
+      ["Sam", "أنا فاهم، بس أنا عايز أبقى مستقل.", "ana faahim, bass ana 3aayiz ab2a musta2ill.", "I understand, but I want to be independent."],
+      ["Auntie", "الجيل ده كله كده! زمان كنا بنسمع الكلام.", "ig-giil da kullu kida! zamaan kunna binisma3 il-kalaam.", "This whole generation is like that! In our day we did as we were told."],
+      ["Sam", "عندك حق يا طنط. ممكن شوية محشي كمان؟", "3andik 7a22 ya TanT. mumkin shwayyit ma7shi kamaan?", "You're right, auntie. Could I have a bit more stuffed veg?"]
+    ], [["What's the auntie's first question?", ["Why he's not married", "Where he works", "How his mum is", "If he's hungry"]], ["Why does Sam live alone?", ["He wants to be independent", "His parents moved", "It's near work", "He argued with his family"]], ["How does Sam end the argument?", ["He agrees and asks for more food", "He leaves", "He gets angry", "He changes the subject to football"]]]],
+    lv: ["Sunday lunch", [
+      ["Auntie", "كيفك يا سام؟ لسا مش متجوز؟", "kiifak ya Sam? lissa mish mjawwaz?", "How are you, Sam? Still not married?"],
+      ["Sam", "لسا يا خالتو. إن شاء الله قريبا.", "lissa ya khaalto. in shaa2 alla 2ariiban.", "Not yet, auntie. Soon, God willing."],
+      ["Auntie", "وليش ساكن لحالك؟ إمك بتخاف عليك.", "w leesh saaken la-7aalak? immak btkhaaf 3aleek.", "And why do you live alone? Your mother worries about you."],
+      ["Sam", "أنا فاهم، بس بدي كون مستقل.", "ana faahem, bass baddi kuun mista2ell.", "I understand, but I want to be independent."],
+      ["Auntie", "هالجيل كلو هيك! زمان كنا نسمع الكلمة.", "hal-jiil killo heek! zamaan kinna nisma3 il-kilme.", "This whole generation is like that! In our day we did as we were told."],
+      ["Sam", "معك حق يا خالتو. فيني آخد شوي كبة كمان؟", "ma3ik 7a22 ya khaalto. fiini aakhod shway kibbe kamaan?", "You're right, auntie. Could I have a bit more kibbeh?"]
+    ], [["\"lissa mish mjawwaz?\" means…", ["Still not married?", "Not married yet, right?", "Are you engaged?", "Are you hungry?"]], ["Why does Sam live alone?", ["He wants to be independent", "His parents moved", "It's near work", "He argued with his family"]], ["\"kinna nisma3 il-kilme\" means…", ["We did as we were told", "We listened to music", "We heard the news", "We spoke a lot"]]]]
+  },
+  pairs: [["spoiled", "mdalla3", "mdallal"], ["She nags", "bitzinn", "bitni22"], ["When are you getting married?", "hatitgawwiz imta?", "aymta ra7 titjawwaz?"], ["generation", "giil", "jiil"], ["Mind your own business", "khalliik fi 7aalak", "khalliik b-7aalak"], ["They're right", "3anduhum 7a22", "ma3on 7a22"], ["alone", "li-wa7dak", "la-7aalak"], ["auntie", "TanT", "khaalto"], ["do as told", "yisma3 il-kalaam", "yisma3 il-kilme"]],
+  sounds: ["\"Alone\": Egyptian li-wa7d- (li-wa7di = by myself), Levantine la-7aal- (la-7aali).", "Married: Egyptian mitgawwiz (g), Levantine mjawwaz (j).", "Levantine them/their -on vs Egyptian -hum."],
+  sort: [["بتزن", "bitzinn", "eg"], ["بتنق", "bitni22", "lv"], ["مدلع", "mdalla3", "eg"], ["مدلل", "mdallal", "lv"], ["لوحدك", "li-wa7dak", "eg"], ["لحالك", "la-7aalak", "lv"], ["عندهم حق", "3anduhum 7a22", "eg"], ["معهن حق", "ma3on 7a22", "lv"], ["متجوز", "mitgawwiz", "eg"], ["متجوز", "mjawwaz", "lv"]],
+  sw: [["eg", "هتتجوز إمتى؟", "hatitgawwiz imta?", "When are you getting married?", ["aymta ra7 titjawwaz", "ايمتى رح تتجوز"]], ["eg", "ساكن لوحدي", "saakin li-wa7di", "I live alone", ["saaken la-7aali", "ساكن لحالي"]], ["lv", "بتنق علي", "bitni22 3layyi", "She nags me", ["bitzinn 3alayya", "بتزن عليا"]], ["lv", "معهن حق", "ma3on 7a22", "They're right", ["3anduhum 7a22", "عندهم حق"]], ["eg", "مدلع", "mdalla3", "Spoiled", ["mdallal", "مدلل"]], ["lv", "خليك بحالك", "khalliik b-7aalak", "Mind your own business", ["khalliik fi 7aalak", "خليك في حالك"]]],
+  extra: ["Describe each person in your family's attitude in two sentences per dialect.", "Role-play the nosy auntie with your AI partner twice: once Egyptian, once Levantine.", "Practise alone: li-wa7di vs la-7aali in ten sentences."]
+});
+
+arDef(47, {
+  title: "Travel stories: what went wrong",
+  goal: "Tell a dramatic travel story: missed flights, getting lost, things stolen, and how it all worked out.",
+  targets: ["Describe travel disasters in the past tense", "Use \"we had to\" and \"we ended up\"", "Use the it- / n- passive: got stolen, got cancelled", "Tell a 2-minute travel story with a happy ending"],
+  v: [
+    ["missed-flight", "I missed the flight", "الطيارة فاتتني", "iT-Tayyaara faatitni", "الطيارة راحت علي", "iT-Tayyaara raa7et 3layyi", "Egyptian: the plane \"passed me\". Levantine: it \"went on me\"."],
+    ["got-lost", "We got lost", "تهنا", "tuhna", "ضعنا", "Di3na", ""],
+    ["wallet-stolen", "My wallet got stolen", "المحفظة اتسرقت", "il-ma7faZa itsara2it", "الجزدان انسرق", "ij-jizdaan nsara2", "Wallet: Egyptian ma7faZa, Levantine jizdaan."],
+    ["cancelled", "It got cancelled", "اتلغت", "itlaghit", "انلغت", "nlaghet", ""],
+    ["car-broke", "The car broke down", "العربية عطلت", "il-3arabiyya 3iTlit", "السيارة تعطلت", "is-sayyaara t3aTTalet", "Car: Egyptian 3arabiyya, Levantine sayyaara."],
+    ["had-to", "We had to…", "اضطرينا …", "iDTarreena …", "اضطرينا …", "DTarreena …", ""],
+    ["slept-airport", "We spent the night at the airport", "بتنا في المطار", "bitna fil-maTaar", "نمنا بالمطار", "nimna bil-maTaar", ""],
+    ["full", "It was full", "كان مليان", "kaan malyaan", "كان مليان", "kaan malyaan", "Feminine: malyaana / malyaane."],
+    ["worst-trip", "The worst trip", "أوحش سفرية", "aw7ash safariyya", "أسوأ سفرة", "aswa2 safra", ""],
+    ["nightmare", "A nightmare", "كابوس", "kabuus", "كابوس", "kaabuus", ""],
+    ["laugh-now", "Now we laugh about it", "دلوقتي بنضحك عليها", "dilwa2ti binD7ak 3aleeha", "هلق منضحك عليها", "hala2 mniD7ak 3aleeha", ""],
+    ["plane", "Plane", "الطيارة", "iT-Tayyaara", "الطيارة", "iT-Tayyaara", ""],
+    ["missed-bus", "The bus left without us", "الأتوبيس مشي من غيرنا", "il-utubiis mishi min gheerna", "الباص فل بلانا", "il-baaS fall balaana", "Without: Egyptian min gheer, Levantine bala."],
+    ["sunburn", "I got sunburnt", "اتحرقت من الشمس", "it7ara2t min ish-shams", "انحرقت من الشمس", "n7ara2t min ish-shams", ""],
+    ["food-poison", "I got food poisoning", "جالي تسمم", "gaali tasammum", "إجاني تسمم", "ijaani tasammum", "\"It came to me\": gaali / ijaani."],
+    ["ended-up", "In the end it worked out", "في الآخر اتحلت", "fil-aakhir it7allit", "بالآخر انحلت", "bil-aakher n7allet", ""]
+  ],
+  g: [
+    ["Passive again: it- / n-", "Egyptian it-: itsara2 (stolen), itlagha (cancelled), it7ara2 (burnt). Levantine n-: nsara2, nlagha, n7ara2. Feminine adds -it / -et.",
+      [["The flight got cancelled", "الرحلة اتلغت — ir-ri7la itlaghit", "الرحلة انلغت — ir-ri7le nlaghet"]]],
+    ["Without: min gheer / bala", "Egyptian min gheer (or min ghiir): min gheer filuus. Levantine bala: bala maSaari. Both + pronoun: min gheeri / balaani (without me).",
+      [["We left without a map", "مشينا من غير خريطة — mishiina min gheer khariiTa", "فلينا بلا خريطة — falleena bala khariiTa"]]],
+    ["It happened to me: gaali / ijaani", "Illness and bad luck \"came to\" you: gaali bard / ijaani rash7, gaali tasammum / ijaani tasammum.",
+      [["I got a fever on the trip", "جالي سخونية في السفرية — gaali sukhuniyya fis-safariyya", "إجاني حرارة بالسفرة — ijaani 7araara bis-safra"]]]
+  ],
+  b: [
+    ["I missed the flight!", ["iT-Tayyaara faatitni", "الطياره فاتتني"], ["iT-Tayyaara raa7et 3layyi", "الطياره راحت علي"], ["missed-flight"]],
+    ["We got lost and the car broke down.", ["tuhna w il-3arabiyya 3iTlit", "تهنا والعربيه عطلت"], ["Di3na w is-sayyaara t3aTTalet", "ضعنا والسياره تعطلت"], ["got-lost", "car-broke"]],
+    ["My wallet got stolen.", ["il-ma7faZa itsara2it", "il-ma7faZa bitaa3ti itsara2it", "المحفظه اتسرقت"], ["ij-jizdaan nsara2", "ij-jizdaan taba3i nsara2", "الجزدان انسرق"], ["wallet-stolen"]],
+    ["We had to spend the night at the airport.", ["iDTarreena nbaat fil-maTaar", "iDTarreena ninaam fil-maTaar", "اضطرينا نبات في المطار"], ["DTarreena nnaam bil-maTaar", "اضطرينا ننام بالمطار"], ["had-to", "slept-airport"]],
+    ["It was the worst trip, a nightmare!", ["kaanit aw7ash safariyya, kabuus", "كانت اوحش سفريه كابوس"], ["kaanet aswa2 safra, kaabuus", "كانت اسوأ سفره كابوس"], ["worst-trip", "nightmare"]],
+    ["But now we laugh about it.", ["bass dilwa2ti binD7ak 3aleeha", "بس دلوقتي بنضحك عليها"], ["bass hala2 mniD7ak 3aleeha", "بس هلق منضحك عليها"], ["laugh-now"]]
+  ],
+  scen: "Tell your friend about your worst trip ever (real or invented). Missed connections, lost bags, getting lost, illness: the more drama the better. Your partner will ask questions and react. End with how it worked out.",
+  sp: {
+    eg: [
+      ["إيه أوحش سفرية سافرتها؟", "eh aw7ash safariyya safirtaha?", "What's the worst trip you've ever been on?", ["aw7ash", "اوحش", "marra", "مره", "kunt", "كنت"], "aw7ash safariyya kaanit li-aswaan. kull 7aaga 7aSalit!"],
+      ["حصل إيه؟", "7aSal eh?", "What happened?", ["faatitni", "فاتتني", "tuhna", "تهنا", "itsara2it", "اتسرقت", "il-awwil", "الاول"], "il-awwil iT-Tayyaara faatitni, w ba3deen il-ma7faZa itsara2it."],
+      ["يا نهار! وعملت إيه؟", "ya nahaar! w 3amalt eh?", "Oh no! And what did you do?", ["iDTarreet", "اضطريت", "iDTarreena", "اضطرينا", "kallimt", "كلمت"], "iDTarreet akallim abuuya yib3atli filuus."],
+      ["وفي الآخر؟", "w fil-aakhir?", "And in the end?", ["fil-aakhir", "في الاخر", "it7allit", "اتحلت"], "fil-aakhir it7allit, w kaanit ri7la gamiila."],
+      ["هتسافر هناك تاني؟", "hatsaafir hinaak taani?", "Would you go back there?", ["aywa", "la2", "ايوه", "لا", "hasaafir", "هسافر", "akiid", "اكيد"], "aywa akiid! dilwa2ti binD7ak 3aleeha."]
+    ],
+    lv: [
+      ["شو أسوأ سفرة سافرتها؟", "shu aswa2 safra safarta?", "What's the worst trip you've ever been on?", ["aswa2", "اسوأ", "marra", "مره", "kint", "كنت"], "aswa2 safra kaanet 3a-l-batra. kill shi Saar!"],
+      ["شو صار؟", "shu Saar?", "What happened?", ["raa7et 3layyi", "راحت علي", "Di3na", "ضعنا", "nsara2", "انسرق", "bil-awwal", "بالاول"], "bil-awwal iT-Tayyaara raa7et 3layyi, w ba3deen ij-jizdaan nsara2."],
+      ["يا ويلي! وشو عملت؟", "ya weeli! w shu 3milt?", "Oh no! And what did you do?", ["DTarreet", "اضطريت", "DTarreena", "اضطرينا", "da22eet", "دقيت"], "DTarreet di22 la-bayyi ta yib3atli maSaari."],
+      ["وبالآخر؟", "w bil-aakher?", "And in the end?", ["bil-aakher", "بالاخر", "n7allet", "انحلت"], "bil-aakher n7allet, w kaanet safra 7ilwe."],
+      ["رح ترجع تسافر لهونيك؟", "ra7 terja3 tsaafer la-honiik?", "Would you go back there?", ["ee", "la2", "اي", "لا", "ra7 saafer", "رح سافر", "akiid", "اكيد"], "ee akiid! hala2 mniD7ak 3aleeha."]
+    ]
+  },
+  li: {
+    eg: ["The trip to Aswan", [
+      ["Sam", "السفرية لأسوان كانت كابوس! الأتوبيس مشي من غيرنا.", "is-safariyya li-aswaan kaanit kabuus! il-utubiis mishi min gheerna.", "The trip to Aswan was a nightmare! The bus left without us."],
+      ["Mona", "يا نهار أبيض! وعملتوا إيه؟", "ya nahaar abyaD! w 3amaltu eh?", "Oh no! And what did you do?"],
+      ["Sam", "اضطرينا ناخد تاكسي، وفي الطريق العربية عطلت.", "iDTarreena naakhud taksi, w fiT-Tarii2 il-3arabiyya 3iTlit.", "We had to take a taxi, and on the way the car broke down."],
+      ["Mona", "لأ! وبعدين؟", "la2! w ba3deen?", "No! And then?"],
+      ["Sam", "وصلنا الساعة تلاتة الفجر، والفندق كان مليان!", "wiSilna is-saa3a talaata il-fagr, wil-fundu2 kaan malyaan!", "We arrived at three in the morning, and the hotel was full!"],
+      ["Sam", "بس في الآخر صاحب الفندق عزمنا في بيته. دلوقتي بنضحك عليها.", "bass fil-aakhir SaaHib il-fundu2 3azamna fi beetu. dilwa2ti binD7ak 3aleeha.", "But in the end the hotel owner invited us to his home. Now we laugh about it."]
+    ], [["What happened first?", ["The bus left without them", "Their flight was cancelled", "They got lost", "Sam got ill"]], ["What happened to the taxi?", ["It broke down", "It got lost", "It was too expensive", "It never came"]], ["How did it end?", ["The hotel owner hosted them", "They slept outside", "They went home", "They found another hotel"]]]],
+    lv: ["The trip to Petra", [
+      ["Sam", "السفرة عالبترا كانت كابوس! الباص فل بلانا.", "is-safra 3al-batra kaanet kaabuus! il-baaS fall balaana.", "The trip to Petra was a nightmare! The bus left without us."],
+      ["Lina", "يا ويلي! وشو عملتو؟", "ya weeli! w shu 3miltu?", "Oh no! And what did you do?"],
+      ["Sam", "اضطرينا ناخد تاكسي، وعالطريق السيارة تعطلت.", "DTarreena naakhod taksi, w 3aT-Tarii2 is-sayyaara t3aTTalet.", "We had to take a taxi, and on the way the car broke down."],
+      ["Lina", "لا! وبعدين؟", "la2! w ba3deen?", "No! And then?"],
+      ["Sam", "وصلنا الساعة تلاتة الفجر، والأوتيل كان مليان!", "wSilna is-se3a tlete il-fajr, wil-oteel kaan malyaan!", "We arrived at three in the morning, and the hotel was full!"],
+      ["Sam", "بس بالآخر صاحب الأوتيل عزمنا عبيته. هلق منضحك عليها.", "bass bil-aakher SaaHeb il-oteel 3azamna 3a-beeto. hala2 mniD7ak 3aleeha.", "But in the end the hotel owner invited us to his home. Now we laugh about it."]
+    ], [["\"il-baaS fall balaana\" means…", ["The bus left without us", "The bus broke down", "The bus was full", "We left the bus"]], ["\"is-sayyaara t3aTTalet\" means…", ["The car broke down", "The car was late", "The car got lost", "The car was stolen"]], ["How did it end?", ["The hotel owner hosted them", "They slept outside", "They went home", "They found another hotel"]]]]
+  },
+  pairs: [["I missed the flight", "iT-Tayyaara faatitni", "iT-Tayyaara raa7et 3layyi"], ["We got lost", "tuhna", "Di3na"], ["wallet", "ma7faZa", "jizdaan"], ["car", "3arabiyya", "sayyaara"], ["bus", "utubiis", "baaS"], ["without us", "min gheerna", "balaana"], ["It got cancelled", "itlaghit", "nlaghet"], ["the worst", "aw7ash", "aswa2"], ["dawn", "il-fagr", "il-fajr"]],
+  sounds: ["Transport words are big markers: 3arabiyya / utubiis vs sayyaara / baaS.", "\"Without\": Egyptian min gheer, Levantine bala.", "Getting lost: Egyptian taah (tuht), Levantine Daa3 (Di3t)."],
+  sort: [["تهنا", "tuhna", "eg"], ["ضعنا", "Di3na", "lv"], ["المحفظة", "il-ma7faZa", "eg"], ["الجزدان", "ij-jizdaan", "lv"], ["العربية", "il-3arabiyya", "eg"], ["السيارة", "is-sayyaara", "lv"], ["من غيرنا", "min gheerna", "eg"], ["بلانا", "balaana", "lv"], ["اتلغت", "itlaghit", "eg"], ["انلغت", "nlaghet", "lv"]],
+  sw: [["eg", "تهنا", "tuhna", "We got lost", ["Di3na", "ضعنا"]], ["eg", "العربية عطلت", "il-3arabiyya 3iTlit", "The car broke down", ["is-sayyaara t3aTTalet", "السياره تعطلت"]], ["lv", "الجزدان انسرق", "ij-jizdaan nsara2", "The wallet got stolen", ["il-ma7faZa itsara2it", "المحفظه اتسرقت"]], ["lv", "الطيارة راحت علي", "iT-Tayyaara raa7et 3layyi", "I missed the flight", ["iT-Tayyaara faatitni", "الطياره فاتتني"]], ["eg", "من غير فلوس", "min gheer filuus", "Without money", ["bala maSaari", "بلا مصاري"]], ["lv", "أسوأ سفرة", "aswa2 safra", "The worst trip", ["aw7ash safariyya", "اوحش سفريه"]]],
+  extra: ["Tell your real worst-trip story for two minutes in each dialect.", "Make it worse: add three more disasters with the it- / n- passive.", "Ask your AI partner for their worst trip and react to every twist."]
+});
+
+arDef(48, {
+  title: "Humour basics: teasing and banter",
+  goal: "Join in the banter: tease and be teased, tell a simple joke, and know when it's all in fun.",
+  targets: ["Tease and respond to teasing", "Tell a short joke and react to one", "Use the classic comebacks: so what? look who's talking", "Show it's friendly: don't take it to heart"],
+  v: [
+    ["teasing", "You're making fun of me", "بتتريق عليا", "bititraya2 3alayya", "عم تتمسخر علي", "3am titmaskhar 3layyi", ""],
+    ["joke", "Joke", "نكتة", "nukta", "نكتة", "nikte", ""],
+    ["tell-joke", "Tell me a joke", "قولي نكتة", "2uulli nukta", "احكيلي نكتة", "i7kiili nikte", ""],
+    ["so-what", "So what?", "وإيه يعني؟", "w eh ya3ni?", "وشو يعني؟", "w shu ya3ni?", "A perfect comeback in either dialect."],
+    ["look-who", "Look who's talking!", "شوف مين بيتكلم!", "shuuf miin biyitkallim!", "شوف مين عم يحكي!", "shuuf miin 3am yi7ki!", ""],
+    ["stop-it", "Stop it!", "بطل بقى!", "baTTal ba2a!", "حاج!", "7aaj!", "Levantine 7aaj = enough. Egyptian ba2a adds impatience."],
+    ["crazy", "You're crazy!", "إنت مجنون!", "inta magnuun!", "إنت مجنون!", "inte majnuun!", "Egyptian g, Levantine j."],
+    ["show-off", "Show-off", "فشار", "fashshaar", "شوفة حال", "shoofet 7aal", "Egyptian fashshaar = someone who makes things up to impress."],
+    ["dont-take", "Don't take it to heart", "ما تاخدش على خاطرك", "mataakhudsh 3ala khaaTrak", "لا تاخد عخاطرك", "la taakhod 3a-khaaTrak", ""],
+    ["when-pigs-fly", "In your dreams!", "في المشمش", "fil-mishmish", "بالمشمش", "bil-mishmish", "Literally \"in apricot season\", which is very short."],
+    ["lol", "That's hilarious", "ده يموت", "da yimawwit", "هيدا بيموت", "hayda bimawwet", ""],
+    ["laughed", "I laughed so much", "ضحكت أوي", "Di7ikt awi", "ضحكت كتير", "D7ikt ktiir", ""],
+    ["cheapskate", "Stingy", "بخيل", "bikhiil", "بخيل", "bkhiil", "A classic target for teasing."],
+    ["your-face", "Look at your face!", "بص لوشك!", "buSS li-wishshak!", "شوف وجك!", "shuuf wijjak!", "Egyptian wishsh, Levantine wijj (face)."],
+    ["just-joking", "It was just a joke", "دي كانت نكتة بس", "di kaanit nukta bass", "كانت نكتة بس", "kaanet nikte bass", ""],
+    ["funny-guy", "You think you're funny?", "فاكر نفسك دمك خفيف؟", "faakir nafsak dammak khafiif?", "مفكر حالك دمك خفيف؟", "mfakker 7aalak dammak khafiif?", "faakir / mfakker nafs / 7aal = you think you're…"]
+  ],
+  g: [
+    ["You think you're…: faakir nafsak / mfakker 7aalak", "Egyptian faakir nafsak + adjective; Levantine mfakker 7aalak + adjective: faakir nafsak shaaTir? / mfakker 7aalak shaaTer? (you think you're clever?)",
+      [["He thinks he's Messi!", "فاكر نفسه ميسي! — faakir nafsu Messi!", "مفكر حاله ميسي! — mfakker 7aalo Messi!"]]],
+    ["Joke structure", "Arabic jokes often start with marra waa7id / marra wa7ad (one time, a guy…), or about a Sa3iidi (Egypt) / a 7omSi (Syria): it's tradition, not insult. Punchline, then wait: hahaha!",
+      [["One time, a guy went to the doctor…", "مرة واحد راح للدكتور… — marra waa7id raa7 lid-doktoor…", "مرة واحد راح عالدكتور… — marra wa7ad raa7 3ad-doktoor…"]]],
+    ["Softening the tease", "Add ya 7abiibi / ya 7ilw at the end, or bahazzar ma3aak / 3am imza7 ma3ak (I'm kidding with you) to keep it friendly.",
+      [["I'm kidding with you, mate", "بهزر معاك يا عم — bahazzar ma3aak ya 3amm", "عم امزح معك يا زلمة — 3am imza7 ma3ak ya zalame"]]]
+  ],
+  b: [
+    ["You're making fun of me!", ["bititraya2 3alayya", "انت بتتريق عليا", "بتتريق عليا"], ["3am titmaskhar 3layyi", "عم تتمسخر علي"], ["teasing"]],
+    ["So what? Look who's talking!", ["w eh ya3ni? shuuf miin biyitkallim", "وايه يعني شوف مين بيتكلم"], ["w shu ya3ni? shuuf miin 3am yi7ki", "وشو يعني شوف مين عم يحكي"], ["so-what", "look-who"]],
+    ["Stop it! You're crazy!", ["baTTal ba2a! inta magnuun", "بطل بقى انت مجنون"], ["7aaj! inte majnuun", "حاج انت مجنون"], ["stop-it", "crazy"]],
+    ["Don't take it to heart, it was just a joke.", ["mataakhudsh 3ala khaaTrak, di kaanit nukta bass", "ما تاخدش على خاطرك دي كانت نكته بس"], ["la taakhod 3a-khaaTrak, kaanet nikte bass", "لا تاخد عخاطرك كانت نكته بس"], ["dont-take", "just-joking"]],
+    ["You want me to pay? In your dreams!", ["3aayizni adfa3? fil-mishmish", "عايزني ادفع في المشمش"], ["baddak yaani idfa3? bil-mishmish", "بدك ياني ادفع بالمشمش"], ["when-pigs-fly", "pay"]],
+    ["Tell me a joke.", ["2uulli nukta", "قولي نكته"], ["i7kiili nikte", "احكيلي نكته"], ["tell-joke"]]
+  ],
+  scen: "Your friend loves to tease you about everything: your accent, your football team, your cooking. Give it back, tell them a joke, and make sure it stays friendly at the end.",
+  sp: {
+    eg: [
+      ["إنت بتتكلم عربي زي الخواجات!", "inta bititkallim 3arabi zayy il-khawagaat!", "You speak Arabic like a foreigner!", ["w eh ya3ni", "وايه يعني", "shuuf miin", "شوف مين", "bititraya2", "بتتريق"], "w eh ya3ni? a7san min il-ingiliizi bitaa3ak!"],
+      ["فريقك ده ولا حاجة!", "farii2ak da wala 7aaga!", "Your team is rubbish!", ["fil-mishmish", "في المشمش", "baTTal", "بطل", "shuuf miin", "شوف مين"], "baTTal ba2a! farii2ak inta kisib imta?"],
+      ["قولي نكتة.", "2uulli nukta.", "Tell me a joke.", ["marra", "مره", "waa7id", "واحد"], "marra waa7id ga3aan geh il-maT3am, 2aal: 3aayiz akl. 2aaluulu: Tab ma da maT3am!"],
+      ["إنت فاكر نفسك دمك خفيف؟", "inta faakir nafsak dammak khafiif?", "You think you're funny?", ["aywa", "ايوه", "akiid", "اكيد", "w eh ya3ni", "وايه يعني"], "aywa, akiid! w eh ya3ni?"],
+      ["إنت زعلت؟", "inta zi3ilt?", "Are you upset?", ["la2", "لا", "bahazzar", "بهزر", "mataakhudsh", "ما تاخدش"], "la2 Tab3an, bahazzar ma3aak. w inta mataakhudsh 3ala khaaTrak."]
+    ],
+    lv: [
+      ["إنت بتحكي عربي متل الأجانب!", "inte bti7ki 3arabi mitl il-ajaaneb!", "You speak Arabic like a foreigner!", ["w shu ya3ni", "وشو يعني", "shuuf miin", "شوف مين", "3am titmaskhar", "عم تتمسخر"], "w shu ya3ni? a7san min l-ingliizi taba3ak!"],
+      ["فريقك ولا شي!", "farii2ak wala shi!", "Your team is rubbish!", ["bil-mishmish", "بالمشمش", "7aaj", "حاج", "shuuf miin", "شوف مين"], "7aaj! farii2ak inte aymta ribi7?"],
+      ["احكيلي نكتة.", "i7kiili nikte.", "Tell me a joke.", ["marra", "مره", "wa7ad", "واحد"], "marra wa7ad juu3aan ija 3al-maT3am, 2aal: baddi akl. 2aalulo: Tayyeb ma hayda maT3am!"],
+      ["إنت مفكر حالك دمك خفيف؟", "inte mfakker 7aalak dammak khafiif?", "You think you're funny?", ["ee", "اي", "akiid", "اكيد", "w shu ya3ni", "وشو يعني"], "ee, akiid! w shu ya3ni?"],
+      ["زعلت؟", "zi3ilt?", "Are you upset?", ["la2", "لا", "3am imza7", "عم امزح", "la taakhod", "لا تاخد"], "la2 akiid, 3am imza7 ma3ak. w inte la taakhod 3a-khaaTrak."]
+    ]
+  },
+  li: {
+    eg: ["Banter at the café", [
+      ["Kariim", "إيه ده يا سام؟ إنت لابس إيه؟ ههههه!", "eh da ya Sam? inta laabis eh? hahaha!", "What's this, Sam? What are you wearing? Hahaha!"],
+      ["Sam", "وإيه يعني؟ ده أحدث موضة!", "w eh ya3ni? da a7das muuDa!", "So what? This is the latest fashion!"],
+      ["Kariim", "موضة؟ في المشمش! ده زي هدوم جدي.", "muuDa? fil-mishmish! da zayy huduum geddi.", "Fashion? In your dreams! It's like my grandad's clothes."],
+      ["Sam", "شوف مين بيتكلم! إنت فاكر نفسك عمرو دياب؟", "shuuf miin biyitkallim! inta faakir nafsak 3amr diyaab?", "Look who's talking! You think you're Amr Diab?"],
+      ["Kariim", "هههه، ماشي، ماشي، بطل بقى!", "hahaha, maashi maashi, baTTal ba2a!", "Haha, OK, OK, stop it!"],
+      ["Sam", "بهزر معاك يا عم. القهوة عليك النهارده!", "bahazzar ma3aak ya 3amm. il-ahwa 3aleek innahaarda!", "I'm kidding with you, mate. Coffee's on you today!"]
+    ], [["What is Kariim teasing Sam about?", ["His clothes", "His Arabic", "His team", "His cooking"]], ["What does Kariim compare it to?", ["His grandad's clothes", "A uniform", "A child's clothes", "A film costume"]], ["How does Sam end it?", ["Says he's kidding and Kariim pays for coffee", "Gets upset and leaves", "Changes his clothes", "Pays for coffee"]]]],
+    lv: ["Banter at the café", [
+      ["Raami", "شو هيدا يا سام؟ شو لابس؟ ههههه!", "shu hayda ya Sam? shu laabes? hahaha!", "What's this, Sam? What are you wearing? Hahaha!"],
+      ["Sam", "وشو يعني؟ هيدي آخر موضة!", "w shu ya3ni? hayde aakher mooDa!", "So what? This is the latest fashion!"],
+      ["Raami", "موضة؟ بالمشمش! هيدا متل تياب جدي.", "mooDa? bil-mishmish! hayda mitl tyaab jeddi.", "Fashion? In your dreams! It's like my grandad's clothes."],
+      ["Sam", "شوف مين عم يحكي! إنت مفكر حالك راغب علامة؟", "shuuf miin 3am yi7ki! inte mfakker 7aalak Raaghib 3alaame?", "Look who's talking! You think you're Ragheb Alama?"],
+      ["Raami", "هههه، ماشي، ماشي، حاج!", "hahaha, maashi maashi, 7aaj!", "Haha, OK, OK, enough!"],
+      ["Sam", "عم امزح معك يا زلمة. القهوة عليك اليوم!", "3am imza7 ma3ak ya zalame. il-2ahwe 3aleek il-yoom!", "I'm kidding with you, mate. Coffee's on you today!"]
+    ], [["\"bil-mishmish!\" means…", ["In your dreams!", "Very fashionable!", "With apricots!", "Cheap!"]], ["\"tyaab\" means…", ["Clothes", "Shoes", "Hats", "Songs"]], ["\"7aaj!\" means…", ["Enough!", "Come here!", "Hurry!", "Really?"]]]]
+  },
+  pairs: [["You're teasing me", "bititraya2 3alayya", "3am titmaskhar 3layyi"], ["joke", "nukta", "nikte"], ["So what?", "w eh ya3ni?", "w shu ya3ni?"], ["Stop it!", "baTTal ba2a!", "7aaj!"], ["You think you're…", "faakir nafsak…", "mfakker 7aalak…"], ["In your dreams", "fil-mishmish", "bil-mishmish"], ["clothes", "huduum", "tyaab"], ["face", "wishsh", "wijj"], ["crazy", "magnuun", "majnuun"]],
+  sounds: ["Self: Egyptian nafs, Levantine 7aal (Day 25 again).", "Clothes: Egyptian huduum, Levantine tyaab.", "Levantine 7aaj! is a short, sharp \"enough!\"."],
+  sort: [["بتتريق عليا", "bititraya2 3alayya", "eg"], ["عم تتمسخر علي", "3am titmaskhar 3layyi", "lv"], ["بطل بقى!", "baTTal ba2a!", "eg"], ["حاج!", "7aaj!", "lv"], ["فاكر نفسك", "faakir nafsak", "eg"], ["مفكر حالك", "mfakker 7aalak", "lv"], ["هدوم", "huduum", "eg"], ["تياب", "tyaab", "lv"], ["فشار", "fashshaar", "eg"], ["شوفة حال", "shoofet 7aal", "lv"]],
+  sw: [["eg", "وإيه يعني؟", "w eh ya3ni?", "So what?", ["w shu ya3ni", "وشو يعني"]], ["eg", "بطل بقى!", "baTTal ba2a!", "Stop it!", ["7aaj", "حاج"]], ["lv", "عم تتمسخر علي", "3am titmaskhar 3layyi", "You're making fun of me", ["bititraya2 3alayya", "بتتريق عليا"]], ["lv", "مفكر حالك ذكي؟", "mfakker 7aalak zaki?", "You think you're clever?", ["faakir nafsak zaki", "فاكر نفسك ذكي", "faakir nafsak shaaTir"]], ["eg", "في المشمش", "fil-mishmish", "In your dreams", ["bil-mishmish", "بالمشمش"]], ["lv", "احكيلي نكتة", "i7kiili nikte", "Tell me a joke", ["2uulli nukta", "قولي نكته"]]],
+  extra: ["Learn one short joke in each dialect and tell it three times until the timing is right.", "Ask your AI partner to tease you, and give a comeback every time.", "Tomorrow is the Week 7 exam. Review Days 43–48."]
+});
