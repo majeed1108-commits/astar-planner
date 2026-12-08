@@ -106,8 +106,8 @@ function arCheck(input, answers, others = []) {
 const AR_MARKERS = {
   eg: ["feen", "mneen", "dilwa2ti", "awi", "kwayyis", "kwayyisa", "batkallim", "bititkallim", "aywa", "3aayiz", "3ayza", "izzayyak", "izzayyik", "bigad", "shwayya", "ingiliizi",
     "فين", "منين", "دلوقتي", "اوي", "كويس", "كويسه", "بتكلم", "بتتكلم", "ايوه", "عايز", "عايزه", "ازيك", "بجد", "شويه"],
-  lv: ["shu", "ween", "halla2", "ktiir", "mnii7", "mnii7a", "mnii7e", "ba7ki", "bti7ki", "biddi", "kiifak", "kiifik", "walaw", "ahlein", "fiik", "shway",
-    "شو", "وين", "هلق", "هلا", "منيح", "منيحه", "بحكي", "بتحكي", "بدي", "كيفك", "اهلين", "فيك", "شوي"]
+  lv: ["shu", "ween", "halla2", "ktiir", "mnii7", "mnii7a", "mnii7e", "ba7ki", "bti7ki", "biddi", "kiifak", "kiifik", "walaw", "ahlein", "shway",
+    "شو", "وين", "هلق", "هلا", "منيح", "منيحه", "بحكي", "بتحكي", "بدي", "كيفك", "اهلين", "شوي"]
 };
 const _markerSets = {};
 function arMarkerHit(input, dl) {
