@@ -2430,3 +2430,323 @@ arDef(29, {
   sw: [["eg", "عشان كده", "3ashaan kida", "That's why", ["mishaan heek", "مشان هيك"]], ["eg", "في الآخر", "fil-aakhir", "In the end", ["bil-aakher", "بالاخر"]], ["lv", "وبعدين شو صار؟", "w ba3deen shu Saar?", "And then what happened?", ["w ba3deen 7aSal eh", "وبعدين حصل ايه"]], ["lv", "ما كنت بعرف", "ma kint ba3ref", "I didn't know", ["makuntish 3aarif", "ما كنتش عارف"]], ["eg", "كان فيه ناس كتير", "kaan fiih naas kitiir", "There were lots of people", ["kaan fi naas ktiir", "كان في ناس كتير"]], ["lv", "فجأة", "faj2a", "Suddenly", ["fag2a"]]],
   extra: ["Tell the same 1-minute story three times: once in Egyptian, once in Levantine, once faster.", "Record your story as a voice note and listen back for mixed words.", "Tomorrow is the Phase 1 test: a 5–10 minute conversation. Rest your voice tonight and review your mistake log."]
 });
+
+arDef(31, {
+  title: "Childhood memories (was / used to)",
+  goal: "Talk about your childhood: where you grew up, what you used to do, and who and what you miss.",
+  targets: ["Use \"used to\": kunt ba- / kint + verb", "Say where you grew up", "Say \"I remember\" and \"I miss\" the dialect way", "Tell a 1-minute childhood memory"],
+  v: [
+    ["when-little", "When I was little", "وأنا صغير", "w ana Sughayyar", "لما كنت زغير", "lamma kint zghiir", "Egyptians often say \"and I small\": w ana Sughayyar.", ["وأنا صغيرة", "w ana Sughayyara", "لما كنت زغيرة", "lamma kint zghiire"]],
+    ["used-play", "I used to play", "كنت بلعب", "kunt bal3ab", "كنت إلعب", "kint il3ab", "Egyptian kunt + bi- form; Levantine kint + plain form."],
+    ["used-go", "I used to go", "كنت بروح", "kunt baruu7", "كنت روح", "kint ruu7", ""],
+    ["grew-up", "I grew up in…", "اتربيت في …", "itrabbeet fi …", "تربيت ب …", "trabbeet b …", ""],
+    ["childhood", "My childhood", "طفولتي", "Tufuulti", "طفولتي", "Tfuulti", ""],
+    ["neighbourhood", "The neighbourhood", "الحتة", "il-7itta", "الحارة", "il-7aara", "Egyptians also say il-manTi2a; Levantines il-7ayy."],
+    ["grandma", "Grandma", "تيتة", "teeta", "تيتا", "teeta", ""],
+    ["grandpa", "Grandpa", "جدو", "geddo", "جدو", "jeddo", "Egyptian g, Levantine j: the same word."],
+    ["remember", "I remember", "فاكر", "faakir", "متذكر", "mitzakker", "\"Do you remember?\" faakir? / btitzakkar?", ["فاكرة", "fakra", "متذكرة", "mitzakkra"]],
+    ["miss-you", "I miss you (to a man)", "وحشتني", "wa77ashtini", "اشتقتلك", "ishta2tillak", "Egyptian: YOU are the subject (you made me miss). Levantine: I longed for you."],
+    ["miss-it", "I miss those days", "الأيام دي وحشاني", "il-ayyaam di wa7shaani", "اشتقت لهديك الأيام", "ishta2t la-hadiik l-iyyaam", ""],
+    ["naughty", "Naughty / cheeky", "شقي", "sha2i", "شيطان", "sheeTaan", "Levantine sheeTaan (little devil) is affectionate for kids."],
+    ["toy", "Toy", "لعبة", "li3ba", "لعبة", "li3be", "Also \"game\"."],
+    ["in-the-past", "In the old days", "زمان", "zamaan", "زمان", "zamaan", "Zamaan kunna… / zamaan kinna… = we used to…"],
+    ["summer-hol", "The summer holidays", "أجازة الصيف", "agaazit iS-Seef", "عطلة الصيفية", "3uTlet iS-Seefiyye", ""],
+    ["we-used", "We used to…", "كنا بن…", "kunna bin…", "كنا ن…", "kinna n…", "kunna binruu7 / kinna nruu7 = we used to go."]
+  ],
+  g: [
+    ["Used to: kunt + present", "Egyptian: kunt + bi- present (kunt bal3ab, kunt baruu7). Levantine: kint + present without b- (kint il3ab, kint ruu7). kaan / kaanit for he / she: kaan biyil3ab / kaan yil3ab.",
+      [["My grandma used to cook every Friday", "تيتة كانت بتطبخ كل جمعة — teeta kaanit bitutbukh kull gum3a", "تيتا كانت تطبخ كل جمعة — teeta kaanet tuTbukh kill jum3a"]]],
+    ["Missing someone", "Egyptian flips it: the missed thing is the subject. wa7ashtini (you – I miss), wa7ashni (he – I miss), wa7shaani (she / they – I miss). Levantine is like English: ishta2tillak (I missed you), ishta2t la-… (I miss …).",
+      [["I miss my grandma", "تيتة وحشاني — teeta wa7shaani", "اشتقت لتيتا — ishta2t la-teeta"]]],
+    ["Remembering", "Egyptian faakir / fakra (I remember, an -ing word). Levantine mitzakker or bitzakkar. Ask: faakir lamma…? / btitzakkar lamma…? = do you remember when…?",
+      [["Do you remember when we used to play football?", "فاكر لما كنا بنلعب كورة؟ — faakir lamma kunna binil3ab kuura?", "بتتذكر لما كنا نلعب فوتبول؟ — btitzakkar lamma kinna nil3ab futbool?"]]]
+  ],
+  b: [
+    ["When I was little, I used to play football.", ["w ana Sughayyar kunt bal3ab kuura", "w ana Sughayyara kunt bal3ab kuura", "وانا صغير كنت بلعب كوره"], ["lamma kint zghiir kint il3ab futbool", "lamma kint zghiire kint il3ab futbool", "لما كنت زغير كنت العب فوتبول"], ["when-little", "used-play", "football"]],
+    ["I grew up in London.", ["itrabbeet fi landan", "اتربيت في لندن"], ["trabbeet b landan", "trabbeet bi landan", "تربيت بلندن"], ["grew-up"]],
+    ["I miss you. (to a man)", ["wa7ashtini", "وحشتني", "inta wa7ashtini"], ["ishta2tillak", "اشتقتلك"], ["miss-you"]],
+    ["Do you remember? (to a man)", ["faakir", "inta faakir", "فاكر"], ["btitzakkar", "inte mitzakker", "بتتذكر"], ["remember"]],
+    ["We used to go to the sea every summer.", ["kunna binruu7 il-ba7r kull Seef", "كنا بنروح البحر كل صيف"], ["kinna nruu7 3al-ba7r kill Seef", "كنا نروح عالبحر كل صيف"], ["we-used", "sea", "summer"]],
+    ["I miss those days.", ["il-ayyaam di wa7shaani", "الايام دي وحشاني"], ["ishta2t la-hadiik l-iyyaam", "اشتقت لهديك الايام"], ["miss-it"]]
+  ],
+  scen: "Your friend asks about your childhood. Talk about where you grew up, your family, what you used to do in the summer, a funny memory and what you miss most. Ask about their childhood too.",
+  sp: {
+    eg: [
+      ["اتربيت فين؟", "itrabbeet feen?", "Where did you grow up?", ["itrabbeet", "اتربيت", "fi", "في"], "itrabbeet fi landan, bass kunna binsaafir kitiir."],
+      ["كنت بتعمل إيه وإنت صغير؟", "kunt bti3mil eh w inta Sughayyar?", "What did you use to do when you were little?", ["kunt ba", "kunt", "كنت"], "kunt bal3ab kuura f-ish-shaari3 kull yoom."],
+      ["كنت شقي؟", "kunt sha2i?", "Were you naughty?", ["sha2i", "aywa", "la2", "شقي", "ايوه", "لا", "awi", "اوي"], "aywa, kunt sha2i awi! Ummi kaanit bitiz3al minni."],
+      ["إيه أكتر حاجة وحشاك من طفولتك؟", "eh aktar 7aaga wa7shaak min Tufuultak?", "What do you miss most from your childhood?", ["wa7shaani", "wa7ashni", "وحشاني", "وحشني", "teeta", "تيته", "agaazit", "اجازة"], "agaazit iS-Seef wa7shaani, w teeta kamaan."],
+      ["فاكر أول يوم في المدرسة؟", "faakir awwil yoom fil-madrasa?", "Do you remember your first day at school?", ["faakir", "فاكر", "mish faakir", "مش فاكر", "aywa", "ايوه"], "aywa faakir! kunt khaayif w ba3ayyaT."]
+    ],
+    lv: [
+      ["وين تربيت؟", "ween trabbeet?", "Where did you grow up?", ["trabbeet", "تربيت", "b", "ب"], "trabbeet b landan, bass kinna nsaafer ktiir."],
+      ["شو كنت تعمل لما كنت زغير؟", "shu kint ta3mel lamma kint zghiir?", "What did you use to do when you were little?", ["kint", "كنت"], "kint il3ab futbool bish-shaare3 kill yoom."],
+      ["كنت شيطان؟", "kint sheeTaan?", "Were you a little devil?", ["sheeTaan", "ee", "la2", "شيطان", "اي", "لا", "ktiir", "كتير"], "ee, kint ktiir sheeTaan! immi kaanet tiz3al minni."],
+      ["لشو مشتاق أكتر شي من طفولتك؟", "la-shu mishtaa2 aktar shi min Tfuultak?", "What do you miss most from your childhood?", ["ishta2t", "mishtaa2", "اشتقت", "مشتاق", "teeta", "تيتا", "3uTle", "عطله"], "mishtaa2 la-3uTlet iS-Seefiyye, w la-teeta kamaan."],
+      ["متذكر أول يوم بالمدرسة؟", "mitzakker awwal yoom bil-madrase?", "Do you remember your first day at school?", ["mitzakker", "متذكر", "ma bitzakkar", "ما بتذكر", "ee", "اي"], "ee mitzakker! kint khaayef w 3am ib7ki."]
+    ]
+  },
+  li: {
+    eg: ["Summers at Grandma's", [
+      ["Kariim", "فاكر يا سام لما كنا بنروح إسكندرية عند تيتة؟", "faakir ya Sam lamma kunna binruu7 iskandariyya 3and teeta?", "Do you remember, Sam, when we used to go to Alexandria to Grandma's?"],
+      ["Sam", "طبعا فاكر! كنا بنلعب على البحر طول اليوم.", "Tab3an faakir! kunna binil3ab 3ala l-ba7r Tuul il-yoom.", "Of course I remember! We used to play on the beach all day."],
+      ["Kariim", "وتيتة كانت بتعملنا محشي كل يوم جمعة.", "w teeta kaanit bit3amalna ma7shi kull yoom gum3a.", "And Grandma used to make us stuffed vegetables every Friday."],
+      ["Sam", "يا سلام! وجدو كان بيحكيلنا حكايات بالليل.", "ya salaam! w geddo kaan biyi7kiilna 7ikaayaat bil-leel.", "Oh yes! And Grandpa used to tell us stories at night."],
+      ["Kariim", "وإنت كنت شقي أوي، فاكر لما كسرت الشباك؟", "w inta kunt sha2i awi, faakir lamma kasart ish-shibbaak?", "And you were so naughty, remember when you broke the window?"],
+      ["Sam", "هههه، الأيام دي وحشاني أوي.", "hahaha, il-ayyaam di wa7shaani awi.", "Haha, I really miss those days."]
+    ], [["Where did they spend their summers?", ["In Alexandria at Grandma's", "In Cairo", "At school", "In Luxor"]], ["What did Grandma cook on Fridays?", ["Stuffed vegetables (ma7shi)", "Fish", "Koshari", "Molokhia"]], ["What did Sam once break?", ["A window", "A toy", "A plate", "His arm"]]]],
+    lv: ["Summers at Grandma's", [
+      ["Raami", "بتتذكر يا سام لما كنا نروح عالضيعة عند تيتا؟", "btitzakkar ya Sam lamma kinna nruu7 3aD-Dee3a 3ind teeta?", "Do you remember, Sam, when we used to go to the village to Grandma's?"],
+      ["Sam", "أكيد متذكر! كنا نلعب بالحارة طول النهار.", "akiid mitzakker! kinna nil3ab bil-7aara Tuul in-nhaar.", "Of course I remember! We used to play in the street all day."],
+      ["Raami", "وتيتا كانت تعملنا كبة كل يوم جمعة.", "w teeta kaanet ta3mlilna kibbe kill yoom jum3a.", "And Grandma used to make us kibbeh every Friday."],
+      ["Sam", "يا سلام! وجدو كان يحكيلنا قصص بالليل.", "ya salaam! w jeddo kaan yi7kiilna 2iSaS bil-leel.", "Oh yes! And Grandpa used to tell us stories at night."],
+      ["Raami", "وإنت كنت شيطان، بتتذكر لما كسرت الشباك؟", "w inte kint sheeTaan, btitzakkar lamma kasart ish-shebbaak?", "And you were a little devil, remember when you broke the window?"],
+      ["Sam", "هههه، اشتقت لهديك الأيام كتير.", "hahaha, ishta2t la-hadiik l-iyyaam ktiir.", "Haha, I really miss those days."]
+    ], [["\"iD-Dee3a\" means…", ["The village", "The beach", "The school", "The city"]], ["What did Grandma cook on Fridays?", ["Kibbeh", "Stuffed vegetables", "Fish", "Hummus"]], ["\"ishta2t la-hadiik l-iyyaam\" means…", ["I miss those days", "I remember those days", "Those days were hard", "I forgot those days"]]]]
+  },
+  pairs: [["When I was little", "w ana Sughayyar", "lamma kint zghiir"], ["I used to play", "kunt bal3ab", "kint il3ab"], ["I remember", "faakir", "mitzakker"], ["I miss you", "wa7ashtini", "ishta2tillak"], ["neighbourhood", "il-7itta", "il-7aara"], ["Grandpa", "geddo", "jeddo"], ["naughty kid", "sha2i", "sheeTaan"], ["stories", "7awadiit / 7ikaayaat", "2iSaS"], ["village", "il-balad / il-2arya", "iD-Dee3a"]],
+  sounds: ["Habitual past: Egyptian kunt bal3ab (with b), Levantine kint il3ab (without).", "Missing someone: Egyptian wa7ash (the person is the subject), Levantine ishta2 (you are the subject).", "Levantine iD-Dee3a = the home village, a big word in Lebanese and Syrian life."],
+  sort: [["كنت بلعب", "kunt bal3ab", "eg"], ["كنت إلعب", "kint il3ab", "lv"], ["وحشتني", "wa7ashtini", "eg"], ["اشتقتلك", "ishta2tillak", "lv"], ["فاكر؟", "faakir?", "eg"], ["بتتذكر؟", "btitzakkar?", "lv"], ["الحتة", "il-7itta", "eg"], ["الحارة", "il-7aara", "lv"], ["الضيعة", "iD-Dee3a", "lv"], ["وأنا صغير", "w ana Sughayyar", "eg"]],
+  sw: [["eg", "وحشتني", "wa7ashtini", "I miss you", ["ishta2tillak", "اشتقتلك"]], ["eg", "فاكر؟", "faakir?", "Do you remember?", ["btitzakkar", "بتتذكر", "mitzakker"]], ["lv", "كنت روح", "kint ruu7", "I used to go", ["kunt baruu7", "كنت بروح"]], ["lv", "لما كنت زغير", "lamma kint zghiir", "When I was little", ["w ana Sughayyar", "وانا صغير", "lamma kunt Sughayyar"]], ["eg", "كنا بنلعب", "kunna binil3ab", "We used to play", ["kinna nil3ab", "كنا نلعب"]], ["lv", "اشتقت لتيتا", "ishta2t la-teeta", "I miss Grandma", ["teeta wa7shaani", "تيته وحشاني"]]],
+  extra: ["Tell a real childhood memory for one minute in each dialect, using \"used to\" at least five times.", "Say \"I miss…\" about five people or things, the Egyptian way and the Levantine way.", "Ask your AI partner about their childhood and react to every answer."]
+});
+
+arDef(32, {
+  title: "Friends and relationships",
+  goal: "Talk about the people close to you: how you met, how you get on, fall-outs and making up.",
+  targets: ["Describe a friendship: how long, how you met", "Talk about \"we\" in the present: bin- vs mn-", "Fall out and make up: zi3ilna / tzaa3alna, itSaala7na / tSaala7na", "Talk about trust, loyalty and jealousy"],
+  v: [
+    ["best-friend", "My best friend", "صاحبي الأنتيم", "Saa7bi il-antiim", "رفيقي المقرب", "rfii2i il-m2arrab", "Egyptian antiim (from French intime). Woman: Sa7bti / rfii2ti."],
+    ["we", "We", "إحنا", "i7na", "نحنا", "ni7na", "One of the clearest markers there is."],
+    ["know-each", "We've known each other for…", "نعرف بعض من …", "ni3raf ba3D min …", "منعرف بعض من …", "mni3ref ba3D min …", "Levantine mn- = we + b-. Egyptian bin- but ni3raf has no b."],
+    ["see-each", "We see each other every week", "بنشوف بعض كل أسبوع", "binshuuf ba3D kull usbuu3", "منشوف بعض كل جمعة", "mnshuuf ba3D kill jim3a", "Levantine jim3a = week (and jum3a = Friday)."],
+    ["met-how", "How did you meet?", "اتعرفتوا إزاي؟", "it3arraftu izzaay?", "كيف تعرفتو؟", "kiif t3arraftu?", ""],
+    ["get-along", "We get on well", "إحنا متفاهمين", "i7na mitfahmiin", "نحنا متفاهمين", "ni7na mitfehmiin", ""],
+    ["fell-out", "We fell out", "زعلنا من بعض", "zi3ilna min ba3D", "تزاعلنا", "tzaa3alna", ""],
+    ["made-up", "We made up", "اتصالحنا", "itSaala7na", "تصالحنا", "tSaala7na", ""],
+    ["trust", "I trust him", "واثق فيه", "waasi2 fiih", "واثق فيه", "waase2 fii", ""],
+    ["loyal", "A good, loyal person", "جدع", "gada3", "آدمي", "aadami", "Egyptian gada3 = a stand-up guy. Woman: gid3a / aadamiyye."],
+    ["jealous", "Jealous", "غيران", "ghayraan", "غيران", "ghayraan", "", ["غيرانة", "ghayraana", "غيرانة", "ghayraane"]],
+    ["lies", "He lies", "بيكدب", "biyikdib", "بيكذب", "byikzob", ""],
+    ["engaged", "Engaged", "مخطوب", "makhTuub", "مخطوب", "makhTuub", "Woman: makhTuuba / makhTuube."],
+    ["broke-up", "They broke up", "سابوا بعض", "saabu ba3D", "تركوا بعض", "taraku ba3D", ""],
+    ["loves-her", "He loves her", "بيحبها", "bi7ibbaha", "بيحبها", "bi7ibba", "Levantine -a for her (bi7ibba), Egyptian -aha."],
+    ["support", "He's always there for me", "دايما جنبي", "dayman gambi", "دايما حدي", "dayman 7addi", "\"Always next to me.\""]
+  ],
+  g: [
+    ["We: i7na vs ni7na, bin- vs mn-", "Egyptian we-verbs take bi-n (binruu7, binshuuf). Levantine merges b + n into mn- (mnruu7, mnshuuf). And the pronoun: i7na / ni7na.",
+      [["We go out every Friday", "إحنا بنخرج كل جمعة — i7na binukhrug kull gum3a", "نحنا منطلع كل جمعة — ni7na mniTla3 kill jum3a"]]],
+    ["Each other: ba3D", "ba3D = each other in both: ni3raf ba3D / mni3ref ba3D, saabu ba3D / taraku ba3D, zayy ba3D / mitl ba3D (Day 22).",
+      [["We talk to each other every day", "بنكلم بعض كل يوم — binkallim ba3D kull yoom", "منحكي مع بعض كل يوم — mni7ki ma3 ba3D kill yoom"]]],
+    ["Reciprocal verbs: it-…-u / t-…-u", "\"We / they did it to each other\" verbs start with it- (Egypt) or t- (Levant): itSaala7na / tSaala7na (we made up), it3arrafna / t3arrafna (we got to know each other).",
+      [["We met at university", "اتعرفنا في الجامعة — it3arrafna fig-gam3a", "تعرفنا بالجامعة — t3arrafna bij-jaam3a"]]]
+  ],
+  b: [
+    ["We've known each other for ten years.", ["ni3raf ba3D min 3ashar siniin", "i7na ni3raf ba3D min 3ashar siniin", "نعرف بعض من عشر سنين"], ["mni3ref ba3D min 3ashr sniin", "ni7na mni3ref ba3D min 3ashr sniin", "منعرف بعض من عشر سنين"], ["know-each"]],
+    ["How did you meet?", ["it3arraftu izzaay", "اتعرفتوا ازاي"], ["kiif t3arraftu", "كيف تعرفتو"], ["met-how"]],
+    ["We fell out, but we made up.", ["zi3ilna min ba3D, bass itSaala7na", "زعلنا من بعض بس اتصالحنا"], ["tzaa3alna, bass tSaala7na", "تزاعلنا بس تصالحنا"], ["fell-out", "made-up"]],
+    ["My best friend is always there for me.", ["Saa7bi il-antiim dayman gambi", "صاحبي الانتيم دايما جنبي"], ["rfii2i il-m2arrab dayman 7addi", "رفيقي المقرب دايما حدي"], ["best-friend", "support"]],
+    ["We get on well.", ["i7na mitfahmiin", "احنا متفاهمين"], ["ni7na mitfehmiin", "نحنا متفاهمين"], ["get-along", "we"]],
+    ["He's a great guy, I trust him.", ["huwwa gada3, ana waasi2 fiih", "huwwa gada3 w ana waasi2 fiih", "هو جدع انا واثق فيه"], ["huwwe aadami, ana waase2 fii", "huwwe aadami w ana waase2 fii", "هو ادمي انا واثق فيه"], ["loyal", "trust"]]
+  ],
+  scen: "Tell your friend about your closest friend: how you met, how long you've known each other, a time you fell out and how you made up. Then they'll tell you some gossip about a couple who broke up. React!",
+  sp: {
+    eg: [
+      ["مين صاحبك الأنتيم؟", "miin Saa7bak il-antiim?", "Who's your best friend?", ["Saa7bi", "صاحبي", "ismu", "اسمه"], "Saa7bi il-antiim ismu Tom, w huwwa gada3 awi."],
+      ["تعرفوا بعض من إمتى؟", "ti3rafu ba3D min imta?", "How long have you known each other?", ["min", "من", "ni3raf", "نعرف", "siniin", "سنين", "sana", "سنه"], "ni3raf ba3D min khamas siniin."],
+      ["اتعرفتوا إزاي؟", "it3arraftu izzaay?", "How did you meet?", ["it3arrafna", "اتعرفنا", "fi", "في"], "it3arrafna fig-gam3a."],
+      ["زعلتوا من بعض قبل كده؟", "zi3iltu min ba3D 2abl kida?", "Have you ever fallen out?", ["zi3ilna", "itSaala7na", "زعلنا", "اتصالحنا", "marra", "مره", "la2", "لا"], "aywa marra zi3ilna, bass itSaala7na ba3d yoomeen."],
+      ["سمعت إن منى وأحمد سابوا بعض؟", "simi3t inn Mona w A7mad saabu ba3D?", "Did you hear Mona and Ahmed broke up?", ["bi-gad", "la2", "leeh", "بجد", "لا", "ليه", "ya khabar", "يا خبر"], "la2! bi-gad? leeh?"]
+    ],
+    lv: [
+      ["مين رفيقك المقرب؟", "miin rfii2ak il-m2arrab?", "Who's your best friend?", ["rfii2i", "رفيقي", "ismo", "اسمه", "اسمو"], "rfii2i il-m2arrab ismo Tom, w huwwe ktiir aadami."],
+      ["من أيمتى بتعرفو بعض؟", "min aymta bta3rfu ba3D?", "How long have you known each other?", ["min", "من", "mni3ref", "منعرف", "sniin", "سنين", "sene", "سنه"], "mni3ref ba3D min khams sniin."],
+      ["كيف تعرفتو؟", "kiif t3arraftu?", "How did you meet?", ["t3arrafna", "تعرفنا", "b", "ب"], "t3arrafna bij-jaam3a."],
+      ["تزاعلتو قبل؟", "tzaa3altu 2abel?", "Have you ever fallen out?", ["tzaa3alna", "tSaala7na", "تزاعلنا", "تصالحنا", "marra", "مره", "la2", "لا"], "ee marra tzaa3alna, bass tSaala7na ba3d yoomein."],
+      ["سمعت إنو لينا وأحمد تركوا بعض؟", "smi3et inno Lina w A7mad taraku ba3D?", "Did you hear Lina and Ahmed broke up?", ["3an jad", "la2", "leesh", "عن جد", "لا", "ليش", "ya alla", "يا الله"], "la2! 3an jad? leesh?"]
+    ]
+  },
+  li: {
+    eg: ["Gossip at the café", [
+      ["Mona", "عرفت إن أحمد وسارة سابوا بعض؟", "3irift inn A7mad w Saara saabu ba3D?", "Did you know Ahmed and Sara broke up?"],
+      ["Sam", "لأ! بجد؟ دول كانوا مخطوبين!", "la2! bi-gad? dool kaanu makhTubiin!", "No! Really? They were engaged!"],
+      ["Mona", "آه، هي بتقول إنه كان غيران أوي.", "aah, hiyya bit2uul innu kaan ghayraan awi.", "Yeah, she says he was really jealous."],
+      ["Sam", "يا خسارة. أحمد جدع، بس فعلا غيران شوية.", "ya khsaara. A7mad gada3, bass fi3lan ghayraan shwayya.", "What a shame. Ahmed's a good guy, but he is a bit jealous."],
+      ["Mona", "المهم، إحنا لازم نبقى جنبهم الاتنين.", "il-muhimm, i7na laazim nib2a gambuhum il-itneen.", "Anyway, we have to be there for both of them."],
+      ["Sam", "عندك حق. يمكن يتصالحوا!", "3andik 7a22. yimkin yitSaal7u!", "You're right. Maybe they'll make up!"]
+    ], [["What was Ahmed and Sara's relationship?", ["They were engaged", "They were married", "They were colleagues", "They were neighbours"]], ["Why did they break up, according to Sara?", ["He was too jealous", "He lied", "He moved away", "Money"]], ["What does Sam hope?", ["That they make up", "That Sara moves on", "That Ahmed apologises", "That they stay apart"]]]],
+    lv: ["Gossip at the café", [
+      ["Lina", "عرفت إنو أحمد وسارة تركوا بعض؟", "3rifet inno A7mad w Saara taraku ba3D?", "Did you know Ahmed and Sara broke up?"],
+      ["Sam", "لا! عن جد؟ كانوا مخطوبين!", "la2! 3an jad? kaanu makhTubiin!", "No! Really? They were engaged!"],
+      ["Lina", "إي، هي عم تقول إنو كان كتير غيران.", "ee, hiyye 3am t2uul inno kaan ktiir ghayraan.", "Yeah, she says he was really jealous."],
+      ["Sam", "يا حرام. أحمد آدمي، بس فعلا غيران شوي.", "ya 7araam. A7mad aadami, bass fi3lan ghayraan shway.", "What a shame. Ahmed's a good guy, but he is a bit jealous."],
+      ["Lina", "المهم، نحنا لازم نكون حدهن التنين.", "il-muhimm, ni7na laazem nkuun 7addon it-tneen.", "Anyway, we have to be there for both of them."],
+      ["Sam", "معك حق. يمكن يتصالحوا!", "ma3ik 7a22. yimkin yitSaal7u!", "You're right. Maybe they'll make up!"]
+    ], [["\"taraku ba3D\" means…", ["They broke up", "They got engaged", "They argued", "They met"]], ["Why did they break up, according to Sara?", ["He was too jealous", "He lied", "He moved away", "Money"]], ["\"nkuun 7addon\" means…", ["Be there for them", "Stay away from them", "Talk to them", "Visit them"]]]]
+  },
+  pairs: [["we", "i7na", "ni7na"], ["we see", "binshuuf", "mnshuuf"], ["best friend", "Saa7bi il-antiim", "rfii2i il-m2arrab"], ["We fell out", "zi3ilna min ba3D", "tzaa3alna"], ["They broke up", "saabu ba3D", "taraku ba3D"], ["a good guy", "gada3", "aadami"], ["next to me (there for me)", "gambi", "7addi"], ["they / them", "humma / -hum", "hinne / -on"]],
+  sounds: ["Levantine mn- for \"we\" verbs (mnruu7, mnshuuf); Egyptian bin- (binruu7, binshuuf).", "They: Egyptian humma, Levantine hinne. Their: -hum vs -on (gambuhum / 7addon).", "\"Her\" on verbs: Egyptian -aha, Levantine -a (bi7ibbaha / bi7ibba)."],
+  sort: [["إحنا", "i7na", "eg"], ["نحنا", "ni7na", "lv"], ["منشوف بعض", "mnshuuf ba3D", "lv"], ["بنشوف بعض", "binshuuf ba3D", "eg"], ["سابوا بعض", "saabu ba3D", "eg"], ["تركوا بعض", "taraku ba3D", "lv"], ["جدع", "gada3", "eg"], ["آدمي", "aadami", "lv"], ["تزاعلنا", "tzaa3alna", "lv"], ["صاحبي الأنتيم", "Saa7bi il-antiim", "eg"]],
+  sw: [["eg", "إحنا متفاهمين", "i7na mitfahmiin", "We get on well", ["ni7na mitfehmiin", "نحنا متفاهمين"]], ["eg", "بنشوف بعض كل يوم", "binshuuf ba3D kull yoom", "We see each other every day", ["mnshuuf ba3D kill yoom", "منشوف بعض كل يوم"]], ["lv", "تركوا بعض", "taraku ba3D", "They broke up", ["saabu ba3D", "سابوا بعض"]], ["lv", "دايما حدي", "dayman 7addi", "Always there for me", ["dayman gambi", "دايما جنبي"]], ["eg", "جدع", "gada3", "A stand-up guy", ["aadami", "ادمي"]], ["lv", "تعرفنا بالجامعة", "t3arrafna bij-jaam3a", "We met at university", ["it3arrafna fig-gam3a", "اتعرفنا في الجامعه"]]],
+  extra: ["Describe your three closest people: how long you've known them, how you met, what they're like.", "Practise \"we\": say ten things you and a friend do together, with bin- and then mn-.", "Gossip with your AI partner (made-up people only!) and react with bi-gad? / 3an jad?"]
+});
+
+arDef(33, {
+  title: "Phones, apps and social media",
+  goal: "Talk about your phone, apps and social media, and handle everyday tech problems.",
+  targets: ["Ask for wifi, a charger and the password", "Talk about posting, following, stories and likes", "Describe a tech problem: cracked screen, no battery", "Say how much time you spend on your phone"],
+  v: [
+    ["wifi-q", "Is there wifi?", "فيه واي فاي؟", "fiih waay faay?", "في واي فاي؟", "fi waay faay?", ""],
+    ["password", "What's the password?", "الباسورد إيه؟", "il-baswoord eh?", "شو الباسورد؟", "shu il-baswoord?", ""],
+    ["charger", "Charger", "شاحن", "shaa7in", "شاحن", "shaa7en", "\"Have you got a charger?\" ma3aak shaa7in? / ma3ak shaa7en?"],
+    ["charge", "I need to charge my phone", "محتاج أشحن الموبايل", "me7taag ash7an il-mobaayl", "بدي اشحن التلفون", "baddi ish7an it-telefoon", ""],
+    ["screen", "Screen", "الشاشة", "ish-shaasha", "الشاشة", "ish-shaashe", ""],
+    ["cracked", "My screen cracked", "الشاشة اتكسرت", "ish-shaasha itkasarit", "الشاشة انكسرت", "ish-shaashe nkasaret", "Egyptian it- vs Levantine n- for \"got …-ed\"."],
+    ["photo", "Photo", "صورة", "Suura", "صورة", "Suura", "Take a photo of us: Sawwarna / Sawwerna."],
+    ["post", "I posted", "نزلت بوست", "nazzilt post", "نزلت بوست", "nazzalet post", "nazzil / nazzel = put up, download."],
+    ["download", "Download it!", "نزله", "nazzilu", "نزلو", "nazzlo", ""],
+    ["follow", "I follow her (on Instagram)", "بتابعها", "bataabi3ha", "بتابعها", "bitaab3a", ""],
+    ["add-me", "Add me on Instagram", "ضيفني على الإنستا", "Dayyafni 3ala l-insta", "ضيفني عالإنستا", "Deefni 3al-insta", ""],
+    ["story", "Did you see my story?", "شفت الستوري بتاعتي؟", "shuft is-stoori bitaa3ti?", "شفت الستوري تبعي؟", "shift is-stoori taba3i?", ""],
+    ["all-day-phone", "On my phone all day", "طول اليوم على الموبايل", "Tuul il-yoom 3al-mobaayl", "طول النهار عالتلفون", "Tuul in-nhaar 3at-telefoon", ""],
+    ["addicted", "Addicted", "مدمن", "mudmin", "مدمن", "mudmen", ""],
+    ["no-signal", "There's no internet", "مفيش نت", "mafiish net", "ما في نت", "ma fi net", ""],
+    ["blocked", "I blocked him", "عملته بلوك", "3amaltu blok", "عملتلو بلوك", "3militlo blok", ""]
+  ],
+  g: [
+    ["Passive: it- vs n-", "\"It got broken / it got lost\": Egyptian it- (itkasar, itsara2 = got stolen); Levantine n- (nkasar, nsara2). Feminine: itkasarit / nkasaret.",
+      [["My phone got stolen", "الموبايل اتسرق — il-mobaayl itsara2", "التلفون انسرق — it-telefoon nsara2"]]],
+    ["Whose? bitaa3 vs taba3", "Egyptian bitaa3 (m) / bitaa3it (f) / bituu3 (pl); Levantine taba3 / taba3it / taba3on. Add endings: bitaa3i / taba3i (mine).",
+      [["Is this charger yours?", "الشاحن ده بتاعك؟ — ish-shaa7in da bitaa3ak?", "هالشاحن تبعك؟ — hash-shaa7en taba3ak?"]]],
+    ["English words, Arabic grammar", "Tech words come from English but get Arabic grammar: nazzil post, 3amaltu blok, 3amalt laayk, ba3att-lak link.",
+      [["Send me the link", "ابعتلي اللينك — ib3atli il-link", "بعتلي اللينك — ba3atli il-link"]]]
+  ],
+  b: [
+    ["Is there wifi? What's the password?", ["fiih waay faay? il-baswoord eh", "فيه واي فاي الباسورد ايه"], ["fi waay faay? shu il-baswoord", "في واي فاي شو الباسورد"], ["wifi-q", "password"]],
+    ["My screen cracked.", ["ish-shaasha itkasarit", "الشاشه اتكسرت"], ["ish-shaashe nkasaret", "الشاشه انكسرت"], ["cracked"]],
+    ["I need to charge my phone, have you got a charger?", ["me7taag ash7an il-mobaayl, ma3aak shaa7in", "محتاج اشحن الموبايل معاك شاحن"], ["baddi ish7an it-telefoon, ma3ak shaa7en", "بدي اشحن التلفون معك شاحن"], ["charge", "charger"]],
+    ["Add me on Instagram.", ["Dayyafni 3ala l-insta", "ضيفني على الانستا"], ["Deefni 3al-insta", "ضيفني عالانستا"], ["add-me"]],
+    ["Did you see my story?", ["shuft is-stoori bitaa3ti", "شفت الستوري بتاعتي"], ["shift is-stoori taba3i", "شفت الستوري تبعي"], ["story"]],
+    ["There's no internet.", ["mafiish net", "مفيش نت"], ["ma fi net", "ما في نت"], ["no-signal"]]
+  ],
+  scen: "You're at a friend's place and your phone is nearly dead. Ask for the wifi and a charger, then chat about social media: who you follow, what you post, and whether either of you is addicted to your phone.",
+  sp: {
+    eg: [
+      ["عايز الباسورد؟", "3aayiz il-baswoord?", "Do you want the password?", ["aywa", "law sama7t", "ايوه", "لو سمحت", "shukran", "شكرا", "il-baswoord", "الباسورد"], "aywa law sama7t, w ma3aak shaa7in?"],
+      ["بتقعد قد إيه على الموبايل في اليوم؟", "bti23ud 2add eh 3al-mobaayl fil-yoom?", "How long do you spend on your phone a day?", ["saa3a", "saa3teen", "ساعه", "ساعتين", "Tuul il-yoom", "طول اليوم", "kitiir", "كتير"], "bi-Saraa7a, Tuul il-yoom! ana mudmin."],
+      ["بتنزل بوستات كتير؟", "btinazzil postaat kitiir?", "Do you post a lot?", ["nazzil", "نزل", "la2", "aywa", "لا", "ايوه", "saa3aat", "ساعات", "stoori", "ستوري"], "la2, saa3aat bass. bashuuf stooriyaat aktar."],
+      ["مين بتتابع على الإنستا؟", "miin bititaabi3 3al-insta?", "Who do you follow on Instagram?", ["bataabi3", "بتابع", "S7aabi", "صحابي"], "bataabi3 S7aabi w shwayyit Tabbaakhiin."],
+      ["الموبايل بتاعك ماله؟", "il-mobaayl bitaa3ak maalu?", "What's wrong with your phone?", ["itkasarit", "il-baTTariyya", "اتكسرت", "البطاريه", "ish-shaasha", "الشاشه", "mafiish", "مفيش"], "ish-shaasha itkasarit, w il-baTTariyya bitikhlaS bi-sur3a."]
+    ],
+    lv: [
+      ["بدك الباسورد؟", "baddak il-baswoord?", "Do you want the password?", ["ee", "law sama7t", "اي", "لو سمحت", "merci", "ميرسي", "shukran", "شكرا", "il-baswoord", "الباسورد"], "ee law sama7t, w ma3ak shaa7en?"],
+      ["قديش بتقعد عالتلفون باليوم؟", "addeesh bti23od 3at-telefoon bil-yoom?", "How long do you spend on your phone a day?", ["se3a", "se3tein", "ساعه", "ساعتين", "Tuul in-nhaar", "طول النهار", "ktiir", "كتير"], "b-Saraa7a, Tuul in-nhaar! ana mudmen."],
+      ["بتنزل بوستات كتير؟", "bitnazzel postaat ktiir?", "Do you post a lot?", ["nazzel", "نزل", "la2", "ee", "لا", "اي", "marraat", "مرات", "stoori", "ستوري"], "la2, marraat bass. bshuuf stooriyaat aktar."],
+      ["مين بتتابع عالإنستا؟", "miin bititaabe3 3al-insta?", "Who do you follow on Instagram?", ["bitaabe3", "بتابع", "rif2aati", "رفقاتي"], "bitaabe3 rif2aati w shway Tabbaakhiin."],
+      ["شو بو تلفونك؟", "shu bo telefoonak?", "What's wrong with your phone?", ["nkasaret", "il-baTTariyye", "انكسرت", "البطاريه", "ish-shaashe", "الشاشه", "ma fi", "ما في"], "ish-shaashe nkasaret, w il-baTTariyye btikhlaS b-sur3a."]
+    ]
+  },
+  li: {
+    eg: ["Phone drama", [
+      ["Sam", "يا كريم، معاك شاحن؟ البطارية خلصت.", "ya Kariim, ma3aak shaa7in? il-baTTariyya khilSit.", "Kariim, have you got a charger? My battery's dead."],
+      ["Kariim", "آه، اتفضل. إنت طول اليوم على الموبايل!", "aah, itfaDDal. inta Tuul il-yoom 3al-mobaayl!", "Yeah, here. You're on your phone all day!"],
+      ["Sam", "عشان الشاشة اتكسرت وبحاول أنزل صور من امبارح.", "3ashaan ish-shaasha itkasarit w ba7aawil anazzil Suwar min imbaari7.", "Because the screen cracked and I'm trying to post photos from yesterday."],
+      ["Kariim", "طب الواي فاي هنا، والباسورد على الورقة دي.", "Tab il-waay faay hina, wil-baswoord 3al-wara2a di.", "Well, the wifi's here, and the password's on this piece of paper."],
+      ["Sam", "شكرا. وضيفني على الإنستا، عمري ما شفت الستوري بتاعتك!", "shukran. w Dayyafni 3ala l-insta, 3umri ma shuft is-stoori bitaa3tak!", "Thanks. And add me on Instagram, I've never seen your stories!"],
+      ["Kariim", "هههه، عشان عملتك بلوك!", "hahaha, 3ashaan 3amaltak blok!", "Haha, because I blocked you!"]
+    ], [["What does Sam need?", ["A charger", "A new phone", "Money", "A photo"]], ["What happened to Sam's screen?", ["It cracked", "It went black", "It got wet", "Nothing"]], ["Why hasn't Sam seen Kariim's stories (the joke)?", ["Kariim blocked him", "He has no wifi", "Kariim doesn't post", "His phone is broken"]]]],
+    lv: ["Phone drama", [
+      ["Sam", "يا رامي، معك شاحن؟ البطارية خلصت.", "ya Raami, ma3ak shaa7en? il-baTTariyye khilSet.", "Raami, have you got a charger? My battery's dead."],
+      ["Raami", "إي، تفضل. إنت طول النهار عالتلفون!", "ee, tfaDDal. inte Tuul in-nhaar 3at-telefoon!", "Yeah, here. You're on your phone all day!"],
+      ["Sam", "لأنو الشاشة انكسرت وعم حاول نزل صور من مبارح.", "la2anno ish-shaashe nkasaret w 3am 7aawel nazzel Suwar min mbaare7.", "Because the screen cracked and I'm trying to post photos from yesterday."],
+      ["Raami", "طيب الواي فاي هون، والباسورد عهالورقة.", "Tayyeb il-waay faay hon, wil-baswoord 3a-hal-war2a.", "Well, the wifi's here, and the password's on this piece of paper."],
+      ["Sam", "شكرا. وضيفني عالإنستا، عمري ما شفت الستوري تبعك!", "shukran. w Deefni 3al-insta, 3omri ma shift is-stoori taba3ak!", "Thanks. And add me on Instagram, I've never seen your stories!"],
+      ["Raami", "هههه، لأنو عملتلك بلوك!", "hahaha, la2anno 3militlak blok!", "Haha, because I blocked you!"]
+    ], [["\"il-baTTariyye khilSet\" means…", ["The battery's dead", "The battery's full", "The battery's broken", "I need a battery"]], ["\"nkasaret\" means…", ["It cracked / broke", "It got lost", "It was stolen", "It's charging"]], ["Why hasn't Sam seen Raami's stories (the joke)?", ["Raami blocked him", "He has no wifi", "Raami doesn't post", "His phone is broken"]]]]
+  },
+  pairs: [["Is there wifi?", "fiih waay faay?", "fi waay faay?"], ["What's the password?", "il-baswoord eh?", "shu il-baswoord?"], ["phone", "il-mobaayl", "it-telefoon"], ["It cracked", "itkasarit", "nkasaret"], ["my story", "is-stoori bitaa3ti", "is-stoori taba3i"], ["Add me", "Dayyafni", "Deefni"], ["no internet", "mafiish net", "ma fi net"], ["What's wrong with it?", "maalu?", "shu bo?"]],
+  sounds: ["Passive \"got broken\": Egyptian it- (itkasar), Levantine n- (nkasar).", "Possession: bitaa3 vs taba3 again, now with stories and chargers.", "\"all day\": Egyptian Tuul il-yoom, Levantine Tuul in-nhaar."],
+  sort: [["اتكسرت", "itkasarit", "eg"], ["انكسرت", "nkasaret", "lv"], ["تبعي", "taba3i", "lv"], ["بتاعتي", "bitaa3ti", "eg"], ["فيه واي فاي؟", "fiih waay faay?", "eg"], ["في واي فاي؟", "fi waay faay?", "lv"], ["طول النهار", "Tuul in-nhaar", "lv"], ["طول اليوم", "Tuul il-yoom", "eg"], ["شو بو؟", "shu bo?", "lv"], ["ماله؟", "maalu?", "eg"]],
+  sw: [["eg", "الشاشة اتكسرت", "ish-shaasha itkasarit", "The screen cracked", ["ish-shaashe nkasaret", "الشاشه انكسرت"]], ["eg", "الباسورد إيه؟", "il-baswoord eh?", "What's the password?", ["shu il-baswoord", "شو الباسورد"]], ["lv", "ما في نت", "ma fi net", "There's no internet", ["mafiish net", "مفيش نت"]], ["lv", "الشاحن تبعي", "ish-shaa7en taba3i", "My charger", ["ish-shaa7in bitaa3i", "الشاحن بتاعي"]], ["eg", "الموبايل اتسرق", "il-mobaayl itsara2", "The phone got stolen", ["it-telefoon nsara2", "التلفون انسرق", "il-mobaayl nsara2"]], ["lv", "ضيفني عالإنستا", "Deefni 3al-insta", "Add me on Instagram", ["Dayyafni 3ala l-insta", "ضيفني على الانستا"]]],
+  extra: ["Switch your phone's language settings to Arabic for the day (if you dare).", "Describe your screen time and favourite apps out loud in both dialects.", "Ask your AI partner to play a phone-shop worker; explain what's wrong with your phone."]
+});
+
+arDef(34, {
+  title: "Money, prices and work problems",
+  goal: "Talk about money: borrowing, saving, bills, rising prices, and problems at work.",
+  targets: ["Borrow and lend: can you lend me…? I owe you", "Talk about saving and spending", "Complain about prices and bills", "Describe a work problem: late salary, a raise, quitting"],
+  v: [
+    ["lend-me", "Can you lend me…?", "ممكن تسلفني …؟", "mumkin tisallifni …?", "فيك تدينّي …؟", "fiik tdayyenni …?", ""],
+    ["i-owe", "I owe you", "ليك عندي", "liik 3andi", "إلك عندي", "ilak 3andi", "Literally \"you have with me\"."],
+    ["no-money", "I've got no money on me", "مفيش معايا فلوس", "mafiish ma3aaya filuus", "ما معي مصاري", "ma ma3i maSaari", ""],
+    ["save", "I'm saving (money)", "بحوش", "ba7awwish", "عم وفّر", "3am waffer", ""],
+    ["spend", "I spend", "بصرف", "baSrif", "بصرف", "biSref", ""],
+    ["pay", "I'll pay", "أنا هدفع", "ana hadfa3", "أنا رح إدفع", "ana ra7 idfa3", ""],
+    ["prices-up", "Prices have gone up", "الأسعار غليت", "il-as3aar ghilyit", "الأسعار غليت", "il-as3aar ghilyet", ""],
+    ["bills", "The bills", "الفواتير", "il-fawatiir", "الفواتير", "il-fawatiir", ""],
+    ["cant-afford", "I can't afford it", "مش قادر أدفع", "mish 2aadir adfa3", "ما فيني إدفع", "ma fiini idfa3", ""],
+    ["raise", "A pay rise", "زيادة", "ziyaada", "زيادة", "zyaade", "Levantine zyaade also means \"too much\"."],
+    ["salary-late", "The salary is late", "المرتب اتأخر", "il-murattab it2akhkhar", "المعاش تأخر", "il-ma3aash t2akhkhar", "Remember: ma3aash = salary in the Levant, pension in Egypt."],
+    ["fired", "I got fired", "اترفدت", "itrafadt", "انطردت", "nTaradt", ""],
+    ["quit", "I quit (resigned)", "قدمت استقالتي", "2addimt isti2aalti", "قدمت استقالتي", "2addamet sti2aalti", ""],
+    ["unfair", "That's not fair", "ده ظلم", "da Zulm", "هيدا ظلم", "hayda Zulm", ""],
+    ["cash-card", "Cash or card?", "كاش ولا فيزا؟", "kaash walla viiza?", "كاش ولا كارت؟", "kaash willa kart?", ""],
+    ["worth-it", "It's (not) worth it", "مايستاهلش", "mayistahlsh", "ما بيستاهل", "ma byistaahel", ""]
+  ],
+  g: [
+    ["Have on you: ma3aaya / ma3i", "Money you're carrying uses ma3a (with): ma3aaya filuus / ma3i maSaari. Negative: mafiish ma3aaya / ma ma3i.",
+      [["Have you got change?", "معاك فكة؟ — ma3aak fakka?", "معك فراطة؟ — ma3ak fraaTa?"]]],
+    ["Owing: li + 3and", "liik 3andi / ilak 3andi = I owe you (you have with me). li 3andak / ili 3andak = you owe me.",
+      [["You owe me a hundred", "ليا عندك مية — liyya 3andak miyya", "إلي عندك مية — ili 3andak miyye"]]],
+    ["Can't: mish 2aadir / ma fiini", "Egyptian mish 2aadir / mish ha2dar + verb. Levantine ma fiini or ma b2der + verb.",
+      [["I can't buy a car this year", "مش قادر أشتري عربية السنة دي — mish 2aadir ashtiri 3arabiyya is-sana di", "ما فيني إشتري سيارة هالسنة — ma fiini ishtiri sayyaara has-sene"]]]
+  ],
+  b: [
+    ["Can you lend me a hundred?", ["mumkin tisallifni miyya", "ممكن تسلفني ميه"], ["fiik tdayyenni miyye", "فيك تديني ميه"], ["lend-me", "n100"]],
+    ["I owe you.", ["liik 3andi", "ليك عندي"], ["ilak 3andi", "الك عندي"], ["i-owe"]],
+    ["I've got no money on me.", ["mafiish ma3aaya filuus", "مفيش معايا فلوس"], ["ma ma3i maSaari", "ما معي مصاري"], ["no-money"]],
+    ["Prices have gone up and I can't afford it.", ["il-as3aar ghilyit w mish 2aadir adfa3", "الاسعار غليت ومش قادر ادفع"], ["il-as3aar ghilyet w ma fiini idfa3", "الاسعار غليت وما فيني ادفع"], ["prices-up", "cant-afford"]],
+    ["The salary is late again!", ["il-murattab it2akhkhar taani", "المرتب اتأخر تاني"], ["il-ma3aash t2akhkhar marra tenye", "il-ma3aash t2akhkhar kamaan marra", "المعاش تأخر مره تانيه"], ["salary-late"]],
+    ["I'm saving for a holiday.", ["ba7awwish 3ashaan agaaza", "ba7awwish lil-agaaza", "بحوش عشان اجازه"], ["3am waffer la-3uTle", "3am waffer mishaan 3uTle", "عم وفر لعطله"], ["save", "day-off"]]
+  ],
+  scen: "A friend is having money and work trouble: the salary is late, prices have gone up, and they want to borrow money. Talk it through with them, offer advice, and tell them about your own money habits.",
+  sp: {
+    eg: [
+      ["ممكن تسلفني ميتين جنيه؟", "mumkin tisallifni miteen gineeh?", "Can you lend me two hundred pounds?", ["akiid", "ma3lesh", "mafiish", "aywa", "اكيد", "معلش", "مفيش", "ايوه", "itfaDDal", "اتفضل"], "akiid, itfaDDal. w mish laazim tirga3hum bukra."],
+      ["إنت بتحوش ولا بتصرف كل حاجة؟", "inta bit7awwish walla bitiSrif kull 7aaga?", "Do you save or spend everything?", ["ba7awwish", "baSrif", "بحوش", "بصرف"], "ba7awwish shwayya kull shahr, bass baSrif kitiir 3al-akl."],
+      ["الأسعار غليت أوي، صح؟", "il-as3aar ghilyit awi, Sa77?", "Prices have gone up a lot, right?", ["Sa77", "ghilyit", "صح", "غليت", "awi", "اوي", "kull 7aaga", "كل حاجه"], "Sa77, kull 7aaga ghilyit, w il-murattab zayy ma huwwa."],
+      ["المدير مش عايز يديني زيادة.", "il-mudiir mish 3aayiz yiddiini ziyaada.", "The boss won't give me a raise.", ["Zulm", "ظلم", "laazim", "لازم", "ma3lesh", "معلش", "it-kallim", "اتكلم"], "da Zulm! laazim titkallim ma3aa taani."],
+      ["أنا عايز أقدم استقالتي.", "ana 3aayiz a2addim isti2aalti.", "I want to resign.", ["leeh", "ليه", "mish", "مش", "fakkar", "فكر", "Sa77", "صح"], "leeh? fakkar kwayyis il-awwil, ish-shughl mish sahl dilwa2ti."]
+    ],
+    lv: [
+      ["فيك تدينّي ميتين؟", "fiik tdayyenni miteen?", "Can you lend me two hundred?", ["akiid", "ma3leesh", "ma ma3i", "ee", "اكيد", "معليش", "ما معي", "اي", "tfaDDal", "تفضل"], "akiid, tfaDDal. w mish laazem traj3on bukra."],
+      ["إنت بتوفر ولا بتصرف كل شي؟", "inte bitwaffer willa btiSref kill shi?", "Do you save or spend everything?", ["bwaffer", "biSref", "بوفر", "بصرف", "3am waffer", "عم وفر"], "bwaffer shway kill shahr, bass biSref ktiir 3al-akl."],
+      ["الأسعار غليت كتير، صح؟", "il-as3aar ghilyet ktiir, Sa77?", "Prices have gone up a lot, right?", ["Sa77", "ghilyet", "صح", "غليت", "ktiir", "كتير", "kill shi", "كل شي"], "Sa77, kill shi ghili, w il-ma3aash mitl ma huwwe."],
+      ["المدير ما بدو يعطيني زيادة.", "il-mudiir ma baddo ya3Tiini zyaade.", "The boss won't give me a raise.", ["Zulm", "ظلم", "laazem", "لازم", "ma3leesh", "معليش", "ti7ki", "تحكي"], "hayda Zulm! laazem ti7ki ma3o marra tenye."],
+      ["أنا بدي قدم استقالتي.", "ana baddi 2addem sti2aalti.", "I want to resign.", ["leesh", "ليش", "mish", "مش", "fakker", "فكر", "Sa77", "صح"], "leesh? fakker mnii7 bil-awwal, ish-shighl mish sahl hala2."]
+    ]
+  },
+  li: {
+    eg: ["End of the month", [
+      ["Kariim", "يا سام، معاك فلوس؟ المرتب اتأخر تاني الشهر ده.", "ya Sam, ma3aak filuus? il-murattab it2akhkhar taani ish-shahr da.", "Sam, have you got any money? My salary's late again this month."],
+      ["Sam", "تاني؟ ده ظلم! محتاج كام؟", "taani? da Zulm! me7taag kaam?", "Again? That's not fair! How much do you need?"],
+      ["Kariim", "خمسمية جنيه بس، عشان الفواتير. الأسعار غليت أوي.", "khumsumiit gineeh bass, 3ashaan il-fawatiir. il-as3aar ghilyit awi.", "Just five hundred pounds, for the bills. Prices have gone up so much."],
+      ["Sam", "اتفضل. ومش لازم ترجعهم بسرعة.", "itfaDDal. w mish laazim tirga3hum bi-sur3a.", "Here you go. And you don't have to pay it back quickly."],
+      ["Kariim", "إنت جدع أوي. ليك عندي عزومة!", "inta gada3 awi. liik 3andi 3uzuuma!", "You're a true friend. I owe you a dinner!"],
+      ["Sam", "ولا يهمك. بس كلم المدير، لازم ياخد باله.", "wala yhimmak. bass kallim il-mudiir, laazim yaakhud baalu.", "Don't mention it. But talk to the boss, he needs to pay attention."]
+    ], [["Why does Kariim need money?", ["His salary is late", "He lost his job", "He wants a holiday", "He bought a car"]], ["How much does he need?", ["500 pounds", "200 pounds", "1,000 pounds", "50 pounds"]], ["What does Kariim say he owes Sam?", ["A dinner", "The money by tomorrow", "A favour at work", "Nothing"]]]],
+    lv: ["End of the month", [
+      ["Raami", "يا سام، معك مصاري؟ المعاش تأخر كمان مرة هالشهر.", "ya Sam, ma3ak maSaari? il-ma3aash t2akhkhar kamaan marra hash-shahr.", "Sam, have you got any money? My salary's late again this month."],
+      ["Sam", "كمان مرة؟ هيدا ظلم! قديش بدك؟", "kamaan marra? hayda Zulm! addeesh baddak?", "Again? That's not fair! How much do you need?"],
+      ["Raami", "بس خمسمية، مشان الفواتير. الأسعار غليت كتير.", "bass khamsmiyye, mishaan il-fawatiir. il-as3aar ghilyet ktiir.", "Just five hundred, for the bills. Prices have gone up so much."],
+      ["Sam", "تفضل. ومش لازم ترجعن بسرعة.", "tfaDDal. w mish laazem traj3on b-sur3a.", "Here you go. And you don't have to pay it back quickly."],
+      ["Raami", "إنت كتير آدمي. إلك عندي عزيمة!", "inte ktiir aadami. ilak 3andi 3aziime!", "You're a real gentleman. I owe you a dinner!"],
+      ["Sam", "ولو! بس احكي مع المدير، لازم ينتبه.", "walaw! bass i7ki ma3 il-mudiir, laazem yintibih.", "Don't mention it! But talk to the boss, he needs to pay attention."]
+    ], [["\"il-ma3aash t2akhkhar\" means…", ["The salary is late", "The pension stopped", "The bill is late", "The boss is late"]], ["\"ilak 3andi 3aziime\" means…", ["I owe you a dinner", "You owe me a dinner", "You're invited tonight", "Dinner's at mine"]], ["What does Sam advise?", ["Talk to the boss", "Quit the job", "Ask the bank", "Save more"]]]]
+  },
+  pairs: [["Can you lend me?", "mumkin tisallifni?", "fiik tdayyenni?"], ["I owe you", "liik 3andi", "ilak 3andi"], ["money", "filuus", "maSaari"], ["I'm saving", "ba7awwish", "3am waffer"], ["I can't afford it", "mish 2aadir adfa3", "ma fiini idfa3"], ["salary", "murattab", "ma3aash"], ["I got fired", "itrafadt", "nTaradt"], ["change (coins)", "fakka", "fraaTa"], ["Don't mention it", "wala yhimmak", "walaw"]],
+  sounds: ["Money words are strong markers: filuus / murattab / fakka vs maSaari / ma3aash / fraaTa.", "\"Can\": Egyptian 2aadir / mumkin vs Levantine fiini / fiik.", "walaw (Levantine) = \"don't mention it\"; Egyptians say wala yhimmak or il-3afw."],
+  sort: [["فكة", "fakka", "eg"], ["فراطة", "fraaTa", "lv"], ["بحوش", "ba7awwish", "eg"], ["عم وفّر", "3am waffer", "lv"], ["ليك عندي", "liik 3andi", "eg"], ["إلك عندي", "ilak 3andi", "lv"], ["ما فيني إدفع", "ma fiini idfa3", "lv"], ["مش قادر أدفع", "mish 2aadir adfa3", "eg"], ["اترفدت", "itrafadt", "eg"], ["انطردت", "nTaradt", "lv"]],
+  sw: [["eg", "ممكن تسلفني؟", "mumkin tisallifni?", "Can you lend me (money)?", ["fiik tdayyenni", "فيك تديني"]], ["eg", "مفيش معايا فلوس", "mafiish ma3aaya filuus", "I've got no money on me", ["ma ma3i maSaari", "ما معي مصاري"]], ["lv", "إلك عندي", "ilak 3andi", "I owe you", ["liik 3andi", "ليك عندي"]], ["lv", "المعاش تأخر", "il-ma3aash t2akhkhar", "The salary is late", ["il-murattab it2akhkhar", "المرتب اتأخر"]], ["eg", "مش قادر أدفع", "mish 2aadir adfa3", "I can't afford it", ["ma fiini idfa3", "ما فيني ادفع"]], ["lv", "ولو!", "walaw!", "Don't mention it!", ["wala yhimmak", "ولا يهمك", "il-3afw"]]],
+  extra: ["Talk through your monthly spending out loud: rent, food, bills, saving.", "Role-play borrowing money from your AI partner, then paying it back.", "Tomorrow is the Week 5 exam. Review Days 29–34 tonight."]
+});
