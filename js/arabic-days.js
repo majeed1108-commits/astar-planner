@@ -1868,3 +1868,565 @@ arDef(20, {
   sw: [["eg", "عندي برد", "3andi bard", "I've got a cold", ["3andi rash7", "عندي رشح"]], ["eg", "عندي كحة", "3andi ka77a", "I've got a cough", ["3andi sa3le", "عندي سعله"]], ["lv", "حلقي عم يوجعني", "7al2i 3am yuuja3ni", "My throat hurts", ["zoori waga3ni", "zoori waga3aani", "زوري وجعني"]], ["lv", "تكرم", "tikram", "Will do", ["7aaDir", "حاضر"]], ["eg", "سخونية", "sukhuniyya", "Fever", ["7araara", "حراره"]], ["lv", "عندي موعد", "3andi maw3ed", "I've got an appointment", ["3andi ma3aad", "عندي معاد"]]],
   extra: ["Point at ten parts of your body and name them in both dialects.", "Role-play a pharmacy visit with your AI partner: explain, ask for medicine, ask how to take it.", "Tomorrow is the Week 3 exam. Re-read your mistake log tonight."]
 });
+
+arDef(22, {
+  title: "Home, describing things and comparing",
+  goal: "Describe your home and things around you, and compare them: bigger, better, the same as.",
+  targets: ["Describe your home room by room", "Use 10 describing words with the right ending", "Compare two things with a- … min", "Say \"like / the same as\" in both dialects"],
+  v: [
+    ["house", "House / home", "بيت", "beet", "بيت", "beet", ""],
+    ["flat", "Flat", "شقة", "sha22a", "شقة", "sha22a", "In the Levant beet is used for a flat too."],
+    ["room", "Room", "أوضة", "ooDa", "غرفة", "ghurfe", "Many Levantines also say 2uuDa."],
+    ["kitchen", "Kitchen", "مطبخ", "maTbakh", "مطبخ", "maTbakh", ""],
+    ["bathroom", "Bathroom", "حمام", "7ammaam", "حمام", "7ammaam", ""],
+    ["fridge", "Fridge", "تلاجة", "tallaaga", "براد", "barraad", ""],
+    ["window", "Window", "شباك", "shibbaak", "شباك", "shebbaak", ""],
+    ["big", "Big", "كبير", "kibiir", "كبير", "kbiir", "", ["كبيرة", "kibiira", "كبيرة", "kbiire"]],
+    ["small", "Small", "صغير", "Sughayyar", "زغير", "zghiir", "Levantine zghiir with a z!", ["صغيرة", "Sughayyara", "زغيرة", "zghiire"]],
+    ["new", "New", "جديد", "gidiid", "جديد", "jdiid", "", ["جديدة", "gidiida", "جديدة", "jdiide"]],
+    ["old-thing", "Old (things)", "قديم", "2adiim", "قديم", "2adiim", "", ["قديمة", "2adiima", "قديمة", "2adiime"]],
+    ["clean", "Clean", "نضيف", "niDiif", "نضيف", "nDiif", ""],
+    ["comfy", "Comfortable", "مريح", "murii7", "مريح", "mrii7", ""],
+    ["rent", "Rent", "إيجار", "iigaar", "أجار", "2ajaar", ""],
+    ["bigger-than", "Bigger than", "أكبر من", "akbar min", "أكبر من", "akbar min", "a- pattern + min (Day 16)."],
+    ["better-than", "Better than", "أحسن من", "a7san min", "أحسن من", "a7san min", ""],
+    ["like-as", "Like / the same as", "زي", "zayy", "متل", "mitl", "A big marker: zayy is Egyptian, mitl is Levantine."],
+    ["same", "The same", "زي بعض", "zayy ba3D", "متل بعض", "mitl ba3D", "Literally \"like each other\"."]
+  ],
+  g: [
+    ["Adjectives follow and agree", "The adjective comes after the noun and takes -a (Egypt) / -e or -a (Levant) for feminine nouns: sha22a kibiira / sha22a kbiire, beet kibiir / beet kbiir.",
+      [["A small new flat", "شقة صغيرة جديدة — sha22a Sughayyara gidiida", "شقة زغيرة جديدة — sha22a zghiire jdiide"]]],
+    ["Comparing: a- … min", "Bigger, smaller, older: put the root in the a- pattern and add min: kibiir → akbar min, Sughayyar → aSghar min, 2adiim → a2dam min. It never changes for gender.",
+      [["My room is smaller than yours", "أوضتي أصغر من أوضتك — ooDti aSghar min ooDtak", "غرفتي أزغر من غرفتك — ghurfti azghar min ghurftak"]]],
+    ["Like: zayy vs mitl", "zayy (Egypt) and mitl (Levant) both mean like / as. Add endings: zayyi / mitli (like me), zayyak / mitlak (like you).",
+      [["It's just like my house", "زي بيتي بالظبط — zayy beeti bi-ZZabT", "متل بيتي بالزبط — mitl beeti bizZabT"]]]
+  ],
+  b: [
+    ["My flat is small but comfortable.", ["sha22iti Sughayyara bass muriiHa", "sha22iti Sughayyara bass murii7a", "شقتي صغيره بس مريحه"], ["sha22ti zghiire bass mrii7a", "beeti zghiir bass mrii7", "شقتي زغيره بس مريحه"], ["flat", "small", "comfy"]],
+    ["The kitchen is bigger than the room.", ["il-maTbakh akbar min il-ooDa", "المطبخ اكبر من الاوضه"], ["il-maTbakh akbar min il-ghurfe", "المطبخ اكبر من الغرفه"], ["kitchen", "bigger-than", "room"]],
+    ["This is better than that.", ["da a7san min da", "ده احسن من ده"], ["haad a7san min haadaak", "hayda a7san min haydaak", "هاد احسن من هداك", "هيدا احسن من هيداك"], ["better-than"]],
+    ["It's like my house.", ["zayy beeti", "زي بيتي"], ["mitl beeti", "متل بيتي"], ["like-as", "house"]],
+    ["The rent is very expensive.", ["il-iigaar gaali awi", "الايجار غالي اوي"], ["il-2ajaar ktiir ghaali", "il-2ajaar ghaali ktiir", "الاجار كتير غالي"], ["rent", "expensive"]],
+    ["They're the same.", ["zayy ba3D", "humma zayy ba3D", "زي بعض"], ["mitl ba3D", "hinne mitl ba3D", "متل بعض"], ["same"]]
+  ],
+  scen: "A friend wants to know about where you live. Give them a tour of your home out loud: every room, what it's like, what's bigger or better than your last place, and what you'd change.",
+  sp: {
+    eg: [
+      ["ساكن في بيت ولا شقة؟", "saakin fi beet walla sha22a?", "Do you live in a house or a flat?", ["sha22a", "beet", "شقه", "بيت"], "saakin fi sha22a Sughayyara."],
+      ["فيها كام أوضة؟", "fiiha kaam ooDa?", "How many rooms does it have?", ["ooDa", "ooDteen", "اوضه", "اوضتين", "talat", "تلات"], "fiiha ooDteen w maTbakh w 7ammaam."],
+      ["إيه أحلى حاجة في بيتك؟", "eh a7la 7aaga fi beetak?", "What's the best thing about your home?", ["a7la", "احلى", "ish-shibbaak", "il-maTbakh", "الشباك", "المطبخ", "murii7", "مريح"], "a7la 7aaga ish-shibbaak il-kibiir."],
+      ["البيت الجديد أحسن من القديم؟", "il-beet ig-gidiid a7san min il-2adiim?", "Is the new place better than the old one?", ["a7san", "احسن", "aSghar", "akbar", "اصغر", "اكبر", "zayy", "زي"], "aywa a7san, bass aSghar shwayya."],
+      ["الإيجار غالي؟", "il-iigaar gaali?", "Is the rent expensive?", ["gaali", "rikhiiS", "غالي", "رخيص", "awi", "اوي"], "gaali awi, zayy kull 7aaga!"]
+    ],
+    lv: [
+      ["ساكن ببيت ولا بشقة؟", "saaken b-beet willa b-sha22a?", "Do you live in a house or a flat?", ["sha22a", "beet", "شقه", "بيت"], "saaken b-sha22a zghiire."],
+      ["قديش فيها غرف؟", "addeesh fiiha ghuraf?", "How many rooms does it have?", ["ghurfe", "ghurftein", "غرفه", "غرفتين", "tlett", "تلت"], "fiiha ghurftein w maTbakh w 7ammaam."],
+      ["شو أحلى شي ببيتك؟", "shu a7la shi b-beetak?", "What's the best thing about your home?", ["a7la", "احلى", "ish-shebbaak", "il-maTbakh", "الشباك", "المطبخ", "mrii7", "مريح"], "a7la shi ish-shebbaak il-kbiir."],
+      ["البيت الجديد أحسن من القديم؟", "il-beet ij-jdiid a7san min il-2adiim?", "Is the new place better than the old one?", ["a7san", "احسن", "azghar", "akbar", "ازغر", "اكبر", "mitl", "متل"], "ee a7san, bass azghar shway."],
+      ["الأجار غالي؟", "il-2ajaar ghaali?", "Is the rent expensive?", ["ghaali", "rkhiiS", "غالي", "رخيص", "ktiir", "كتير"], "ktiir ghaali, mitl kill shi!"]
+    ]
+  },
+  li: {
+    eg: ["Mona's new flat", [
+      ["Sam", "مبروك الشقة الجديدة! عاملة إزاي؟", "mabruuk ish-sha22a ig-gidiida! 3amla izzaay?", "Congrats on the new flat! What's it like?"],
+      ["Mona", "شكرا يا سام. أكبر من القديمة بكتير!", "shukran ya Sam. akbar min il-2adiima bi-kitiir!", "Thank you. It's much bigger than the old one!"],
+      ["Sam", "فيها كام أوضة؟", "fiiha kaam ooDa?", "How many rooms has it got?"],
+      ["Mona", "تلات أوض، ومطبخ كبير بشباك على النيل.", "talat uwaD, w maTbakh kibiir bi-shibbaak 3ala n-niil.", "Three rooms, and a big kitchen with a window onto the Nile."],
+      ["Sam", "يا سلام! والإيجار؟", "ya salaam! wil-iigaar?", "Wow! And the rent?"],
+      ["Mona", "غالي شوية، بس زي إيجار الشقة القديمة تقريبا.", "gaali shwayya, bass zayy iigaar ish-sha22a il-2adiima ta2riiban.", "A bit expensive, but almost the same as the old flat's rent."]
+    ], [["How is the new flat compared to the old?", ["Much bigger", "Smaller", "The same size", "Older"]], ["What can you see from the kitchen?", ["The Nile", "The sea", "A park", "The street"]], ["What about the rent?", ["About the same as before", "Much cheaper", "Twice as much", "It's free"]]]],
+    lv: ["Lina's new flat", [
+      ["Sam", "مبروك الشقة الجديدة! كيفها؟", "mabruuk ish-sha22a ij-jdiide! kiifa?", "Congrats on the new flat! What's it like?"],
+      ["Lina", "الله يبارك فيك. أكبر من القديمة بكتير!", "alla ybaarik fiik. akbar min il-2adiime b-ktiir!", "Thank you. It's much bigger than the old one!"],
+      ["Sam", "قديش فيها غرف؟", "addeesh fiiha ghuraf?", "How many rooms has it got?"],
+      ["Lina", "تلت غرف، ومطبخ كبير بشباك عالبحر.", "tlett ghuraf, w maTbakh kbiir b-shebbaak 3al-ba7r.", "Three rooms, and a big kitchen with a window onto the sea."],
+      ["Sam", "يا سلام! والأجار؟", "ya salaam! wil-2ajaar?", "Wow! And the rent?"],
+      ["Lina", "غالي شوي، بس تقريبا متل أجار الشقة القديمة.", "ghaali shway, bass ta2riiban mitl 2ajaar ish-sha22a il-2adiime.", "A bit expensive, but almost the same as the old flat's rent."]
+    ], [["\"akbar min il-2adiime b-ktiir\" means…", ["Much bigger than the old one", "A bit older", "Much smaller", "As big as before"]], ["What can you see from the kitchen?", ["The sea", "The Nile", "A park", "The street"]], ["\"mitl\" means…", ["Like / the same as", "More than", "Without", "Next to"]]]]
+  },
+  pairs: [["room", "ooDa", "ghurfe"], ["fridge", "tallaaga", "barraad"], ["small", "Sughayyar", "zghiir"], ["new", "gidiid", "jdiid"], ["rent", "iigaar", "2ajaar"], ["like / as", "zayy", "mitl"], ["How is it? (fem.)", "3amla izzaay?", "kiifa?"], ["this", "da / di", "haad / hayda"]],
+  sounds: ["zayy vs mitl: one tiny word that tells people where you learned.", "Egyptian S in Sughayyar, Levantine z in zghiir.", "\"This\": Egyptian da / di after the noun (il-beet da); Levantine haad / hayda before it (haad il-beet)."],
+  sort: [["زي بعض", "zayy ba3D", "eg"], ["متل بعض", "mitl ba3D", "lv"], ["براد", "barraad", "lv"], ["تلاجة", "tallaaga", "eg"], ["غرفة زغيرة", "ghurfe zghiire", "lv"], ["أوضة صغيرة", "ooDa Sughayyara", "eg"], ["البيت ده", "il-beet da", "eg"], ["هالبيت", "hal-beet", "lv"], ["إيجار", "iigaar", "eg"], ["أجار", "2ajaar", "lv"]],
+  sw: [["eg", "زي بيتي", "zayy beeti", "Like my house", ["mitl beeti", "متل بيتي"]], ["eg", "التلاجة", "it-tallaaga", "The fridge", ["il-barraad", "البراد"]], ["lv", "غرفة زغيرة", "ghurfe zghiire", "A small room", ["ooDa Sughayyara", "اوضه صغيره"]], ["lv", "متل بعض", "mitl ba3D", "The same", ["zayy ba3D", "زي بعض"]], ["eg", "الشقة دي", "ish-sha22a di", "This flat", ["hash-sha22a", "هالشقه", "haadi ish-sha22a", "hayde ish-sha22a"]], ["lv", "الأجار غالي", "il-2ajaar ghaali", "The rent is expensive", ["il-iigaar gaali", "الايجار غالي"]]],
+  extra: ["Walk round your home naming every room and three things in it, in one dialect, then the other.", "Compare your home now with your last one: five sentences with a- … min.", "Ask your AI partner to describe their dream home and compare it with yours."]
+});
+
+arDef(23, {
+  title: "Opinions: I think, I agree, I don't",
+  goal: "Give your opinion, agree and disagree politely, and ask what others think.",
+  targets: ["Say what you think in both dialects", "Agree: you're right, exactly", "Disagree politely and give a reason", "Ask \"what do you think?\" and keep the discussion going"],
+  v: [
+    ["i-think", "I think that…", "أنا شايف إن …", "ana shaayif inn …", "بظن إنو …", "bZunn inno …", "Egyptians \"see\" an opinion: shaayif / shayfa. Levantines also say ana shaayef inno.", ["أنا شايفة إن …", "ana shayfa inn …", "بظن إنو …", "bZunn inno …"]],
+    ["opinion-q", "What do you think?", "إيه رأيك؟", "eh ra2yak?", "شو رأيك؟", "shu ra2yak?", "To a woman: ra2yik."],
+    ["my-opinion", "In my opinion", "في رأيي", "fi ra2yi", "برأيي", "b-ra2yi", ""],
+    ["agree", "I agree with you", "أنا معاك", "ana ma3aak", "أنا معك", "ana ma3ak", "Literally \"I'm with you\". To a woman: ma3aaki / ma3ik."],
+    ["youre-right", "You're right", "عندك حق", "3andak 7a22", "معك حق", "ma3ak 7a22", "Egyptian \"you have right\", Levantine \"with you is right\"."],
+    ["exactly", "Exactly", "بالظبط", "bi-ZZabT", "بالزبط", "bizZabT", ""],
+    ["disagree", "I don't agree", "مش معاك", "mish ma3aak", "مش معك", "mish ma3ak", "Soften with: ma3lesh / ma3leesh, bass…"],
+    ["dont-think", "I don't think so", "ما أظنش", "ma-Zunnish", "ما بظن", "ma bZunn", ""],
+    ["not-sure", "I'm not sure", "مش متأكد", "mish mit2akkid", "مش متأكد", "mish m2akkad", "", ["مش متأكدة", "mish mit2akkida", "مش متأكدة", "mish m2akkade"]],
+    ["depends", "It depends", "على حسب", "3ala 7asab", "حسب", "7asab", ""],
+    ["true", "That's true / right", "صح", "Sa77", "صح", "Sa77", ""],
+    ["wrong", "That's wrong", "غلط", "ghalaT", "غلط", "ghalaT", ""],
+    ["honestly", "Honestly", "بصراحة", "bi-Saraa7a", "بصراحة", "b-Saraa7a", ""],
+    ["other-hand", "But on the other hand", "بس من ناحية تانية", "bass min na7ya tanya", "بس من جهة تانية", "bass min jihha tenye", ""],
+    ["important", "Important", "مهم", "muhimm", "مهم", "mhimm", ""],
+    ["no-way", "No way! / That's not true!", "مستحيل!", "musta7iil!", "مستحيل!", "mista7iil!", ""]
+  ],
+  g: [
+    ["I think that… inn / inno", "The clause after think uses inn (Egypt) or inno (Levant): ana shaayif inn il-film 7ilw / bZunn inno il-film 7ilu. Add endings for he / she: innu, innaha / inno, inna.",
+      [["I think it's expensive", "أنا شايف إنه غالي — ana shaayif innu gaali", "بظن إنو غالي — bZunn inno ghaali"]]],
+    ["Agreeing and disagreeing", "Agree: 3andak 7a22 / ma3ak 7a22, bi-ZZabT / bizZabT. Disagree softly: ma3lesh, bass… / ma3leesh, bass… then your reason with 3ashaan / la2anno.",
+      [["Sorry, but I don't agree, because it's too expensive", "معلش، بس مش معاك عشان غالي أوي — ma3lesh, bass mish ma3aak 3ashaan gaali awi", "معليش، بس مش معك لأنو كتير غالي — ma3leesh, bass mish ma3ak la2anno ktiir ghaali"]]],
+    ["Giving both sides", "Use min na7ya… w min na7ya tanya / min jihha… w min jihha tenye (on one hand… on the other).",
+      [["On one hand it's cheap, on the other it's far", "من ناحية رخيص، ومن ناحية تانية بعيد — min na7ya rikhiiS, w min na7ya tanya bi3iid", "من جهة رخيص، ومن جهة تانية بعيد — min jihha rkhiiS, w min jihha tenye b3iid"]]]
+  ],
+  b: [
+    ["What do you think? (to a man)", ["eh ra2yak", "ايه رايك", "ايه رأيك"], ["shu ra2yak", "شو رايك", "شو رأيك"], ["opinion-q"]],
+    ["You're right, exactly.", ["3andak 7a22, bi-ZZabT", "3andak 7a22 bizZabT", "عندك حق بالظبط"], ["ma3ak 7a22, bizZabT", "معك حق بالزبط"], ["youre-right", "exactly"]],
+    ["I think that Cairo is better.", ["ana shaayif inn il-qaahira a7san", "ana shaayif inn maSr a7san", "ana shayfa inn il-qaahira a7san", "انا شايف ان القاهره احسن"], ["bZunn inno il-qaahira a7san", "bZunn inno l-qaahira a7san", "بظن انو القاهره احسن"], ["i-think", "better-than"]],
+    ["Honestly, I don't agree.", ["bi-Saraa7a, mish ma3aak", "bi-Saraa7a ana mish ma3aak", "بصراحه مش معاك"], ["b-Saraa7a, mish ma3ak", "b-Saraa7a ana mish ma3ak", "بصراحه مش معك"], ["honestly", "disagree"]],
+    ["I'm not sure, it depends.", ["mish mit2akkid, 3ala 7asab", "mish mit2akkida, 3ala 7asab", "مش متأكد على حسب"], ["mish m2akkad, 7asab", "mish m2akkade, 7asab", "مش متأكد حسب"], ["not-sure", "depends"]],
+    ["In my opinion, family is more important.", ["fi ra2yi il-3eela ahamm", "fi ra2yi il-3eela muhimma aktar", "في رايي العيله اهم"], ["b-ra2yi il-3eele ahamm", "b-ra2yi il-3eele mhimme aktar", "برايي العيله اهم"], ["my-opinion", "important"]]
+  ],
+  scen: "Your friend has strong opinions. They'll make statements about life, food, cities and football. Agree with some, disagree with others politely, and always say why. Then ask their opinion about something of yours.",
+  sp: {
+    eg: [
+      ["أنا شايف إن القهوة أحسن من الشاي. إيه رأيك؟", "ana shaayif inn il-ahwa a7san min ish-shaay. eh ra2yak?", "I think coffee is better than tea. What do you think?", ["ma3aak", "3andak 7a22", "mish ma3aak", "ana shaayif", "معاك", "عندك حق", "مش معاك", "انا شايف"], "mish ma3aak, ana shaayif inn ish-shaay a7san."],
+      ["القاهرة أحلى مدينة في الدنيا!", "il-qaahira a7la madiina fid-dunya!", "Cairo is the best city in the world!", ["ma3aak", "musta7iil", "mish", "3andak 7a22", "bi-Saraa7a", "معاك", "مستحيل", "مش", "عندك حق", "بصراحه"], "bi-Saraa7a 7ilwa, bass za7ma awi."],
+      ["الشغل أهم من الفلوس؟", "ish-shughl ahamm min il-filuus?", "Is work more important than money?", ["fi ra2yi", "ana shaayif", "3ala 7asab", "mish mit2akkid", "في رايي", "انا شايف", "على حسب", "مش متأكد"], "fi ra2yi il-3eela ahamm min il-itneen."],
+      ["العربي صعب، صح؟", "il-3arabi Sa3b, Sa77?", "Arabic is hard, right?", ["Sa77", "Sa3b", "sahl", "صح", "صعب", "سهل", "ma3aak", "معاك"], "Sa77, bass ba7ibbu awi."],
+      ["إيه رأيك في الأفلام المصري؟", "eh ra2yak fil-aflaam il-maSri?", "What do you think of Egyptian films?", ["7ilwa", "ba7ibb", "fi ra2yi", "ana shaayif", "حلوه", "بحب", "في رايي", "انا شايف"], "ana shaayif innaha 7ilwa w dammaha khafiif."]
+    ],
+    lv: [
+      ["بظن إنو القهوة أحسن من الشاي. شو رأيك؟", "bZunn inno il-2ahwe a7san min ish-shaay. shu ra2yak?", "I think coffee is better than tea. What do you think?", ["ma3ak", "ma3ak 7a22", "mish ma3ak", "bZunn", "معك", "معك حق", "مش معك", "بظن"], "mish ma3ak, bZunn inno ish-shaay a7san."],
+      ["بيروت أحلى مدينة بالعالم!", "beeruut a7la madiine bil-3aalam!", "Beirut is the best city in the world!", ["ma3ak", "mista7iil", "mish", "ma3ak 7a22", "b-Saraa7a", "معك", "مستحيل", "مش", "معك حق", "بصراحه"], "b-Saraa7a 7ilwe, bass fiya 3aj2a ktiir."],
+      ["الشغل أهم من المصاري؟", "ish-shighl ahamm min il-maSaari?", "Is work more important than money?", ["b-ra2yi", "bZunn", "7asab", "mish m2akkad", "برايي", "بظن", "حسب", "مش متأكد"], "b-ra2yi il-3eele ahamm min it-tneen."],
+      ["العربي صعب، صح؟", "il-3arabi Sa3b, Sa77?", "Arabic is hard, right?", ["Sa77", "Sa3b", "sahl", "صح", "صعب", "سهل", "ma3ak", "معك"], "Sa77, bass b7ibbo ktiir."],
+      ["شو رأيك بالمسلسلات السورية؟", "shu ra2yak bil-musalsalaat is-suuriyye?", "What do you think of Syrian TV series?", ["7ilwe", "b7ibb", "b-ra2yi", "bZunn", "حلوه", "بحب", "برايي", "بظن"], "bZunn inna ktiir 7ilwe."]
+    ]
+  },
+  li: {
+    eg: ["Which is better: Cairo or Alex?", [
+      ["Kariim", "أنا شايف إن إسكندرية أحلى من القاهرة.", "ana shaayif inn iskandariyya a7la min il-qaahira.", "I think Alexandria is nicer than Cairo."],
+      ["Mona", "بصراحة مش معاك. القاهرة فيها كل حاجة!", "bi-Saraa7a mish ma3aak. il-qaahira fiiha kull 7aaga!", "Honestly, I don't agree. Cairo has everything!"],
+      ["Kariim", "عندك حق، بس زحمة أوي. إسكندرية فيها البحر.", "3andak 7a22, bass za7ma awi. iskandariyya fiiha il-ba7r.", "You're right, but it's so crowded. Alexandria has the sea."],
+      ["Mona", "من ناحية البحر، ماشي. بس الشغل في القاهرة.", "min na7yit il-ba7r, maashi. bass ish-shughl fil-qaahira.", "As for the sea, fine. But the work is in Cairo."],
+      ["Kariim", "إيه رأيك يا سام؟", "eh ra2yak ya Sam?", "What do you think, Sam?"],
+      ["Sam", "على حسب! للشغل القاهرة، وللأجازة إسكندرية.", "3ala 7asab! lish-shughl il-qaahira, wil-agaaza iskandariyya.", "It depends! For work Cairo, for a holiday Alexandria."]
+    ], [["What does Kariim prefer?", ["Alexandria", "Cairo", "Neither", "Both"]], ["What's Mona's main argument?", ["The work is in Cairo", "Cairo is cheaper", "Alexandria is too hot", "Her family is in Cairo"]], ["What's Sam's answer?", ["It depends", "Cairo, definitely", "Alexandria, definitely", "He doesn't know either"]]]],
+    lv: ["Which is better: Beirut or Damascus?", [
+      ["Raami", "بظن إنو بيروت أحلى من الشام.", "bZunn inno beeruut a7la min ish-shaam.", "I think Beirut is nicer than Damascus."],
+      ["Lina", "بصراحة مش معك. الشام فيها تاريخ وأكل أطيب!", "b-Saraa7a mish ma3ak. ish-shaam fiiha taariikh w akl aTyab!", "Honestly, I don't agree. Damascus has history and tastier food!"],
+      ["Raami", "معك حق بالأكل، بس بيروت عالبحر.", "ma3ak 7a22 bil-akl, bass beeruut 3al-ba7r.", "You're right about the food, but Beirut's on the sea."],
+      ["Lina", "من جهة البحر، ماشي. بس الشام أرخص.", "min jihhet il-ba7r, maashi. bass ish-shaam arkhaS.", "As for the sea, fine. But Damascus is cheaper."],
+      ["Raami", "شو رأيك يا سام؟", "shu ra2yak ya Sam?", "What do you think, Sam?"],
+      ["Sam", "حسب! للأكل الشام، وللبحر بيروت.", "7asab! lal-akl ish-shaam, w lal-ba7r beeruut.", "It depends! For food Damascus, for the sea Beirut."]
+    ], [["\"ish-shaam\" here means…", ["Damascus", "Lebanon", "The sea", "Jordan"]], ["What does Raami agree about?", ["Damascus has better food", "Damascus is cheaper", "Beirut is crowded", "Beirut is expensive"]], ["\"7asab!\" means…", ["It depends!", "Exactly!", "No way!", "Of course!"]]]]
+  },
+  pairs: [["What do you think?", "eh ra2yak?", "shu ra2yak?"], ["I think that", "ana shaayif inn", "bZunn inno"], ["You're right", "3andak 7a22", "ma3ak 7a22"], ["I agree", "ana ma3aak", "ana ma3ak"], ["exactly", "bi-ZZabT", "bizZabT"], ["I don't think so", "ma-Zunnish", "ma bZunn"], ["It depends", "3ala 7asab", "7asab"], ["money", "filuus", "maSaari"]],
+  sounds: ["3andak 7a22 (Egypt) vs ma3ak 7a22 (Levant).", "Money: filuus in Egypt, maSaari in the Levant (Day 10).", "inn (Egypt) vs inno (Levant) after think and say."],
+  sort: [["عندك حق", "3andak 7a22", "eg"], ["معك حق", "ma3ak 7a22", "lv"], ["بظن إنو", "bZunn inno", "lv"], ["أنا شايف إن", "ana shaayif inn", "eg"], ["على حسب", "3ala 7asab", "eg"], ["ما بظن", "ma bZunn", "lv"], ["ما أظنش", "ma-Zunnish", "eg"], ["شو رأيك؟", "shu ra2yak?", "lv"], ["إيه رأيك؟", "eh ra2yak?", "eg"], ["المصاري", "il-maSaari", "lv"]],
+  sw: [["eg", "عندك حق", "3andak 7a22", "You're right", ["ma3ak 7a22", "معك حق"]], ["eg", "إيه رأيك؟", "eh ra2yak?", "What do you think?", ["shu ra2yak", "شو رايك"]], ["lv", "بظن إنو صح", "bZunn inno Sa77", "I think it's right", ["ana shaayif innu Sa77", "انا شايف انه صح"]], ["lv", "ما بظن", "ma bZunn", "I don't think so", ["ma-Zunnish", "مظنش", "ما اظنش"]], ["eg", "أنا معاك", "ana ma3aak", "I agree with you", ["ana ma3ak", "انا معك"]], ["lv", "حسب", "7asab", "It depends", ["3ala 7asab", "على حسب"]]],
+  extra: ["Pick three hot takes (food, cities, sport) and argue both sides out loud.", "Ask your AI partner for their opinion on something and disagree politely at least twice.", "Every time you think \"I think…\" today, say it in Arabic: ana shaayif inn / bZunn inno."]
+});
+
+arDef(24, {
+  title: "Travel and hotels",
+  goal: "Get through an airport, book and check into a hotel, and sort out problems with your room.",
+  targets: ["Book a room and ask the price per night", "Check in: reservation, passport, key", "Report a problem: the AC doesn't work", "Talk about a flight: delayed, on time"],
+  v: [
+    ["airport", "Airport", "المطار", "il-maTaar", "المطار", "il-maTaar", ""],
+    ["flight", "Flight", "رحلة", "ri7la", "رحلة", "ri7le", "Also \"trip\"."],
+    ["ticket", "Ticket", "تذكرة", "tazkara", "تذكرة", "tazkara", "Levantines also say bTaa2a."],
+    ["passport", "Passport", "الباسبور", "il-basboor", "الباسبور", "il-basboor", "Formal: gawaaz is-safar / jawaaz is-safar."],
+    ["hotel", "Hotel", "فندق", "fundu2", "أوتيل", "oteel", "Both words are understood in both places."],
+    ["book", "I want to book", "عايز أحجز", "3aayiz a7giz", "بدي احجز", "baddi i7jez", ""],
+    ["reservation", "I have a reservation", "عندي حجز", "3andi 7agz", "عندي حجز", "3andi 7ajz", "Egyptian g, Levantine j."],
+    ["per-night", "How much is it a night?", "الليلة بكام؟", "il-leela bikaam?", "قديش الليلة؟", "addeesh il-leele?", ""],
+    ["key", "Key", "مفتاح", "muftaa7", "مفتاح", "muftaa7", ""],
+    ["ac", "Air conditioning", "التكييف", "it-takyiif", "المكيف", "il-mkayyef", ""],
+    ["broken", "It's not working", "مش شغال", "mish shaghghaal", "معطل", "m3aTTal", "Levantines also say mish 3am yishtighel."],
+    ["towel", "Towel", "فوطة", "fooTa", "منشفة", "manshafe", ""],
+    ["delayed", "Delayed / late", "متأخرة", "mit2akhkhara", "متأخرة", "m2akhkhara", "About a flight (feminine)."],
+    ["on-time", "On time", "في معادها", "fi mi3aadha", "عالوقت", "3al-wa2t", ""],
+    ["luggage", "Luggage / bags", "الشنط", "ish-shunaT", "الشنط", "ish-shanaT", ""],
+    ["visa", "Visa", "فيزا", "viiza", "فيزا", "viiza", ""],
+    ["how-long-stay", "How long are you staying?", "قاعد قد إيه؟", "2aa3id 2add eh?", "قديش رح تضل؟", "addeesh ra7 tDall?", "Levantine Dall = stay / keep on."]
+  ],
+  g: [
+    ["Polite asking: mumkin / fiini", "Egyptian mumkin + verb (mumkin a7giz?). Levantine fiini (can I) or mumkin: fiini i7jez? fiik tsaa3edni? (can you help me?)",
+      [["Can I have another towel?", "ممكن فوطة تانية؟ — mumkin fooTa tanya?", "فيني آخد منشفة تانية؟ — fiini aakhod manshafe tenye?"]]],
+    ["How much is it? bikaam / addeesh", "Egyptian bikaam? (for how much). Levantine addeesh? or b-addeesh?",
+      [["How much is the room?", "الأوضة بكام؟ — il-ooDa bikaam?", "قديش الغرفة؟ — addeesh il-ghurfe?"]]],
+    ["Problems: mish / ma 3am", "It doesn't work: mish shaghghaal (Egypt), m3aTTal or ma 3am yishtighel (Levant). There's no…: mafiish… / ma fi…",
+      [["There's no hot water", "مفيش مية سخنة — mafiish mayya sukhna", "ما في مي سخنة — ma fi mayy sukhne"]]]
+  ],
+  b: [
+    ["I have a reservation.", ["3andi 7agz", "عندي حجز"], ["3andi 7ajz", "عندي حجز"], ["reservation"]],
+    ["How much is it a night?", ["il-leela bikaam", "الليله بكام"], ["addeesh il-leele", "b-addeesh il-leele", "قديش الليله"], ["per-night"]],
+    ["I want to book a room for two nights.", ["3aayiz a7giz ooDa li-leelteen", "3ayza a7giz ooDa li-leelteen", "عايز احجز اوضه لليلتين"], ["baddi i7jez ghurfe la-leelteen", "بدي احجز غرفه لليلتين"], ["book", "room"]],
+    ["The air conditioning isn't working.", ["it-takyiif mish shaghghaal", "التكييف مش شغال"], ["il-mkayyef m3aTTal", "il-mkayyef ma 3am yishtighel", "المكيف معطل"], ["ac", "broken"]],
+    ["The flight is delayed.", ["ir-ri7la mit2akhkhara", "الرحله متأخره"], ["ir-ri7le m2akhkhara", "الرحله متأخره"], ["flight", "delayed"]],
+    ["Here's my passport.", ["itfaDDal il-basboor", "اتفضل الباسبور", "da il-basboor bitaa3i"], ["tfaDDal il-basboor", "تفضل الباسبور", "haad il-basboor taba3i"], ["passport"]]
+  ],
+  scen: "You've just landed and arrived at your hotel. Your AI partner is the receptionist. Check in, ask the price and what's included, then come back down later because something in the room isn't working.",
+  sp: {
+    eg: [
+      ["أهلا بيك! عندك حجز؟", "ahlan biik! 3andak 7agz?", "Welcome! Do you have a reservation?", ["7agz", "aywa", "la2", "حجز", "ايوه", "لا", "3aayiz", "عايز"], "aywa, 3andi 7agz b-ism Sam."],
+      ["قاعد قد إيه؟", "2aa3id 2add eh?", "How long are you staying?", ["leela", "layaali", "usbuu3", "ليله", "ليالي", "اسبوع", "leelteen", "ليلتين"], "talat layaali."],
+      ["ممكن الباسبور لو سمحت؟", "mumkin il-basboor law sama7t?", "Can I have your passport, please?", ["itfaDDal", "اتفضل", "aho", "اهو"], "itfaDDal."],
+      ["كله تمام في الأوضة؟", "kullu tamaam fil-ooDa?", "Is everything OK in the room?", ["mish shaghghaal", "mafiish", "it-takyiif", "مش شغال", "مفيش", "التكييف", "tamaam", "تمام"], "la2, it-takyiif mish shaghghaal w mafiish fuwaT."],
+      ["الرحلة كانت عاملة إزاي؟", "ir-ri7la kaanit 3amla izzaay?", "How was the flight?", ["kwayyisa", "Tawiila", "mit2akhkhara", "كويسه", "طويله", "متأخره", "tamaam", "تمام"], "kwayyisa, bass kaanit mit2akhkhara saa3teen."]
+    ],
+    lv: [
+      ["أهلا وسهلا! عندك حجز؟", "ahla w sahla! 3andak 7ajz?", "Welcome! Do you have a reservation?", ["7ajz", "ee", "la2", "حجز", "اي", "لا", "baddi", "بدي"], "ee, 3andi 7ajz b-ism Sam."],
+      ["قديش رح تضل؟", "addeesh ra7 tDall?", "How long are you staying?", ["leele", "layaali", "jim3a", "ليله", "ليالي", "جمعه", "leelteen", "ليلتين"], "tlett layaali."],
+      ["فيني آخد الباسبور لو سمحت؟", "fiini aakhod il-basboor law sama7t?", "Can I take your passport, please?", ["tfaDDal", "تفضل", "akiid", "اكيد"], "akiid, tfaDDal."],
+      ["كل شي تمام بالغرفة؟", "kill shi tamaam bil-ghurfe?", "Is everything OK in the room?", ["m3aTTal", "ma fi", "il-mkayyef", "معطل", "ما في", "المكيف", "tamaam", "تمام"], "la2, il-mkayyef m3aTTal w ma fi manaashef."],
+      ["كيف كانت الرحلة؟", "kiif kaanet ir-ri7le?", "How was the flight?", ["mnii7a", "Tawiile", "m2akhkhara", "منيحه", "طويله", "متأخره", "tamaam", "تمام"], "mnii7a, bass kaanet m2akhkhara se3tein."]
+    ]
+  },
+  li: {
+    eg: ["Checking in, Cairo", [
+      ["Receptionist", "مساء الخير، أهلا بيك. عندك حجز؟", "masaa2 il-kheer, ahlan biik. 3andak 7agz?", "Good evening, welcome. Do you have a reservation?"],
+      ["Sam", "أيوه، باسم سام، تلات ليالي.", "aywa, b-ism Sam, talat layaali.", "Yes, under Sam, three nights."],
+      ["Receptionist", "تمام. الباسبور لو سمحت. الفطار من سبعة لعشرة.", "tamaam. il-basboor law sama7t. il-fiTaar min sab3a li-3ashara.", "Fine. Your passport, please. Breakfast is from seven to ten."],
+      ["Sam", "اتفضل. والأوضة فيها تكييف؟", "itfaDDal. wil-ooDa fiiha takyiif?", "Here you go. And does the room have air conditioning?"],
+      ["Receptionist", "طبعا. ده المفتاح، الدور التالت.", "Tab3an. da il-muftaa7, id-door it-taalit.", "Of course. Here's the key, third floor."],
+      ["Sam", "شكرا. ممكن كمان فوطة زيادة؟", "shukran. mumkin kamaan fooTa ziyaada?", "Thanks. Could I also have an extra towel?"]
+    ], [["How long is Sam staying?", ["Three nights", "Two nights", "A week", "One night"]], ["When is breakfast?", ["Seven to ten", "Six to nine", "Eight to eleven", "There isn't any"]], ["What does Sam ask for at the end?", ["An extra towel", "Another key", "A taxi", "Water"]]]],
+    lv: ["Checking in, Amman", [
+      ["Receptionist", "مسا الخير، أهلا وسهلا. عندك حجز؟", "masa l-kheer, ahla w sahla. 3andak 7ajz?", "Good evening, welcome. Do you have a reservation?"],
+      ["Sam", "إي، باسم سام، تلت ليالي.", "ee, b-ism Sam, tlett layaali.", "Yes, under Sam, three nights."],
+      ["Receptionist", "تمام. الباسبور لو سمحت. الترويقة من سبعة لعشرة.", "tamaam. il-basboor law sama7t. it-tarwii2a min sab3a la-3ashra.", "Fine. Your passport, please. Breakfast is from seven to ten."],
+      ["Sam", "تفضل. والغرفة فيها مكيف؟", "tfaDDal. wil-ghurfe fiiha mkayyef?", "Here you go. And does the room have air conditioning?"],
+      ["Receptionist", "أكيد. هاد المفتاح، الطابق التالت.", "akiid. haad il-muftaa7, iT-Taabe2 it-taalet.", "Of course. Here's the key, third floor."],
+      ["Sam", "شكرا. فيني آخد كمان منشفة؟", "shukran. fiini aakhod kamaan manshafe?", "Thanks. Could I have another towel too?"]
+    ], [["\"it-tarwii2a\" means…", ["Breakfast", "The lift", "The bill", "The key"]], ["Which floor is the room on?", ["Third", "Second", "First", "Fourth"]], ["\"fiini aakhod…?\" means…", ["Can I have…?", "Do you have…?", "I don't want…", "Where is…?"]]]]
+  },
+  pairs: [["I want to book", "3aayiz a7giz", "baddi i7jez"], ["reservation", "7agz", "7ajz"], ["How much a night?", "il-leela bikaam?", "addeesh il-leele?"], ["air conditioning", "it-takyiif", "il-mkayyef"], ["It's broken", "mish shaghghaal", "m3aTTal"], ["towel", "fooTa", "manshafe"], ["breakfast", "fiTaar", "tarwii2a / fTuur"], ["floor (storey)", "door", "Taabe2"], ["Can I…?", "mumkin…?", "fiini…?"]],
+  sounds: ["fiini / fiik (can I / can you) is purely Levantine. Egyptians use mumkin or a2dar.", "Breakfast: Egyptian fiTaar, Levantine tarwii2a (also fTuur).", "Floor: Egyptian door, Levantine Taabe2."],
+  sort: [["فيني؟", "fiini?", "lv"], ["ممكن؟", "mumkin?", "eg"], ["الترويقة", "it-tarwii2a", "lv"], ["الفطار", "il-fiTaar", "eg"], ["معطل", "m3aTTal", "lv"], ["مش شغال", "mish shaghghaal", "eg"], ["منشفة", "manshafe", "lv"], ["فوطة", "fooTa", "eg"], ["الليلة بكام؟", "il-leela bikaam?", "eg"], ["قديش الليلة؟", "addeesh il-leele?", "lv"]],
+  sw: [["eg", "عايز أحجز", "3aayiz a7giz", "I want to book", ["baddi i7jez", "بدي احجز"]], ["eg", "التكييف مش شغال", "it-takyiif mish shaghghaal", "The AC isn't working", ["il-mkayyef m3aTTal", "المكيف معطل", "il-mkayyef ma 3am yishtighel"]], ["lv", "قديش الليلة؟", "addeesh il-leele?", "How much a night?", ["il-leela bikaam", "الليله بكام"]], ["lv", "منشفة", "manshafe", "Towel", ["fooTa", "فوطه"]], ["eg", "الفطار", "il-fiTaar", "Breakfast", ["it-tarwii2a", "الترويقه", "il-fTuur"]], ["lv", "فيني آخد…؟", "fiini aakhod…?", "Can I have…?", ["mumkin aakhud…", "mumkin…", "ممكن…"]]],
+  extra: ["Role-play a full hotel check-in with your AI partner, then complain about the room.", "Plan an imaginary trip out loud: where, how long, which hotel, and what you'll do.", "Practise mumkin vs fiini: make five requests in each dialect."]
+});
+
+arDef(25, {
+  title: "Guests, hospitality and polite expressions",
+  goal: "Be a great guest and a great host: the set phrases everyone expects, and the right replies.",
+  targets: ["Welcome a guest and reply when welcomed", "Use the food phrases: bil-hana, tislam iidak, Sa77tein", "Refuse more food politely (and accept the third offer!)", "Leave politely: I have to go"],
+  v: [
+    ["come-in", "Come in / please, go ahead", "اتفضل", "itfaDDal", "تفضل", "tfaDDal", "To a woman: itfaDDali / tfaDDali. Also used when handing something over."],
+    ["you-honour", "You've brightened our home", "نورت", "nawwart", "شرفتنا", "sharraftna", "Said to a guest on arrival. Egyptians also say nawwartina."],
+    ["honour-reply", "(reply) It's you who brighten it", "ده نورك", "da nuurak", "الله يخليك", "alla ykhalliik", "Egyptian reply: da nuurak / il-beet munawwar bi-ahlu."],
+    ["your-home", "Make yourself at home", "البيت بيتك", "il-beet beetak", "البيت بيتك", "il-beet beetak", ""],
+    ["eat", "Eat! Help yourself (to a man)", "كل", "kul", "كول", "kool", "Hosts will insist. A lot."],
+    ["bon-appetit", "Enjoy your meal", "بالهنا والشفا", "bil-hana wish-shifa", "صحتين", "Sa77tein", "Reply to both: 3ala 2albak / 3a2albak (and on your heart)."],
+    ["bless-hands", "Bless your hands (the food was great)", "تسلم إيدك", "tislam iidak", "تسلم إيدك", "tislam iidak", "To a woman: tislami iidik / tislami iideki."],
+    ["full", "I'm full", "شبعت", "shibi3t", "شبعت", "shbi3t", "Say it at least twice: hosts expect to insist."],
+    ["more", "Have some more", "خد كمان", "khud kamaan", "خود كمان", "khood kamaan", ""],
+    ["no-trouble", "Don't go to any trouble", "ما تتعبش نفسك", "matit3absh nafsak", "لا تتعب حالك", "la tit3ab 7aalak", "nafs (Egypt) and 7aal (Levant) both mean self."],
+    ["no-trouble-r", "(reply) It's no trouble", "ولا تعب ولا حاجة", "wala ta3ab wala 7aaga", "ولا تعب ولا شي", "wala ta3ab wala shi", ""],
+    ["must-go", "I have to go", "لازم أمشي", "laazim amshi", "لازم فل", "laazem fell", "Levantine falla = to leave."],
+    ["stay-bit", "Stay a bit longer!", "خليك شوية", "khalliik shwayya", "خليك شوي", "khalliik shway", ""],
+    ["thanks-invite", "Thanks for having me", "شكرا على العزومة", "shukran 3ala il-3uzuuma", "شكرا عالعزيمة", "shukran 3al-3aziime", ""],
+    ["bathroom-q", "Where's the bathroom?", "فين الحمام؟", "feen il-7ammaam?", "وين الحمام؟", "ween il-7ammaam?", ""],
+    ["gift", "A little something (gift)", "حاجة بسيطة", "7aaga basiiTa", "شي بسيط", "shi basiiT", "Bring sweets or fruit, and say this as you hand it over."]
+  ],
+  g: [
+    ["Set phrase, set reply", "Hospitality runs on pairs. Learn both halves: nawwart → da nuurak; sharraftna → alla ykhalliik; bil-hana / Sa77tein → 3ala 2albak; tislam iidak → w iidak / alla ysallmak.",
+      [["Enjoy your meal! — And you!", "بالهنا والشفا! — على قلبك! (bil-hana wish-shifa! — 3ala 2albak!)", "صحتين! — على قلبك! (Sa77tein! — 3a2albak!)"]]],
+    ["Commands to a man, a woman, a group", "Add -i for a woman and -u for a group: itfaDDal / itfaDDali / itfaDDalu; kul / kuli / kulu (Egypt), kool / kooli / koolu (Levant).",
+      [["Come in, everyone!", "اتفضلوا! — itfaDDalu!", "تفضلوا! — tfaDDalu!"]]],
+    ["The three-times rule", "Refuse more food once or twice (la2 shukran, shibi3t), then accept a little: Tayyib, shwayya bass / Tayyeb, shway bass. Refusing every time can seem cold.",
+      [["OK, just a little", "طيب، شوية بس — Tayyib, shwayya bass", "طيب، شوي بس — Tayyeb, shway bass"]]]
+  ],
+  b: [
+    ["Come in, make yourself at home.", ["itfaDDal, il-beet beetak", "اتفضل البيت بيتك"], ["tfaDDal, il-beet beetak", "تفضل البيت بيتك"], ["come-in", "your-home"]],
+    ["Bless your hands, it was delicious.", ["tislam iidak, kaan Ta3im awi", "tislam iidik, kaan Ta3im awi", "تسلم ايدك كان طعم اوي"], ["tislam iidak, kaan ktiir Taybe", "tislami iideki, kaan ktiir Tayyeb", "تسلم ايدك كان كتير طيب"], ["bless-hands", "delicious"]],
+    ["No thanks, I'm full.", ["la2 shukran, shibi3t", "la2 shukran ana shibi3t", "لا شكرا شبعت"], ["la2 shukran, shbi3t", "la2 merci, shbi3t", "لا شكرا شبعت"], ["full"]],
+    ["Don't go to any trouble.", ["matit3absh nafsak", "ma tit3absh nafsak", "ما تتعبش نفسك"], ["la tit3ab 7aalak", "لا تتعب حالك"], ["no-trouble"]],
+    ["I have to go, thanks for having me.", ["laazim amshi, shukran 3ala il-3uzuuma", "laazim amshi shukran 3al-3uzuuma", "لازم امشي شكرا على العزومه"], ["laazem fell, shukran 3al-3aziime", "لازم فل شكرا عالعزيمه"], ["must-go", "thanks-invite"]],
+    ["Enjoy your meal!", ["bil-hana wish-shifa", "بالهنا والشفا"], ["Sa77tein", "صحتين"], ["bon-appetit"]]
+  ],
+  scen: "You're invited to dinner at your friend's family home (your AI partner plays the host). Arrive with a small gift, respond to every welcome phrase, survive the food insistence, compliment the cook and leave politely.",
+  sp: {
+    eg: [
+      ["أهلا أهلا! نورت!", "ahlan ahlan! nawwart!", "Welcome, welcome! You've brightened our home!", ["nuurak", "munawwar", "نورك", "منور"], "da nuurak! itfaDDal, 7aaga basiiTa."],
+      ["اتفضل اقعد. تشرب إيه؟", "itfaDDal o23ud. tishrab eh?", "Please sit. What will you drink?", ["shaay", "ahwa", "mayya", "matit3absh", "شاي", "قهوه", "ميه", "ما تتعبش"], "matit3absh nafsak... shaay law sama7t."],
+      ["كل كمان! ما أكلتش حاجة!", "kul kamaan! makaltish 7aaga!", "Eat more! You haven't eaten anything!", ["shibi3t", "shukran", "shwayya", "شبعت", "شكرا", "شويه"], "wallaahi shibi3t, tislam iidak."],
+      ["عجبك الأكل؟", "3agabak il-akl?", "Did you like the food?", ["tislam", "Ta3im", "تسلم", "طعم", "gamiil", "جميل", "awi", "اوي"], "Ta3im awi! tislam iidik."],
+      ["رايح فين بدري كده؟", "raayi7 feen badri kida?", "Where are you going so early?", ["laazim", "لازم", "shukran", "شكرا", "il-3uzuuma", "العزومه"], "laazim amshi, 3andi shughl bukra. shukran 3ala il-3uzuuma."]
+    ],
+    lv: [
+      ["أهلا أهلا! شرفتنا!", "ahla ahla! sharraftna!", "Welcome, welcome! You honour us!", ["alla ykhalliik", "ykhalliik", "الله يخليك", "يخليك", "tislam", "تسلم"], "alla ykhalliik! tfaDDal, shi basiiT."],
+      ["تفضل اقعد. شو بتشرب؟", "tfaDDal o23od. shu btishrab?", "Please sit. What will you drink?", ["shaay", "2ahwe", "mayy", "la tit3ab", "شاي", "قهوه", "مي", "لا تتعب"], "la tit3ab 7aalak... shaay iza bitriid."],
+      ["كول كمان! ما أكلت شي!", "kool kamaan! ma akalt shi!", "Eat more! You haven't eaten anything!", ["shbi3t", "shukran", "shway", "شبعت", "شكرا", "شوي"], "walla shbi3t, tislam iidak."],
+      ["عجبك الأكل؟", "3ajabak il-akl?", "Did you like the food?", ["tislam", "Tayyeb", "تسلم", "طيب", "ktiir", "كتير", "Tayyib"], "ktiir Tayyeb! tislami iideki."],
+      ["لوين بكير هيك؟", "la-ween bakkiir heek?", "Where are you off to so early?", ["laazem", "لازم", "shukran", "شكرا", "il-3aziime", "العزيمه"], "laazem fell, 3andi shighl bukra. shukran 3al-3aziime."]
+    ]
+  },
+  li: {
+    eg: ["Dinner at Mona's family", [
+      ["Mona's mum", "أهلا يا سام، نورت!", "ahlan ya Sam, nawwart!", "Welcome, Sam, you've brightened our home!"],
+      ["Sam", "ده نورك يا طنط. اتفضلي، حاجة بسيطة.", "da nuurik ya TanT. itfaDDali, 7aaga basiiTa.", "It's you who brighten it, auntie. Here, a little something."],
+      ["Mona's mum", "ليه تعبت نفسك؟ اتفضل، كل!", "leeh ta3abt nafsak? itfaDDal, kul!", "Why did you trouble yourself? Come, eat!"],
+      ["Sam", "تسلم إيدك، الملوخية طعمة أوي!", "tislam iidik, il-muluukhiyya Ta3ma awi!", "Bless your hands, the molokhia is delicious!"],
+      ["Mona's mum", "بالهنا والشفا! خد كمان.", "bil-hana wish-shifa! khud kamaan.", "Enjoy! Have some more."],
+      ["Sam", "والله شبعت... طيب، شوية بس.", "wallaahi shibi3t... Tayyib, shwayya bass.", "Honestly, I'm full... OK, just a little."]
+    ], [["What does Sam bring?", ["A small gift", "Flowers only", "Nothing", "Dessert he made"]], ["What dish does Sam praise?", ["Molokhia", "Koshari", "Fish", "Mahshi"]], ["What does Sam do in the end?", ["Accepts a little more", "Leaves", "Refuses firmly", "Asks for tea"]]]],
+    lv: ["Dinner at Lina's family", [
+      ["Lina's mum", "أهلا يا سام، شرفتنا!", "ahla ya Sam, sharraftna!", "Welcome, Sam, you honour us!"],
+      ["Sam", "الله يخليكي يا خالتو. تفضلي، شي بسيط.", "alla ykhalliiki ya khaaltu. tfaDDali, shi basiiT.", "Thank you, auntie. Here, a little something."],
+      ["Lina's mum", "ليش تعبت حالك؟ تفضل، كول!", "leesh t3abt 7aalak? tfaDDal, kool!", "Why did you trouble yourself? Come, eat!"],
+      ["Sam", "تسلم إيدك، الكبة كتير طيبة!", "tislami iideki, il-kibbe ktiir Tayybe!", "Bless your hands, the kibbeh is delicious!"],
+      ["Lina's mum", "صحتين! خود كمان.", "Sa77tein! khood kamaan.", "Enjoy! Have some more."],
+      ["Sam", "والله شبعت... طيب، شوي بس.", "walla shbi3t... Tayyeb, shway bass.", "Honestly, I'm full... OK, just a little."]
+    ], [["\"sharraftna\" means…", ["You honour us (welcome)", "Sit down", "Eat more", "Goodbye"]], ["What dish does Sam praise?", ["Kibbeh", "Molokhia", "Hummus", "Falafel"]], ["\"Sa77tein\" is said…", ["When someone eats", "When someone sneezes", "When someone leaves", "When someone arrives"]]]]
+  },
+  pairs: [["Come in", "itfaDDal", "tfaDDal"], ["You honour us", "nawwart", "sharraftna"], ["Eat!", "kul", "kool"], ["Enjoy your meal", "bil-hana wish-shifa", "Sa77tein"], ["Don't trouble yourself", "matit3absh nafsak", "la tit3ab 7aalak"], ["I have to go", "laazim amshi", "laazem fell"], ["delicious", "Ta3im", "Tayyeb"], ["auntie (polite)", "TanT", "khaaltu"], ["invitation (meal)", "3uzuuma", "3aziime"]],
+  sounds: ["Egyptian nafs vs Levantine 7aal for \"self\".", "\"Delicious\": Egyptian Ta3im, Levantine Tayyeb (Tayyeb in Egypt means kind / OK).", "Egyptians call older women TanT; Levantines say khaaltu or tante."],
+  sort: [["نورت", "nawwart", "eg"], ["شرفتنا", "sharraftna", "lv"], ["صحتين", "Sa77tein", "lv"], ["بالهنا والشفا", "bil-hana wish-shifa", "eg"], ["لا تتعب حالك", "la tit3ab 7aalak", "lv"], ["ما تتعبش نفسك", "matit3absh nafsak", "eg"], ["لازم فل", "laazem fell", "lv"], ["لازم أمشي", "laazim amshi", "eg"], ["العزيمة", "il-3aziime", "lv"], ["العزومة", "il-3uzuuma", "eg"]],
+  sw: [["eg", "نورت!", "nawwart!", "Welcome! (you've brightened our home)", ["sharraftna", "شرفتنا"]], ["eg", "بالهنا والشفا", "bil-hana wish-shifa", "Enjoy your meal", ["Sa77tein", "صحتين"]], ["lv", "لا تتعب حالك", "la tit3ab 7aalak", "Don't go to any trouble", ["matit3absh nafsak", "ما تتعبش نفسك"]], ["lv", "لازم فل", "laazem fell", "I have to go", ["laazim amshi", "لازم امشي"]], ["eg", "كل!", "kul!", "Eat!", ["kool", "كول"]], ["lv", "كتير طيب", "ktiir Tayyeb", "Really delicious", ["Ta3im awi", "طعم اوي"]]],
+  extra: ["Act out arriving, eating and leaving with your AI partner as the host. They'll insist; you refuse twice, then accept.", "Say every pair (phrase + reply) out loud five times until it's automatic.", "Next time you eat, say bil-hana wish-shifa / Sa77tein to yourself, and answer 3ala 2albak."]
+});
+
+arDef(26, {
+  title: "Right now vs every day: Egyptian bi- vs Levantine 3am",
+  goal: "Say what you're doing right now versus what you do usually, and use the -ing words (going, coming, sitting).",
+  targets: ["Use Levantine 3am for right now", "Use Egyptian bi- + dilwa2ti, or the -ing form, for right now", "Use always, usually, sometimes, never", "Use raayi7, gaay / jaaye, 2aa3id, mistanni / naaTer"],
+  v: [
+    ["doing-now", "What are you doing (right now)?", "بتعمل إيه دلوقتي؟", "bti3mil eh dilwa2ti?", "شو عم تعمل؟", "shu 3am ti3mel?", "The 3am is the key: it means \"in the middle of\"."],
+    ["eating-now", "I'm eating (right now)", "باكل دلوقتي", "baakul dilwa2ti", "عم باكل", "3am baakol", ""],
+    ["watching-now", "I'm watching TV", "بتفرج على التلفزيون", "batfarrag 3at-tilivizyoon", "عم اتفرج عالتلفزيون", "3am itfarraj 3at-talfizyoon", ""],
+    ["talking-now", "I'm talking with…", "بتكلم مع …", "batkallim ma3a …", "عم احكي مع …", "3am i7ki ma3 …", ""],
+    ["going-now", "I'm going / on my way", "رايح", "raayi7", "رايح", "raayi7", "The -ing form (active participle): no bi-, no 3am. Woman: ray7a / raay7a."],
+    ["coming-now", "I'm coming", "جاي", "gaay", "جايي", "jaaye", "Woman: gayya / jaaye. The classic: ana gaay fis-sikka / jaaye 3aT-Tarii2 = I'm on my way."],
+    ["sitting", "I'm sitting / staying (at home)", "قاعد", "2aa3id", "قاعد", "2aa3ed", "Also \"still\" in Egyptian: 2aa3id ba2ra = I keep reading."],
+    ["waiting", "I'm waiting", "مستني", "mistanni", "ناطر", "naaTer", "Levantine niTer = wait."],
+    ["on-way", "I'm on my way", "في السكة", "fis-sikka", "عالطريق", "3aT-Tarii2", ""],
+    ["always", "Always", "دايما", "dayman", "دايما", "dayman", ""],
+    ["usually", "Usually", "عادة", "3aadatan", "عادة", "3aadatan", "Also 3aadatan in both; Levantines also say bil-3aade."],
+    ["sometimes", "Sometimes", "ساعات", "saa3aat", "مرات", "marraat", "Egyptian saa3aat = literally \"hours\"."],
+    ["never", "I've never…", "عمري ما …", "3umri ma …", "عمري ما …", "3omri ma …", "Literally \"my life not…\": 3umri ma ru7t / 3omri ma ri7et = I've never been."],
+    ["still", "Still / not yet", "لسه", "lissa", "لسا", "lissa", ""]
+  ],
+  g: [
+    ["Levantine 3am = right now", "Levantine puts 3am before the present verb for an action in progress: 3am baakol (I'm eating), shu 3am ti3mel? (what are you doing?). Without 3am, b- means habit: baakol bakkiir (I eat early).",
+      [["I'm studying right now", "باذاكر دلوقتي — bazaakir dilwa2ti", "عم ادرس هلق — 3am idrus hala2"]]],
+    ["Egyptian bi- does both", "Egyptian uses the same bi- form for every day and right now. Add dilwa2ti (now) or use context: baakul dilwa2ti, baakul kull yoom.",
+      [["He's sleeping now", "نايم دلوقتي — naayim dilwa2ti", "هو نايم هلق — huwwe naayem hala2"]]],
+    ["-ing words for movement and position", "For going, coming, sitting, sleeping, waiting, both dialects prefer the participle: raayi7, gaay / jaaye, 2aa3id, naayim, mistanni / naaTer. Never 3am raayi7!",
+      [["I'm waiting for you", "أنا مستنيك — ana mistanniik", "أنا ناطرك — ana naaTrak"]]]
+  ],
+  b: [
+    ["What are you doing right now? (to a man)", ["bti3mil eh dilwa2ti", "bti3mil eh", "بتعمل ايه دلوقتي"], ["shu 3am ti3mel", "shu 3am ti3mel hala2", "شو عم تعمل"], ["doing-now"]],
+    ["I'm eating, I'll call you back.", ["baakul dilwa2ti, hakallimak taani", "baakul, hakallimak taani", "باكل دلوقتي هكلمك تاني"], ["3am baakol, barja3 b7kiik", "عم باكل برجع بحكيك"], ["eating-now", "call-back"]],
+    ["I'm on my way!", ["ana gaay fis-sikka", "ana gayya fis-sikka", "gaay fis-sikka", "انا جاي في السكه"], ["ana jaaye 3aT-Tarii2", "jaaye 3aT-Tarii2", "انا جايي عالطريق"], ["coming-now", "on-way"]],
+    ["I'm waiting for you at the café.", ["ana mistanniik fil-ahwa", "ana mistanniyyaak fil-ahwa", "mistanniik fil-kafeeh", "انا مستنيك في القهوه"], ["ana naaTrak bil-2ahwe", "ana naaTrak bil-kafeeh", "انا ناطرك بالقهوه"], ["waiting"]],
+    ["Sometimes I drink coffee, but usually tea.", ["saa3aat bashrab ahwa, bass 3aadatan shaay", "ساعات بشرب قهوه بس عادة شاي"], ["marraat bishrab 2ahwe, bass 3aadatan shaay", "مرات بشرب قهوه بس عادة شاي"], ["sometimes", "usually", "coffee", "tea"]],
+    ["I've never been to Beirut.", ["3umri ma ru7t beeruut", "عمري ما رحت بيروت"], ["3omri ma ri7et 3a-beeruut", "3omri ma ri7et beeruut", "عمري ما رحت عبيروت", "عمري ما رحت بيروت"], ["never"]]
+  ],
+  scen: "Your friend keeps texting to ask what you're doing. Answer with what you're doing right now, where you're going next, and what you usually do at this time. Then ask them the same.",
+  sp: {
+    eg: [
+      ["بتعمل إيه دلوقتي؟", "bti3mil eh dilwa2ti?", "What are you doing right now?", ["dilwa2ti", "ba", "2aa3id", "دلوقتي", "قاعد", "bazaakir", "باذاكر", "baakul", "باكل"], "2aa3id fil-beet batfarrag 3at-tilivizyoon."],
+      ["إنت فين؟ أنا مستنيك!", "inta feen? ana mistanniik!", "Where are you? I'm waiting for you!", ["gaay", "fis-sikka", "جاي", "في السكه", "ma3lesh", "معلش"], "ma3lesh, ana gaay fis-sikka!"],
+      ["بتعمل إيه عادة يوم الجمعة؟", "bti3mil eh 3aadatan yoom il-gum3a?", "What do you usually do on Fridays?", ["3aadatan", "saa3aat", "dayman", "عادة", "ساعات", "دايما", "ba", "ب"], "3aadatan banaam li-7add iD-Duhr, w saa3aat bakhrug ma3a S7aabi."],
+      ["عمرك رحت الأقصر؟", "3umrak ru7t il-2uSur?", "Have you ever been to Luxor?", ["3umri ma", "aywa", "la2", "lissa", "عمري ما", "ايوه", "لا", "لسه"], "la2, 3umri ma ru7t. lissa!"],
+      ["رايح فين؟", "raayi7 feen?", "Where are you off to?", ["raayi7", "ray7a", "رايح", "رايحه"], "raayi7 ish-shughl."]
+    ],
+    lv: [
+      ["شو عم تعمل هلق؟", "shu 3am ti3mel hala2?", "What are you doing right now?", ["3am", "عم", "2aa3ed", "قاعد"], "2aa3ed bil-beet 3am itfarraj 3at-talfizyoon."],
+      ["وينك؟ أنا ناطرك!", "weenak? ana naaTrak!", "Where are you? I'm waiting for you!", ["jaaye", "3aT-Tarii2", "جايي", "عالطريق", "ma3leesh", "معليش"], "ma3leesh, ana jaaye 3aT-Tarii2!"],
+      ["شو بتعمل عادة يوم الجمعة؟", "shu bta3mel 3aadatan yoom ij-jum3a?", "What do you usually do on Fridays?", ["3aadatan", "marraat", "dayman", "عادة", "مرات", "دايما", "b", "ب"], "3aadatan bneem la-7add iD-Duhr, w marraat biTla3 ma3 rif2aati."],
+      ["عمرك رحت عالبتراء؟", "3omrak ri7et 3al-batra?", "Have you ever been to Petra?", ["3omri ma", "ee", "la2", "lissa", "عمري ما", "اي", "لا", "لسا"], "la2, 3omri ma ri7et. lissa!"],
+      ["لوين رايح؟", "la-ween raayi7?", "Where are you off to?", ["raayi7", "raay7a", "رايح", "رايحه"], "raayi7 3ash-shighl."]
+    ]
+  },
+  li: {
+    eg: ["Where are you?!", [
+      ["Kariim", "ألو، إنت فين؟ بقالي نص ساعة مستنيك!", "aloo, inta feen? ba2aali nuSS saa3a mistanniik!", "Hello, where are you? I've been waiting for you for half an hour!"],
+      ["Sam", "معلش، أنا جاي في السكة.", "ma3lesh, ana gaay fis-sikka.", "Sorry, I'm on my way."],
+      ["Kariim", "بتعمل إيه دلوقتي بالظبط؟", "bti3mil eh dilwa2ti bi-ZZabT?", "What exactly are you doing right now?"],
+      ["Sam", "راكب التاكسي، بس الطريق زحمة أوي.", "raakib it-taksi, bass iT-Tarii2 za7ma awi.", "I'm in the taxi, but the road is really busy."],
+      ["Kariim", "ساعات بحس إنك عمرك ما هتيجي في معادك!", "saa3aat ba7iss innak 3umrak ma hatiigi fi mi3aadak!", "Sometimes I feel like you'll never come on time!"],
+      ["Sam", "هههه، عشر دقايق وأكون عندك.", "hahaha, 3ashar da2aayi2 w akuun 3andak.", "Haha, ten minutes and I'll be with you."]
+    ], [["How long has Kariim been waiting?", ["Half an hour", "Ten minutes", "An hour", "Five minutes"]], ["Where is Sam right now?", ["In a taxi", "At home", "On the bus", "At work"]], ["How long until Sam arrives?", ["Ten minutes", "Half an hour", "An hour", "Five minutes"]]]],
+    lv: ["Where are you?!", [
+      ["Raami", "ألو، وينك؟ صرلي نص ساعة ناطرك!", "aloo, weenak? Sarli nuSS se3a naaTrak!", "Hello, where are you? I've been waiting for you for half an hour!"],
+      ["Sam", "معليش، أنا جايي عالطريق.", "ma3leesh, ana jaaye 3aT-Tarii2.", "Sorry, I'm on my way."],
+      ["Raami", "شو عم تعمل هلق بالزبط؟", "shu 3am ti3mel hala2 bizZabT?", "What exactly are you doing right now?"],
+      ["Sam", "راكب بالتاكسي، بس الطريق عجقة كتير.", "raakeb bit-taksi, bass iT-Tarii2 3aj2a ktiir.", "I'm in the taxi, but the road is really busy."],
+      ["Raami", "مرات بحس إنك عمرك ما رح تيجي عالوقت!", "marraat b7iss innak 3omrak ma ra7 tiiji 3al-wa2t!", "Sometimes I feel like you'll never come on time!"],
+      ["Sam", "هههه، عشر دقايق وبكون عندك.", "hahaha, 3ashr da2aaye2 w bkuun 3andak.", "Haha, ten minutes and I'll be with you."]
+    ], [["\"ana jaaye 3aT-Tarii2\" means…", ["I'm on my way", "I'm in traffic", "I'm not coming", "I've arrived"]], ["\"shu 3am ti3mel?\" means…", ["What are you doing (now)?", "What do you do (for work)?", "What did you do?", "What will you do?"]], ["\"marraat\" means…", ["Sometimes", "Never", "Always", "Once"]]]]
+  },
+  pairs: [["What are you doing (now)?", "bti3mil eh dilwa2ti?", "shu 3am ti3mel?"], ["I'm eating (now)", "baakul dilwa2ti", "3am baakol"], ["I'm coming", "gaay", "jaaye"], ["I'm waiting", "mistanni", "naaTer"], ["on my way", "fis-sikka", "3aT-Tarii2"], ["sometimes", "saa3aat", "marraat"], ["now", "dilwa2ti", "hala2"], ["still / not yet", "lissa", "lissa"]],
+  sounds: ["3am + verb is the clearest Levantine marker of all. Egyptians never use it.", "mistanni vs naaTer: completely different verbs for waiting.", "Participles (raayi7, 2aa3id) work the same in both, and never take 3am."],
+  sort: [["عم باكل", "3am baakol", "lv"], ["باكل دلوقتي", "baakul dilwa2ti", "eg"], ["ناطرك", "naaTrak", "lv"], ["مستنيك", "mistanniik", "eg"], ["في السكة", "fis-sikka", "eg"], ["عالطريق", "3aT-Tarii2", "lv"], ["ساعات", "saa3aat", "eg"], ["مرات", "marraat", "lv"], ["جايي", "jaaye", "lv"], ["جاي", "gaay", "eg"]],
+  sw: [["eg", "بتعمل إيه دلوقتي؟", "bti3mil eh dilwa2ti?", "What are you doing now?", ["shu 3am ti3mel", "شو عم تعمل"]], ["eg", "أنا مستنيك", "ana mistanniik", "I'm waiting for you", ["ana naaTrak", "انا ناطرك"]], ["lv", "عم باكل", "3am baakol", "I'm eating", ["baakul dilwa2ti", "باكل دلوقتي"]], ["lv", "جايي عالطريق", "jaaye 3aT-Tarii2", "I'm on my way", ["gaay fis-sikka", "جاي في السكه"]], ["eg", "ساعات", "saa3aat", "Sometimes", ["marraat", "مرات"]], ["lv", "عم احكي مع رامي", "3am i7ki ma3 Raami", "I'm talking with Raami", ["batkallim ma3a Raami", "بتكلم مع رامي", "batkallim ma3 Raami"]]],
+  extra: ["Narrate what you're doing every 30 minutes today: Levantine with 3am, Egyptian with dilwa2ti.", "Say five \"usually / sometimes / never\" sentences about your week in each dialect.", "Text-style practice with your AI partner: they ask where you are, you answer."]
+});
+
+arDef(27, {
+  title: "Describing people",
+  goal: "Describe what people look like and what they're like as people.",
+  targets: ["Describe looks: tall, short, hair, eyes", "Describe personality: kind, funny, annoying, shy", "Ask \"what's he like?\"", "Say who someone looks like"],
+  v: [
+    ["tall", "Tall", "طويل", "Tawiil", "طويل", "Tawiil", "", ["طويلة", "Tawiila", "طويلة", "Tawiile"]],
+    ["short", "Short", "قصير", "2uSayyar", "قصير", "2aSiir", "", ["قصيرة", "2uSayyara", "قصيرة", "2aSiire"]],
+    ["thin", "Thin", "رفيع", "rufayya3", "نحيف", "n7iif", "", ["رفيعة", "rufayya3a", "نحيفة", "n7iife"]],
+    ["fat", "Big / chubby", "تخين", "tikhiin", "ناصح", "naaSe7", "Levantine naaSe7 is the polite word.", ["تخينة", "tikhiina", "ناصحة", "naaS7a"]],
+    ["hair", "Hair", "شعر", "sha3r", "شعر", "sha3r", "Long hair: sha3ru Tawiil / sha3ro Tawiil."],
+    ["blonde", "Blond / fair", "أشقر", "ash2ar", "أشقر", "ash2ar", "Woman: sha2ra."],
+    ["dark", "Dark-haired / brunette", "أسمر", "asmar", "أسمر", "asmar", "Also means tanned skin. Woman: samra."],
+    ["kind", "Kind / nice", "طيب", "Tayyib", "طيب", "Tayyeb", "", ["طيبة", "Tayyiba", "طيبة", "Tayybe"]],
+    ["funny", "Funny / good company", "دمه خفيف", "dammu khafiif", "دمه خفيف", "dammo khafiif", "Literally \"his blood is light\". Her: dammaha / damma."],
+    ["annoying", "Annoying / unbearable", "دمه تقيل", "dammu ti2iil", "دمه تقيل", "dammo t2iil", "\"His blood is heavy.\""],
+    ["clever", "Clever", "شاطر", "shaaTir", "شاطر", "shaaTer", "", ["شاطرة", "shaTra", "شاطرة", "shaaTra"]],
+    ["shy", "Shy", "مكسوف", "maksuuf", "خجول", "khajuul", "Egyptian maksuuf also means embarrassed."],
+    ["whats-he-like", "What's he like?", "هو عامل إزاي؟", "huwwa 3aamil izzaay?", "كيف هو؟", "kiif huwwe?", "For looks: shaklu eh? / shu shaklo?"],
+    ["looks-like", "He looks like…", "شبه …", "shibh …", "بيشبه …", "byishbah …", "Egyptian: huwwa shibh abuuh. Levantine: byishbah la-bayyo."],
+    ["young", "Young", "صغير", "Sughayyar", "زغير", "zghiir", "Literally small: Sughayyar fis-sinn / zghiir bil-3omr."],
+    ["calm", "Calm / easy-going", "هادي", "haadi", "هادي", "haadi", ""],
+    ["handsome", "Good-looking", "حلو", "7ilw", "حلو", "7ilu", "Woman: 7ilwa / 7ilwe. Egyptians also say amar (a moon!)."]
+  ],
+  g: [
+    ["Looks: shaklu / shaklo", "shakl = look. Egyptian shaklu (his look), shaklaha (hers); Levantine shaklo, shakla. \"shaklu Tayyib\" also means \"he seems nice\".",
+      [["She looks tired", "شكلها تعبانة — shaklaha ta3baana", "شكلها تعبانة — shakla ta3baane"]]],
+    ["Hair, eyes: possessives", "Body + ending: sha3ru Tawiil / sha3ro Tawiil (his hair is long), 3eneeha zar2a / 3yuuna zir2 (her eyes are blue).",
+      [["He has short black hair", "شعره قصير وإسود — sha3ru 2uSayyar w iswid", "شعره قصير وأسود — sha3ro 2aSiir w aswad"]]],
+    ["Very, a bit, too", "Egyptian: Tawiil awi, Tawiil shwayya. Levantine: ktiir Tawiil, Tawiil shway. Too much: ziyaada 3an il-luzuum / ktiir zyaade.",
+      [["He's a bit shy but very kind", "مكسوف شوية بس طيب أوي — maksuuf shwayya bass Tayyib awi", "خجول شوي بس كتير طيب — khajuul shway bass ktiir Tayyeb"]]]
+  ],
+  b: [
+    ["What's he like?", ["huwwa 3aamil izzaay", "هو عامل ازاي", "shaklu eh"], ["kiif huwwe", "كيف هو", "shu shaklo"], ["whats-he-like"]],
+    ["He's tall and thin.", ["huwwa Tawiil w rufayya3", "Tawiil w rufayya3", "هو طويل ورفيع"], ["huwwe Tawiil w n7iif", "Tawiil w n7iif", "هو طويل ونحيف"], ["tall", "thin"]],
+    ["She's really funny.", ["dammaha khafiif awi", "هي دمها خفيف اوي", "دمها خفيف اوي"], ["damma ktiir khafiif", "hiyye damma ktiir khafiif", "دمها كتير خفيف"], ["funny"]],
+    ["My brother is shy but kind.", ["akhuuya maksuuf bass Tayyib", "اخويا مكسوف بس طيب"], ["khayyi khajuul bass Tayyeb", "خيي خجول بس طيب"], ["brother", "shy", "kind"]],
+    ["He looks like his father.", ["huwwa shibh abuuh", "shibh abuuh", "هو شبه ابوه"], ["byishbah la-bayyo", "byishbah bayyo", "بيشبه لبيه", "بيشبه بيه"], ["looks-like", "father"]],
+    ["He's clever and calm.", ["huwwa shaaTir w haadi", "shaaTir w haadi", "هو شاطر وهادي"], ["huwwe shaaTer w haadi", "shaaTer w haadi", "هو شاطر وهادي"], ["clever", "calm"]]
+  ],
+  scen: "You're telling a friend about the people in your life: your best friend, someone in your family, and a colleague who drives you mad. Describe how each one looks and what they're like. Then guess who your friend is describing.",
+  sp: {
+    eg: [
+      ["صاحبك الأنتيم عامل إزاي؟", "SaaHbak il-antiim 3aamil izzaay?", "What's your best friend like?", ["dammu", "Tayyib", "shaaTir", "Tawiil", "دمه", "طيب", "شاطر", "طويل"], "huwwa Tayyib awi w dammu khafiif."],
+      ["شكله إيه؟", "shaklu eh?", "What does he look like?", ["Tawiil", "2uSayyar", "sha3ru", "asmar", "ash2ar", "طويل", "قصير", "شعره", "اسمر", "اشقر"], "Tawiil w asmar, w sha3ru 2uSayyar."],
+      ["إنت شبه مين في عيلتك؟", "inta shibh miin fi 3eeltak?", "Who do you look like in your family?", ["shibh", "شبه", "abuuya", "ummi", "ابويا", "امي"], "ana shibh abuuya, bass Tab3i zayy ummi."],
+      ["فيه حد دمه تقيل في الشغل؟", "fiih 7add dammu ti2iil fish-shughl?", "Is there someone annoying at work?", ["dammu ti2iil", "aywa", "la2", "دمه تقيل", "ايوه", "لا", "zimiili", "زميلي"], "aywa, zimiili dammu ti2iil awi!"],
+      ["إنت شخص هادي؟", "inta shakhS haadi?", "Are you a calm person?", ["haadi", "aywa", "la2", "هادي", "ايوه", "لا", "saa3aat", "ساعات"], "saa3aat haadi, w saa3aat mit3aSSab!"]
+    ],
+    lv: [
+      ["رفيقك المقرب كيف هو؟", "rfii2ak il-m2arrab kiif huwwe?", "What's your best friend like?", ["dammo", "Tayyeb", "shaaTer", "Tawiil", "دمه", "طيب", "شاطر", "طويل"], "huwwe ktiir Tayyeb w dammo khafiif."],
+      ["شو شكلو؟", "shu shaklo?", "What does he look like?", ["Tawiil", "2aSiir", "sha3ro", "asmar", "ash2ar", "طويل", "قصير", "شعره", "اسمر", "اشقر"], "Tawiil w asmar, w sha3ro 2aSiir."],
+      ["إنت لمين بتشبه بعيلتك؟", "inte la-miin btishbah b-3eeltak?", "Who do you look like in your family?", ["bishbah", "بشبه", "bayyi", "immi", "بيي", "امي"], "bishbah la-bayyi, bass Tab3i mitl immi."],
+      ["في حدا دمه تقيل بالشغل؟", "fi 7ada dammo t2iil bish-shighl?", "Is there someone annoying at work?", ["dammo t2iil", "ee", "la2", "دمه تقيل", "اي", "لا", "zamiili", "زميلي"], "ee, zamiili dammo ktiir t2iil!"],
+      ["إنت شخص هادي؟", "inte shakhS haadi?", "Are you a calm person?", ["haadi", "ee", "la2", "هادي", "اي", "لا", "marraat", "مرات"], "marraat haadi, w marraat m3aSSab!"]
+    ]
+  },
+  li: {
+    eg: ["Who's the new guy?", [
+      ["Mona", "شفت الموظف الجديد؟", "shuft il-muwaZZaf ig-gidiid?", "Have you seen the new employee?"],
+      ["Sam", "آه، الطويل الأسمر؟ شكله هادي.", "aah, iT-Tawiil il-asmar? shaklu haadi.", "Yes, the tall dark one? He seems calm."],
+      ["Mona", "هادي؟ ده دمه خفيف أوي! ضحكنا طول اليوم.", "haadi? da dammu khafiif awi! Di7kna Tuul il-yoom.", "Calm? He's so funny! We laughed all day."],
+      ["Sam", "بجد؟ وشاطر في الشغل؟", "bi-gad? w shaaTir fish-shughl?", "Really? And is he good at his job?"],
+      ["Mona", "شاطر جدا. وتعرف؟ هو شبه كريم أوي.", "shaaTir giddan. w ti3raf? huwwa shibh Kariim awi.", "Very good. And you know what? He looks just like Kariim."],
+      ["Sam", "يا خبر! يمكن أخوه!", "ya khabar! yimkin akhuuh!", "Wow! Maybe he's his brother!"]
+    ], [["What does the new guy look like?", ["Tall and dark", "Short and blond", "Tall and blond", "Short and thin"]], ["What's he really like?", ["Very funny", "Very shy", "Annoying", "Lazy"]], ["Who does he look like?", ["Kariim", "Sam", "Mona's father", "The boss"]]]],
+    lv: ["Who's the new guy?", [
+      ["Lina", "شفت الموظف الجديد؟", "shift il-mwaZZaf ij-jdiid?", "Have you seen the new employee?"],
+      ["Sam", "إي، الطويل الأسمر؟ شكلو هادي.", "ee, iT-Tawiil il-asmar? shaklo haadi.", "Yes, the tall dark one? He seems calm."],
+      ["Lina", "هادي؟ هيدا دمه كتير خفيف! ضحكنا طول النهار.", "haadi? hayda dammo ktiir khafiif! Di7kna Tuul in-nhaar.", "Calm? He's so funny! We laughed all day."],
+      ["Sam", "عن جد؟ وشاطر بالشغل؟", "3an jad? w shaaTer bish-shighl?", "Really? And is he good at his job?"],
+      ["Lina", "كتير شاطر. وبتعرف؟ بيشبه لرامي كتير.", "ktiir shaaTer. w bta3ref? byishbah la-Raami ktiir.", "Very good. And you know what? He looks a lot like Raami."],
+      ["Sam", "يا الله! يمكن خيه!", "ya alla! yimkin khayyo!", "Wow! Maybe he's his brother!"]
+    ], [["\"shaklo haadi\" means…", ["He seems calm", "His face is pale", "He looks tired", "He's very tall"]], ["\"dammo khafiif\" means…", ["He's funny", "He's annoying", "He's ill", "He's thin"]], ["Who does he look like?", ["Raami", "Sam", "Lina's father", "The boss"]]]]
+  },
+  pairs: [["short", "2uSayyar", "2aSiir"], ["thin", "rufayya3", "n7iif"], ["chubby (polite)", "tikhiin", "naaSe7"], ["shy", "maksuuf", "khajuul"], ["What's he like?", "huwwa 3aamil izzaay?", "kiif huwwe?"], ["He looks like", "shibh", "byishbah la-"], ["his looks", "shaklu", "shaklo"], ["young", "Sughayyar", "zghiir"], ["You know what?", "ti3raf?", "bta3ref?"]],
+  sounds: ["Egyptian -u vs Levantine -o for \"his\": shaklu / shaklo, dammu / dammo.", "\"He\": Egyptian huwwa, Levantine huwwe; \"she\": hiyya / hiyye.", "\"Very\": Egyptian giddan or awi; Levantine ktiir."],
+  sort: [["نحيف", "n7iif", "lv"], ["رفيع", "rufayya3", "eg"], ["خجول", "khajuul", "lv"], ["مكسوف", "maksuuf", "eg"], ["بيشبه لبيه", "byishbah la-bayyo", "lv"], ["شبه أبوه", "shibh abuuh", "eg"], ["كيف هو؟", "kiif huwwe?", "lv"], ["هو عامل إزاي؟", "huwwa 3aamil izzaay?", "eg"], ["ناصح", "naaSe7", "lv"], ["تخين", "tikhiin", "eg"]],
+  sw: [["eg", "مكسوف", "maksuuf", "Shy", ["khajuul", "خجول"]], ["eg", "شكله إيه؟", "shaklu eh?", "What does he look like?", ["shu shaklo", "شو شكلو"]], ["lv", "نحيف", "n7iif", "Thin", ["rufayya3", "رفيع"]], ["lv", "دمه كتير خفيف", "dammo ktiir khafiif", "He's really funny", ["dammu khafiif awi", "دمه خفيف اوي"]], ["eg", "شبه أبوه", "shibh abuuh", "He looks like his dad", ["byishbah la-bayyo", "بيشبه لبيه", "byishbah bayyo"]], ["lv", "كيف هو؟", "kiif huwwe?", "What's he like?", ["huwwa 3aamil izzaay", "هو عامل ازاي"]]],
+  extra: ["Describe five people you know (looks + personality) out loud, alternating dialects.", "Play \"guess who\" with your AI partner: describe a famous person until they guess.", "Tomorrow is the Week 4 exam. Go through your weakest words tonight."]
+});
+
+arDef(29, {
+  title: "Telling a short story: then, after that, because",
+  goal: "Tell a short story from your life with a beginning, a twist and an ending.",
+  targets: ["Order events: first, then, after that, in the end", "Add drama: suddenly, guess what, luckily / unfortunately", "Use \"I was\" and \"there was\" (kunt / kint, kaan fiih / kaan fi)", "Tell a 1-minute story in each dialect"],
+  v: [
+    ["first", "First", "الأول", "il-awwil", "بالأول", "bil-awwal", ""],
+    ["then", "Then", "وبعدين", "w ba3deen", "وبعدين", "w ba3deen", ""],
+    ["suddenly", "Suddenly", "فجأة", "fag2a", "فجأة", "faj2a", "Egyptian g, Levantine j."],
+    ["in-the-end", "In the end", "في الآخر", "fil-aakhir", "بالآخر", "bil-aakher", ""],
+    ["i-was", "I was", "كنت", "kunt", "كنت", "kint", "Same spelling, different vowel."],
+    ["there-was", "There was", "كان فيه", "kaan fiih", "كان في", "kaan fi", "Negative: makanshi fiih / ma kaan fi."],
+    ["it-was", "It was", "كان", "kaan", "كان", "kaan", "Feminine: kaanit / kaanet."],
+    ["the-story", "The story is that…", "الحكاية إن …", "il-7ikaaya inn …", "القصة إنو …", "il-2iSSa inno …", ""],
+    ["guess-what", "And guess what?", "وتخيل إيه؟", "w tikhayyal eh?", "وتخيل شو؟", "w tkhayyal shu?", ""],
+    ["luckily", "Luckily", "لحسن الحظ", "li-7usn il-7aZZ", "لحسن الحظ", "la-7usn il-7aZZ", ""],
+    ["unfortunately", "Unfortunately", "للأسف", "lil-asaf", "للأسف", "lal-asaf", ""],
+    ["anyway", "Anyway…", "المهم", "il-muhimm", "المهم", "il-muhimm", "The storyteller's favourite word for getting back on track."],
+    ["didnt-know", "I didn't know", "ما كنتش عارف", "makuntish 3aarif", "ما كنت بعرف", "ma kint ba3ref", ""],
+    ["so", "So / that's why", "عشان كده", "3ashaan kida", "مشان هيك", "mishaan heek", "kida (Egypt) and heek (Levant) both mean \"like this / so\"."],
+    ["what-next", "And then what happened?", "وبعدين حصل إيه؟", "w ba3deen 7aSal eh?", "وبعدين شو صار؟", "w ba3deen shu Saar?", "The listener's line. Use it with your partner!"],
+    ["once", "One time…", "مرة", "marra", "مرة", "marra", "Story opener: marra, kunt / kint…"]
+  ],
+  g: [
+    ["Past background: kunt + present", "For what was going on (I was walking, I used to): kunt / kint + present verb. kunt baakul lamma… / kint 3am ekol lamma… = I was eating when…",
+      [["I was walking when it started raining", "كنت ماشي لما الدنيا مطرت — kunt maashi lamma id-dunya maTarit", "كنت ماشي لما بلشت تشتي — kint maashi lamma ballashet tshatti"]]],
+    ["Linking: w ba3deen, fa, 3ashaan kida / mishaan heek", "Join events with w ba3deen (and then), fa (so, and so), and results with 3ashaan kida / mishaan heek (that's why).",
+      [["I missed the bus, so I took a taxi", "فاتني الأتوبيس، عشان كده خدت تاكسي — faatni il-utubiis, 3ashaan kida khadt taksi", "فاتني الباص، مشان هيك أخدت تاكسي — faatni il-baaS, mishaan heek akhadt taksi"]]],
+    ["Keeping the listener with you", "Storytellers pause: w tikhayyal eh? / w tkhayyal shu? Listeners react: la2!, bi-gad? / 3an jad?, w ba3deen?",
+      [["No way! And then?", "لأ! وبعدين؟ — la2! w ba3deen?", "لا! وبعدين؟ — la2! w ba3deen?"]]]
+  ],
+  b: [
+    ["First I went to the café, then I went home.", ["il-awwil ru7t il-ahwa, w ba3deen rawwa7t", "il-awwil ru7t il-kafeeh w ba3deen rawwa7t il-beet", "الاول رحت القهوه وبعدين روحت"], ["bil-awwal ri7et 3al-2ahwe, w ba3deen rja3et 3al-beet", "bil-awwal ri7et 3al-2ahwe w ba3deen rawwa7et", "بالاول رحت عالقهوه وبعدين رجعت عالبيت"], ["first", "then", "went"]],
+    ["Suddenly there was a big problem.", ["fag2a kaan fiih mushkila kibiira", "فجأة كان فيه مشكله كبيره"], ["faj2a kaan fi mushkle kbiire", "فجأة كان في مشكله كبيره"], ["suddenly", "there-was"]],
+    ["And then what happened?", ["w ba3deen 7aSal eh", "وبعدين حصل ايه"], ["w ba3deen shu Saar", "وبعدين شو صار"], ["what-next"]],
+    ["I didn't know, so I asked.", ["makuntish 3aarif, 3ashaan kida sa2alt", "ما كنتش عارف عشان كده سألت"], ["ma kint ba3ref, mishaan heek sa2alt", "ما كنت بعرف مشان هيك سألت"], ["didnt-know", "so"]],
+    ["Luckily, in the end everything was fine.", ["li-7usn il-7aZZ, fil-aakhir kull 7aaga kaanit tamaam", "لحسن الحظ في الاخر كل حاجه كانت تمام"], ["la-7usn il-7aZZ, bil-aakher kill shi kaan tamaam", "لحسن الحظ بالاخر كل شي كان تمام"], ["luckily", "in-the-end"]],
+    ["And guess what?", ["w tikhayyal eh", "وتخيل ايه"], ["w tkhayyal shu", "وتخيل شو"], ["guess-what"]]
+  ],
+  scen: "Tell your friend a short story from your life: a trip that went wrong, a funny moment, or a surprise. Your AI partner will keep asking \"and then?\". Use first, then, suddenly, and in the end.",
+  sp: {
+    eg: [
+      ["احكيلي حاجة حصلت لك الأسبوع ده.", "i7kiili 7aaga 7aSalit lak il-usbuu3 da.", "Tell me something that happened to you this week.", ["marra", "kunt", "il-awwil", "ru7t", "مره", "كنت", "الاول", "رحت"], "il-awwil ru7t is-suu2, w fag2a shuft Kariim!"],
+      ["وبعدين حصل إيه؟", "w ba3deen 7aSal eh?", "And then what happened?", ["w ba3deen", "fag2a", "وبعدين", "فجأة", "fil-aakhir", "في الاخر"], "w ba3deen 2alli innu hayitgawwiz!"],
+      ["بجد؟ وإنت كنت عارف؟", "bi-gad? w inta kunt 3aarif?", "Really? And did you know?", ["makuntish", "kunt", "ما كنتش", "كنت", "la2", "لا"], "la2, makuntish 3aarif khaaliS!"],
+      ["وفي الآخر؟", "w fil-aakhir?", "And in the end?", ["fil-aakhir", "في الاخر", "il-muhimm", "المهم"], "fil-aakhir it3ashsheena sawa w kaan yoom gamiil."],
+      ["احكيلي حاجة وحشة حصلت لك في سفرية.", "i7kiili 7aaga wi7sha 7aSalit lak fi safariyya.", "Tell me about something bad that happened on a trip.", ["lil-asaf", "marra", "kunt", "للاسف", "مره", "كنت", "ir-ri7la", "الرحله"], "marra ir-ri7la kaanit mit2akhkhara, w lil-asaf DaT3it ish-shanTa bitaa3ti."]
+    ],
+    lv: [
+      ["احكيلي شي صار معك هالجمعة.", "i7kiili shi Saar ma3ak hal-jim3a.", "Tell me something that happened to you this week.", ["marra", "kint", "bil-awwal", "ri7et", "مره", "كنت", "بالاول", "رحت"], "bil-awwal ri7et 3as-suu2, w faj2a shift Raami!"],
+      ["وبعدين شو صار؟", "w ba3deen shu Saar?", "And then what happened?", ["w ba3deen", "faj2a", "وبعدين", "فجأة", "bil-aakher", "بالاخر"], "w ba3deen 2alli inno ra7 yitjawwaz!"],
+      ["عن جد؟ وإنت كنت بتعرف؟", "3an jad? w inte kint bta3ref?", "Really? And did you know?", ["ma kint", "kint", "ما كنت", "كنت", "la2", "لا"], "la2, ma kint ba3ref abadan!"],
+      ["وبالآخر؟", "w bil-aakher?", "And in the end?", ["bil-aakher", "بالاخر", "il-muhimm", "المهم"], "bil-aakher t3asheena sawa w kaan nhaar 7ilu."],
+      ["احكيلي شي عاطل صار معك بسفرة.", "i7kiili shi 3aaTel Saar ma3ak b-safra.", "Tell me about something bad that happened on a trip.", ["lal-asaf", "marra", "kint", "للاسف", "مره", "كنت", "ir-ri7le", "الرحله"], "marra ir-ri7le kaanet m2akhkhara, w lal-asaf Daa3et ish-shanTa taba3i."]
+    ]
+  },
+  li: {
+    eg: ["The lost suitcase", [
+      ["Sam", "مرة كنت مسافر القاهرة، والرحلة اتأخرت أربع ساعات.", "marra kunt msaafir il-qaahira, wir-ri7la it2akhkharit arba3 saa3aat.", "Once I was flying to Cairo, and the flight was delayed four hours."],
+      ["Mona", "يا خبر! وبعدين؟", "ya khabar! w ba3deen?", "Oh no! And then?"],
+      ["Sam", "وصلت الساعة اتنين بالليل، وتخيلي إيه؟ الشنطة ضاعت!", "wiSilt is-saa3a itneen bil-leel, w tikhayyali eh? ish-shanTa Daa3it!", "I arrived at two in the morning, and guess what? My suitcase was lost!"],
+      ["Mona", "لأ! وعملت إيه؟", "la2! w 3amalt eh?", "No! And what did you do?"],
+      ["Sam", "ما كنتش عارف أعمل إيه، فاتصلت بكريم. هو جه وخدني البيت.", "makuntish 3aarif a3mil eh, fa-ittaSalt bi-Kariim. huwwa geh w khadni il-beet.", "I didn't know what to do, so I called Kariim. He came and took me home."],
+      ["Sam", "وفي الآخر، لحسن الحظ، الشنطة وصلت تاني يوم.", "w fil-aakhir, li-7usn il-7aZZ, ish-shanTa wiSlit taani yoom.", "And in the end, luckily, the suitcase arrived the next day."]
+    ], [["How long was the flight delayed?", ["Four hours", "Two hours", "One hour", "All night"]], ["Who helped Sam?", ["Kariim", "Mona", "A taxi driver", "The hotel"]], ["What happened to the suitcase in the end?", ["It arrived the next day", "It was never found", "It was in the taxi", "Kariim had it"]]]],
+    lv: ["The lost suitcase", [
+      ["Sam", "مرة كنت مسافر عبيروت، والرحلة تأخرت أربع ساعات.", "marra kint msaafer 3a-beeruut, wir-ri7le t2akhkharet arba3 se3aat.", "Once I was flying to Beirut, and the flight was delayed four hours."],
+      ["Lina", "يا حرام! وبعدين؟", "ya 7araam! w ba3deen?", "Oh no! And then?"],
+      ["Sam", "وصلت الساعة تنتين بالليل، وتخيلي شو؟ الشنطة ضاعت!", "wSilt is-se3a tintein bil-leel, w tkhayyali shu? ish-shanTa Daa3et!", "I arrived at two in the morning, and guess what? My suitcase was lost!"],
+      ["Lina", "لا! وشو عملت؟", "la2! w shu 3milt?", "No! And what did you do?"],
+      ["Sam", "ما كنت بعرف شو بدي اعمل، فاتصلت برامي. إجا وأخدني عالبيت.", "ma kint ba3ref shu baddi a3mel, fa-ttaSalt b-Raami. ija w akhadni 3al-beet.", "I didn't know what to do, so I called Raami. He came and took me home."],
+      ["Sam", "وبالآخر، لحسن الحظ، الشنطة وصلت تاني يوم.", "w bil-aakher, la-7usn il-7aZZ, ish-shanTa wiSlet taani yoom.", "And in the end, luckily, the suitcase arrived the next day."]
+    ], [["\"w tkhayyali shu?\" means…", ["And guess what?", "And what did you think?", "And where was it?", "And then what?"]], ["Who helped Sam?", ["Raami", "Lina", "A taxi driver", "The hotel"]], ["\"bil-aakher\" means…", ["In the end", "At first", "Suddenly", "Luckily"]]]]
+  },
+  pairs: [["first", "il-awwil", "bil-awwal"], ["suddenly", "fag2a", "faj2a"], ["in the end", "fil-aakhir", "bil-aakher"], ["I was", "kunt", "kint"], ["there was", "kaan fiih", "kaan fi"], ["The story is…", "il-7ikaaya inn…", "il-2iSSa inno…"], ["Guess what?", "tikhayyal eh?", "tkhayyal shu?"], ["so / that's why", "3ashaan kida", "mishaan heek"], ["I didn't know", "makuntish 3aarif", "ma kint ba3ref"]],
+  sounds: ["kida (Egypt) vs heek (Levant): \"like this / so\".", "kunt vs kint: listen for the vowel.", "Egyptian fiih vs Levantine fi for \"there is\"."],
+  sort: [["مشان هيك", "mishaan heek", "lv"], ["عشان كده", "3ashaan kida", "eg"], ["بالآخر", "bil-aakher", "lv"], ["في الآخر", "fil-aakhir", "eg"], ["وتخيل شو؟", "w tkhayyal shu?", "lv"], ["وتخيل إيه؟", "w tikhayyal eh?", "eg"], ["ما كنت بعرف", "ma kint ba3ref", "lv"], ["ما كنتش عارف", "makuntish 3aarif", "eg"], ["القصة إنو", "il-2iSSa inno", "lv"], ["الحكاية إن", "il-7ikaaya inn", "eg"]],
+  sw: [["eg", "عشان كده", "3ashaan kida", "That's why", ["mishaan heek", "مشان هيك"]], ["eg", "في الآخر", "fil-aakhir", "In the end", ["bil-aakher", "بالاخر"]], ["lv", "وبعدين شو صار؟", "w ba3deen shu Saar?", "And then what happened?", ["w ba3deen 7aSal eh", "وبعدين حصل ايه"]], ["lv", "ما كنت بعرف", "ma kint ba3ref", "I didn't know", ["makuntish 3aarif", "ما كنتش عارف"]], ["eg", "كان فيه ناس كتير", "kaan fiih naas kitiir", "There were lots of people", ["kaan fi naas ktiir", "كان في ناس كتير"]], ["lv", "فجأة", "faj2a", "Suddenly", ["fag2a"]]],
+  extra: ["Tell the same 1-minute story three times: once in Egyptian, once in Levantine, once faster.", "Record your story as a voice note and listen back for mixed words.", "Tomorrow is the Phase 1 test: a 5–10 minute conversation. Rest your voice tonight and review your mistake log."]
+});
