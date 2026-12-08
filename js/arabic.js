@@ -47,7 +47,7 @@ const arCalDay = () => ar().start ? clamp(daysBetween(ar().start, todayStr()) + 
 function arDayContent(d) {
   if (AR_DAYS[d]) return AR_DAYS[d];
   if (!arIsExamDay(d)) return null;
-  const from = Math.max(1, d - 6), days = []; for (let x = from; x < d; x++) if (AR_DAYS[x]) days.push(x);
+  const from = Math.max(1, d % 30 === 0 ? d - 29 : d - 6), days = []; for (let x = from; x < d; x++) if (AR_DAYS[x]) days.push(x);
   if (!days.length) return null;
   const final = d === 90, phase = AR_PHASE_TESTS[d];
   return { exam: true, days, title: phase ? phase.split(":")[0] : `Week ${Math.ceil(d / 7)} exam`,
@@ -104,10 +104,10 @@ function arCheck(input, answers, others = []) {
 }
 // Words that give away each dialect: used to catch mixing in free answers.
 const AR_MARKERS = {
-  eg: ["feen", "mneen", "dilwa2ti", "awi", "kwayyis", "kwayyisa", "batkallim", "bititkallim", "aywa", "3aayiz", "3ayza", "izzayyak", "izzayyik", "bigad", "taani", "shwayya", "ingiliizi",
-    "فين", "منين", "دلوقتي", "اوي", "كويس", "كويسه", "بتكلم", "بتتكلم", "ايوه", "عايز", "عايزه", "ازيك", "بجد", "تاني", "شويه"],
+  eg: ["feen", "mneen", "dilwa2ti", "awi", "kwayyis", "kwayyisa", "batkallim", "bititkallim", "aywa", "3aayiz", "3ayza", "izzayyak", "izzayyik", "bigad", "shwayya", "ingiliizi",
+    "فين", "منين", "دلوقتي", "اوي", "كويس", "كويسه", "بتكلم", "بتتكلم", "ايوه", "عايز", "عايزه", "ازيك", "بجد", "شويه"],
   lv: ["shu", "ween", "halla2", "ktiir", "mnii7", "mnii7a", "mnii7e", "ba7ki", "bti7ki", "biddi", "kiifak", "kiifik", "walaw", "ahlein", "fiik", "shway",
-    "شو", "وين", "هلق", "هلا", "كتير", "منيح", "منيحه", "بحكي", "بتحكي", "بدي", "كيفك", "ولو", "اهلين", "فيك", "شوي"]
+    "شو", "وين", "هلق", "هلا", "منيح", "منيحه", "بحكي", "بتحكي", "بدي", "كيفك", "ولو", "اهلين", "فيك", "شوي"]
 };
 const _markerSets = {};
 function arMarkerHit(input, dl) {
@@ -326,6 +326,11 @@ Today's words (${AR_DL[dl].en} forms): ${words || "use everyday words"}`;
 let arRun = null;   // { block, day, steps, i, results, dl? }
 const arShuffle = (xs) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const arTr = (f) => f.tr, arAr = (f) => f.ar;
+// Multiple choice with the options shuffled (content lists the right answer first).
+function arMcqStep(dl, q, opts, a, extra = {}) {
+  const order = arShuffle(opts.map((_, i) => i));
+  return { t: "mcq", dl, q, o: order.map(i => opts[i]), a: order.indexOf(a), ...extra };
+}
 
 function arShow(f, dl, { big = false, hideTr = false } = {}) {
   const sc = ar().setup?.script || "both";
@@ -395,7 +400,7 @@ function arListenSteps(day) {
   for (const dl of ["eg", "lv"]) {
     const L = C.listen[dl];
     steps.push({ t: "dialogue", dl, L });
-    L.qs.forEach(q => steps.push({ t: "mcq", dl, q: q.q, o: q.o, a: q.a, skill: "listen" }));
+    L.qs.forEach(q => steps.push(arMcqStep(dl, q.q, q.o, q.a, { skill: "listen" })));
   }
   return steps;
 }
@@ -457,7 +462,7 @@ function arExamSteps(k, day) {
   }
   if (k === "x-listen") {
     steps.push({ t: "info", html: `<h3>Listening</h3><p>Play each dialogue once or twice with the text hidden, then answer. You've met these dialogues before; the questions check you understood them at speed.</p>` });
-    pick(days, 2).forEach((d, i) => { const dl = i % 2 ? "lv" : "eg", L = AR_DAYS[d].listen[dl]; steps.push({ t: "dialogue", dl, L, exam: true }); L.qs.forEach(q => steps.push({ t: "mcq", dl, q: q.q, o: q.o, a: q.a, skill: "listen" })); });
+    pick(days, 2).forEach((d, i) => { const dl = i % 2 ? "lv" : "eg", L = AR_DAYS[d].listen[dl]; steps.push({ t: "dialogue", dl, L, exam: true }); L.qs.forEach(q => steps.push(arMcqStep(dl, q.q, q.o, q.a, { skill: "listen" }))); });
   }
   if (k === "x-dialect") {
     steps.push({ t: "info", html: `<h3>Egyptian vs Levantine</h3><p>Sort each phrase, then switch phrases from one dialect to the other.</p>` });
@@ -689,7 +694,7 @@ function arRenderSetup() {
     </form>`;
 }
 function arRenderPlacement() {
-  const st = arSetupStep, q = AR_PLACEMENT[st.i], root = $("arabic");
+  const st = arSetupStep, q = st.qs[st.i], root = $("arabic");
   if (!q) return arFinishPlacement();
   root.innerHTML = `<div class="ar-stage"><div class="ar-stage-top"><span class="ar-kicker">Placement · ${st.i + 1} of ${AR_PLACEMENT.length}</span><div class="progress"><span style="width:${st.i / AR_PLACEMENT.length * 100}%"></span></div></div>
     <div class="ar-step">${arDlChip(q.d)}<p class="ar-q">What does this mean?</p>${arShow({ ar: q.ar, tr: q.tr }, q.d, { big: true })}
@@ -700,11 +705,11 @@ function arFinishPlacement() {
   const A = ar(), st = arSetupStep, lvl = Number(A.setup.level);
   const base = [0, 4, 7, 14, 26][lvl] || 0, out = {};
   for (const dl of ["eg", "lv"]) {
-    const qs = AR_PLACEMENT.map((q, i) => ({ q, ok: st.ans[i] === q.a })).filter(x => x.q.d === dl);
+    const qs = st.qs.map((q, i) => ({ q, ok: st.ans[i] === q.a })).filter(x => x.q.d === dl);
     const got = qs.reduce((s, x) => s + (x.ok ? x.q.lvl : 0), 0), max = qs.reduce((s, x) => s + x.q.lvl, 0);
     out[dl] = Math.round(Math.min(60, base + got / max * 22));
   }
-  const listen = Math.round(AR_PLACEMENT.filter((q, i) => st.ans[i] === q.a).length / AR_PLACEMENT.length * 100);
+  const listen = Math.round(st.qs.filter((q, i) => st.ans[i] === q.a).length / st.qs.length * 100);
   A.startScores = { ...out, listen, at: todayStr(), answers: st.ans };
   A.start = todayStr(); A.day = 1; arDayRec(1);
   arLog("listen", null, listen);
@@ -1018,7 +1023,7 @@ function initArabic() {
     A.setup = { ...(A.setup || {}), level: f.get("level") || "0", minutes: Number(f.get("minutes") || 180), gender: f.get("gender") || "m", script: f.get("script") || "both" };
     save();
     if (had && A.start) { renderArabic(); toast("Saved."); return; }
-    arSetupStep = { phase: "test", i: 0, ans: [] };
+    arSetupStep = { phase: "test", i: 0, ans: [], qs: AR_PLACEMENT.map(q => { const o = arShuffle(q.o.map((_, i) => i)); return { ...q, o: o.map(i => q.o[i]), a: o.indexOf(q.a) }; }) };
     arRenderPlacement(); window.scrollTo(0, 0);
   });
   root.addEventListener("keydown", (e) => {

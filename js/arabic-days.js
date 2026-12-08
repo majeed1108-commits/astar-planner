@@ -582,3 +582,299 @@ AR_DAYS[2] = {
     ]
   };
 })();
+
+/* ---------- Compact day format (Days 4+) ----------
+   v:  [id, English, EG Arabic, EG translit, LV Arabic, LV translit, note?, fem?]  fem = [egAr, egTr, lvAr, lvTr] for a woman speaking/addressed
+   g:  [title, body, [[English, EG example, LV example]]]
+   b:  [English, [EG answers], [LV answers], [word ids used]]
+   sp: { eg: [[Arabic, translit, English, [accepted keywords], model answer]], lv: [...] }
+   li: { eg: [title, [[speaker, Arabic, translit, English]], [[question, [right answer, wrong, wrong, wrong]]]], lv: [...] }
+   pairs: [English, EG, LV]; sort: [Arabic, translit, "eg"|"lv"]; sw: [from, Arabic, translit, English, [answers in the other dialect]] */
+function arDef(n, d) {
+  const lines = (L) => ({ title: L[0], lines: L[1].map(([s, ar, tr, en]) => ({ s, ar, tr, en })), qs: L[2].map(([q, o]) => ({ q, o, a: 0 })) });
+  const prompts = (P) => P.map(([ar, tr, en, accept, model]) => ({ ar, tr, en, accept, model }));
+  AR_DAYS[n] = {
+    title: d.title, goal: d.goal, targets: d.targets,
+    vocab: d.v.map(([id, en, ea, et, la, lt, note = "", fem]) => {
+      const it = { id, en, eg: { ar: ea, tr: et }, lv: { ar: la, tr: lt }, note, shared: ea === la && et === lt };
+      if (fem) { it.self = true; it.eg.f = { ar: fem[0], tr: fem[1] }; it.lv.f = { ar: fem[2], tr: fem[3] }; }
+      return it;
+    }),
+    grammar: d.g.map(([title, body, ex]) => ({ title, body, ex: ex.map(([en, eg, lv]) => ({ en, eg, lv })) })),
+    build: d.b.flatMap(([en, eg, lv, uses]) => [{ en, d: "eg", a: eg, uses }, { en, d: "lv", a: lv, uses }]),
+    speak: { scenario: d.scen, eg: { partner: "Kariim", prompts: prompts(d.sp.eg) }, lv: { partner: "Raami", prompts: prompts(d.sp.lv) } },
+    listen: { eg: lines(d.li.eg), lv: lines(d.li.lv) },
+    compare: { pairs: d.pairs, sounds: d.sounds, sort: d.sort.map(([ar, tr, x]) => ({ ar, tr, d: x })), switch: d.sw.map(([from, ar, tr, en, a]) => ({ from, ar, tr, en, a })) },
+    extra: d.extra || []
+  };
+}
+
+arDef(4, {
+  title: "My day: present-tense verbs",
+  goal: "Describe your normal day from waking up to going to sleep, and ask someone about theirs.",
+  targets: ["Use 8 everyday verbs in the present in both dialects", "Say \"we\" the Egyptian way (bin-) and the Levantine way (mn-)", "Say what you don't do (ma…sh vs ma)", "Link your day together with \"then\" and \"after that\""],
+  v: [
+    ["wake", "I wake up", "بصحى", "bas7a", "بفيق", "bfii2", "Egyptian sa7a, Levantine fa2 (fi2): completely different verbs."],
+    ["eat", "I eat", "باكل", "baakul", "باكل", "baakol", "Same word; the last vowel is u in Cairo, o in Damascus."],
+    ["drink", "I drink", "بشرب", "bashrab", "بشرب", "bishrab", "Egyptian present starts ba-, Levantine often bi-."],
+    ["go", "I go", "بروح", "baruu7", "بروح", "broo7", ""],
+    ["work-v", "I work", "بشتغل", "bashtaghal", "بشتغل", "bishtighil", ""],
+    ["study", "I study / revise", "بذاكر", "bazaakir", "بدرس", "bidros", "Egyptian zaakir = revise/study; Levantine daras = study."],
+    ["sleep", "I sleep", "بنام", "banaam", "بنام", "bnaam", ""],
+    ["come-back", "I come back home", "برجع البيت", "barga3 il-beet", "برجع عالبيت", "birja3 3al-beet", "Levantine adds 3a- (to): 3al-beet = to the house."],
+    ["work-n", "Work (the job)", "الشغل", "ish-shughl", "الشغل", "ish-shighl", ""],
+    ["every-day", "Every day", "كل يوم", "kull yoom", "كل يوم", "kill yoom", ""],
+    ["morning", "In the morning", "الصبح", "is-sub7", "الصبح", "is-sub7", ""],
+    ["night", "At night", "بالليل", "bil-leel", "بالليل", "bil-leel", ""],
+    ["early", "Early", "بدري", "badri", "بكير", "bakkiir", "One of the clearest dialect markers."],
+    ["late", "Late", "متأخر", "mit2akhkhar", "متأخر", "m2akhkhar", ""],
+    ["after-that", "After that / then", "بعد كده", "ba3d kida", "بعدين", "ba3dein", "kida (Egyptian) = heik (Levantine) = like this."],
+    ["breakfast", "Breakfast", "فطار", "fiTaar", "ترويقة", "tarwii2a", "Levantine tarwii2a is a different word altogether."],
+    ["coffee", "Coffee", "قهوة", "2ahwa", "قهوة", "2ahwe", "In Egypt 2ahwa also means a traditional café."],
+    ["what-do", "What do you do every day? (to a man)", "بتعمل إيه كل يوم؟", "bti3mil eh kull yoom?", "شو بتعمل كل يوم؟", "shu bta3mel kill yoom?", ""],
+    ["we-go", "We go", "بنروح", "binruu7", "منروح", "mnroo7", "\"We\" is bin- in Egyptian, mn- in Levantine. Instant giveaway."],
+    ["he-works", "He works", "بيشتغل", "biyishtaghal", "بيشتغل", "byishtighil", ""],
+    ["dont-work", "I don't work", "مبشتغلش", "mabashtaghalsh", "ما بشتغل", "ma bishtighil", "Verbs negate like 3and: Egyptian ma-…-sh, Levantine ma."],
+    ["strength", "God give you strength (to someone who's working)", "ربنا يقويك", "rabbina yi2awwiik", "يعطيك العافية", "ya3Tiik il-3aafye", "Said to anyone working or who's just finished. The reply in the Levant: alla y3aafiik."]
+  ],
+  g: [
+    ["The present tense starts with b-", "Egyptian: ba- (I), bti- (you), bi- (he), bti- (she), bin- (we). Levantine: b-/bi- (I), bt- (you), bi-/by- (he), bt- (she), mn- (we). Without the b-, it's not a normal statement.",
+      [["I drink coffee", "بشرب قهوة — bashrab 2ahwa", "بشرب قهوة — bishrab 2ahwe"], ["We go to work", "بنروح الشغل — binruu7 ish-shughl", "منروح عالشغل — mnroo7 3ash-shighl"]]],
+    ["\"Don't\" with verbs", "Egyptian wraps the verb: ma-bashrab-sh = I don't drink. Levantine: ma bishrab. Same pattern as ma3andiish / ma 3andi.",
+      [["I don't drink coffee", "مبشربش قهوة — mabashrabsh 2ahwa", "ما بشرب قهوة — ma bishrab 2ahwe"]]],
+    ["Linking your day", "Egyptian: w (and), ba3d kida (after that), ba3deen (later). Levantine: w, ba3dein (then/after that). Time words go at the start or the end.",
+      [["I wake up early, then I eat breakfast", "بصحى بدري، بعد كده بفطر — bas7a badri, ba3d kida bafTar", "بفيق بكير، بعدين بترويق — bfii2 bakkiir, ba3dein bitrawwa2"]]]
+  ],
+  b: [
+    ["I wake up early every day.", ["bas7a badri kull yoom", "ana bas7a badri kull yoom", "بصحى بدري كل يوم"], ["bfii2 bakkiir kill yoom", "ana bfii2 bakkiir kill yoom", "بفيق بكير كل يوم"], ["wake", "early", "every-day"]],
+    ["We go to work in the morning.", ["binruu7 ish-shughl is-sub7", "is-sub7 binruu7 ish-shughl", "بنروح الشغل الصبح"], ["mnroo7 3ash-shighl is-sub7", "is-sub7 mnroo7 3ash-shighl", "منروح عالشغل الصبح"], ["we-go", "work-n", "morning"]],
+    ["I don't drink coffee.", ["mabashrabsh 2ahwa", "ana mabashrabsh 2ahwa", "مبشربش قهوة"], ["ma bishrab 2ahwe", "ana ma bishrab 2ahwe", "ما بشرب قهوة"], ["drink", "coffee"]],
+    ["What do you do every day? (to a man)", ["bti3mil eh kull yoom", "بتعمل ايه كل يوم"], ["shu bta3mel kill yoom", "شو بتعمل كل يوم"], ["what-do"]],
+    ["After that I study.", ["ba3d kida bazaakir", "بعد كده بذاكر"], ["ba3dein bidros", "بعدين بدرس"], ["after-that", "study"]],
+    ["I come back home at night.", ["barga3 il-beet bil-leel", "bil-leel barga3 il-beet", "برجع البيت بالليل"], ["birja3 3al-beet bil-leel", "bil-leel birja3 3al-beet", "برجع عالبيت بالليل"], ["come-back", "night"]],
+    ["I don't work, I study.", ["mabashtaghalsh, bazaakir", "ana mabashtaghalsh ana bazaakir", "مبشتغلش بذاكر"], ["ma bishtighil, bidros", "ana ma bishtighil ana bidros", "ما بشتغل بدرس"], ["dont-work", "study"]]
+  ],
+  scen: "A new friend wants to know what a normal day looks like for you. Walk them through it from waking up to sleeping, and ask about theirs.",
+  sp: {
+    eg: [
+      ["بتصحى بدري؟", "bitis7a badri?", "Do you wake up early?", ["bas7a", "badri", "aywa", "la2", "بصحى", "بدري", "ايوه", "لا"], "aywa, bas7a badri kull yoom."],
+      ["بتعمل إيه الصبح؟", "bti3mil eh is-sub7?", "What do you do in the morning?", ["baakul", "bashrab", "baruu7", "bashtaghal", "bazaakir", "باكل", "بشرب", "بروح", "بشتغل", "بذاكر"], "bas7a, w baakul fiTaar, w bashrab 2ahwa."],
+      ["بتشرب قهوة؟", "bitishrab 2ahwa?", "Do you drink coffee?", ["bashrab", "mabashrabsh", "aywa", "la2", "بشرب", "مبشربش", "ايوه", "لا"], "aywa, bashrab 2ahwa kull yoom."],
+      ["بتشتغل ولا بتذاكر؟", "bitishtaghal walla bitzaakir?", "Do you work or study?", ["bashtaghal", "bazaakir", "mabashtaghalsh", "بشتغل", "بذاكر", "مبشتغلش"], "bashtaghal w bazaakir 3arabi."],
+      ["وبعد كده؟", "w ba3d kida?", "And after that?", ["barga3", "baruu7", "banaam", "bazaakir", "برجع", "بروح", "بنام", "بذاكر"], "ba3d kida barga3 il-beet."]
+    ],
+    lv: [
+      ["بتفيق بكير؟", "btfii2 bakkiir?", "Do you wake up early?", ["bfii2", "bakkiir", "ee", "la2", "بفيق", "بكير", "اي", "لا"], "ee, bfii2 bakkiir kill yoom."],
+      ["شو بتعمل الصبح؟", "shu bta3mel is-sub7?", "What do you do in the morning?", ["baakol", "bishrab", "broo7", "bishtighil", "bidros", "باكل", "بشرب", "بروح", "بشتغل", "بدرس"], "bfii2, w baakol tarwii2a, w bishrab 2ahwe."],
+      ["بتشرب قهوة؟", "btishrab 2ahwe?", "Do you drink coffee?", ["bishrab", "ma", "ee", "la2", "بشرب", "ما", "اي", "لا"], "ee, bishrab 2ahwe kill yoom."],
+      ["بتشتغل ولا بتدرس؟", "btishtighil willa btidros?", "Do you work or study?", ["bishtighil", "bidros", "بشتغل", "بدرس"], "bishtighil w bidros 3arabi."],
+      ["وبعدين؟", "w ba3dein?", "And then?", ["birja3", "broo7", "bnaam", "bidros", "برجع", "بروح", "بنام", "بدرس"], "ba3dein birja3 3al-beet."]
+    ]
+  },
+  li: {
+    eg: ["Kariim asks about your day", [
+      ["Kariim", "بتعمل إيه كل يوم يا سام؟", "bti3mil eh kull yoom ya Sam?", "What do you do every day, Sam?"],
+      ["Sam", "بصحى بدري، وباكل فطار، وبشرب قهوة.", "bas7a badri, w baakul fiTaar, w bashrab 2ahwa.", "I wake up early, have breakfast and drink coffee."],
+      ["Kariim", "وبعد كده؟", "w ba3d kida?", "And after that?"],
+      ["Sam", "بروح الشغل. بشتغل لحد الساعة خمسة.", "baruu7 ish-shughl. bashtaghal li7add is-saa3a khamsa.", "I go to work. I work until five o'clock."],
+      ["Kariim", "وبالليل؟", "w bil-leel?", "And in the evening?"],
+      ["Sam", "برجع البيت وبذاكر عربي.", "barga3 il-beet w bazaakir 3arabi.", "I go home and study Arabic."],
+      ["Kariim", "ربنا يقويك! وبتنام إمتى؟", "rabbina yi2awwiik! w bitnaam imta?", "Good for you! And when do you sleep?"],
+      ["Sam", "بنام متأخر شوية.", "banaam mit2akhkhar shwayya.", "I sleep a bit late."]
+    ], [["What does Sam do in the evening?", ["Goes home and studies Arabic", "Goes to the café", "Works late", "Sleeps early"]], ["Until when does Sam work?", ["Five o'clock", "Late at night", "Midday", "He doesn't work"]], ["What does Kariim ask at the end?", ["When Sam sleeps", "Where Sam works", "What Sam eats", "Who Sam lives with"]]]],
+    lv: ["Raami asks about your day", [
+      ["Raami", "شو بتعمل كل يوم يا سام؟", "shu bta3mel kill yoom ya Sam?", "What do you do every day, Sam?"],
+      ["Sam", "بفيق بكير، وباكل ترويقة، وبشرب قهوة.", "bfii2 bakkiir, w baakol tarwii2a, w bishrab 2ahwe.", "I wake up early, have breakfast and drink coffee."],
+      ["Raami", "وبعدين؟", "w ba3dein?", "And then?"],
+      ["Sam", "بروح عالشغل. بشتغل لحد الساعة خمسة.", "broo7 3ash-shighl. bishtighil la7add is-saa3a khamse.", "I go to work. I work until five."],
+      ["Raami", "وبالليل؟", "w bil-leel?", "And in the evening?"],
+      ["Sam", "برجع عالبيت وبدرس عربي.", "birja3 3al-beet w bidros 3arabi.", "I go home and study Arabic."],
+      ["Raami", "يعطيك العافية! وإيمتى بتنام؟", "ya3Tiik il-3aafye! w eemta bitnaam?", "Well done you! And when do you sleep?"],
+      ["Sam", "بنام متأخر شوي.", "bnaam m2akhkhar shway.", "I sleep a bit late."]
+    ], [["\"ya3Tiik il-3aafye\" is said to someone who…", ["is working hard", "is going to sleep", "is eating", "is leaving"]], ["What does Sam have in the morning?", ["Breakfast and coffee", "Only coffee", "Nothing", "Tea and cake"]], ["How does Sam say \"early\"?", ["bakkiir", "badri", "m2akhkhar", "ba3dein"]]]]
+  },
+  pairs: [["I wake up", "bas7a", "bfii2"], ["early", "badri", "bakkiir"], ["breakfast", "fiTaar", "tarwii2a"], ["I study", "bazaakir", "bidros"], ["we go", "binruu7", "mnroo7"], ["after that", "ba3d kida", "ba3dein"], ["I don't work", "mabashtaghalsh", "ma bishtighil"], ["coffee", "2ahwa", "2ahwe"], ["God give you strength", "rabbina yi2awwiik", "ya3Tiik il-3aafye"]],
+  sounds: ["\"We\" verbs: Egyptian bin- (binruu7), Levantine mn- (mnroo7).", "Egyptian ba- vs Levantine bi- for \"I\": bashrab / bishrab.", "Verb negation copies \"have\": ma…sh (Egyptian), ma (Levantine)."],
+  sort: [["بصحى بدري", "bas7a badri", "eg"], ["بفيق بكير", "bfii2 bakkiir", "lv"], ["منروح", "mnroo7", "lv"], ["بنروح", "binruu7", "eg"], ["ترويقة", "tarwii2a", "lv"], ["فطار", "fiTaar", "eg"], ["مبشتغلش", "mabashtaghalsh", "eg"], ["بدرس", "bidros", "lv"], ["بعد كده", "ba3d kida", "eg"], ["يعطيك العافية", "ya3Tiik il-3aafye", "lv"]],
+  sw: [["eg", "بصحى بدري", "bas7a badri", "I wake up early", ["bfii2 bakkiir", "بفيق بكير"]], ["eg", "بنروح الشغل", "binruu7 ish-shughl", "We go to work", ["mnroo7 3ash-shighl", "منروح عالشغل"]], ["eg", "مبشربش قهوة", "mabashrabsh 2ahwa", "I don't drink coffee", ["ma bishrab 2ahwe", "ما بشرب قهوة"]], ["lv", "شو بتعمل كل يوم؟", "shu bta3mel kill yoom?", "What do you do every day?", ["bti3mil eh kull yoom", "بتعمل ايه كل يوم"]], ["lv", "بعدين بدرس", "ba3dein bidros", "Then I study", ["ba3d kida bazaakir", "بعد كده بذاكر"]], ["lv", "يعطيك العافية", "ya3Tiik il-3aafye", "God give you strength", ["rabbina yi2awwiik", "ربنا يقويك"]]],
+  extra: ["Narrate what you're doing out loud for 10 minutes today, in Egyptian in the morning and Levantine in the evening.", "Write your timetable for tomorrow in both dialects, one line per hour.", "Ask your AI partner about their daily routine and catch every verb they use."]
+});
+
+arDef(5, {
+  title: "Food, drink and ordering at a café",
+  goal: "Order food and drink, change your order, and pay, in a Cairo café and a Damascus or Beirut one.",
+  targets: ["Order with \"I want\" / \"give me\" in each dialect", "Ask for changes: with milk, without sugar, cold", "Ask for the bill and the price", "Avoid the laban trap (milk in Egypt, yoghurt in the Levant)"],
+  v: [
+    ["i-want", "I want / I'd like", "عايز", "3aayiz", "بدي", "biddi", "Egyptian 3aayiz changes for a woman (3ayza); Levantine biddi is the same for everyone.", ["عايزة", "3ayza", "بدي", "biddi"]],
+    ["give-me", "Give me … (please)", "إديني …", "iddiini …", "عطيني …", "3aTiini …", "Add law sama7t to soften it."],
+    ["tea", "Tea", "شاي", "shaay", "شاي", "shaay", ""],
+    ["milk", "Milk", "لبن", "laban", "حليب", "7aliib", "Trap: in the Levant laban means yoghurt. Ask for laban in Damascus and you'll get yoghurt."],
+    ["sugar", "Sugar", "سكر", "sukkar", "سكر", "sikkar", ""],
+    ["without", "Without …", "من غير …", "min gheer …", "بلا …", "bala …", ""],
+    ["water", "Water", "ميّة", "mayya", "مي", "mayy", ""],
+    ["juice", "Juice", "عصير", "3aSiir", "عصير", "3aSiir", ""],
+    ["sandwich", "A sandwich", "ساندوتش", "sandawitsh", "سندويشة", "sandwiishe", ""],
+    ["cheese", "Cheese", "جبنة", "gibna", "جبنة", "jibne", "The ج rule again: g vs j. Plus the final -a / -e."],
+    ["cold", "Cold (a drink)", "ساقع", "saa2i3", "بارد", "baarid", "Egyptian saa2i3 is only for drinks and food; for weather it's bard."],
+    ["bill", "The bill", "الحساب", "il-7isaab", "الحساب", "il-7saab", ""],
+    ["here-you-go", "Here you go / please (offering)", "اتفضل", "itfaDDal", "تفضل", "tfaDDal", "For a woman: itfaDDali / tfaDDali."],
+    ["certainly", "Certainly / right away (the waiter's reply)", "حاضر", "7aaDir", "تكرم", "tikram", "You'll hear these after every order."],
+    ["anything-else", "Anything else? (to a man)", "أي خدمة تانية؟", "ayy khidma tanya?", "بدك شي تاني؟", "biddak shi taani?", ""],
+    ["something", "Something / a thing", "حاجة", "7aaga", "شي", "shi", "Core word: Egyptian 7aaga, Levantine shi."],
+    ["thats-all", "That's all", "بس كده", "bass kida", "بس هيك", "bass heik", "kida / heik = like this, so. You'll hear them constantly."],
+    ["here", "Here", "هنا", "hina", "هون", "hoon", "There: hinaak (Egyptian), hooniik (Levantine)."],
+    ["sit-here", "Can we sit here?", "ممكن نقعد هنا؟", "mumkin ni23ud hina?", "فينا نقعد هون؟", "fiina ni23od hoon?", "fiina = can we (fiini, fiik, fiina)."],
+    ["delicious", "Really delicious", "حلو أوي", "7ilw awi", "طيب كتير", "Tayyib ktiir", "Levantine Tayyib = tasty (and also \"OK\"). Egyptians say 7ilw (nice/sweet)."]
+  ],
+  g: [
+    ["Wanting: a word vs an ending", "Egyptian uses 3aayiz, which changes like an adjective: 3aayiz (man), 3ayza (woman), 3ayziin (plural). Levantine uses bidd- + an ending: biddi, biddak, biddik, biddo, bidda, bidna.",
+      [["I want a tea", "عايز شاي — 3aayiz shaay", "بدي شاي — biddi shaay"], ["What do you want? (to a man)", "عايز إيه؟ — 3aayiz eh?", "شو بدك؟ — shu biddak?"]]],
+    ["Not wanting", "Egyptian: mish 3aayiz (mish, because 3aayiz is like an adjective). Levantine: ma biddi.",
+      [["I don't want anything", "مش عايز حاجة — mish 3aayiz 7aaga", "ما بدي شي — ma biddi shi"]]],
+    ["Something, here, like this", "Three tiny words that mark you instantly: 7aaga / shi (something), hina / hoon (here), kida / heik (like this).",
+      [["That's all", "بس كده — bass kida", "بس هيك — bass heik"]]]
+  ],
+  b: [
+    ["I'd like a tea with milk, please.", ["3aayiz shaay bi-laban law sama7t", "3ayza shaay bi-laban law sama7t", "ana 3aayiz shaay bi-laban law sama7t", "عايز شاي بلبن لو سمحت"], ["biddi shaay ma3 7aliib law sama7t", "بدي شاي مع حليب لو سمحت"], ["i-want", "tea", "milk"]],
+    ["Without sugar, please.", ["min gheer sukkar law sama7t", "من غير سكر لو سمحت"], ["bala sikkar law sama7t", "بلا سكر لو سمحت"], ["without", "sugar"]],
+    ["The bill, please.", ["il-7isaab law sama7t", "الحساب لو سمحت"], ["il-7saab law sama7t", "الحساب لو سمحت"], ["bill"]],
+    ["Can we sit here?", ["mumkin ni23ud hina", "ممكن نقعد هنا"], ["fiina ni23od hoon", "فينا نقعد هون"], ["sit-here", "here"]],
+    ["I don't want anything else.", ["mish 3aayiz 7aaga tanya", "mish 3ayza 7aaga tanya", "مش عايز حاجة تانية"], ["ma biddi shi taani", "ما بدي شي تاني"], ["something", "i-want"]],
+    ["That's all, thanks.", ["bass kida shukran", "bass kida tislam", "بس كده شكرا"], ["bass heik shukran", "bass heik yislamu", "بس هيك شكرا"], ["thats-all"]],
+    ["Give me a cheese sandwich.", ["iddiini sandawitsh gibna", "اديني ساندوتش جبنة"], ["3aTiini sandwiishet jibne", "3aTiini sandwiishe jibne", "عطيني سندويشة جبنة"], ["give-me", "sandwich", "cheese"]]
+  ],
+  scen: "You're at a café. The partner is the waiter. Order a drink and something to eat, change something about it, ask what's good, and pay.",
+  sp: {
+    eg: [
+      ["اتفضل، تحب تشرب إيه؟", "itfaDDal, ti7ibb tishrab eh?", "Welcome, what would you like to drink?", ["3aayiz", "3ayza", "iddiini", "shaay", "2ahwa", "3aSiir", "mayya", "عايز", "عايزه", "اديني", "شاي", "قهوه", "عصير", "ميه"], "3aayiz shaay bi-laban law sama7t."],
+      ["بسكر؟", "bi-sukkar?", "With sugar?", ["min gheer", "gheer", "aywa", "la2", "sukkar", "غير", "ايوه", "لا", "سكر"], "la2, min gheer sukkar."],
+      ["أي خدمة تانية؟", "ayy khidma tanya?", "Anything else?", ["bass kida", "kida", "sandawitsh", "3aayiz", "la2", "كده", "ساندوتش", "عايز", "لا"], "w sandawitsh gibna, w bass kida."],
+      ["اتفضل الشاي.", "itfaDDal ish-shaay.", "Here's your tea.", ["shukran", "tislam", "شكرا", "تسلم"], "shukran, tislam."],
+      ["الأكل عجبك؟", "il-akl 3agabak?", "Did you like the food?", ["7ilw", "awi", "aywa", "حلو", "اوي", "ايوه"], "aywa, 7ilw awi!"]
+    ],
+    lv: [
+      ["أهلين، شو بتحب تشرب؟", "ahlein, shu bt7ibb tishrab?", "Hi, what would you like to drink?", ["biddi", "3aTiini", "shaay", "2ahwe", "3aSiir", "mayy", "بدي", "عطيني", "شاي", "قهوه", "عصير", "مي"], "biddi shaay ma3 7aliib law sama7t."],
+      ["مع سكر؟", "ma3 sikkar?", "With sugar?", ["bala", "ee", "la2", "sikkar", "بلا", "اي", "لا", "سكر"], "la2, bala sikkar."],
+      ["بدك شي تاني؟", "biddak shi taani?", "Anything else?", ["bass heik", "heik", "sandwiishe", "biddi", "la2", "هيك", "سندويشه", "بدي", "لا"], "w sandwiishet jibne, w bass heik."],
+      ["تفضل الشاي.", "tfaDDal ish-shaay.", "Here's your tea.", ["shukran", "yislamu", "شكرا", "يسلمو"], "yislamu!"],
+      ["عجبك الأكل؟", "3ajabak il-akl?", "Did you like the food?", ["Tayyib", "ktiir", "ee", "طيب", "كتير", "اي"], "ee, Tayyib ktiir!"]
+    ]
+  },
+  li: {
+    eg: ["At a café in Cairo", [
+      ["Waiter", "اتفضل، تحب تشرب إيه؟", "itfaDDal, ti7ibb tishrab eh?", "Welcome, what would you like to drink?"],
+      ["Sam", "عايز شاي بلبن لو سمحت.", "3aayiz shaay bi-laban law sama7t.", "A tea with milk, please."],
+      ["Waiter", "بسكر؟", "bi-sukkar?", "With sugar?"],
+      ["Sam", "لأ، من غير سكر.", "la2, min gheer sukkar.", "No, without sugar."],
+      ["Waiter", "أي خدمة تانية؟", "ayy khidma tanya?", "Anything else?"],
+      ["Sam", "وساندوتش جبنة.", "w sandawitsh gibna.", "And a cheese sandwich."],
+      ["Waiter", "حاضر.", "7aaDir.", "Right away."],
+      ["Sam", "الحساب لو سمحت. بكام؟", "il-7isaab law sama7t. bikaam?", "The bill, please. How much?"],
+      ["Waiter", "خمسة وتلاتين جنيه.", "khamsa w talatiin gineeh.", "Thirty-five pounds."]
+    ], [["What did Sam order?", ["Tea with milk, no sugar, and a cheese sandwich", "Coffee with sugar", "Juice and a sandwich", "Water and tea"]], ["\"7aaDir\" means…", ["Right away / certainly", "How much?", "Here you go", "That's all"]], ["How much was the bill?", ["35 pounds", "15 pounds", "50 pounds", "3 pounds"]]]],
+    lv: ["At a café in Damascus", [
+      ["Waiter", "أهلين، شو بتحب تشرب؟", "ahlein, shu bt7ibb tishrab?", "Hi, what would you like to drink?"],
+      ["Sam", "بدي شاي مع حليب لو سمحت.", "biddi shaay ma3 7aliib law sama7t.", "A tea with milk, please."],
+      ["Waiter", "مع سكر؟", "ma3 sikkar?", "With sugar?"],
+      ["Sam", "لا، بلا سكر.", "la2, bala sikkar.", "No, without sugar."],
+      ["Waiter", "بدك شي تاني؟", "biddak shi taani?", "Anything else?"],
+      ["Sam", "وسندويشة جبنة.", "w sandwiishet jibne.", "And a cheese sandwich."],
+      ["Waiter", "تكرم.", "tikram.", "Certainly."],
+      ["Sam", "الحساب لو سمحت. بقديش؟", "il-7saab law sama7t. b2addeesh?", "The bill, please. How much?"],
+      ["Waiter", "خمسة وتلاتين ألف.", "khamse w tlatiin alf.", "Thirty-five thousand."]
+    ], [["How does Sam say \"without sugar\"?", ["bala sikkar", "min gheer sukkar", "ma3 sikkar", "bass heik"]], ["\"tikram\" is the waiter saying…", ["Certainly", "Goodbye", "That's expensive", "Sit here"]], ["How much was the bill?", ["35,000", "3,500", "53,000", "5,000"]]]]
+  },
+  pairs: [["I want", "3aayiz / 3ayza", "biddi"], ["give me", "iddiini", "3aTiini"], ["milk", "laban", "7aliib"], ["without", "min gheer", "bala"], ["something", "7aaga", "shi"], ["here", "hina", "hoon"], ["that's all", "bass kida", "bass heik"], ["cheese", "gibna", "jibne"], ["certainly", "7aaDir", "tikram"], ["delicious", "7ilw awi", "Tayyib ktiir"]],
+  sounds: ["laban = milk in Egypt, yoghurt in the Levant.", "kida (Egyptian) and heik (Levantine) both mean \"like this / so\".", "Egyptian 3aayiz is gendered; Levantine biddi isn't."],
+  sort: [["بدي شاي", "biddi shaay", "lv"], ["عايز شاي", "3aayiz shaay", "eg"], ["بس كده", "bass kida", "eg"], ["بس هيك", "bass heik", "lv"], ["حليب", "7aliib", "lv"], ["من غير سكر", "min gheer sukkar", "eg"], ["بلا سكر", "bala sikkar", "lv"], ["حاضر", "7aaDir", "eg"], ["تكرم", "tikram", "lv"], ["هون", "hoon", "lv"], ["حاجة", "7aaga", "eg"], ["عطيني", "3aTiini", "lv"]],
+  sw: [["eg", "عايز شاي بلبن", "3aayiz shaay bi-laban", "I want tea with milk", ["biddi shaay ma3 7aliib", "بدي شاي مع حليب"]], ["eg", "بس كده", "bass kida", "That's all", ["bass heik", "بس هيك"]], ["eg", "ممكن نقعد هنا؟", "mumkin ni23ud hina?", "Can we sit here?", ["fiina ni23od hoon", "فينا نقعد هون"]], ["lv", "بدك شي تاني؟", "biddak shi taani?", "Anything else?", ["ayy khidma tanya", "3aayiz 7aaga tanya", "اي خدمه تانيه"]], ["lv", "بلا سكر", "bala sikkar", "Without sugar", ["min gheer sukkar", "من غير سكر"]], ["lv", "عطيني مي", "3aTiini mayy", "Give me water", ["iddiini mayya", "اديني ميه"]]],
+  extra: ["Order everything you eat and drink today out loud in one dialect, as if a waiter were there.", "Role-play with your AI partner: you're the waiter this time.", "Learn the names of five foods you actually eat in both dialects and add them to your notes."]
+});
+
+arDef(6, {
+  title: "Wanting, needing and liking",
+  goal: "Say what you want, need, have to do, can and can't do, what you like, and why.",
+  targets: ["want + verb: Egyptian 3aayiz aruu7 vs Levantine biddi roo7", "Say can / can't and have to", "Ask why and answer because (leeh / leesh, 3ashaan / la2anno)", "Talk about likes and dislikes"],
+  v: [
+    ["like", "I like / I love", "بحب", "ba7ibb", "بحب", "b7ibb", "Same root, slightly different vowels."],
+    ["dont-like", "I don't like", "مبحبش", "maba7ibbish", "ما بحب", "ma b7ibb", ""],
+    ["need", "I need", "محتاج", "mi7taag", "محتاج", "mi7taaj", "For a woman: mi7taaga / mi7taaje.", ["محتاجة", "mi7taaga", "محتاجة", "mi7taaje"]],
+    ["must", "I have to / must", "لازم", "laazim", "لازم", "laazim", "laazim + the verb: laazim aruu7 (EG) / laazim roo7 (LV)."],
+    ["can", "I can", "أقدر", "a2dar", "فيني", "fiini", "Levantine also says ba2dar; fiini is the everyday one."],
+    ["cant", "I can't", "مقدرش", "ma2darsh", "ما فيني", "ma fiini", ""],
+    ["prefer", "I prefer", "بفضّل", "bafaDDal", "بفضّل", "bfaDDel", ""],
+    ["want-go", "I want to go", "عايز أروح", "3aayiz aruu7", "بدي روح", "biddi roo7", "Egyptian adds a- to the verb (aruu7); Levantine doesn't (roo7).", ["عايزة أروح", "3ayza aruu7", "بدي روح", "biddi roo7"]],
+    ["dont-want", "I don't want", "مش عايز", "mish 3aayiz", "ما بدي", "ma biddi", "", ["مش عايزة", "mish 3ayza", "ما بدي", "ma biddi"]],
+    ["what-want", "What do you want? (to a man)", "عايز إيه؟", "3aayiz eh?", "شو بدك؟", "shu biddak?", ""],
+    ["why", "Why?", "ليه؟", "leeh?", "ليش؟", "leesh?", "leeh / leesh: another one-word dialect test."],
+    ["because", "Because", "عشان", "3ashaan", "لأنو", "la2anno", "Egyptians also say la2inn; Levantines also say 3ashaan. These are the most typical."],
+    ["maybe", "Maybe", "يمكن", "yimkin", "يمكن", "yimkin", ""],
+    ["of-course", "Of course", "طبعاً", "Tab3an", "طبعاً", "Tab3an", ""],
+    ["hungry", "Hungry", "جعان", "ga3aan", "جوعان", "juu3aan", "For a woman: ga3aana / juu3aane.", ["جعانة", "ga3aana", "جوعانة", "juu3aane"]],
+    ["tired", "Tired", "تعبان", "ta3baan", "تعبان", "ta3baan", "For a woman: ta3baana / ta3baane.", ["تعبانة", "ta3baana", "تعبانة", "ta3baane"]],
+    ["football", "Football", "الكورة", "il-koora", "الفوتبول", "il-futbool", "Egyptians are obsessed with il-koora."],
+    ["travel", "To travel (I want to travel)", "عايز أسافر", "3aayiz asaafir", "بدي سافر", "biddi saafer", "", ["عايزة أسافر", "3ayza asaafir", "بدي سافر", "biddi saafer"]],
+    ["today", "Today", "النهارده", "innahaarda", "اليوم", "il-yoom", "Another pure dialect marker."],
+    ["tomorrow", "Tomorrow", "بكرة", "bukra", "بكرا", "bukra", ""],
+    ["ok", "OK / fine", "ماشي", "maashi", "ماشي", "maashi", "Very Egyptian, also common in the Levant. Levantines also say Tayyib."]
+  ],
+  g: [
+    ["Want + a verb", "Egyptian: 3aayiz + a-verb: 3aayiz aruu7, 3aayiz asaafir. Levantine: biddi + the verb with no a-: biddi roo7, biddi saafer. Same with laazim: laazim aruu7 / laazim roo7.",
+      [["I want to go", "عايز أروح — 3aayiz aruu7", "بدي روح — biddi roo7"], ["I have to sleep", "لازم أنام — laazim anaam", "لازم نام — laazim naam"]]],
+    ["Can and can't", "Egyptian: a2dar / ma2darsh + a-verb. Levantine: fiini / ma fiini + verb. fiini, fiik, fiina = I/you/we can.",
+      [["I can't go today", "مقدرش أروح النهارده — ma2darsh aruu7 innahaarda", "ما فيني روح اليوم — ma fiini roo7 il-yoom"]]],
+    ["Why? Because…", "Egyptian: leeh? 3ashaan… Levantine: leesh? la2anno… Put \"because\" first, then your reason.",
+      [["Why? Because I'm tired", "ليه؟ عشان أنا تعبان — leeh? 3ashaan ana ta3baan", "ليش؟ لأنو أنا تعبان — leesh? la2anno ana ta3baan"]]]
+  ],
+  b: [
+    ["I want to travel to Egypt.", ["3aayiz asaafir maSr", "3ayza asaafir maSr", "3aayiz asaafir li-maSr", "عايز اسافر مصر"], ["biddi saafer 3a-maSr", "biddi saafer la-maSr", "biddi saafer 3ala maSr", "بدي سافر على مصر"], ["travel"]],
+    ["Why? Because I'm tired.", ["leeh 3ashaan ana ta3baan", "leeh 3ashaan ta3baan", "leeh 3ashaan ana ta3baana", "ليه عشان انا تعبان"], ["leesh la2anno ana ta3baan", "leesh la2anno ta3baan", "leesh la2inni ta3baan", "leesh la2anno ana ta3baane", "ليش لانو انا تعبان"], ["why", "because", "tired"]],
+    ["I can't go today.", ["ma2darsh aruu7 innahaarda", "innahaarda ma2darsh aruu7", "مقدرش اروح النهارده"], ["ma fiini roo7 il-yoom", "il-yoom ma fiini roo7", "ما فيني روح اليوم"], ["cant", "today"]],
+    ["I don't like football.", ["maba7ibbish il-koora", "ana maba7ibbish il-koora", "مبحبش الكوره"], ["ma b7ibb il-futbool", "ana ma b7ibb il-futbool", "ما بحب الفوتبول"], ["dont-like", "football"]],
+    ["I need water.", ["mi7taag mayya", "mi7taaga mayya", "ana mi7taag mayya", "محتاج ميه"], ["mi7taaj mayy", "mi7taaje mayy", "ana mi7taaj mayy", "محتاج مي"], ["need"]],
+    ["I have to sleep early.", ["laazim anaam badri", "لازم انام بدري"], ["laazim naam bakkiir", "لازم نام بكير"], ["must", "early"]],
+    ["Maybe tomorrow.", ["yimkin bukra", "يمكن بكره"], ["yimkin bukra", "يمكن بكرا"], ["maybe", "tomorrow"]]
+  ],
+  scen: "You and a friend are deciding what to do this weekend. Say what you want and don't want to do, what you like, what you can't do and why. Agree on a plan.",
+  sp: {
+    eg: [
+      ["بتحب الكورة؟", "bit7ibb il-koora?", "Do you like football?", ["ba7ibb", "maba7ibbish", "aywa", "la2", "بحب", "مبحبش", "ايوه", "لا"], "aywa, ba7ibb il-koora awi."],
+      ["عايز تسافر فين؟", "3aayiz tsaafir feen?", "Where do you want to travel?", ["asaafir", "3aayiz", "3ayza", "maSr", "اسافر", "عايز", "مصر"], "3aayiz asaafir maSr."],
+      ["ليه بتتعلم عربي؟", "leeh bitit3allim 3arabi?", "Why are you learning Arabic?", ["3ashaan", "la2inn", "عشان", "لان"], "3ashaan ba7ibb il-lugha w 3aayiz akallim in-naas."],
+      ["إنت جعان؟", "inta ga3aan?", "Are you hungry?", ["ga3aan", "ga3aana", "aywa", "la2", "mish", "جعان", "ايوه", "لا", "مش"], "aywa, ga3aan awi."],
+      ["تقدر تيجي بكرة؟", "ti2dar tiigi bukra?", "Can you come tomorrow?", ["a2dar", "ma2darsh", "aywa", "la2", "yimkin", "اقدر", "مقدرش", "ايوه", "لا", "يمكن"], "aywa, a2dar. maashi."]
+    ],
+    lv: [
+      ["بتحب الفوتبول؟", "bt7ibb il-futbool?", "Do you like football?", ["b7ibb", "ma", "ee", "la2", "بحب", "ما", "اي", "لا"], "ee, b7ibb il-futbool ktiir."],
+      ["وين بدك تسافر؟", "ween biddak tsaafer?", "Where do you want to travel?", ["biddi", "saafer", "maSr", "بدي", "سافر", "مصر"], "biddi saafer 3a-maSr."],
+      ["ليش عم تتعلم عربي؟", "leesh 3am tit3allam 3arabi?", "Why are you learning Arabic?", ["la2anno", "la2inni", "3ashaan", "لانو", "لاني", "عشان"], "la2anno b7ibb il-lugha w biddi i7ki ma3 in-naas."],
+      ["إنت جوعان؟", "inte juu3aan?", "Are you hungry?", ["juu3aan", "juu3aane", "ee", "la2", "mish", "جوعان", "اي", "لا", "مش"], "ee, juu3aan ktiir."],
+      ["فيك تيجي بكرا؟", "fiik tiiji bukra?", "Can you come tomorrow?", ["fiini", "ee", "la2", "yimkin", "فيني", "اي", "لا", "يمكن"], "ee, fiini. maashi."]
+    ]
+  },
+  li: {
+    eg: ["Making plans with Kariim", [
+      ["Kariim", "إنت عايز تعمل إيه النهارده؟", "inta 3aayiz ti3mil eh innahaarda?", "What do you want to do today?"],
+      ["Sam", "عايز أروح السينما. بحب الأفلام أوي.", "3aayiz aruu7 is-sinima. ba7ibb il-aflaam awi.", "I want to go to the cinema. I love films."],
+      ["Kariim", "وأنا كمان! بس مقدرش النهارده، تعبان.", "w ana kamaan! bass ma2darsh innahaarda, ta3baan.", "Me too! But I can't today, I'm tired."],
+      ["Sam", "ليه؟", "leeh?", "Why?"],
+      ["Kariim", "عشان اشتغلت كتير.", "3ashaan ishtaghalt kitiir.", "Because I worked a lot."],
+      ["Sam", "طيب، بكرة؟", "Tayyib, bukra?", "OK, tomorrow?"],
+      ["Kariim", "بكرة ماشي. بس لازم أنام بدري النهارده.", "bukra maashi. bass laazim anaam badri innahaarda.", "Tomorrow's fine. But I have to sleep early today."]
+    ], [["What does Sam want to do?", ["Go to the cinema", "Play football", "Travel", "Sleep"]], ["Why can't Kariim go today?", ["He's tired from working a lot", "He's hungry", "He doesn't like films", "He's travelling"]], ["When will they go?", ["Tomorrow", "Today", "Next week", "Tonight"]]]],
+    lv: ["Making plans with Raami", [
+      ["Raami", "شو بدك تعمل اليوم؟", "shu biddak ta3mel il-yoom?", "What do you want to do today?"],
+      ["Sam", "بدي روح عالسينما. بحب الأفلام كتير.", "biddi roo7 3as-sinama. b7ibb il-aflaam ktiir.", "I want to go to the cinema. I love films."],
+      ["Raami", "وأنا كمان! بس ما فيني اليوم، تعبان.", "w ana kamaan! bass ma fiini il-yoom, ta3baan.", "Me too! But I can't today, I'm tired."],
+      ["Sam", "ليش؟", "leesh?", "Why?"],
+      ["Raami", "لأنو اشتغلت كتير.", "la2anno shtaghalt ktiir.", "Because I worked a lot."],
+      ["Sam", "طيب، بكرا؟", "Tayyib, bukra?", "OK, tomorrow?"],
+      ["Raami", "بكرا ماشي. بس لازم نام بكير اليوم.", "bukra maashi. bass laazim naam bakkiir il-yoom.", "Tomorrow's fine. But I have to sleep early today."]
+    ], [["\"ma fiini\" means…", ["I can't", "I don't want", "I don't have", "I don't like"]], ["\"laazim naam bakkiir\" means…", ["I have to sleep early", "I want to sleep late", "I can't sleep", "I slept early"]], ["How does Raami say \"because\"?", ["la2anno", "3ashaan", "leesh", "bass"]]]]
+  },
+  pairs: [["want to go", "3aayiz aruu7", "biddi roo7"], ["I can", "a2dar", "fiini"], ["I can't", "ma2darsh", "ma fiini"], ["I don't like", "maba7ibbish", "ma b7ibb"], ["why?", "leeh?", "leesh?"], ["because", "3ashaan", "la2anno"], ["hungry", "ga3aan", "juu3aan"], ["today", "innahaarda", "il-yoom"], ["football", "il-koora", "il-futbool"]],
+  sounds: ["Egyptian puts a- on the verb after want/must/can (aruu7); Levantine doesn't (roo7).", "leeh / leesh and innahaarda / il-yoom tell you the dialect in one word.", "Levantine adds -oo- in some words where Egyptian doesn't: ga3aan / juu3aan."],
+  sort: [["ليش؟", "leesh?", "lv"], ["ليه؟", "leeh?", "eg"], ["عشان", "3ashaan", "eg"], ["لأنو", "la2anno", "lv"], ["النهارده", "innahaarda", "eg"], ["اليوم", "il-yoom", "lv"], ["ما فيني", "ma fiini", "lv"], ["مقدرش", "ma2darsh", "eg"], ["بدي روح", "biddi roo7", "lv"], ["عايز أروح", "3aayiz aruu7", "eg"], ["جوعان", "juu3aan", "lv"], ["مبحبش", "maba7ibbish", "eg"]],
+  sw: [["eg", "عايز أروح السينما", "3aayiz aruu7 is-sinima", "I want to go to the cinema", ["biddi roo7 3as-sinama", "biddi roo7 3a-ssinama", "بدي روح عالسينما"]], ["eg", "ليه؟", "leeh?", "Why?", ["leesh", "ليش"]], ["eg", "مقدرش النهارده", "ma2darsh innahaarda", "I can't today", ["ma fiini il-yoom", "ما فيني اليوم"]], ["lv", "لازم نام بكير", "laazim naam bakkiir", "I have to sleep early", ["laazim anaam badri", "لازم انام بدري"]], ["lv", "ما بحب الفوتبول", "ma b7ibb il-futbool", "I don't like football", ["maba7ibbish il-koora", "مبحبش الكوره"]], ["lv", "لأنو أنا جوعان", "la2anno ana juu3aan", "Because I'm hungry", ["3ashaan ana ga3aan", "عشان انا جعان"]]],
+  extra: ["List 10 things you like and 5 you don't, out loud, in both dialects.", "Plan your real weekend with your AI partner, in Egyptian, then re-plan it in Levantine.", "Tomorrow is the Week 1 exam: review every word that's due in the Words tab tonight."]
+});
