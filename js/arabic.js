@@ -20,7 +20,7 @@
 const AR_DL = { eg: { en: "Egyptian", ar: "مصري", nick: "Masri" }, lv: { en: "Levantine", ar: "شامي", nick: "Shami" } };
 const AR_OTHER = { eg: "lv", lv: "eg" };
 const AR_BLOCKS = [
-  { k: "warm", min: 10, name: "Warm-up", sub: "Yesterday's words and mistakes", w: 10 },
+  { k: "warm", min: 15, name: "Warm-up", sub: "Due reviews and yesterday's mistakes", w: 10 },
   { k: "vocab", min: 30, name: "New words and phrases", sub: "Both dialects, recall straight away", w: 20 },
   { k: "grammar", min: 30, name: "Grammar in context", sub: "Build sentences yourself", w: 15 },
   { k: "speak", min: 30, name: "Speaking", sub: "Answer out loud, then free conversation", w: 20 },
@@ -150,10 +150,16 @@ function arWordResult(day, id, dl, kind, ok) {
     const w = arWord(day, id, d), t = todayStr();
     if (kind === "recog") { if (ok) w.r++; else w.w++; }
     if (kind === "prod") {
-      if (ok) { if (!w.p.includes(t)) w.p.push(t); w.p = w.p.slice(-6); w.box = Math.min(AR_BOX_DAYS.length - 1, w.box + 1); }
-      else { w.w++; w.box = Math.max(1, Math.floor(w.box / 2)); }
+      // Only the first answer of a day moves a word up a box. Getting it right again an hour
+      // later (the daily test, a second review) is massed practice, not proof of memory,
+      // and used to skip the next-day review that locks a new word in.
+      if (ok) { if (!w.p.includes(t)) w.p.push(t); w.p = w.p.slice(-6); if (w.up !== t) w.box = Math.min(AR_BOX_DAYS.length - 1, w.box + 1); }
+      else { w.w++; w.lapses = (w.lapses || 0) + 1; w.box = Math.max(1, Math.floor(w.box / 2)); }
+      w.up = t;
       w.due = addDays(t, AR_BOX_DAYS[w.box] || 1);
     }
+    // Not recognising a word you were meant to know brings its review forward to tomorrow.
+    if (kind === "recog" && !ok && w.due && w.due > addDays(t, 1)) w.due = addDays(t, 1);
     if (kind === "ctx" && ok) w.c++;
     w.last = t;
   }
@@ -184,10 +190,15 @@ function arDueItems(limit = 14) {
   for (const it of arAllItems(ar().day - 1)) for (const dl of ["eg", "lv"]) {
     if (it.shared && dl === "lv") continue;
     const w = ar().words[arWordKey(it.day, it.id, dl)];
-    if (w && w.due && w.due <= t) out.push({ it, dl, due: w.due, box: w.box });
+    if (w && w.due && w.due <= t) out.push({ it, dl, due: w.due, box: w.box, late: daysBetween(w.due, t) / (AR_BOX_DAYS[w.box] || 1) });
   }
-  return out.sort((a, b) => a.box - b.box || a.due.localeCompare(b.due)).slice(0, limit);
+  return out.sort((a, b) => a.box - b.box || b.late - a.late || a.due.localeCompare(b.due)).slice(0, limit);
 }
+// How many reviews the warm-up takes. Each day adds about 40 word-and-dialect pairs, so a
+// cap of 14 let a backlog of hundreds build up within a week and words were forgotten
+// before they were ever reviewed. The rest stay available as 5-minute quick reviews.
+const AR_WARM = { normal: 40, repair: 60, quick: 12 };
+const arDueCount = () => arDueItems(9999).length;
 
 /* ---------- Mistakes and the skills log ---------- */
 function arMistake(m) {
@@ -430,9 +441,9 @@ function arTestSteps(day) {
 }
 function arWarmSteps(day) {
   const A = ar(), repair = A.adjust?.repair && A.adjust.from === day - 1;
-  const steps = [], due = arDueItems(repair ? 30 : 14);
+  const steps = [], due = arDueItems(repair ? AR_WARM.repair : AR_WARM.normal);
   const yMistakes = A.mistakes.filter(m => !m.fixed && m.redo).slice(repair ? -20 : -8);
-  steps.push({ t: "info", html: `<p class="ar-kicker">Warm-up · 10 minutes</p><h3>What stuck from yesterday?</h3><p>${due.length} words due for review${yMistakes.length ? ` and ${yMistakes.length} of your mistakes to put right` : ""}. These tell us what you actually retained.</p>` });
+  steps.push({ t: "info", html: `<p class="ar-kicker">Warm-up · about ${Math.max(5, Math.round((due.length + yMistakes.length) / 4))} minutes</p><h3>What stuck?</h3><p>${due.length} words due for review${yMistakes.length ? ` and ${yMistakes.length} of your mistakes to put right` : ""}. These tell us what you actually retained. Miss one and it comes back a few cards later, so you leave with it right.</p>` });
   due.forEach(({ it, dl }) => steps.push(arProduceStep(it, dl, { day: it.day, src: "warm" })));
   yMistakes.forEach(m => steps.push({ t: "produce", dl: m.dl, prompt: m.en, answers: m.redo, others: [], show: { ar: m.ar || "", tr: m.right }, ids: m.ids || [], src: "warm", skill: m.skill || "vocab", fixKey: m.key }));
   if (steps.length === 1) steps.push({ t: "info", html: `<h3>Nothing due today</h3><p>No words are due and no mistakes are waiting. Straight on to new material.</p>` });
@@ -544,7 +555,7 @@ function arHero() {
       <p class="ar-kicker">Phase ${ph.n} · ${escapeHtml(ph.name)}</p>
       <h2 class="ar-day">Day ${day}<span> of 90</span></h2>
       <p class="ar-theme">${escapeHtml(arDayContent(day)?.title || AR_SYLLABUS[day] || "")}</p>
-      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}</div>
+      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}${late < 0 ? `<span class="ar-chip gold">${-late} day${late < -1 ? "s" : ""} ahead</span>` : ""}${arStreak() ? `<span class="ar-chip">${arStreak()}-day streak</span>` : ""}</div>
     </div>
     ${ring(Math.min(day, 90) / 90, `<span>${Math.max(0, 90 - day + 1)}</span>`, "days left", { size: 88, stroke: 8, cls: "ar-ring" })}
   </header>`;
@@ -568,10 +579,31 @@ function arTodayView() {
           <span class="ar-block-s">${r ? `<b>${r.score}</b>/100` : cur ? "Start" : ""}</span></button>`; }).join("")}
     </section>
     ${next ? `<button class="btn primary ar-go" data-arblock="${next.k}">${rec && Object.keys(rec.blocks).length ? "Continue" : "Start"}: ${escapeHtml(next.name)}</button>` : ""}
+    ${arQuickCard(day)}
+    ${arPaceCard()}
     ${arImmersionCard(day)}
     ${C.extra?.length ? `<section class="ar-card"><h3>More time today? Optional challenges</h3><ul class="ar-list">${C.extra.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></section>` : ""}
     ${arWeekStrip(day)}
     <p class="muted small ar-foot">Calendar day ${cal} since you started on ${niceDate(A.start)}. ${escapeHtml(arPhase(day).goal)}</p>`;
+}
+// Short on time? A 5-minute review keeps words alive and keeps the streak.
+function arQuickCard(day) {
+  const due = arDueCount(), rec = ar().days[day], warmDone = !!rec?.blocks.warm || day === 1;
+  if (!due || (!warmDone && due <= AR_WARM.normal)) return "";
+  const n = Math.min(due, AR_WARM.quick);
+  return `<section class="ar-card ar-quick"><div><h3>${due} word${due === 1 ? "" : "s"} due for review</h3>
+    <p class="muted">${warmDone ? "More reviews are due than the warm-up covers." : "The warm-up takes the most urgent 40."} A quick round of ${n} takes about 5 minutes, works any time (bus, queue, before bed) and counts for your streak. Reviewing a word the day it's due is the cheapest way to keep it.</p></div>
+    <button class="btn primary" data-arpractice="1">Quick review: ${n} words</button></section>`;
+}
+function arPaceCard() {
+  const P = arPace(), st = arStreak(), A = ar();
+  if (!P.finish && !st) return "";
+  const goal = P.finish ? (P.daysToGo <= 90 - arCalDay() ? "inside" : "outside") : null;
+  const restNote = A.restUsed?.on === todayStr() ? ` A saved rest day covered ${A.restUsed.n === 1 ? "the day you missed" : `the ${A.restUsed.n} days you missed`}, so your streak carries on.` : "";
+  return `<section class="ar-card ar-pace"><h3>Your pace</h3>
+    <p>${P.finish ? `${P.done} day${P.done === 1 ? "" : "s"} done in ${arCalDay()} calendar day${arCalDay() === 1 ? "" : "s"}. At this pace you finish Day 90 on <strong>${niceDate(P.finish)}</strong>, ${goal === "inside" ? "inside" : "outside"} the 90 days.` : ""}
+    ${st ? ` Streak: <strong>${st} day${st === 1 ? "" : "s"}</strong>, ${A.restDays ?? 1} rest day${(A.restDays ?? 1) === 1 ? "" : "s"} saved.` : ""}${restNote}</p>
+    ${P.finish ? `<p class="muted small">${goal === "inside" ? "Finishing a day and starting the next one the same day (when you have the time) is how you get there in under 90." : "Two shorter sittings a day (warm-up and new words in the morning, the rest later) is the easiest way to catch up."}</p>` : ""}</section>`;
 }
 function arNotReadyCard(day) {
   return `<section class="ar-card"><h3>Day ${day}: ${escapeHtml(AR_SYLLABUS[day] || "")}</h3>
@@ -581,8 +613,10 @@ function arNotReadyCard(day) {
 function arFinishedCard(day) {
   const rec = ar().days[day], sc = arDayScore(day), nextC = arDayContent(day + 1);
   const opensToday = rec.finished && rec.finished < todayStr();
+  const fast = sc >= 80 && !opensToday && nextC && day < 90;
   return `<section class="ar-card ar-done"><p class="ar-kicker">Day ${day} complete</p><p class="ar-big">${sc}<span>/100</span></p>
     <p>${escapeHtml(arVerdict(sc))}</p>
+    ${fast ? `<p class="small"><strong>Fast track:</strong> you scored ${sc}, so you're ready for Day ${day + 1} today if you have the time. Doing it now gets you to Day 90 a day sooner; tomorrow's warm-up still reviews today's words on schedule.</p>` : ""}
     <div class="row"><button class="btn" data-arreport="${day}">See the report</button>
     ${day < 90 ? `<button class="btn primary" data-arnext="1">${opensToday ? "Open" : "Go to"} Day ${day + 1}${opensToday || !nextC ? "" : " now"}</button>` : ""}</div></section>`;
 }
@@ -632,7 +666,7 @@ function arWordsView() {
   return `<div class="ar-dlswitch" role="radiogroup" aria-label="Dialect">${["eg", "lv"].map(d => `<button role="radio" aria-checked="${d === dl}" data-arwords="${d}" class="${d}"><span lang="ar">${AR_DL[d].ar}</span> ${AR_DL[d].en}</button>`).join("")}</div>
     <div class="ar-stats">${[["recognised", "Recognised", "you know it when you see it"], ["active", "Active", "you produced it yourself"], ["mastered", "Mastered", "2 separate days + used in a sentence"]].map(([k, l, s]) =>
       `<div class="ar-stat"><strong>${c[k]}</strong><span>${l}</span><em>${s}</em></div>`).join("")}</div>
-    <div class="row"><button class="btn primary" data-arpractice="1" ${due ? "" : "disabled"}>Review ${due} due</button></div>
+    <div class="row"><button class="btn primary" data-arpractice="1" ${due ? "" : "disabled"}>${due ? `Quick review: ${Math.min(due, AR_WARM.quick)} of ${due} due` : "Nothing due"}</button></div>
     ${list.length ? `<section class="ar-card"><ul class="ar-wordlist">${list.map(it => {
       const w = A.words[arWordKey(it.day, it.id, dl)], s = arWordStatus(w), f = arForm(it, dl);
       return `<li><span class="ws ws-${s}" title="${s}"></span><span class="ar-wl-en">${escapeHtml(it.en)}</span>${arShow(f, dl)}</li>`;
@@ -744,7 +778,7 @@ const arStageOpen = () => !!arRun;
 function arRenderStage() {
   const R = arRun, root = $("arabic"), step = R.steps[R.i];
   const b = arBlockDef(R.block);
-  const scored = R.steps.filter(s => arScored(s)).length, done = R.results.length;
+  const scored = R.steps.filter(s => arScored(s) && !s.retry).length, done = R.results.length;
   root.innerHTML = `<div class="ar-stage">
     <div class="ar-stage-top"><button class="btn ghost ar-x" data-arclose="1" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
       <span class="ar-kicker">${escapeHtml(R.title || b?.name || "Practice")}${scored ? ` · ${Math.min(done + 1, scored)} of ${scored}` : ""}</span>
@@ -771,7 +805,7 @@ function arStepHtml(s) {
   }
   if (s.t === "produce") {
     const r = s.result;
-    return `${arDlChip(s.dl)}<p class="ar-q">${s.from ? `${escapeHtml(s.prompt)}` : "Say it in " + (s.dl === "both" ? "Arabic" : AR_DL[s.dl].en)}</p>
+    return `${s.retry ? `<p class="ar-kicker">Second try · not scored</p>` : ""}${arDlChip(s.dl)}<p class="ar-q">${s.from ? `${escapeHtml(s.prompt)}` : "Say it in " + (s.dl === "both" ? "Arabic" : AR_DL[s.dl].en)}</p>
       ${s.from ? arShow({ ar: s.from.ar, tr: s.from.tr }, s.from.from, { big: true }) + `<p class="muted small">${escapeHtml(s.from.en)}</p>` : `<p class="ar-en big">${escapeHtml(s.prompt)}</p>`}
       ${r ? arFeedback(s) : `<div class="ar-answer">
         <input id="ar-in" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="${sc === "ar" ? "اكتب بالعربي" : "Type it (Arabic or transliteration)"}" aria-label="Your answer">
@@ -812,7 +846,7 @@ function arFeedback(s) {
     ${r.said ? `<p class="muted small">You said: <span dir="auto">${escapeHtml(r.said)}</span></p>` : ""}
     ${r.res === "mixed" && r.word ? `<p class="small">\"${escapeHtml(r.word)}\" is ${AR_DL[AR_OTHER[s.dl === "both" ? "eg" : s.dl]].en}.</p>` : ""}
     <div class="ar-model">${s.t === "speakq" ? `<span class="muted small">A natural answer:</span> <span class="ar-tr">${escapeHtml(model.tr)}</span>` : arShow(model, s.dl === "both" ? "eg" : s.dl)}</div>
-    ${r.res === "wrong" && !s.override && s.t === "produce" && r.said ? `<button class="chip-btn" data-aroverride="1">My answer is a correct alternative</button>` : ""}</div>
+    ${r.res === "wrong" && !s.override && !s.retry && s.t === "produce" && r.said ? `<button class="chip-btn" data-aroverride="1">My answer is a correct alternative</button>` : ""}</div>
     <button class="btn primary ar-go" data-arnextstep="1">Next</button>`;
 }
 function arDialogueHtml(s) {
@@ -840,9 +874,59 @@ function arCompareHtml(C) {
 }
 
 /* ---------- Answering ---------- */
+// Blocks where a missed word comes back a few cards later (not the scored test or exams).
+const AR_RETRY_BLOCKS = ["warm", "vocab", "grammar", "compare"];
+function arQueueRetry(s) {
+  const R = arRun; if (!R || s.retry) return;
+  if (!(R.practice || AR_RETRY_BLOCKS.includes(R.block))) return;
+  const end = R.steps.findIndex(x => x.t === "report"), last = end < 0 ? R.steps.length : end;
+  const at = Math.min(R.i + 4, last);
+  const copy = { ...s, retry: true }; delete copy.result; delete copy.override;
+  R.steps.splice(at, 0, copy);
+}
+/* ---------- Arabic streak (kept inside the Arabic space) ----------
+   A study day is any scored Arabic answer or conversation; opening the tab earns nothing.
+   One missed day is bridged by a saved rest day (you start with one, earn one per 7 days
+   in a row, hold at most two). A longer gap simply starts a new streak, with no shaming. */
+function arStudied() {
+  const A = ar(), t = todayStr();
+  A.studied ||= {};
+  if (!A.studied[t]) arBridgeGap(t);
+  A.studied[t] = (A.studied[t] || 0) + 1;
+  const st = arStreak();
+  A.restDays ??= 1;
+  if (A.studied[t] === 1 && st > 0 && st % 7 === 0 && A.restDays < 2) { A.restDays++; A.restEarned = t; }
+}
+function arBridgeGap(t) {
+  const A = ar(), days = Object.keys(A.studied || {}).filter(d => d < t).sort(), last = days[days.length - 1];
+  if (!last) return;
+  A.restDays ??= 1; A.rest ||= {};
+  const gap = []; for (let d = addDays(last, 1); d < t; d = addDays(d, 1)) if (!A.rest[d]) gap.push(d);
+  if (gap.length && gap.length <= A.restDays) { gap.forEach(d => { A.rest[d] = true; }); A.restDays -= gap.length; A.restUsed = { on: t, n: gap.length }; }
+}
+function arStreak() {
+  const A = ar(), S = A.studied || {}, R = A.rest || {};
+  let d = todayStr(), n = 0;
+  if (!S[d]) d = addDays(d, -1);
+  while (S[d] || R[d]) { if (S[d]) n++; d = addDays(d, -1); }
+  return n;
+}
+// Days of the course finished (daily test or exam done), and the finish date at the current pace.
+function arPace() {
+  const A = ar(), done = Object.values(A.days).filter(r => r.report).length, cal = arCalDay();
+  const ahead = A.day - cal;
+  if (!A.start || done < 2 || cal < 2) return { done, ahead, finish: null };
+  const rate = done / cal, left = 90 - done;
+  return { done, ahead, rate, finish: left <= 0 ? null : addDays(todayStr(), Math.ceil(left / rate)), daysToGo: Math.ceil(left / rate) };
+}
 function arRecord(s, res, extra = {}) {
   const ok = res === "ok" || res === "close" ? 1 : res === "mixed" ? 0.25 : 0;
   s.result = { res, ...extra };
+  // A second try straight after seeing the answer: practice only. It isn't scored and
+  // doesn't move the word's box (tomorrow's review is the real test).
+  if (s.retry) { save(); arRenderStage(); return; }
+  arStudied();
+  if (ok < 1 && s.t === "produce") arQueueRetry(s);
   arRun.results.push({ ok, dl: s.dl, skill: s.skill || (s.t === "speakq" ? "speak" : s.t === "sort" ? "dialect" : "vocab") });
   const dlFor = s.dl === "both" ? "both" : s.dl;
   if (s.t === "produce") {
@@ -927,6 +1011,8 @@ function arCompleteDay(day) {
   if (recurring.length) targets.push(`Kill the recurring mistake: ${recurring[0].en} → ${recurring[0].right}.`);
   if (todayMist.length) targets.push(`Get today's ${todayMist.length} mistake${todayMist.length > 1 ? "s" : ""} right in the warm-up.`);
   if (rec.score >= 85) targets.push("You're ahead: tomorrow, answer every speaking prompt in under 5 seconds.");
+  const dueTomorrow = arAllItems(day).reduce((n, it) => n + ["eg", "lv"].filter(dl => !(it.shared && dl === "lv")).filter(dl => { const w = A.words[arWordKey(it.day, it.id, dl)]; return w?.due && w.due <= addDays(todayStr(), 1); }).length, 0);
+  if (dueTomorrow) targets.push(`${dueTomorrow} word${dueTomorrow === 1 ? "" : "s"} come back for review tomorrow. Do the warm-up first thing, before you forget them.`);
   targets.push(`Tomorrow: ${AR_SYLLABUS[day + 1] || "keep going"}.`);
   rec.report = { score: rec.score, eg: Math.round(eg), lv: Math.round(lv), weak, mistakes: todayMist.map(m => ({ dl: m.dl, en: m.en, said: m.said, right: m.right })), recurring: recurring.length, targets };
 }
@@ -1004,6 +1090,7 @@ async function arChatScore() {
     r.score = clamp(Math.round(r.score), 0, 100);
     C.scored = r;
     const turns = C.msgs.filter(m => m.role === "user").length - 1;
+    arStudied();
     ar().chats.push({ d: todayStr(), day: C.day, dl: C.dl, turns, score: r.score, level: clamp(r.level, 0, 100), summary: r.summary, exam: !!C.step?.exam });
     if (ar().chats.length > 120) ar().chats = ar().chats.slice(-120);
     arLog("speak", C.dl, r.score); arLog("spont", C.dl, r.spontaneity); arLog("dialect", C.dl, r.purity); arLog("grammar", C.dl, r.accuracy);
@@ -1052,7 +1139,7 @@ function initArabic() {
     if (d.arimm) { const A = ar(), k = todayStr(); A.listening[k] = Math.max(0, (A.listening[k] || 0) + Number(d.arimm)); save(); renderArabic(); return; }
     if (d.arpractice) {
       if (d.arpractice === "speak") { const day = Math.min(ar().day, Math.max(...Object.keys(AR_DAYS).map(Number))); arStartBlock("speak", { day, practice: true, title: "Speaking drill", steps: arSpeakSteps(day).filter(s => s.t !== "chat") }); return; }
-      const due = arDueItems(20); if (!due.length) { toast("Nothing due right now."); return; }
+      const due = arDueItems(AR_WARM.quick); if (!due.length) { toast("Nothing due right now."); return; }
       arStartBlock("warm", { practice: true, title: "Word review", steps: due.map(({ it, dl }) => arProduceStep(it, dl, { day: it.day, src: "review" })) }); return;
     }
     if (d.archat) {
@@ -1111,11 +1198,11 @@ function initArabic() {
 /* ---------- Overview card ---------- */
 function arabicHomeCard() {
   const A = state.arabic, started = A?.start;
-  const sc = started ? arDayScore(A.day) : null;
+  const sc = started ? arDayScore(A.day) : null, due = started ? arDueCount() : 0, st = started ? arStreak() : 0;
   return `<article class="subject-card sc-arabic">
     <header class="sc-head"><div><p class="eyebrow">90-day mission · Egyptian + Levantine</p><h3>Arabic <span lang="ar" class="sc-ar">العربي</span></h3></div>
       ${started ? ring(Math.min(A.day, 90) / 90, `<span>${A.day}</span>`, "of 90", { size: 72, stroke: 7 }) : `<span class="sc-badge">Not started</span>`}</header>
-    <p class="sc-new-lead">${started ? `Today: ${escapeHtml(arDayContent(A.day)?.title || AR_SYLLABUS[A.day] || "")}${sc !== null ? ` · ${sc}/100 so far` : ""}` : "Conversational fluency in Masri and Shami, speaking from Day 1. About 3 hours a day, tested daily, exams every 7th day."}</p>
+    <p class="sc-new-lead">${started ? `Today: ${escapeHtml(arDayContent(A.day)?.title || AR_SYLLABUS[A.day] || "")}${sc !== null ? ` · ${sc}/100 so far` : ""}${st ? ` · ${st}-day streak` : ""}${due ? ` · ${due} word${due === 1 ? "" : "s"} due` : ""}` : "Conversational fluency in Masri and Shami, speaking from Day 1. About 3 hours a day, tested daily, exams every 7th day."}</p>
     <button class="btn primary sc-go" data-enter="arabic">${started ? "Continue Day " + A.day : "Start the mission"}</button>
   </article>`;
 }

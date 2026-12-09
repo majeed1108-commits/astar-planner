@@ -65,6 +65,8 @@
 <script src="../js/maths.js"></script>
 <script src="../js/physics.js"></script>
 <script src="../js/teach.js"></script>
+<script src="../js/arabic-days.js"></script>
+<script src="../js/arabic.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -899,6 +901,71 @@ test("the warm-up asks from finished lessons in the same subject and counts as e
 test("old saved data gains an empty teaching record", () => {
   const s = migrate({ history: {}, scores: { "x#0": 1 } });
   eq(s.teach, {});
+});
+
+/* ---------- Arabic (js/arabic.js) ---------- */
+function arTestStart(daysAgo = 5) { state.arabic = arFresh(); const A = ar(); A.setup = { level: "0", minutes: 180, gender: "m", script: "both" }; A.start = ago(daysAgo); A.day = 1; return A; }
+test("Arabic: a word moves up only one box a day, however often it's right", () => {
+  arTestStart();
+  const it = AR_DAYS[1].vocab.find(v => !v.shared);
+  arWordResult(1, it.id, "eg", "prod", true);
+  arWordResult(1, it.id, "eg", "prod", true);
+  const w = ar().words[arWordKey(1, it.id, "eg")];
+  eq(w.box, 1, "second right answer the same day"); eq(w.due, addDays(T, 1), "new word reviewed tomorrow");
+  arWordResult(1, it.id, "eg", "prod", false);
+  eq(w.box, 1); eq(w.lapses, 1); eq(w.due, addDays(T, 1));
+});
+test("Arabic: missing a word you should recognise brings its review forward", () => {
+  arTestStart();
+  const it = AR_DAYS[1].vocab.find(v => !v.shared), w = arWord(1, it.id, "eg");
+  w.box = 4; w.due = addDays(T, 7);
+  arWordResult(1, it.id, "eg", "recog", false);
+  eq(w.due, addDays(T, 1));
+});
+test("Arabic: the warm-up takes up to 40 due reviews, most at risk first", () => {
+  const A = arTestStart(); A.day = 4;
+  [1, 2, 3].forEach(d => { A.days[d] = { blocks: { vocab: { score: 80 } }, report: {} }; AR_DAYS[d].vocab.forEach((v, i) => ["eg", "lv"].forEach(dl => { const w = arWord(d, v.id, dl); w.box = i % 3 ? 2 : 1; w.due = ago(i % 4); })); });
+  ok(arDueCount() > 40, "more than 40 due: " + arDueCount());
+  const warm = arWarmSteps(4).filter(s => s.t === "produce");
+  eq(warm.length, 40);
+  const due = arDueItems(9999); ok(due[0].box <= due[due.length - 1].box, "lowest box first");
+});
+test("Arabic: a missed word comes back once, a few cards later, unscored", () => {
+  arTestStart();
+  const it = AR_DAYS[1].vocab.find(v => !v.shared);
+  arRun = { block: "vocab", day: 1, steps: Array.from({ length: 8 }, () => ({ t: "info", html: "" })), i: 1, results: [] };
+  arRun.steps[1] = arProduceStep(it, "eg", { day: 1 });
+  const realRender = arRenderStage; arRenderStage = () => {};
+  try {
+    arRecord(arRun.steps[1], "wrong", { said: "x" });
+    eq(arRun.steps.length, 9); ok(arRun.steps[5].retry && arRun.steps[5].prompt === it.en, "retry 4 steps later");
+    eq(arRun.results.length, 1);
+    const box = ar().words[arWordKey(1, it.id, "eg")].box;
+    arRun.i = 5; arRecord(arRun.steps[5], "ok", { said: "y" });
+    eq(arRun.results.length, 1, "retry not scored"); eq(ar().words[arWordKey(1, it.id, "eg")].box, box, "retry doesn't move the box");
+    arRun.i = 5; arRun.steps[5].result = null; arRecord(arRun.steps[5], "wrong", {}); eq(arRun.steps.length, 9, "a retry is never re-queued");
+    arRun = { block: "test", day: 1, steps: [arProduceStep(it, "eg", { day: 1 }), { t: "report" }], i: 0, results: [] };
+    arRecord(arRun.steps[0], "wrong", {}); eq(arRun.steps.length, 2, "no retries in the daily test");
+  } finally { arRenderStage = realRender; arRun = null; }
+});
+test("Arabic: the streak counts study days and a rest day bridges one missed day", () => {
+  const A = arTestStart();
+  A.studied = { [ago(3)]: 5, [ago(2)]: 3 };
+  eq(arStreak(), 0, "yesterday missed and today not yet studied");
+  arStudied();
+  eq(A.rest[ago(1)], true, "yesterday bridged"); eq(A.restDays, 0); eq(arStreak(), 3);
+  const B = arTestStart(); B.studied = { [ago(4)]: 1 }; B.restDays = 1;
+  arStudied(); eq(arStreak(), 1, "a 3-day gap starts a new streak"); eq(B.restDays, 1, "no rest day spent");
+});
+test("Arabic: pace projects the Day 90 finish from days done per calendar day", () => {
+  const A = arTestStart(9);   // calendar day 10
+  for (let d = 1; d <= 12; d++) A.days[d] = { blocks: {}, report: { score: 80 } };
+  A.day = 13;
+  const P = arPace();
+  eq(P.done, 12); eq(P.ahead, 3); eq(P.daysToGo, Math.ceil(78 / 1.2)); eq(P.finish, addDays(T, Math.ceil(78 / 1.2)));
+});
+test("Arabic: Arabic study doesn't change the IAL subjects' activity", () => {
+  arTestStart(); arStudied(); eq(state.activity[T], undefined);
 });
 
 /* ---------- Report ---------- */
