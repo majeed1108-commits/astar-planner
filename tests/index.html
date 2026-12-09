@@ -68,6 +68,7 @@
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
 <script src="../js/arabic-adapt.js"></script>
+<script src="../js/arabic-voice.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -1025,6 +1026,48 @@ test("Arabic model: the warm-up ends with a drill on the weakest skill", () => {
   for (let i = 0; i < 10; i++) arLog("grammar", "lv", 10);
   const steps = arWarmSteps(2);
   ok(steps.some(s => s.src === "build"), "sentence-building drill added");
+});
+test("Arabic voice: spoken answers are matched by sound, not the recogniser's spelling", () => {
+  // Cairo/urban 2 for qaf, emphatic vs plain letters, ة/ه/ا endings, the article
+  eq(arSpokenCheck(["أنا مش فاهم"], ["ana mish faahim", "انا مش فاهم"]).res, "ok");
+  eq(arSpokenCheck(["قلت"], ["2ult", "ألت"]).res, "ok", "ق heard for a hamza");
+  eq(arSpokenCheck(["صباح الخيره"], ["saba7 il-kheer", "صباح الخير"]).res, "ok", "ending vowel");
+  eq(arSpokenCheck(["سباح الخير"], ["saba7 il-kheer", "صباح الخير"]).res, "ok", "ص heard as س");
+  eq(arSpokenCheck(["صباح الهيئه"], ["saba7 il-kheer", "صباح الخير"]).res, "close", "a near miss is a small slip, flagged word by word");
+  eq(arSpokenCheck(["حمزه"], ["bi-gad", "بجد"]).res, "wrong", "a different word is still wrong");
+  eq(arSpokenCheck(["كيفك"], ["izzayyak", "ازيك"], ["kiifak", "كيفك"]).res, "mixed", "the other dialect is caught");
+  eq(arSpokenCheck(["حمزه", "بجد"], ["bi-gad", "بجد"]).res, "ok", "every alternative heard is tried");
+});
+test("Arabic voice: standard Arabic answers are recognised as Fusha", () => {
+  eq(arIsMsa("كيف حالك"), "كيف حالك"); eq(arIsMsa("ماذا"), "ماذا"); eq(arIsMsa("ازيك"), null); eq(arIsMsa("kiifak"), null);
+});
+test("Arabic voice: the word-by-word view marks what didn't come through", () => {
+  const h = arWordDiffHtml("صباح الهيئه", "صباح الخير");
+  ok(/hit">صباح/.test(h) && /miss">الخير/.test(h), h);
+});
+test("Arabic voice: a misheard spoken answer gets one free second go before it's marked", () => {
+  arTestStart();
+  const it = AR_DAYS[1].vocab.find(v => !v.shared);
+  arRun = { block: "vocab", day: 1, steps: [arProduceStep(it, "eg", { day: 1 }), { t: "info", html: "" }], i: 0, results: [] };
+  const realRender = arRenderStage; arRenderStage = () => {};
+  try {
+    arCheckCurrent("حمزه", ["حمزه"]);
+    eq(arRun.results.length, 0, "not marked"); eq(arRun.steps[0].heard, "حمزه");
+    arCheckCurrent("حمزه", ["حمزه"]);
+    eq(arRun.results.length, 1, "marked on the second go");
+    arRun.i = 0; arRun.steps = [arProduceStep(it, "eg", { day: 1 })];
+    arCheckCurrent("zzz"); eq(arRun.results.length, 2, "typed answers are marked straight away");
+  } finally { arRenderStage = realRender; arRun = null; }
+});
+test("Arabic voice: the best voice prefers the dialect's country, then natural voices", () => {
+  arTestStart();
+  const keep = _arVoices.slice();
+  _arVoices.length = 0;
+  _arVoices.push({ name: "Maged", lang: "ar-SA", localService: true }, { name: "Shakir (Natural)", lang: "ar-EG", localService: false }, { name: "Salma", lang: "ar-EG", localService: true }, { name: "Rana", lang: "ar-LB", localService: true });
+  try {
+    eq(arBestVoice("eg").name, "Shakir (Natural)"); eq(arBestVoice("lv").name, "Rana");
+    ar().setup.voices = { eg: "Salma" }; eq(arBestVoice("eg").name, "Salma", "your choice wins");
+  } finally { _arVoices.length = 0; keep.forEach(v => _arVoices.push(v)); }
 });
 test("Arabic: Arabic study doesn't change the IAL subjects' activity", () => {
   arTestStart(); arStudied(); eq(state.activity[T], undefined);

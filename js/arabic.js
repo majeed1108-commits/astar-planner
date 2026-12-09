@@ -227,6 +227,7 @@ let _arVoices = [];
 function arLoadVoices() { try { _arVoices = speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang)); } catch { _arVoices = []; } }
 if ("speechSynthesis" in window) { arLoadVoices(); speechSynthesis.addEventListener?.("voiceschanged", arLoadVoices); }
 function arVoice(dl) {
+  if (typeof arBestVoice === "function") return arBestVoice(dl);
   const pref = dl === "eg" ? ["ar-EG"] : ["ar-LB", "ar-SY", "ar-JO", "ar-PS"];
   for (const p of pref) { const v = _arVoices.find(v => v.lang.replace("_", "-").toLowerCase() === p.toLowerCase()); if (v) return v; }
   return _arVoices[0] || null;
@@ -249,13 +250,14 @@ function arSay(text, dl, rate) {
 const AR_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const arCanHear = () => !!AR_SR;
 let _arRec = null;
-function arHear(dl) {
+function arHear(dl, expect = null) {
   const langs = dl === "eg" ? ["ar-EG", "ar-SA", "ar"] : ["ar-LB", "ar-JO", "ar-SY", "ar-SA", "ar"];
   return new Promise((resolve, reject) => {
     const attempt = (i) => {
       if (!AR_SR) return reject(new Error("no-sr"));
       const r = new AR_SR(); _arRec = r;
-      r.lang = langs[i]; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
+      r.lang = langs[i]; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+      if (typeof arBiasRecogniser === "function") arBiasRecogniser(r, expect);
       let done = false;
       r.onresult = (e) => { done = true; const alts = [...e.results[0]].map(a => a.transcript); resolve(alts); };
       r.onerror = (e) => { if (done) return; done = true; if (e.error === "language-not-supported" && i + 1 < langs.length) attempt(i + 1); else reject(new Error(e.error || "error")); };
@@ -820,7 +822,8 @@ function arScoreView() {
       <ul class="ar-mistakes">${(recurring.length ? recurring : open).slice(0, 20).map(m => `<li class="${m.n >= 2 ? "rec" : ""}">${arDlChip(m.dl)}<span><strong>${escapeHtml(m.en)}</strong><br><s>${escapeHtml(m.said || "(no answer)")}</s> → <b>${escapeHtml(m.right)}</b>${m.why ? `<br><span class="muted small">${escapeHtml(m.why)}</span>` : ""}</span>${m.n >= 2 ? `<em>×${m.n}</em>` : ""}</li>`).join("")}</ul>` : `<p class="muted">No open mistakes.</p>`}
       ${A.mistakes.some(m => m.fixed) ? `<p class="muted small">${A.mistakes.filter(m => m.fixed).length} fixed so far.</p>` : ""}</section>
     <section class="ar-card"><h3>Your settings</h3><p class="muted">Level at start: ${escapeHtml(AR_LEVELS[Number(A.setup.level)]?.[1] || "")} · ${A.setup.minutes >= 180 ? "3+ hours" : A.setup.minutes / 60 + " hours"} a day · ${A.setup.gender === "f" ? "feminine" : "masculine"} forms · ${({ both: "Arabic script + transliteration", ar: "Arabic script only", tr: "transliteration only" })[A.setup.script]}</p>
-      <div class="row"><button class="btn" data-arsetup="1">Change settings</button><button class="btn ghost" data-arrestart="1">Restart the 90 days</button></div></section>`;
+      <div class="row"><button class="btn" data-arsetup="1">Change settings</button><button class="btn ghost" data-arrestart="1">Restart the 90 days</button></div></section>
+    ${typeof arVoiceCard === "function" ? arVoiceCard() : ""}`;
 }
 
 /* ---------- Setup and placement ---------- */
@@ -920,7 +923,7 @@ function arStepHtml(s) {
     const r = s.result;
     return `${s.retry ? `<p class="ar-kicker">Second try · not scored</p>` : ""}${arDlChip(s.dl)}<p class="ar-q">${s.from ? `${escapeHtml(s.prompt)}` : "Say it in " + (s.dl === "both" ? "Arabic" : AR_DL[s.dl].en)}</p>
       ${s.from ? arShow({ ar: s.from.ar, tr: s.from.tr }, s.from.from, { big: true }) + `<p class="muted small">${escapeHtml(s.from.en)}</p>` : `<p class="ar-en big">${escapeHtml(s.prompt)}</p>`}
-      ${r ? arFeedback(s) : `<div class="ar-answer">
+      ${r ? arFeedback(s) : `${arHeardNote(s)}<div class="ar-answer">
         <input id="ar-in" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="${sc === "ar" ? "اكتب بالعربي" : "Type it (Arabic or transliteration)"}" aria-label="Your answer">
         ${arCanHear() ? `<button class="ar-mic" type="button" data-armic="${s.dl === "both" ? "eg" : s.dl}" aria-label="Say it">${arMicIcon()}</button>` : ""}</div>
         <div class="row"><button class="btn primary" data-archeck="1">Check</button><button class="btn ghost" data-aridk="1">I don't know</button></div>`}`;
@@ -941,7 +944,7 @@ function arStepHtml(s) {
     const r = s.result, eng = arEnglishLevel(arRun.day);
     return `${arDlChip(s.dl)}<div class="ar-bubble partner"><span class="ar-who">${escapeHtml(s.partner)}</span>${arShow({ ar: s.p.ar, tr: s.p.tr }, s.dl, { big: true, hideTr: eng.key !== "full" && !r })}
         ${eng.key === "full" || r ? `<span class="ar-bubble-en">${escapeHtml(s.p.en)}</span>` : ""}</div>
-      ${r ? arFeedback(s) : `<div class="ar-answer">
+      ${r ? arFeedback(s) : `${arHeardNote(s)}<div class="ar-answer">
         <input id="ar-in" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="Answer out loud, or type" aria-label="Your answer">
         ${arCanHear() ? `<button class="ar-mic" type="button" data-armic="${s.dl}" aria-label="Answer out loud">${arMicIcon()}</button>` : ""}</div>
         <div class="row"><button class="btn primary" data-archeck="1">Answer</button><button class="btn ghost" data-aridk="1">I don't know</button></div>`}`;
@@ -952,12 +955,15 @@ function arStepHtml(s) {
   if (s.t === "report") return `<p class="muted">Scoring your day…</p>`;
   return "";
 }
+const arHeardNote = (s) => s.heard != null ? `<p class="ar-heard">I heard <span lang="ar" dir="auto">“${escapeHtml(s.heard || "…")}”</span>, which doesn't match. Phone microphones often mishear Arabic, so this one isn't marked yet. Hold the phone closer and say it again a little slower, or type it.</p>` : "";
 function arFeedback(s) {
   const r = s.result, label = { ok: "Right", close: "Right (small slip)", mixed: "That's the other dialect", wrong: "Not quite" }[r.res];
   const model = s.t === "speakq" ? { ar: "", tr: s.p.model } : s.show;
   return `<div class="ar-fb ${r.res}"><strong>${label}</strong>
     ${r.said ? `<p class="muted small">You said: <span dir="auto">${escapeHtml(r.said)}</span></p>` : ""}
+    ${r.res !== "ok" && r.res !== "close" && typeof arIsMsa === "function" && arIsMsa(r.said) ? `<p class="small">"${escapeHtml(arIsMsa(r.said))}" is standard Arabic (Fusha). People in ${s.dl === "lv" ? "Damascus or Beirut" : "Cairo"} would say it the dialect way below.</p>` : ""}
     ${r.res === "mixed" && r.word ? `<p class="small">\"${escapeHtml(r.word)}\" is ${AR_DL[AR_OTHER[s.dl === "both" ? "eg" : s.dl]].en}.</p>` : ""}
+    ${r.spoken && typeof arWordDiffHtml === "function" && s.t === "produce" && r.res !== "ok" ? arWordDiffHtml(r.said, model.ar) : ""}
     <div class="ar-model">${s.t === "speakq" ? `<span class="muted small">A natural answer:</span> <span class="ar-tr">${escapeHtml(model.tr)}</span>` : arShow(model, s.dl === "both" ? "eg" : s.dl)}</div>
     ${r.res === "wrong" && !s.override && !s.retry && s.t === "produce" && r.said ? `<button class="chip-btn" data-aroverride="1">My answer is a correct alternative</button>` : ""}</div>
     <button class="btn primary ar-go" data-arnextstep="1">Next</button>`;
@@ -994,7 +1000,7 @@ function arQueueRetry(s) {
   if (!(R.practice || AR_RETRY_BLOCKS.includes(R.block))) return;
   const end = R.steps.findIndex(x => x.t === "report"), last = end < 0 ? R.steps.length : end;
   const at = Math.min(R.i + 4, last);
-  const copy = { ...s, retry: true }; delete copy.result; delete copy.override;
+  const copy = { ...s, retry: true }; delete copy.result; delete copy.override; delete copy.micRetry; delete copy.heard;
   R.steps.splice(at, 0, copy);
 }
 /* ---------- Arabic streak (kept inside the Arabic space) ----------
@@ -1064,29 +1070,46 @@ function arRecord(s, res, extra = {}) {
   save();
   arRenderStage();
 }
-async function arMicTo(dl, onText) {
+async function arMicTo(dl, onText, expect = null) {
   const btn = document.querySelector("[data-armic],[data-arshadow].listening") || null;
   document.querySelectorAll(".ar-mic").forEach(b => b.classList.add("listening"));
-  try { const alts = await arHear(dl); onText(alts); }
+  try { const alts = await arHear(dl, expect); onText(alts); }
   catch (e) { toast(e.message === "not-allowed" ? "Microphone blocked. Allow it in your browser settings." : e.message === "no-speech" ? "Didn't hear anything. Try again." : "The microphone didn't work. Type instead.", "error"); }
   finally { document.querySelectorAll(".ar-mic").forEach(b => b.classList.remove("listening")); }
 }
 
 function arCheckCurrent(text, alts = null) {
-  const s = arRun.steps[arRun.i];
+  const s = arRun.steps[arRun.i], rank = ["ok", "close", "mixed", "wrong"];
+  const spoken = !!(alts && alts.length);
+  // The microphone misheard (nothing matched by sound): one free second go before marking.
+  const secondGo = (best) => {
+    if (!spoken || s.micRetry || !["wrong", "mixed"].includes(best.res)) return false;
+    s.micRetry = true; s.heard = best.said; save(); arRenderStage(); return true;
+  };
   if (s.t === "produce") {
-    const cands = alts && alts.length ? alts : [text];
+    if (spoken && typeof arSpokenCheck === "function") {
+      const best = arSpokenCheck(alts, s.answers, s.others);
+      if (secondGo(best)) return;
+      arLog("pron", s.dl === "both" ? null : s.dl, Math.round(Math.max(best.sim, best.res === "ok" ? 1 : best.res === "close" ? 0.85 : 0) * 100));
+      arRecord(s, best.res, { said: best.said, spoken: true });
+      return;
+    }
+    const cands = spoken ? alts : [text];
     let best = null;
-    for (const c of cands) { const r = arCheck(c, s.answers, s.others); if (!best || ["ok", "close", "mixed", "wrong"].indexOf(r.res) < ["ok", "close", "mixed", "wrong"].indexOf(best.r.res)) best = { r, c }; }
-    if (alts) arLog("pron", s.dl === "both" ? null : s.dl, best.r.res === "ok" || best.r.res === "close" ? 100 : 30);
-    arRecord(s, best.r.res, { said: best.c, spoken: !!alts });
+    for (const c of cands) { const r = arCheck(c, s.answers, s.others); if (!best || rank.indexOf(r.res) < rank.indexOf(best.r.res)) best = { r, c }; }
+    arRecord(s, best.r.res, { said: best.c, spoken });
   }
   if (s.t === "speakq") {
-    const cands = alts && alts.length ? alts : [text];
+    if (spoken && typeof arSpokenFree === "function") {
+      const best = arSpokenFree(alts, s.p.accept, s.dl);
+      if (secondGo(best)) return;
+      arLog("pron", s.dl, best.res === "wrong" ? 30 : 100);
+      arRecord(s, best.res, { said: best.said, word: best.word, spoken: true });
+      return;
+    }
     let best = null;
-    for (const c of cands) { const r = arCheckFree(c, s.p.accept, s.dl); if (!best || ["ok", "close", "mixed", "wrong"].indexOf(r.res) < ["ok", "close", "mixed", "wrong"].indexOf(best.r.res)) best = { r, c }; }
-    if (alts) arLog("pron", s.dl, best.r.res === "wrong" ? 30 : 100);
-    arRecord(s, best.r.res, { said: best.c, word: best.r.word, spoken: !!alts });
+    for (const c of [text]) { const r = arCheckFree(c, s.p.accept, s.dl); if (!best || rank.indexOf(r.res) < rank.indexOf(best.r.res)) best = { r, c }; }
+    arRecord(s, best.r.res, { said: best.c, word: best.r.word, spoken });
   }
 }
 
@@ -1233,6 +1256,11 @@ function initArabic() {
     arSetupStep = { phase: "test", i: 0, ans: [], qs: AR_PLACEMENT.map(q => { const o = arShuffle(q.o.map((_, i) => i)); return { ...q, o: o.map(i => q.o[i]), a: o.indexOf(q.a) }; }) };
     arRenderPlacement(); window.scrollTo(0, 0);
   });
+  root.addEventListener("change", (e) => {
+    const dl = e.target.dataset?.arvoice; if (!dl) return;
+    const A = ar(); A.setup.voices = { ...(A.setup.voices || {}), [dl]: e.target.value || undefined }; save();
+    arSay(dl === "eg" ? "إزيك؟ عامل إيه النهارده؟" : "كيفك؟ شو عم تعمل اليوم؟", dl);
+  });
   root.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.target.id !== "ar-in") return;
     e.preventDefault();
@@ -1288,7 +1316,7 @@ function initArabic() {
     }
     if (d.armic) {
       if (d.chat) { arMicTo(d.armic, (alts) => { if (alts[0]) { $("ar-in").value = alts[0]; } }); return; }
-      arMicTo(d.armic, (alts) => { if (!alts.length) { toast("Didn't catch that. Try again or type."); return; } arCheckCurrent(alts[0], alts); });
+      arMicTo(d.armic, (alts) => { if (!alts.length) { toast("Didn't catch that. Try again or type."); return; } arCheckCurrent(alts[0], alts); }, s?.t === "produce" ? s.answers : s?.t === "speakq" ? [s.p.model, ...s.p.accept] : null);
       return;
     }
     if (d.armcq !== undefined) { const i = Number(d.armcq); arRecord(s, i === s.a ? "ok" : "wrong", { pick: i }); return; }
@@ -1303,10 +1331,10 @@ function initArabic() {
     if (d.arshadow !== undefined) {
       const i = Number(d.arshadow), l = s.L.lines[i];
       arMicTo(s.dl, (alts) => {
-        const said = alts[0] || "", target = arFlat(l.ar), got = arFlat(said);
-        const sim = got ? Math.round(Math.max(0, 1 - arLev(got, target) / Math.max(target.length, 1)) * 100) : 0;
+        const sim = Math.round(Math.max(0, ...alts.map(a => typeof arSoundSim === "function" ? arSoundSim(a, l.ar) : 0)) * 100);
+        (s.heardLine ||= {})[i] = alts[0] || "";
         (s.shadow ||= {})[i] = sim; arLog("pron", s.dl, sim); save(); arRenderStage();
-      });
+      }, [l.ar]);
       return;
     }
     if (d.arsend) { const v = $("ar-in")?.value.trim(); if (!v) return; arChatTurn(v.slice(0, 600)); return; }
