@@ -272,3 +272,8 @@ html[data-screen="arabic"] main { padding-bottom: 40px; }
 .ar-onTrack.on { background: var(--good-bg); border-color: var(--good-line); color: var(--good); }
 .ar-onTrack.edge { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
 .ar-onTrack.behind { background: #ffe5e0; border-color: #f3b2a6; color: #8a1c0c; }
+
+/* Learner model (js/arabic-adapt.js) */
+.ar-coachline { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 12px; background: var(--accent-soft); font-size: .92rem; }
+.ar-coachline svg { flex: none; margin-top: .2rem; }
+.ar-style h4 { margin: 1rem 0 .3rem; }

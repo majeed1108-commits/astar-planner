@@ -67,6 +67,7 @@
 <script src="../js/teach.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
+<script src="../js/arabic-adapt.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -981,6 +982,49 @@ test("Arabic: weak spots finds the weakest skill, the weaker dialect and missed 
   eq(steps.filter(s => s.prompt === v[0].en && s.dl === "lv").length, 1, "a mistake isn't drilled twice");
   ok(steps.some(s => s.t === "dialogue") && steps.some(s => s.skill === "listen"), "listening drill for the weakest skill");
   ok(!steps.some(s => s.t === "sort"), "no drill on strong skills");
+});
+test("Arabic model: review gaps stretch when recall is high and shrink when it's low", () => {
+  arTestStart(); const M = arModel();
+  M.box["3"] = { n: 20, ok: 20 }; M.box["2"] = { n: 20, ok: 10 }; M.box["4"] = { n: 3, ok: 0 };
+  const notes = arModelUpdate();
+  ok(arGapDays(3) > AR_BOX_DAYS[3], "box 3 stretched: " + arGapDays(3));
+  ok(arGapDays(2) <= AR_BOX_DAYS[2] && M.mult["2"] < 1, "box 2 shrunk: " + M.mult["2"]);
+  eq(M.mult["4"], undefined, "too few reviews to tune");
+  ok(notes.length >= 2 && M.changes.length === notes.length, "changes logged in words");
+  eq(arGapDays(1) >= 1, true);
+});
+test("Arabic model: a word's first answer of the day feeds the forgetting curve and uses the tuned gap", () => {
+  arTestStart(); const M = arModel(), it = AR_DAYS[1].vocab.find(v => !v.shared), w = arWord(1, it.id, "eg");
+  w.box = 3; w.due = T; w.up = ago(4); M.mult["4"] = 1.5;
+  arWordResult(1, it.id, "eg", "prod", true);
+  near(M.box["3"].n, 1); near(M.box["3"].ok, 1);
+  eq(w.box, 4); eq(w.due, addDays(T, Math.round(AR_BOX_DAYS[4] * 1.5)));
+  arWordResult(1, it.id, "eg", "prod", true); near(M.box["3"].n, 1, 1e-9, "same-day repeat not counted");
+});
+test("Arabic model: batch size, sitting length, best time and speaking vs typing come from the answers", () => {
+  const A = arTestStart(); arModel();
+  const ev = (o) => A.ev.push({ t: 0, h: 9, m: 5, k: "vocab", src: "vocab", mode: "type", ok: 1, ...o });
+  for (let i = 0; i < 30; i++) ev({ ok: i % 2 });                                 // first recall 50%
+  for (let i = 0; i < 30; i++) ev({ src: "warm", m: 20, h: 20, ok: 1 });         // fine at 20 min, evening
+  for (let i = 0; i < 30; i++) ev({ src: "warm", m: 40, h: 20, ok: i % 4 === 0 ? 1 : 0 });   // drops after 30 min
+  for (let i = 0; i < 20; i++) ev({ src: "warm", mode: "mic", m: 2, h: 20, ok: 1 });
+  arModelUpdate(); const M = arModel();
+  eq(M.chunk, 4, "weak first recall → smaller batches");
+  eq(M.sitMins, 30, "accuracy holds to 30 minutes");
+  eq(M.bestTime, "evening");
+  eq(M.mode, "mic", "speaking preferred when it isn't clearly worse");
+  ok(arVocabSteps(1).filter(s => s.t === "card").slice(0, 4).length === 4 && arVocabSteps(1)[5].t === "produce", "new-word block uses batches of 4");
+});
+test("Arabic model: speaking and listening weaknesses outrank equally weak recognition skills", () => {
+  arTestStart();
+  for (let i = 0; i < 10; i++) { arLog("vocab", "eg", 60); arLog("speak", "eg", 64); }
+  eq(arWeakAreas().skills[0].k, "speak");
+});
+test("Arabic model: the warm-up ends with a drill on the weakest skill", () => {
+  const A = arTestStart(); A.day = 2; A.days[1] = { blocks: { vocab: { score: 50 } } };
+  for (let i = 0; i < 10; i++) arLog("grammar", "lv", 10);
+  const steps = arWarmSteps(2);
+  ok(steps.some(s => s.src === "build"), "sentence-building drill added");
 });
 test("Arabic: Arabic study doesn't change the IAL subjects' activity", () => {
   arTestStart(); arStudied(); eq(state.activity[T], undefined);
