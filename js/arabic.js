@@ -579,12 +579,82 @@ function arTodayView() {
           <span class="ar-block-s">${r ? `<b>${r.score}</b>/100` : cur ? "Start" : ""}</span></button>`; }).join("")}
     </section>
     ${next ? `<button class="btn primary ar-go" data-arblock="${next.k}">${rec && Object.keys(rec.blocks).length ? "Continue" : "Start"}: ${escapeHtml(next.name)}</button>` : ""}
+    ${arWeakCard()}
     ${arQuickCard(day)}
     ${arPaceCard()}
     ${arImmersionCard(day)}
     ${C.extra?.length ? `<section class="ar-card"><h3>More time today? Optional challenges</h3><ul class="ar-list">${C.extra.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></section>` : ""}
     ${arWeekStrip(day)}
     <p class="muted small ar-foot">Calendar day ${cal} since you started on ${niceDate(A.start)}. ${escapeHtml(arPhase(day).goal)}</p>`;
+}
+/* ---------- Weak spots: targeted reinforcement ----------
+   Reads your own results (skills log, word banks, mistake log, block scores) and
+   builds one short session on only what's weak, instead of repeating whole days. */
+const AR_SKILL_NAMES = { vocab: "Word recall", grammar: "Building sentences", speak: "Speaking answers", listen: "Listening", dialect: "Keeping the dialects apart", spont: "Answering fast", pron: "Pronunciation" };
+const arTaughtDays = () => Object.entries(ar().days).filter(([, r]) => r.blocks.vocab).map(([d]) => Number(d)).filter(d => AR_DAYS[d]).sort((a, b) => a - b);
+function arWeakAreas() {
+  const A = ar(), out = [];
+  for (const k of Object.keys(AR_SKILL_NAMES)) {
+    const xs = A.log.filter(e => e.k === k).slice(-40);
+    if (xs.length < 3) continue;
+    const sc = Math.round(mean(xs.map(e => e.p)));
+    if (sc < 75) out.push({ k, name: AR_SKILL_NAMES[k], score: sc, n: xs.length });
+  }
+  out.sort((a, b) => a.score - b.score);
+  const eg = arSkill("vocab", "eg"), lv = arSkill("vocab", "lv");
+  const weakDl = eg !== null && lv !== null && Math.abs(eg - lv) >= 8 ? (eg < lv ? "eg" : "lv") : null;
+  return { skills: out, weakDl, gap: weakDl ? Math.abs(eg - lv) : 0 };
+}
+function arWeakWords(weakDl, limit = 12) {
+  const A = ar(), days = arTaughtDays(), out = [];
+  for (const it of arAllItems(A.day)) {
+    if (!days.includes(it.day)) continue;
+    for (const dl of ["eg", "lv"]) {
+      if (it.shared && dl === "lv") continue;
+      const w = A.words[arWordKey(it.day, it.id, dl)];
+      if (!w || (!w.w && w.p.length)) continue;          // never tried, or never missed and produced
+      const weight = (w.w || 0) * 2 + (w.lapses || 0) - w.p.length + (!w.p.length ? 1.5 : 0) + (dl === weakDl ? 1 : 0);
+      if (weight > 0) out.push({ it, dl, weight });
+    }
+  }
+  return out.sort((a, b) => b.weight - a.weight).slice(0, limit);
+}
+function arWeakSteps() {
+  const A = ar(), W = arWeakAreas(), days = arTaughtDays(), seen = new Set(), steps = [];
+  const dlFirst = W.weakDl || "eg", pickDays = days.slice(-3);
+  const pick = (arr, n) => arShuffle(arr).slice(0, n);
+  const mist = A.mistakes.filter(m => !m.fixed && m.redo?.length).sort((a, b) => b.n - a.n || (b.last || "").localeCompare(a.last || "")).slice(0, 10);
+  const drill = [];
+  mist.forEach(m => { seen.add(m.dl + "|" + m.en); drill.push({ t: "produce", dl: m.dl, prompt: m.en, answers: m.redo, others: [], show: { ar: m.ar || "", tr: m.right }, ids: m.ids || [], src: "weak", skill: m.skill || "vocab", fixKey: m.key }); });
+  arWeakWords(W.weakDl).forEach(({ it, dl }) => { if (!seen.has(dl + "|" + it.en) && !seen.has((it.shared ? "both" : dl) + "|" + it.en)) drill.push(arProduceStep(it, dl, { day: it.day, src: "weak" })); });
+  const extra = [];
+  for (const sk of W.skills.slice(0, 2)) {
+    if (!pickDays.length) break;
+    if (sk.k === "listen") { const d = pickDays[pickDays.length - 1], L = AR_DAYS[d].listen[dlFirst]; extra.push({ t: "dialogue", dl: dlFirst, L }); L.qs.forEach(q => extra.push(arMcqStep(dlFirst, q.q, q.o, q.a, { skill: "listen" }))); }
+    if (sk.k === "dialect") {
+      pick(pickDays.flatMap(d => AR_DAYS[d].compare.sort), 5).forEach(x => extra.push({ t: "sort", s: x }));
+      pick(pickDays.flatMap(d => AR_DAYS[d].compare.switch), 3).forEach(x => extra.push({ t: "produce", dl: AR_OTHER[x.from], prompt: `Switch it to ${AR_DL[AR_OTHER[x.from]].en}`, from: x, answers: x.a, others: [x.ar, x.tr], show: { ar: x.a.find(a => AR_RE.test(a)) || "", tr: x.a.find(a => !AR_RE.test(a)) }, ids: [], src: "weak", skill: "dialect" }));
+    }
+    if (sk.k === "grammar") pick(pickDays.flatMap(d => AR_DAYS[d].build.map(b => ({ b, d }))).filter(x => !W.weakDl || x.b.d === W.weakDl), 5).forEach(({ b, d }) => extra.push(arBuildStep(b, d)));
+    if (["speak", "spont", "pron"].includes(sk.k) && !extra.some(x => x.t === "speakq"))
+      pick(pickDays.flatMap(d => AR_DAYS[d].speak[dlFirst].prompts.map(p => ({ p, partner: AR_DAYS[d].speak[dlFirst].partner }))), 5).forEach(({ p, partner }) => extra.push({ t: "speakq", dl: dlFirst, p, partner }));
+  }
+  if (!drill.length && !extra.length) return [];
+  const areas = [...W.skills.slice(0, 3).map(x => `${x.name} (${x.score}%)`), ...(W.weakDl ? [`${AR_DL[W.weakDl].en} word recall (${W.gap} points behind the other dialect)`] : [])];
+  steps.push({ t: "info", html: `<p class="ar-kicker">Weak spots · about ${Math.max(5, Math.round((drill.length + extra.length) / 3))} minutes</p><h3>Only what you got wrong</h3>
+    ${areas.length ? `<p>Your weakest areas so far: ${areas.map(escapeHtml).join(", ")}.</p>` : ""}
+    <p>${mist.length ? `${mist.length} logged mistake${mist.length === 1 ? "" : "s"}, ` : ""}${drill.length - mist.length} word${drill.length - mist.length === 1 ? "" : "s"} you missed or haven't produced yet${extra.length ? ", then a focused drill on your weakest skill" : ""}. Miss one and it comes back a few cards later.</p>` });
+  return steps.concat(drill, extra);
+}
+function arWeakCard() {
+  const A = ar(); if (A.log.length < 10) return "";
+  const W = arWeakAreas(), open = A.mistakes.filter(m => !m.fixed && m.redo?.length).length, words = arWeakWords(W.weakDl).length;
+  if (!W.skills.length && !open && !words && !W.weakDl) return "";
+  const top = W.skills.slice(0, 3);
+  return `<section class="ar-card ar-weak"><h3>Your weak spots</h3>
+    ${top.length ? `<ul class="ar-list">${top.map(x => `<li><strong>${escapeHtml(x.name)}</strong>: ${x.score}% over your last ${x.n} answers</li>`).join("")}</ul>` : ""}
+    <p class="muted">${W.weakDl ? `${AR_DL[W.weakDl].en} is ${W.gap} points behind on word recall, so it comes first. ` : ""}${open ? `${open} open mistake${open === 1 ? "" : "s"}` : ""}${open && words ? " and " : ""}${words ? `${words} shaky word${words === 1 ? "" : "s"}` : ""}${open || words ? " to fix. " : ""}One short session on just these, not the whole day again.</p>
+    <button class="btn primary" data-arweak="1">Fix my weak spots</button></section>`;
 }
 // Short on time? A 5-minute review keeps words alive and keeps the streak.
 function arQuickCard(day) {
@@ -1013,6 +1083,8 @@ function arCompleteDay(day) {
   if (rec.score >= 85) targets.push("You're ahead: tomorrow, answer every speaking prompt in under 5 seconds.");
   const dueTomorrow = arAllItems(day).reduce((n, it) => n + ["eg", "lv"].filter(dl => !(it.shared && dl === "lv")).filter(dl => { const w = A.words[arWordKey(it.day, it.id, dl)]; return w?.due && w.due <= addDays(todayStr(), 1); }).length, 0);
   if (dueTomorrow) targets.push(`${dueTomorrow} word${dueTomorrow === 1 ? "" : "s"} come back for review tomorrow. Do the warm-up first thing, before you forget them.`);
+  const wk = arWeakAreas().skills[0];
+  if (wk) targets.push(`Weakest skill so far: ${wk.name} (${wk.score}%). "Fix my weak spots" on the Today screen drills just that and your mistakes.`);
   targets.push(`Tomorrow: ${AR_SYLLABUS[day + 1] || "keep going"}.`);
   rec.report = { score: rec.score, eg: Math.round(eg), lv: Math.round(lv), weak, mistakes: todayMist.map(m => ({ dl: m.dl, en: m.en, said: m.said, right: m.right })), recurring: recurring.length, targets };
 }
@@ -1137,6 +1209,7 @@ function initArabic() {
     if (d.arreport) { arShowReport(Number(d.arreport)); return; }
     if (d.arnext) { const A = ar(); A.day = Math.min(90, A.day + 1); arDayRec(A.day); save(); renderArabic(); window.scrollTo(0, 0); return; }
     if (d.arimm) { const A = ar(), k = todayStr(); A.listening[k] = Math.max(0, (A.listening[k] || 0) + Number(d.arimm)); save(); renderArabic(); return; }
+    if (d.arweak) { const steps = arWeakSteps(); if (steps.length < 2) { toast("No weak spots to fix right now."); return; } arStartBlock("weak", { practice: true, title: "Weak spots", steps }); return; }
     if (d.arpractice) {
       if (d.arpractice === "speak") { const day = Math.min(ar().day, Math.max(...Object.keys(AR_DAYS).map(Number))); arStartBlock("speak", { day, practice: true, title: "Speaking drill", steps: arSpeakSteps(day).filter(s => s.t !== "chat") }); return; }
       const due = arDueItems(AR_WARM.quick); if (!due.length) { toast("Nothing due right now."); return; }

@@ -964,6 +964,24 @@ test("Arabic: pace projects the Day 90 finish from days done per calendar day", 
   const P = arPace();
   eq(P.done, 12); eq(P.ahead, 3); eq(P.daysToGo, Math.ceil(78 / 1.2)); eq(P.finish, addDays(T, Math.ceil(78 / 1.2)));
 });
+test("Arabic: weak spots finds the weakest skill, the weaker dialect and missed words only", () => {
+  const A = arTestStart(); A.day = 2; A.days[1] = { blocks: { vocab: { score: 60 } } };
+  const v = AR_DAYS[1].vocab.filter(x => !x.shared);
+  for (let i = 0; i < 10; i++) { arLog("listen", "eg", 30); arLog("vocab", "eg", 95); arLog("vocab", "lv", 75); arLog("grammar", "lv", 95); }
+  const W = arWeakAreas();
+  eq(W.skills.map(x => x.k), ["listen"], "only skills under 75%"); eq(W.weakDl, "lv");
+  arWordResult(1, v[0].id, "lv", "prod", false);     // missed
+  arWordResult(1, v[1].id, "eg", "prod", true);      // known: left out
+  arWordResult(1, v[2].id, "eg", "recog", true);     // seen, never produced
+  const words = arWeakWords(W.weakDl).map(x => x.it.id + "|" + x.dl);
+  ok(words[0] === v[0].id + "|lv", "missed word first: " + words);
+  ok(words.includes(v[2].id + "|eg") && !words.includes(v[1].id + "|eg"), "never-produced in, known out");
+  arMistake({ dl: "lv", en: v[0].en, said: "x", right: "y", redo: ["y"], ids: [[1, v[0].id]], skill: "vocab" });
+  const steps = arWeakSteps();
+  eq(steps.filter(s => s.prompt === v[0].en && s.dl === "lv").length, 1, "a mistake isn't drilled twice");
+  ok(steps.some(s => s.t === "dialogue") && steps.some(s => s.skill === "listen"), "listening drill for the weakest skill");
+  ok(!steps.some(s => s.t === "sort"), "no drill on strong skills");
+});
 test("Arabic: Arabic study doesn't change the IAL subjects' activity", () => {
   arTestStart(); arStudied(); eq(state.activity[T], undefined);
 });
