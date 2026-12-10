@@ -549,6 +549,7 @@ function arCompleteExam(day) {
   if (onTrack === "on" && rec.score >= 85) changes.push("You're ahead: next week, aim for answers in under 5 seconds and longer conversations.");
   if (!changes.length) changes.push("Keep the same routine. Fix the logged mistakes first each morning.");
   A.adjust = { from: day, repair: onTrack === "behind" };
+  if (!rec.xp && typeof arAddXp === "function") rec.xp = arAddXp(100 + rec.score);
   rec.report = { exam: true, score: rec.score, eg: Math.round(egS), lv: Math.round(lvS), secs, strong: strong.length, total: C.vocab.length, weakWords: weakW.slice(0, 12).map(it => it.en), weakest: weakest.map(x => x.name), recurring: recurring.map(m => `${m.en} → ${m.right}`), onTrack, changes, levels,
     mistakes: A.mistakes.filter(m => m.last === todayStr() && !m.fixed).map(m => ({ dl: m.dl, en: m.en, said: m.said, right: m.right })), targets: changes };
   A.exams = A.exams.filter(e => e.day !== day); A.exams.push({ day, d: todayStr(), score: rec.score, sections: secs.map(x => x.score), levels });
@@ -590,7 +591,7 @@ function arHero() {
       <p class="ar-kicker">Phase ${ph.n} · ${escapeHtml(ph.name)}</p>
       <h2 class="ar-day">Day ${day}<span> of 90</span></h2>
       <p class="ar-theme">${escapeHtml(arDayContent(day)?.title || AR_SYLLABUS[day] || "")}</p>
-      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}${late < 0 ? `<span class="ar-chip gold">${-late} day${late < -1 ? "s" : ""} ahead</span>` : ""}${arStreak() ? `<span class="ar-chip">${arStreak()}-day streak</span>` : ""}</div>
+      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}${late < 0 ? `<span class="ar-chip gold">${-late} day${late < -1 ? "s" : ""} ahead</span>` : ""}${arStreak() ? `<span class="ar-chip">${arStreak()}-day streak</span>` : ""}${typeof arLevelChip === "function" ? arLevelChip() : ""}</div>
     </div>
     ${ring(Math.min(day, 90) / 90, `<span>${Math.max(0, 90 - day + 1)}</span>`, "days left", { size: 88, stroke: 8, cls: "ar-ring" })}
   </header>`;
@@ -620,6 +621,7 @@ function arTodayView() {
     ${arBoosterCard()}
     ${weakFirst ? "" : arWeakCard()}
     ${arQuickCard(day)}
+    ${typeof arLightningCard === "function" ? arLightningCard() : ""}
     ${arMoreCard(day)}
     ${arPaceCard()}
     ${arImmersionCard(day)}
@@ -874,7 +876,7 @@ function arScoreView() {
   const skill = (k, dl) => { const v = arSkill(k, dl); return v === null ? "–" : v; };
   const open = A.mistakes.filter(m => !m.fixed), recurring = open.filter(m => m.n >= 2).sort((a, b) => b.n - a.n);
   const tile = (v, l, s = "") => `<div class="ar-stat"><strong ${typeof v === "number" ? `data-count="${v}"` : ""}>${v}</strong><span>${l}</span>${s ? `<em>${s}</em>` : ""}</div>`;
-  return `${typeof arStyleCard === "function" ? arStyleCard() : ""}
+  return `${typeof arLevelCard === "function" ? arLevelCard() : ""}${typeof arStyleCard === "function" ? arStyleCard() : ""}
     <section class="ar-card"><h3>Distance to the Day 90 goal</h3><p class="muted small">0–100, where 100 is a natural 30-minute conversation with no English. Your placement score, plus half your progress towards 1,500 active words, plus half of what your scored conversations and exams show above that. Starting point: Egyptian ${A.startScores?.eg ?? 0}, Levantine ${A.startScores?.lv ?? 0}.</p>
       <div class="ar-levels">${["eg", "lv"].map(dl => `<div class="ar-level ${dl}"><span lang="ar">${AR_DL[dl].ar}</span><strong>${arLevel(dl)}</strong><span>${AR_DL[dl].en}</span><div class="progress"><span style="width:${arLevel(dl)}%"></span></div></div>`).join("")}</div></section>
     <section class="ar-card"><h3>Vocabulary</h3><div class="ar-stats four">
@@ -951,6 +953,7 @@ function arStartBlock(k, opts = {}) {
   window.scrollTo(0, 0);
 }
 function arCloseStage(fromHistory) {
+  if (typeof _arTick !== "undefined") clearInterval(_arTick);
   arStopHear(); try { speechSynthesis.cancel(); } catch {}
   const wasChat = arChat && !arChat.scored && arChat.msgs.length;
   arRun = null; arChat = null;
@@ -966,9 +969,11 @@ function arRenderStage() {
   const scored = R.steps.filter(s => arScored(s) && !s.retry).length, done = R.results.length;
   root.innerHTML = `<div class="ar-stage">
     <div class="ar-stage-top"><button class="btn ghost ar-x" data-arclose="1" aria-label="Close">${svgIcon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
-      <span class="ar-kicker">${escapeHtml(R.title || b?.name || "Practice")}${scored ? ` · ${Math.min(done + 1, scored)} of ${scored}` : ""}</span>
+      <span class="ar-kicker">${escapeHtml(R.title || b?.name || "Practice")}${scored && !R.lightning ? ` · ${Math.min(done + 1, scored)} of ${scored}` : ""}${R.lightning ? ` · ${R.lightning.score} pts` : ""}</span>
+      ${R.lightning ? `<span id="ar-timer" class="ar-timer">${Math.max(0, Math.ceil((R.lightning.end - Date.now()) / 1000))}s</span>` : ""}${typeof arComboHtml === "function" ? arComboHtml() : ""}
       <div class="progress"><span style="width:${R.i / R.steps.length * 100}%"></span></div></div>
     <div class="ar-step" id="ar-step">${step ? arStepHtml(step) : ""}</div></div>`;
+  if (R.lightning && (!step || step.t === "report")) return arEndLightning();
   if (!step || step.t === "report") return arFinishBlock();
   const inp = $("ar-in"); if (inp && !matchMedia("(pointer: coarse)").matches) inp.focus();
   if (step.t === "speakq" && !step.played) { step.played = true; step.shownAt = Date.now(); arSay(step.p.ar, step.dl); }
@@ -1156,7 +1161,9 @@ function arRecord(s, res, extra = {}) {
   if (s.retry) { save(); arRenderStage(); return; }
   arStudied();
   if (typeof arEvent === "function") arEvent(s, ok, extra);
-  if (ok < 1 && s.t === "produce") arQueueRetry(s);
+  if (typeof arPlayAward === "function") arPlayAward(s, ok);
+  if (arRun.lightning) arLightningRecord(s, ok);
+  else if (ok < 1 && s.t === "produce") arQueueRetry(s);
   arRun.results.push({ ok, dl: s.dl, skill: s.skill || (s.t === "speakq" ? "speak" : s.t === "sort" ? "dialect" : "vocab") });
   const dlFor = s.dl === "both" ? "both" : s.dl;
   if (s.t === "produce") {
@@ -1269,6 +1276,7 @@ function arCompleteDay(day) {
   const wk = arWeakAreas().skills[0];
   if (wk) targets.push(`Weakest skill so far: ${wk.name} (${wk.score}%). "Fix my weak spots" on the Today screen drills just that and your mistakes.`);
   targets.push(`Tomorrow: ${AR_SYLLABUS[day + 1] || "keep going"}.`);
+  if (!rec.xp && typeof arAddXp === "function") rec.xp = arAddXp(50 + Math.round(rec.score / 2));
   rec.report = { score: rec.score, eg: Math.round(eg), lv: Math.round(lv), weak, mistakes: todayMist.map(m => ({ dl: m.dl, en: m.en, said: m.said, right: m.right })), recurring: recurring.length, targets };
 }
 function arShowReport(day) {
@@ -1397,6 +1405,7 @@ function initArabic() {
     if (d.arreport) { arShowReport(Number(d.arreport)); return; }
     if (d.arnext) { const A = ar(); A.day = Math.min(90, A.day + 1); arDayRec(A.day); save(); renderArabic(); window.scrollTo(0, 0); return; }
     if (d.arimm) { const A = ar(), k = todayStr(); A.listening[k] = Math.max(0, (A.listening[k] || 0) + Number(d.arimm)); save(); renderArabic(); return; }
+    if (d.arlightning) { arStartLightning(); return; }
     if (d.armore) {
       const day = ar().day, items = arIntroItems(day).slice(0, typeof arModel === "function" ? arModel().chunk : 6);
       if (!items.length) return;

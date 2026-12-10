@@ -69,6 +69,7 @@
 <script src="../js/arabic.js"></script>
 <script src="../js/arabic-adapt.js"></script>
 <script src="../js/arabic-voice.js"></script>
+<script src="../js/arabic-play.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -1106,6 +1107,35 @@ test("Arabic voice: the best voice prefers the dialect's country, then natural v
     eq(arBestVoice("eg").name, "Shakir (Natural)"); eq(arBestVoice("lv").name, "Rana");
     ar().setup.voices = { eg: "Salma" }; eq(arBestVoice("eg").name, "Salma", "your choice wins");
   } finally { _arVoices.length = 0; keep.forEach(v => _arVoices.push(v)); }
+});
+test("Arabic play: XP comes from recall, combos pay a bonus and reset on a miss", () => {
+  arTestStart();
+  const it = AR_DAYS[1].vocab.find(v => !v.shared);
+  const realRender = arRenderStage; arRenderStage = () => {};
+  try {
+    arRun = { block: "warm", day: 1, steps: Array.from({ length: 6 }, () => arProduceStep(it, "eg", { day: 1, src: "warm" })), i: 0, results: [] };
+    [0, 1, 2].forEach(i => { arRun.i = i; arRecord(arRun.steps[i], "ok", { said: "x" }); });
+    eq(arRun.combo, 3); eq(arPlay().xp, 10 + 12 + 14, "10 each, +2 per combo step");
+    arRun.i = 3; arRecord(arRun.steps[3], "wrong", {}); eq(arRun.combo, 0);
+    const h = arProduceStep(it, "eg", { day: 1, hint: 2 }); arRun.steps[4] = h; arRun.i = 4; arRecord(h, "ok", {}); eq(arPlay().xp, 36 + 4, "a hinted answer is worth 4");
+    eq(arLevelOf(0).n, 1); eq(arLevelOf(150).n, 2); ok(arLevelOf(300).frac > 0.5);
+  } finally { arRenderStage = realRender; arRun = null; }
+});
+test("Arabic play: the lightning round uses learnt words, due and shaky ones first, and keeps a best", () => {
+  const A = arTestStart(); A.day = 2; A.days[1] = { blocks: { vocab: { score: 50 } } };
+  const v = AR_DAYS[1].vocab.filter(x => !x.shared);
+  v.slice(0, 8).forEach((x, i) => { const w = arWord(1, x.id, "eg"); w.box = 2; w.due = i < 2 ? T : addDays(T, 3); w.p = [ago(1)]; });
+  const pool = arLightningPool();
+  eq(pool.length, 8); ok(pool.slice(0, 2).every(p => ar().words[arWordKey(1, p.it.id, "eg")].due === T), "due first");
+  const realRender = arRenderStage; arRenderStage = () => {};
+  const realSet = window.setInterval; window.setInterval = () => 0;
+  if (typeof svgIcon === "undefined") window.svgIcon = () => "";   // ui.js isn't loaded in the tests
+  try {
+    arStartLightning(); ok(arRun.lightning && arRun.steps.every(s => !s.hint), "no hints");
+    arRecord(arRun.steps[0], "wrong", {}); eq(arRun.steps.filter(s => s.retry).length, 0, "no retries mid-round");
+    arRun.lightning.score = 70; document.getElementById("arabic") || document.body.insertAdjacentHTML("beforeend", '<div id="arabic"></div>');
+    arEndLightning(); eq(arPlay().best, 70); eq(arPlay().runs, 1);
+  } finally { arRenderStage = realRender; window.setInterval = realSet; arRun = null; const el = document.getElementById("arabic"); if (el) el.remove(); }
 });
 test("Arabic: Arabic study doesn't change the IAL subjects' activity", () => {
   arTestStart(); arStudied(); eq(state.activity[T], undefined);

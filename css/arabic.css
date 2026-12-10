@@ -288,3 +288,13 @@ html[data-screen="arabic"] main { padding-bottom: 40px; }
 .ar-hint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; font-size: 1.1rem; margin: .2rem 0 .8rem; color: var(--accent-strong); }
 .ar-hook { margin: .6rem 0; padding: .6rem .8rem; border-radius: 12px; background: var(--accent-soft); }
 .ar-hook-cue { margin: 0 0 .6rem; }
+
+/* Play (js/arabic-play.js) */
+.ar-combo { justify-self: start; width: max-content; padding: .15rem .6rem; border-radius: 999px; background: #f59e0b; color: #1f1300; font-weight: 800; font-size: .85rem; animation: ar-pop .25s ease-out; }
+.ar-timer { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+.ar-timer.low { color: var(--danger); }
+.ar-play { background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
+.ar-levelcard .between { justify-content: space-between; align-items: flex-end; }
+.ar-kicker.gold { color: #b7791f; }
+@keyframes ar-pop { from { transform: scale(.6); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ar-combo { animation: none; } }
