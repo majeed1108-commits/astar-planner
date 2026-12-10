@@ -68,7 +68,7 @@ function arGapDays(box) {
 /* ---------- Learning from the evidence ---------- */
 const arAcc = (xs) => xs.length ? xs.reduce((s, e) => s + e.ok, 0) / xs.length : null;
 function arModelUpdate() {
-  const A = ar(), M = arModel(), ev = A.ev, before = { mult: { ...M.mult }, chunk: M.chunk, sit: M.sitMins, time: M.bestTime, mode: M.mode };
+  const A = ar(), M = arModel(), ev = A.ev, before = { mult: { ...M.mult }, intake: M.intake, chunk: M.chunk, sit: M.sitMins, time: M.bestTime, mode: M.mode };
   const notes = [];
 
   // 1. Review gaps per box.
@@ -86,11 +86,22 @@ function arModelUpdate() {
   }
 
   // 2. New-word batch size, from first recall in the new-words block (last 60 answers).
-  const first = ev.filter(e => e.src === "vocab" && e.k === "vocab").slice(-60);
+  const first = ev.filter(e => (e.src === "relearn" || e.src === "vocab") && e.k === "vocab").slice(-60);
   if (first.length >= 20) {
     const a = arAcc(first);
     M.chunk = a < 0.55 ? 4 : a < 0.75 ? 5 : a > 0.9 ? 8 : 6;
     if (M.chunk !== before.chunk) notes.push(`First recall of new words is ${Math.round(a * 100)}%, so new words now come in batches of ${M.chunk} before you produce them${M.chunk < before.chunk ? " (smaller batches stick better while recall is low)" : " (you're absorbing them fast)"}.`);
+  }
+
+  // 2b. How many new words a day: from how many new words you still recall the next day
+  // (first reviews, at the 1-day stage). Words beyond that wait in the queue.
+  const nextDay = M.box["1"];
+  if (nextDay && nextDay.n >= 6) {
+    const r = nextDay.ok / nextDay.n;
+    M.intake = r < 0.4 ? 10 : r < 0.6 ? 14 : r < 0.75 ? 20 : r < 0.85 ? 26 : null;
+    if (M.intake !== before.intake) notes.push(M.intake
+      ? `You recalled ${Math.round(r * 100)}% of new words the next day. Words you forget overnight are wasted time, so each new-words block now teaches ${M.intake} at a time. The rest wait in a queue and come first next time. As next-day recall rises, this goes up by itself.`
+      : `You're recalling ${Math.round(r * 100)}% of new words the next day, so each block teaches the full day's words again.`);
   }
 
   // 3. Sitting length: accuracy by minutes into a sitting (produced answers only).

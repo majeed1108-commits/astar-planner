@@ -283,3 +283,8 @@ html[data-screen="arabic"] main { padding-bottom: 40px; }
 .ar-diff { font-size: 1.35rem; margin: .5rem 0 .2rem; }
 .ar-w.hit { color: var(--good); }
 .ar-w.miss { color: var(--danger); text-decoration: underline wavy; text-underline-offset: 4px; }
+
+/* Retention (v6.13) */
+.ar-hint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; font-size: 1.1rem; margin: .2rem 0 .8rem; color: var(--accent-strong); }
+.ar-hook { margin: .6rem 0; padding: .6rem .8rem; border-radius: 12px; background: var(--accent-soft); }
+.ar-hook-cue { margin: 0 0 .6rem; }

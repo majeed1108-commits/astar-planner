@@ -932,7 +932,7 @@ test("Arabic: the warm-up takes up to 40 due reviews, most at risk first", () =>
   eq(warm.length, 40);
   const due = arDueItems(9999); ok(due[0].box <= due[due.length - 1].box, "lowest box first");
 });
-test("Arabic: a missed word comes back once, a few cards later, unscored", () => {
+test("Arabic: a missed word comes back twice, first with a bigger hint, then with none, unscored", () => {
   arTestStart();
   const it = AR_DAYS[1].vocab.find(v => !v.shared);
   arRun = { block: "vocab", day: 1, steps: Array.from({ length: 8 }, () => ({ t: "info", html: "" })), i: 1, results: [] };
@@ -940,15 +940,53 @@ test("Arabic: a missed word comes back once, a few cards later, unscored", () =>
   const realRender = arRenderStage; arRenderStage = () => {};
   try {
     arRecord(arRun.steps[1], "wrong", { said: "x" });
-    eq(arRun.steps.length, 9); ok(arRun.steps[5].retry && arRun.steps[5].prompt === it.en, "retry 4 steps later");
+    eq(arRun.steps.length, 10);
+    ok(arRun.steps[3].retry && arRun.steps[3].hint === 2 && arRun.steps[3].prompt === it.en, "2 cards later, with the first word given");
+    ok(arRun.steps[8].retry && arRun.steps[8].hint === 0, "about 6 cards after that, no hint");
     eq(arRun.results.length, 1);
     const box = ar().words[arWordKey(1, it.id, "eg")].box;
-    arRun.i = 5; arRecord(arRun.steps[5], "ok", { said: "y" });
+    arRun.i = 8; arRecord(arRun.steps[8], "ok", { said: "y" });
     eq(arRun.results.length, 1, "retry not scored"); eq(ar().words[arWordKey(1, it.id, "eg")].box, box, "retry doesn't move the box");
-    arRun.i = 5; arRun.steps[5].result = null; arRecord(arRun.steps[5], "wrong", {}); eq(arRun.steps.length, 9, "a retry is never re-queued");
+    arRun.i = 8; arRun.steps[8].result = null; arRecord(arRun.steps[8], "wrong", {}); eq(arRun.steps.length, 10, "a retry is never re-queued");
     arRun = { block: "test", day: 1, steps: [arProduceStep(it, "eg", { day: 1 }), { t: "report" }], i: 0, results: [] };
     arRecord(arRun.steps[0], "wrong", {}); eq(arRun.steps.length, 2, "no retries in the daily test");
   } finally { arRenderStage = realRender; arRun = null; }
+});
+test("Arabic retention: hints grow with misses, and a hinted answer keeps the word in tomorrow's review", () => {
+  arTestStart();
+  const it = { ...AR_DAYS[1].vocab.find(v => !v.shared), day: 1 }, w = arWord(1, it.id, "eg");
+  eq(arAutoHint(it, "eg"), 0);
+  w.w = 1; eq(arAutoHint(it, "eg"), 1);
+  w.w = 2; eq(arAutoHint(it, "eg"), 2, "never recalled, missed twice: first word given");
+  eq(arHintText("mumkin ti2uul taani?", 1), "mu____ ti____ ta___?"); eq(arHintText("mumkin ti2uul taani?", 2), "mumkin ti____ ta___?"); eq(arHintText("walaw", 2), "wal__");
+  w.box = 1; w.due = T;
+  const realRender = arRenderStage; arRenderStage = () => {};
+  try {
+    arRun = { block: "warm", day: 2, steps: [arProduceStep(it, "eg", { day: 1, src: "warm", hint: 2 }), { t: "info", html: "" }], i: 0, results: [] };
+    arRecord(arRun.steps[0], "ok", { said: "y" });
+    eq(w.box, 1, "no promotion on a hint"); eq(w.p.length, 0, "not counted as produced"); eq(w.due, addDays(T, 1)); eq(w.hinted, 1);
+  } finally { arRenderStage = realRender; arRun = null; }
+});
+test("Arabic retention: new words are paced to next-day recall and the rest wait in a queue", () => {
+  const A = arTestStart(); A.day = 2; A.days[1] = { blocks: { vocab: { score: 50 } } };
+  AR_DAYS[1].vocab.slice(0, 20).forEach(v => arWord(1, v.id, "eg"));   // 20 of Day 1's words introduced
+  const M = arModel(); M.box["1"] = { n: 10, ok: 3 };
+  arModelUpdate();
+  eq(M.intake, 10, "30% next-day recall → 10 new words");
+  const q = arQueue(2); eq(q.length, AR_DAYS[1].vocab.length - 20);
+  const intro = arIntroItems(2); eq(intro.length, 10); ok(intro[0].day === 1, "queued words first");
+  const steps = arVocabSteps(2);
+  eq(steps.filter(s => s.t === "card").length, 10);
+  ok(steps.filter(s => s.t === "produce" && s.src === "relearn").length === 10, "every word recalled again later, without a hint");
+  ok(steps.filter(s => s.t === "produce" && s.hint).length >= 10, "first try hinted");
+  M.box["1"] = { n: 10, ok: 9 }; arModelUpdate(); eq(M.intake, null, "strong recall: the full day again"); eq(arIntake(), 99);
+});
+test("Arabic retention: the booster offers the words met or missed today, a few hours later", () => {
+  const A = arTestStart(); A.day = 2; A.days[1] = { blocks: { vocab: { score: 50 } } };
+  AR_DAYS[1].vocab.filter(v => !v.shared).slice(0, 5).forEach(v => { const w = arWord(1, v.id, "lv"); w.last = T; w.box = 1; });
+  A.lastNewAt = Date.now() - 3 * 3600000;
+  eq(arBoosterItems().length, 5); ok(arBoosterCard().includes("Booster"));
+  A.lastNewAt = Date.now(); eq(arBoosterCard(), "", "not straight away");
 });
 test("Arabic: the streak counts study days and a rest day bridges one missed day", () => {
   const A = arTestStart();
