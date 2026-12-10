@@ -298,3 +298,14 @@ html[data-screen="arabic"] main { padding-bottom: 40px; }
 .ar-kicker.gold { color: #b7791f; }
 @keyframes ar-pop { from { transform: scale(.6); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ar-combo { animation: none; } }
+
+/* Stories (js/arabic-story.js) */
+.ar-eps { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: 6px; }
+.ar-ep { width: 100%; display: grid; grid-template-columns: 3.2rem 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; }
+button.ar-ep { cursor: pointer; }
+.ar-ep span { color: var(--muted, #667); font-size: .85rem; }
+.ar-ep em { font-style: normal; font-size: .85rem; color: var(--accent-strong); }
+.ar-ep.seen em { color: var(--good); }
+.ar-ep.locked { opacity: .55; }
+.ar-bubble.small { font-size: .95rem; margin-bottom: .6rem; }
+@media (max-width: 480px) { .ar-tabs button { padding: 9px 6px; font-size: .92rem; } }

@@ -576,9 +576,9 @@ function renderArabic() {
   if (!arReady()) return arRenderSetup();
   const A = ar(), v = A.view || "today";
   root.innerHTML = `${arHero()}
-    <nav class="ar-tabs" role="tablist" aria-label="Arabic sections">${[["today", "Today"], ["speak", "Speak"], ["words", "Words"], ["score", "Scoreboard"]].map(([k, l]) =>
+    <nav class="ar-tabs" role="tablist" aria-label="Arabic sections">${[["today", "Today"], ["stories", "Stories"], ["speak", "Speak"], ["words", "Words"], ["score", "Scoreboard"]].map(([k, l]) =>
       `<button role="tab" data-arview="${k}" aria-selected="${v === k}">${l}</button>`).join("")}</nav>
-    <div class="ar-view">${v === "speak" ? arSpeakView() : v === "words" ? arWordsView() : v === "score" ? arScoreView() : arTodayView()}</div>`;
+    <div class="ar-view">${v === "stories" ? arStoriesView() : v === "speak" ? arSpeakView() : v === "words" ? arWordsView() : v === "score" ? arScoreView() : arTodayView()}</div>`;
   if (v === "score") animateCounts(root);
 }
 
@@ -621,6 +621,7 @@ function arTodayView() {
     ${arBoosterCard()}
     ${weakFirst ? "" : arWeakCard()}
     ${arQuickCard(day)}
+    ${typeof arStoryCard === "function" ? arStoryCard() : ""}
     ${typeof arLightningCard === "function" ? arLightningCard() : ""}
     ${arMoreCard(day)}
     ${arPaceCard()}
@@ -978,6 +979,7 @@ function arRenderStage() {
   const inp = $("ar-in"); if (inp && !matchMedia("(pointer: coarse)").matches) inp.focus();
   if (step.t === "speakq" && !step.played) { step.played = true; step.shownAt = Date.now(); arSay(step.p.ar, step.dl); }
   if (step.t === "chat") arChatStart(step);
+  if (step.t === "line" && !step.played) { step.played = true; arSay(step.l.ar, step.dl); }
 }
 const arScored = (s) => ["produce", "mcq", "speakq", "sort", "chat"].includes(s.t);
 
@@ -996,7 +998,7 @@ function arStepHtml(s) {
   }
   if (s.t === "produce") {
     const r = s.result;
-    return `${s.retry ? `<p class="ar-kicker">Second try · not scored</p>` : ""}${arDlChip(s.dl)}<p class="ar-q">${s.from ? `${escapeHtml(s.prompt)}` : "Say it in " + (s.dl === "both" ? "Arabic" : AR_DL[s.dl].en)}</p>
+    return `${s.retry ? `<p class="ar-kicker">Second try · not scored</p>` : ""}${s.ctxLine ? `<div class="ar-bubble partner small"><span class="ar-who">${escapeHtml(s.ctxLine.s)}</span><span lang="ar">${escapeHtml(s.ctxLine.ar)}</span></div><p class="ar-kicker">Your line, Sam</p>` : ""}${arDlChip(s.dl)}<p class="ar-q">${s.from ? `${escapeHtml(s.prompt)}` : "Say it in " + (s.dl === "both" ? "Arabic" : AR_DL[s.dl].en)}</p>
       ${s.from ? arShow({ ar: s.from.ar, tr: s.from.tr }, s.from.from, { big: true }) + `<p class="muted small">${escapeHtml(s.from.en)}</p>` : `<p class="ar-en big">${escapeHtml(s.prompt)}</p>`}
       ${s.hint && !r && s.show?.tr ? `<p class="ar-hint" aria-label="Hint">${escapeHtml(arHintText(s.show.tr, s.hint === 2 ? 2 : 1))}</p>` : ""}
       ${!r && !s.hint && arHookFor(s) ? `<p class="ar-hook-cue muted small">Your memory hook: ${escapeHtml(arHookFor(s))}</p>` : ""}
@@ -1027,6 +1029,7 @@ function arStepHtml(s) {
         <div class="row"><button class="btn primary" data-archeck="1">Answer</button><button class="btn ghost" data-aridk="1">I don't know</button></div>`}`;
   }
   if (s.t === "dialogue") return arDialogueHtml(s);
+  if (s.t === "line") return arLineHtml(s);
   if (s.t === "compare") return arCompareHtml(s.C);
   if (s.t === "chat") return arChatHtml();
   if (s.t === "report") return `<p class="muted">Scoring your day…</p>`;
@@ -1110,7 +1113,7 @@ const AR_RETRY_BLOCKS = ["warm", "vocab", "grammar", "compare"];
 // A miss comes back twice: two cards later with a bigger hint (so you get it right and
 // encode it), then about six cards later with no hint (proof you can recall it alone).
 function arQueueRetry(s) {
-  const R = arRun; if (!R || s.retry) return;
+  const R = arRun; if (!R || s.retry || s.story) return;
   if (!(R.practice || AR_RETRY_BLOCKS.includes(R.block))) return;
   const end = R.steps.findIndex(x => x.t === "report"), last = () => (end < 0 ? R.steps.length : R.steps.findIndex(x => x.t === "report"));
   const mk = (hint) => { const c = { ...s, retry: true, hint }; delete c.result; delete c.override; delete c.micRetry; delete c.heard; return c; };
@@ -1204,6 +1207,14 @@ function arCheckCurrent(text, alts = null) {
     if (!spoken || s.micRetry || !["wrong", "mixed"].includes(best.res)) return false;
     s.micRetry = true; s.heard = best.said; save(); arRenderStage(); return true;
   };
+  if (s.t === "produce" && s.story) {
+    const best = arStoryCheck(spoken ? alts : [text], { ar: s.answers[0], tr: s.answers[1] });
+    if (secondGo(best)) return;
+    if (spoken) arLog("pron", s.dl, best.res === "ok" ? 100 : best.res === "close" ? 80 : 30);
+    arLog("speak", s.dl, best.res === "ok" || best.res === "close" ? 100 : 0);
+    arRecord(s, best.res, { said: best.said, spoken });
+    return;
+  }
   if (s.t === "produce") {
     if (spoken && typeof arSpokenCheck === "function") {
       const best = arSpokenCheck(alts, s.answers, s.others);
@@ -1240,6 +1251,11 @@ function arFinishBlock() {
   const changed = typeof arModelUpdate === "function" ? arModelUpdate() : [];
   if (changed.length) setTimeout(() => toast("Your coach adjusted to you. See How you learn on the Scoreboard."), 1200);
   if (R.practice && R.block === "weak") { (A.weakDone ||= {})[A.day] = todayStr(); }
+  if (R.practice && R.episode) {
+    const sc = arEpisodeDone(R);
+    arRun = null; if (typeof overlayClosed === "function") overlayClosed("arstage");
+    toast(`Episode ${R.episode.d} done: ${sc}% of your lines landed.`); save(); renderArabic(); return;
+  }
   if (R.practice) {
     arRun = null; if (typeof overlayClosed === "function") overlayClosed("arstage");
     toast(`Review done: ${score}% right.`); save(); renderArabic(); return;
@@ -1406,6 +1422,12 @@ function initArabic() {
     if (d.arnext) { const A = ar(); A.day = Math.min(90, A.day + 1); arDayRec(A.day); save(); renderArabic(); window.scrollTo(0, 0); return; }
     if (d.arimm) { const A = ar(), k = todayStr(); A.listening[k] = Math.max(0, (A.listening[k] || 0) + Number(d.arimm)); save(); renderArabic(); return; }
     if (d.arlightning) { arStartLightning(); return; }
+    if (d.arep) { const [dl, n] = d.arep.split(":"); arStartEpisode(dl, Number(n)); return; }
+    if (d.arstorycont) {
+      const [dl, n] = d.arstorycont.split(":");
+      if (arRun?.episode) { arEpisodeDone(arRun); save(); arRun = null; }
+      arStoryContinue(dl, Number(n)); return;
+    }
     if (d.armore) {
       const day = ar().day, items = arIntroItems(day).slice(0, typeof arModel === "function" ? arModel().chunk : 6);
       if (!items.length) return;
@@ -1436,6 +1458,8 @@ function initArabic() {
       if (s?.t === "dialogue") arLog("listen", s.dl, s.shadow ? mean(Object.values(s.shadow)) : 50);
       arRun.i++; arRenderStage(); window.scrollTo(0, 0); return;
     }
+    if (d.arlineplay) { arSay(s.l.ar, s.dl); return; }
+    if (d.arlinehelp) { if (!s.showTr) s.showTr = true; else s.showEn = true; arRenderStage(); return; }
     if (d.arhook) {
       const k = arHookKey(s); if (!k) return;
       const v = prompt(`Your memory hook for "${s.prompt}" (${s.show?.tr || ""}). For example a sound-alike: "mnii7 sounds like 'many'".`, ar().hooks?.[k] || "");

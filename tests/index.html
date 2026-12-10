@@ -70,6 +70,7 @@
 <script src="../js/arabic-adapt.js"></script>
 <script src="../js/arabic-voice.js"></script>
 <script src="../js/arabic-play.js"></script>
+<script src="../js/arabic-story.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -1136,6 +1137,27 @@ test("Arabic play: the lightning round uses learnt words, due and shaky ones fir
     arRun.lightning.score = 70; document.getElementById("arabic") || document.body.insertAdjacentHTML("beforeend", '<div id="arabic"></div>');
     arEndLightning(); eq(arPlay().best, 70); eq(arPlay().runs, 1);
   } finally { arRenderStage = realRender; window.setInterval = realSet; arRun = null; const el = document.getElementById("arabic"); if (el) el.remove(); }
+});
+test("Arabic stories: every course day has an episode in each dialect with lines for Sam", () => {
+  for (const [d, C] of Object.entries(AR_DAYS)) for (const dl of ["eg", "lv"]) {
+    const L = C.listen[dl]; ok(L.title && L.lines.some(l => l.s === "Sam") && L.lines.some(l => l.s !== "Sam"), `Day ${d} ${dl}`);
+  }
+});
+test("Arabic stories: you play Sam, partner lines play, and your lines are marked by sound and meaning", () => {
+  const A = arTestStart(); A.day = 3;
+  eq(arEpisodes("eg").length, 3); eq(arNextEpisode().d, 1);
+  const steps = arEpisodeSteps("eg", 1), L = AR_DAYS[1].listen.eg;
+  eq(steps.filter(s => s.t === "produce").length, L.lines.filter(l => l.s === "Sam").length);
+  eq(steps.filter(s => s.t === "line").length, L.lines.filter(l => l.s !== "Sam").length);
+  ok(steps.filter(s => s.t === "produce").every(s => s.story && s.hint === 1), "first watch: hints");
+  ok(steps.find(s => s.t === "produce" && s.ctxLine), "your line shows what was just said to you");
+  eq(arStoryCheck(["كويس الحمد لله وانت"], { ar: "كويس، الحمد لله. وإنت؟", tr: "kwayyis, il-7amdu lillaah. w inta?" }).res, "ok");
+  eq(arStoryCheck(["ana min britanya batkallim 3arabi"], { ar: "أنا من بريطانيا. بتكلم عربي شوية بس.", tr: "ana min briTanya. batkallim 3arabi shwayya bass." }).res, "close", "most of a long line");
+  eq(arStoryCheck(["مرحبا"], { ar: "وأنا أسعد. مع السلامة.", tr: "w ana as3ad. ma3a s-salaama." }).res, "wrong");
+  arRun = { block: "story", practice: true, episode: { dl: "eg", d: 1 }, results: [{ ok: 1 }, { ok: 0 }], steps: [], i: 0 };
+  eq(arEpisodeDone(arRun), 50); eq(arStory().seen["eg:1"], 50); eq(arNextEpisode().d, 2); eq(arPlay().xp, 20);
+  arRun = null;
+  ok(arEpisodeSteps("eg", 1).filter(s => s.t === "produce").every(s => s.hint === 0), "replays: no hints");
 });
 test("Arabic: Arabic study doesn't change the IAL subjects' activity", () => {
   arTestStart(); arStudied(); eq(state.activity[T], undefined);
