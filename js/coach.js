@@ -180,7 +180,7 @@ function renderCoach() {
   $("coach").innerHTML = `
     ${welcome()}
     ${lateNote()}
-    ${comebackCard()}
+    ${todayCard()}
     ${coachHero()}
     ${weekOneCard()}
     ${focusCard()}

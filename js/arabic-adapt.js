@@ -39,6 +39,10 @@ function arModel() {
   M.box ||= {}; M.mult ||= {}; M.changes ||= [];
   M.chunk ||= 6;
   A.ev ||= [];
+  // Before v6.16 every "I don't know" was logged as a typed answer, so the typed
+  // record can't be trusted. Set old typed answers aside (they still count for
+  // time of day and sitting length) and let speaking vs typing start again.
+  if (!M.idkFix) { for (const e of A.ev) if (e.mode === "type") e.mode = "type-old"; M.mode = null; M.idkFix = 1; }
   return M;
 }
 
@@ -48,7 +52,8 @@ function arEvent(s, ok, extra = {}) {
   const A = ar(), M = arModel(), now = Date.now();
   if (!M.sitting || now - M.sitting.last > AR_MODEL.sittingGap * 60000) M.sitting = { start: now, last: now };
   M.sitting.last = now;
-  const mode = s.t === "mcq" || s.t === "sort" ? "tap" : extra.spoken ? "mic" : "type";
+  // "I don't know" is neither spoken nor typed: it counts as a miss, but not against typing.
+  const mode = s.t === "mcq" || s.t === "sort" ? "tap" : extra.idk ? "idk" : extra.spoken ? "mic" : "type";
   A.ev.push({ t: now, h: new Date(now).getHours(), m: Math.round((now - M.sitting.start) / 60000), k: s.skill || s.t, src: s.src || arRun?.block || "", mode, ok: ok >= 1 ? 1 : 0 });
   if (A.ev.length > AR_MODEL.events) A.ev = A.ev.slice(-AR_MODEL.events);
 }
@@ -98,7 +103,10 @@ function arModelUpdate() {
   const nextDay = M.box["1"];
   if (nextDay && nextDay.n >= 6) {
     const r = nextDay.ok / nextDay.n;
-    M.intake = r < 0.4 ? 10 : r < 0.6 ? 14 : r < 0.75 ? 20 : r < 0.85 ? 26 : null;
+    const band = (x) => x < 0.4 ? 10 : x < 0.6 ? 14 : x < 0.75 ? 20 : x < 0.85 ? 26 : null;
+    // Only move to a new batch size once recall is clearly past the line (5 points), so a
+    // rate hovering at 39-41% doesn't switch it back and forth.
+    M.intake = before.intake !== undefined && (band(r - 0.05) === before.intake || band(r + 0.05) === before.intake) ? before.intake : band(r);
     if (M.intake !== before.intake) notes.push(M.intake
       ? `You recalled ${Math.round(r * 100)}% of new words the next day. Words you forget overnight are wasted time, so each new-words block now teaches ${M.intake} at a time. The rest wait in a queue and come first next time. As next-day recall rises, this goes up by itself.`
       : `You're recalling ${Math.round(r * 100)}% of new words the next day, so each block teaches the full day's words again.`);
@@ -132,8 +140,9 @@ function arModelUpdate() {
   if (mic.length >= 15 && typed.length >= 15) {
     // Speaking is the goal, so it wins unless it's clearly worse for you.
     M.mode = arAcc(mic) >= arAcc(typed) - 0.1 ? "mic" : "type";
+    const close = Math.abs(arAcc(mic) - arAcc(typed)) <= 0.1;
     if (M.mode !== before.mode) notes.push(M.mode === "mic"
-      ? `You recall about as well speaking (${Math.round(arAcc(mic) * 100)}%) as typing (${Math.round(arAcc(typed) * 100)}%), so answer out loud: it trains the conversation itself.`
+      ? `${close ? "You recall about as well speaking" : "You recall more when speaking"} (${Math.round(arAcc(mic) * 100)}%) ${close ? "as" : "than"} typing (${Math.round(arAcc(typed) * 100)}%), so answer out loud: it trains the conversation itself.`
       : `Typed answers (${Math.round(arAcc(typed) * 100)}%) are well ahead of spoken ones (${Math.round(arAcc(mic) * 100)}%) right now, so type to learn a word, then say it out loud on review.`);
   } else if (!M.mode && typed.length >= 15 && !mic.length && arCanHear()) M.mode = "nudge-mic";
 

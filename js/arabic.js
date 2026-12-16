@@ -605,6 +605,7 @@ function arTodayView() {
   const finished = !!rec?.report;
   const prevSc = day > 1 ? arDayScore(day - 1) : null, weakFirst = !finished && prevSc !== null && prevSc < 70 && !A.weakDone?.[day];
   return `
+    ${typeof todayCard === "function" ? todayCard() : ""}
     ${finished ? arFinishedCard(day) : ""}
     ${weakFirst ? arWeakCard(true) : ""}
     ${typeof arCoachLine === "function" ? arCoachLine() : ""}
@@ -1468,7 +1469,7 @@ function initArabic() {
       save(); arRenderStage(); return;
     }
     if (d.archeck) { const v = $("ar-in")?.value || ""; if (!v.trim()) { $("ar-in")?.focus(); return; } arCheckCurrent(v); return; }
-    if (d.aridk) { arRecord(s, "wrong", { said: "" }); return; }
+    if (d.aridk) { arRecord(s, "wrong", { said: "", idk: true }); return; }
     if (d.aroverride) {
       const last = arRun.results[arRun.results.length - 1]; if (last) last.ok = 1;
       s.override = true; s.result.res = "close";
