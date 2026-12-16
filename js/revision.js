@@ -193,6 +193,7 @@ function checkMilestones() {
 /* ---------- Reminders (calendar file) ---------- */
 function icsDate(d) { return d.replace(/-/g, ""); }
 function icsEscape(s) { return String(s).replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n"); }
+const GO_URL = "https://majeed1108-commits.github.io/astar-planner/#go";
 function reminderCalendar({ time = "18:00", minutes = 30 } = {}) {
   const [hh, mm] = time.split(":").map(Number);
   const start = `${icsDate(todayStr())}T${String(hh).padStart(2, "0")}${String(mm).padStart(2, "0")}00`;
@@ -202,7 +203,7 @@ function reminderCalendar({ time = "18:00", minutes = 30 } = {}) {
   const ev = (uid, lines) => ["BEGIN:VEVENT", `UID:${uid}@astar-coach`, `DTSTAMP:${stamp}`, ...lines, "END:VEVENT"];
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//A* Coach//EN", "CALSCALE:GREGORIAN"];
   lines.push(...ev("daily-study", [`DTSTART:${start}`, `DTEND:${end}`, "RRULE:FREQ=DAILY", `SUMMARY:${icsEscape("A* Coach: today's revision")}`,
-    `DESCRIPTION:${icsEscape("Open A* Coach and start the first recommended action.")}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Revision time", "TRIGGER:-PT0M", "END:VALARM"]));
+    `DESCRIPTION:${icsEscape("Tap to start straight away: " + GO_URL)}`, `URL:${GO_URL}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Revision time", "TRIGGER:-PT0M", "END:VALARM"]));
   for (const e of upcomingExams()) {
     lines.push(...ev("exam-" + e.code, [`DTSTART;VALUE=DATE:${icsDate(e.date)}`, `DTEND;VALUE=DATE:${icsDate(addDays(e.date, 1))}`, `SUMMARY:${icsEscape(e.code + " exam: " + e.unit.title)}`,
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(e.code + " exam in one week")}`, "TRIGGER:-P7D", "END:VALARM"]));

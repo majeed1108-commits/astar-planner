@@ -109,7 +109,7 @@ function lessonModeTabs(id) {
   const learnNote = ts?.done ? "Done" : ts && ts.p > 1 ? `Part ${Math.min(ts.p, T.parts.length)} of ${T.parts.length}` : `About ${T.mins} min`;
   return `<div class="mode-tabs" role="tablist" aria-label="Lesson mode">
     <button type="button" role="tab" aria-selected="${m === "learn"}" data-mode="learn"><span class="mt-num">1</span><span><strong>Learn it</strong><small>${learnNote}</small></span></button>
-    <button type="button" role="tab" aria-selected="${m === "practise"}" data-mode="practise"><span class="mt-num">2</span><span><strong>Practise</strong><small>Notes and exam questions</small></span></button>
+    <button type="button" role="tab" aria-selected="${m === "practise"}" data-mode="practise"><span class="mt-num">2</span><span><strong>Practice</strong><small>Notes and exam questions</small></span></button>
   </div>`;
 }
 

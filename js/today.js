@@ -55,6 +55,13 @@ function todayCard() {
   </section>`;
 }
 function initToday() {
+  // A* Coach opened from the daily reminder (…/#go): skip the menu and start the
+  // first unfinished A-level step straight away (exam dates can wait for later).
+  if (location.hash === "#go") setTimeout(() => {
+    const card = $("tab-" + currentTab)?.querySelector(".today-card");
+    const btn = [...(card?.querySelectorAll("[data-today]") || [])].find(x => x.dataset.today !== "dates");
+    btn?.click();
+  }, 60);
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-today]");
     if (!b) return;
