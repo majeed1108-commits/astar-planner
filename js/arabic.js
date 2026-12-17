@@ -591,7 +591,7 @@ function arHero() {
       <p class="ar-kicker">Phase ${ph.n} · ${escapeHtml(ph.name)}</p>
       <h2 class="ar-day">Day ${day}<span> of 90</span></h2>
       <p class="ar-theme">${escapeHtml(arDayContent(day)?.title || AR_SYLLABUS[day] || "")}</p>
-      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late > 1 ? `<span class="ar-chip warn">${late - 1} day${late > 2 ? "s" : ""} behind the calendar</span>` : ""}${late < 0 ? `<span class="ar-chip gold">${-late} day${late < -1 ? "s" : ""} ahead</span>` : ""}${arStreak() ? `<span class="ar-chip">${arStreak()}-day streak</span>` : ""}${typeof arLevelChip === "function" ? arLevelChip() : ""}</div>
+      <div class="ar-chips"><span class="ar-chip">${escapeHtml(eng.label)}</span>${sc !== null ? `<span class="ar-chip gold">${ar().days[day]?.report ? "Today" : "So far"} ${sc}/100</span>` : ""}${late < 0 ? `<span class="ar-chip gold">${-late} day${late < -1 ? "s" : ""} ahead</span>` : ""}${arStreak() ? `<span class="ar-chip">${arStreak()}-day streak</span>` : ""}${typeof arLevelChip === "function" ? arLevelChip() : ""}</div>
     </div>
     ${ring(Math.min(day, 90) / 90, `<span>${Math.max(0, 90 - day + 1)}</span>`, "days left", { size: 88, stroke: 8, cls: "ar-ring" })}
   </header>`;
@@ -1072,7 +1072,7 @@ function arStubborn(s) {
 }
 const arHeardNote = (s) => s.heard != null ? `<p class="ar-heard">I heard <span lang="ar" dir="auto">“${escapeHtml(s.heard || "…")}”</span>, which doesn't match. Phone microphones often mishear Arabic, so this one isn't marked yet. Hold the phone closer and say it again a little slower, or type it.</p>` : "";
 function arFeedback(s) {
-  const r = s.result, label = { ok: "Right", close: "Right (small slip)", mixed: "That's the other dialect", wrong: "Not quite" }[r.res];
+  const r = s.result, label = { ok: "Right", close: "Right (small slip)", mixed: "That's the other dialect", wrong: "Not this time" }[r.res];
   const model = s.t === "speakq" ? { ar: "", tr: s.p.model } : s.show;
   return `<div class="ar-fb ${r.res}"><strong>${label}</strong>
     ${r.said ? `<p class="muted small">You said: <span dir="auto">${escapeHtml(r.said)}</span></p>` : ""}
@@ -1285,8 +1285,8 @@ function arCompleteDay(day) {
   const targets = [];
   if (weak.length) targets.push(`Redo before new material: ${weak.join(", ")}.`);
   if (Math.abs(eg - lv) >= 10) targets.push(`${eg < lv ? "Egyptian" : "Levantine"} is behind (${Math.round(Math.min(eg, lv))} vs ${Math.round(Math.max(eg, lv))}). Speak it first tomorrow.`);
-  if (recurring.length) targets.push(`Kill the recurring mistake: ${recurring[0].en} → ${recurring[0].right}.`);
-  if (todayMist.length) targets.push(`Get today's ${todayMist.length} mistake${todayMist.length > 1 ? "s" : ""} right in the warm-up.`);
+  if (recurring.length) targets.push(`Lock in the one that keeps slipping: ${recurring[0].en} → ${recurring[0].right}.`);
+  if (todayMist.length) targets.push(`Today's ${todayMist.length} slip${todayMist.length > 1 ? "s" : ""} come${todayMist.length > 1 ? "" : "s"} back in the warm-up, so you leave with ${todayMist.length > 1 ? "them" : "it"} right.`);
   if (rec.score >= 85) targets.push("You're ahead: tomorrow, answer every speaking prompt in under 5 seconds.");
   const dueTomorrow = arAllItems(day).reduce((n, it) => n + ["eg", "lv"].filter(dl => !(it.shared && dl === "lv")).filter(dl => { const w = A.words[arWordKey(it.day, it.id, dl)]; return w?.due && w.due <= addDays(todayStr(), 1); }).length, 0);
   if (dueTomorrow) targets.push(`${dueTomorrow} word${dueTomorrow === 1 ? "" : "s"} come back for review tomorrow. Do the warm-up first thing, before you forget them.`);

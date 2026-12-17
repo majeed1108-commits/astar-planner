@@ -192,7 +192,7 @@ function renderQuizItem() {
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
   if (!quiz.shownAt) quiz.shownAt = Date.now();
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
-    <div class="quiz-meta"><p class="eyebrow">Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
+    <div class="quiz-meta"><p class="eyebrow">${it.warm ? "Warm-up · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
     <span class="row tight">${questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
     ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</span></div>`;
   let body;
@@ -202,7 +202,7 @@ function renderQuizItem() {
       <label class="sr-only" for="quiz-answer">Your answer</label>
       <textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer, then check the mark scheme"}">${escapeHtml(quiz.draft || "")}</textarea>
       ${quiz.explain ? "" : answerCheckHtml(it.pointId + "#" + it.qi, q)}
-      ${quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}
+      ${quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong><p class="muted small">${missLine()}</p></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}
          <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
        : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>${msLegend(q)}
          <ul class="ms-ticks">${q.ms.map((m, i) => `<li><label><input type="checkbox" data-tick="${i}" ${quiz.ticks?.has(i) ? "checked" : ""}> <span>${escapeHtml(m)}</span></label></li>`).join("")}</ul>${solutionHtml(q)}
@@ -217,7 +217,8 @@ function renderQuizItem() {
         return `<button class="mcq-opt ${cls}" data-mcq="${i}" ${picked !== undefined ? "disabled" : ""}><span class="mcq-letter">${"ABCD"[i]}</span><span>${escapeHtml(o)}</span>${picked !== undefined && i === it.correct ? `<span class="sr-only"> (correct answer)</span>` : ""}${picked === i && i !== it.correct ? `<span class="sr-only"> (your answer)</span>` : ""}</button>`;
       }).join("")}</div>
       ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status">
-        <strong>${picked === it.correct ? "Correct." : `Not quite. The answer is ${"ABCD"[it.correct]}.`}</strong>${quiz.cf === 3 && picked !== it.correct ? ` <span class="pill warn">Sure but wrong: a misconception to fix</span>` : ""}
+        <strong>${picked === it.correct ? (it.warm ? "Correct. Warmed up." : "Correct.") : `Not this time. The answer is ${"ABCD"[it.correct]}.`}</strong>${quiz.cf === 3 && picked !== it.correct ? ` <span class="pill">Sure but missed: better found now than in the exam</span>` : ""}
+        ${picked === it.correct ? "" : `<p class="muted small">${missLine()}</p>`}
         <p>${escapeHtml(it.why)}</p></div>
         <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`}`;
   } else {
@@ -234,6 +235,14 @@ function renderQuizItem() {
   else if (quiz.shown) $("quiz-area").querySelector("[data-tick],[data-qm],[data-card]")?.focus();
 }
 
+// What a miss means, said plainly: it's part of how memory works, not a verdict.
+const MISS_LINES = [
+  "A miss you then correct is remembered better than an answer you never got wrong. This one comes back tomorrow.",
+  "Forgetting and then relearning is how memory gets stronger. It's back tomorrow, and it'll be easier.",
+  "Every mark you find missing here is one you won't lose in the exam.",
+  "This is the useful kind of wrong: you've just found exactly what to fix."
+];
+function missLine() { return MISS_LINES[(quiz?.i || 0) % MISS_LINES.length]; }
 function answerQuiz(got, max) {
   stopTimer();
   const it = quiz.items[quiz.i];
@@ -272,6 +281,8 @@ function renderQuizSummary() {
   const after = readiness(), change = after - quiz.readinessBefore;
   const weak = [...new Set(quiz.results.filter(r => r.got / r.max < 0.65).map(r => r.pointId))];
   const up = quiz.results.filter(r => r.after > r.before + 0.005).length;
+  // Points answered on an earlier day and got right again now: proof of memory.
+  const remembered = new Set(quiz.results.filter(r => r.got === r.max && !r.firstEvidence && (state.history[r.pointId] || []).some(e => e.d < todayStr())).map(r => r.pointId)).size;
   const sureWrong = [...new Set(quiz.results.filter(r => r.cf === 3 && r.got / r.max < 0.5).map(r => r.pointId))];
   if (quiz.actionKey) { markActionDone(quiz.actionKey); pendingAction = null; }
   logReadiness(); save();
@@ -292,8 +303,9 @@ function renderQuizSummary() {
         ${earlyKeys.length ? `<p>${earlyKeys.map(k => `${escapeHtml(board().subjects[k].name)}: ${ESTIMATE_AT - subjectAnswers(k) > 0 ? `${plural(ESTIMATE_AT - subjectAnswers(k), "more answer")} to your first estimate` : "first estimate ready"}`).join(" · ")}.</p>`
           : `<p>${plural(up, "point")} gained mastery. ${change ? `A* readiness ${quiz.readinessBefore} → <strong>${after}</strong> (${change > 0 ? "+" : ""}${change}).` : `A* readiness holds at <strong>${after}</strong>.`}</p>`}
         <p class="muted">Priorities have been updated: weak answers come back tomorrow, strong ones later.</p></div></div>
-    ${sureWrong.length ? `<div class="notice warn"><div><strong>${plural(sureWrong.length, "confident mistake")}</strong><p class="muted">You were sure but lost the marks. These are the misconceptions most worth fixing, so they come back first.</p></div></div>` : ""}
-    ${weak.length ? `<h4>Go back over these</h4><ul class="list">${weak.map(id =>
+    ${remembered ? `<p class="good-note">${icon("check", 16)} You remembered ${plural(remembered, "thing")} from an earlier day. That's memory doing its job.</p>` : ""}
+    ${sureWrong.length ? `<div class="notice"><div><strong>${plural(sureWrong.length, "thing")} you were sure about</strong><p class="muted">These are the most valuable finds: a misunderstanding caught now can't cost marks in the exam. They come back first.</p></div></div>` : ""}
+    ${weak.length ? `<h4>Coming back tomorrow, so they stick</h4><ul class="list">${weak.map(id =>
       `<li><span>${escapeHtml(LESSONS[id].title)} <span class="muted">${pointInfo(id).unit.code}</span></span><button class="chip-btn" data-learn="${id}">Lesson</button></li>`).join("")}</ul>`
       : "<p class=\"good-note\">Nothing under 65%. Well done.</p>"}
     ${rewardsHtml(rw)}
