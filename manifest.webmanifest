@@ -3,7 +3,7 @@
   "name": "A* Coach",
   "short_name": "A* Coach",
   "description": "Offline exam coach for Edexcel IAL Biology, Chemistry, Mathematics, Further Mathematics and Physics: lessons, smart quizzes, past-paper tracking and an A* readiness score.",
-  "start_url": "./index.html",
+  "start_url": "./index.html#go",
   "scope": "./",
   "display": "standalone",
   "display_override": [
@@ -46,6 +46,30 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Start today's A* work",
+      "short_name": "Start",
+      "url": "./index.html#go",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Arabic",
+      "short_name": "Arabic",
+      "url": "./index.html#arabic",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
     {
       "name": "Coach: what to do next",
       "short_name": "Coach",
