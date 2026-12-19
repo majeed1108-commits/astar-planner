@@ -1246,6 +1246,19 @@ test("Sync: theme and the space you were in sync; a mock in progress stays on it
   const m = syncMerge(a, b); eq(m.theme, "dark"); eq(m.focus, "maths"); eq(m.arabicMode, true); eq(m.mock, null);
 });
 
+test("Sync: Arabic evidence, mistakes and exams merge without duplicates", () => {
+  const a = freshState(), b = freshState(); a.updatedAt = 1; b.updatedAt = 2;
+  a.arabic = arFresh(); b.arabic = arFresh();
+  a.arabic.ev = [{ t: 1000, k: "x", ok: 1 }, { t: 3000, k: "y", ok: 0 }]; b.arabic.ev = [{ t: 2000, k: "z", ok: 1 }];
+  a.arabic.mistakes = [{ key: "eg|hi|ahlan", first: "2026-12-01", n: 3, fixed: false }];
+  b.arabic.mistakes = [{ key: "eg|hi|ahlan", first: "2026-12-01", n: 1, fixed: false }, { key: "lv|bye|bye", first: "2026-12-02", n: 1, fixed: false }];
+  a.arabic.exams = [{ day: 7, d: "2026-12-07", score: 60 }]; b.arabic.exams = [{ day: 7, d: "2026-12-08", score: 80 }];
+  const m = syncMerge(a, b);
+  eq(m.arabic.ev.map(e => e.t), [1000, 2000, 3000]);
+  eq(m.arabic.mistakes.length, 2); eq(m.arabic.mistakes.find(x => x.key === "eg|hi|ahlan").n, 3);
+  eq(m.arabic.exams.length, 1); eq(m.arabic.exams[0].score, 80);
+});
+
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);
 document.getElementById("results").innerHTML = results.map(([n, e]) =>

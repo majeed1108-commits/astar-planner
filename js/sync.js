@@ -38,10 +38,17 @@ function stableStringify(v) {
   return JSON.stringify(v === undefined ? null : v);
 }
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
-const itemTime = (x) => isObj(x) ? String(x.d ?? x.date ?? x.at ?? x.time ?? x.start ?? x.finished ?? "") : "";
+const itemTime = (x) => isObj(x) ? (x.d ?? x.date ?? x.at ?? x.time ?? x.start ?? x.finished ?? x.t ?? "") : "";
+const timeCmp = (a, b) => typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
 
 // Paths are dot-joined keys; "*" matches any one key.
-const SYNC_UNION = ["history.*", "papers", "mockLog", "adapt.sessions", "arabic.log", "arabic.mistakes", "arabic.exams", "arabic.chats"];
+const SYNC_UNION = ["history.*", "papers", "mockLog", "adapt.sessions", "arabic.log", "arabic.ev", "arabic.chats"];
+// Lists whose items change after they're added: one item per key, the newer device's version
+// (or, for a mistake, the one practised more or marked fixed).
+const SYNC_KEYED = {
+  "arabic.mistakes": { key: (x) => `${x.key}|${x.first}`, pick: (n, o) => (o.fixed && !n.fixed) || (!n.fixed && (o.n || 0) > (n.n || 0)) ? o : n },
+  "arabic.exams": { key: (x) => x.day, pick: (n) => n }
+};
 const SYNC_ATOMIC = ["plan", "coachDone", "examDates", "goals", "reminder", "mathsOptions", "furtherOptions", "form", "arabic.setup", "arabic.startScores"];
 // Counters: the bigger count is the truer one (never add, or a day counts twice). A pattern also covers everything under it.
 const SYNC_MAX = ["activity", "trimmed", "arabic.day", "arabic.play", "arabic.words.*.box", "arabic.words.*.r", "arabic.words.*.c", "arabic.words.*.w"];
@@ -57,7 +64,15 @@ function unionArrays(n, o) {
   if (!extra.length) return n.slice();
   const all = extra.concat(n);
   // Keep time order when the items carry a date, so "newest last" lists stay that way.
-  if (all.every(x => itemTime(x))) all.sort((a, b) => itemTime(a).localeCompare(itemTime(b)));
+  if (all.every(x => itemTime(x) !== "")) all.sort((a, b) => timeCmp(itemTime(a), itemTime(b)));
+  return all;
+}
+function keyedArrays(n, o, rule) {
+  const map = new Map();
+  for (const x of o) map.set(rule.key(x), x);
+  for (const x of n) { const k = rule.key(x); map.set(k, map.has(k) ? rule.pick(x, map.get(k)) : x); }
+  const all = [...map.values()];
+  if (all.every(x => itemTime(x) !== "")) all.sort((a, b) => timeCmp(itemTime(a), itemTime(b)));
   return all;
 }
 function mergeValue(n, o, path) {
@@ -72,7 +87,11 @@ function mergeValue(n, o, path) {
     const ln = n.last || "", lo = o.last || "";
     return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;
   }
-  if (Array.isArray(n) && Array.isArray(o)) return pathMatches(path, SYNC_UNION) ? unionArrays(n, o) : n;
+  if (Array.isArray(n) && Array.isArray(o)) {
+    const keyed = SYNC_KEYED[path.join(".")];
+    if (keyed) return keyedArrays(n, o, keyed);
+    return pathMatches(path, SYNC_UNION) ? unionArrays(n, o) : n;
+  }
   if (isObj(n) && isObj(o)) {
     const out = {};
     for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) out[k] = mergeValue(n[k], o[k], path.concat(k));
@@ -204,8 +223,8 @@ async function syncCore(local, apply) {
   const localChanged = stableStringify(merged) !== stableStringify(local);
   if (localChanged) apply(merged);
   const strip = (s) => { const c = { ...s }; SYNC_LOCAL_ONLY.forEach(k => delete c[k]); return stableStringify(c); };
-  if (!cfg.gistId) syncSaveConfig({ gistId: await syncCreateGist(merged) });
-  else if (!remote || strip(merged) !== strip(remote)) await syncWriteGist(cfg.gistId, merged);
+  if (!cfg.gistId) syncSaveConfig({ gistId: await syncCreateGist(merged), pushAt: Date.now() });
+  else if (!remote || strip(merged) !== strip(remote)) { await syncWriteGist(cfg.gistId, merged); syncSaveConfig({ pushAt: Date.now() }); }
   syncSaveConfig({ last: Date.now(), error: null, joined: true });
   return { changed: localChanged, hadRemote: !!remote, first: !cfg.joined };
 }
@@ -215,7 +234,8 @@ function syncRun(reason = "auto") {
   if (syncRunning) { syncAgain = true; return syncRunning; }
   syncRunning = (async () => {
     clearTimeout(syncTimer);
-    // Don't swap the data underneath a quiz, mock or Arabic lesson: push only, and pull again afterwards.
+    // Changes from the other device are always taken in. While you're in the middle of something
+    // (a quiz, a mock, an Arabic lesson, typed text) the screen isn't redrawn under you: it updates when you move on.
     const busy = typeof busyWithWork === "function" && busyWithWork();
     let deferred = false;
     try {
@@ -223,14 +243,15 @@ function syncRun(reason = "auto") {
       const firstHere = !syncConfig().joined;
       if (firstHere && typeof takeSnapshot === "function") takeSnapshot("before first sync", true);
       const r = await syncCore(JSON.parse(JSON.stringify(state)), (merged) => {
-        if (busy) { deferred = true; return; }
         syncApply(merged);
+        syncSaveConfig({ pullAt: Date.now() });
+        if (busy) deferred = true;
       });
       if (r.changed && !deferred) {
         syncRerender();
         toast(r.first ? "Sync is on. Progress from your other device has been merged in." : "Synced: progress from your other device is here.");
       } else if (reason === "manual") toast(r.first && r.hadRemote ? "Sync is on. Everything was already up to date." : r.first ? "Sync is on. Now connect your other device." : "Up to date.");
-      if (deferred) syncSoon(15000);
+      if (deferred) toast("Synced: progress from your other device will show when you finish this.");
     } catch (err) {
       syncSaveConfig({ error: err.message, errorStatus: err.status || 0 });
       if (reason === "manual" || err.status === 401) toast(err.message, "error");
@@ -246,6 +267,7 @@ function syncRun(reason = "auto") {
 // Put a merged copy in place without counting it as a new change on this device.
 function syncApply(merged) {
   const fresh = migrate(merged);
+  for (const k of SYNC_LOCAL_ONLY) if (k in state) fresh[k] = state[k];   // keep live objects (a mock being sat) as they are
   for (const k of Object.keys(state)) if (!(k in fresh)) delete state[k];
   Object.assign(state, fresh);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -279,6 +301,7 @@ async function syncBeforeStart() {
   let note = null, started = false, late = false;
   const work = syncCore(JSON.parse(JSON.stringify(state)), (merged) => {
     if (!started) {
+      syncSaveConfig({ pullAt: Date.now() });
       state = migrate(merged);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     } else late = true;   // the app has started meanwhile: the normal sync below brings it in safely
@@ -353,8 +376,14 @@ function syncCard() {
         <div class="row"><button class="btn" id="sync-copy">Copy link instead</button><button class="btn" id="sync-qr-hide">Hide code</button></div></div>`;
     } catch { qr = `<p class="muted">Couldn't draw the code. Use Copy link instead.</p><button class="btn" id="sync-copy">Copy link</button>`; }
   }
+  const time = (t) => t ? new Date(t).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "never";
+  const A = state.arabic, words = A ? Object.values(A.words || {}).filter(w => (w.r || 0) + (w.c || 0) + (w.w || 0) > 0).length : 0;
+  const answers = Object.values(state.history || {}).reduce((n, h) => n + h.length, 0);
+  const diag = `This device: ${A && A.start ? `Arabic day ${A.day}, ${plural(words, "word")} practised, ${(A.log || []).length} Arabic ${(A.log || []).length === 1 ? "activity" : "activities"} logged` : "Arabic not started"}; ${plural(answers, "A level answer")}.
+    Last sent to GitHub: ${time(cfg.pushAt)}. Last brought in from your other device: ${time(cfg.pullAt)}.`;
   return `<div class="card" id="sync-card"><h3>Sync between devices <span class="pill">On</span></h3>
     <p id="sync-status" role="status">${status}</p>
+    <p class="muted small" id="sync-diag">${diag}</p>
     <p class="muted">Your progress is merged with your other devices whenever the app opens, after each change, and every couple of minutes while it's open. It is kept in a private Gist on your GitHub account (key ending ${escapeHtml(cfg.token.slice(-4))}). App version ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""}.</p>
     <div class="row"><button class="btn primary" id="sync-now">Sync now</button>${syncShowQr ? "" : `<button class="btn" id="sync-qr">Connect another device</button>`}<button class="btn" id="sync-off">Turn off on this device</button></div>
     ${qr}
