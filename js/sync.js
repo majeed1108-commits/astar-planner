@@ -19,8 +19,9 @@ const SYNC_DESC = "A* Coach sync data (private: do not delete)";
 const SYNC_API = "https://api.github.com";
 const SYNC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&description=A*%20Coach%20sync";
 // Fields that describe what this device is doing right now, not your progress.
-// Everything else (all subjects, the Arabic course, papers, plan, goals, theme) syncs.
-const SYNC_LOCAL_ONLY = ["mock", "lesson", "focus", "subject", "arabicMode", "lastBackup"];
+// Everything else syncs: all subjects, the Arabic course, papers, plan, goals, theme, and the space you were last in
+// (a subject or Arabic), so the other device opens where you left off. A mock you're partway through stays on its device.
+const SYNC_LOCAL_ONLY = ["mock", "lastBackup"];
 
 function syncConfig() { try { return JSON.parse(localStorage.getItem(SYNC_STORE) || "{}") || {}; } catch { return {}; } }
 function syncSaveConfig(patch) {
@@ -354,7 +355,7 @@ function syncCard() {
   }
   return `<div class="card" id="sync-card"><h3>Sync between devices <span class="pill">On</span></h3>
     <p id="sync-status" role="status">${status}</p>
-    <p class="muted">Your progress is merged with your other devices whenever the app opens, after each change, and every couple of minutes while it's open. It is kept in a private Gist on your GitHub account (key ending ${escapeHtml(cfg.token.slice(-4))}).</p>
+    <p class="muted">Your progress is merged with your other devices whenever the app opens, after each change, and every couple of minutes while it's open. It is kept in a private Gist on your GitHub account (key ending ${escapeHtml(cfg.token.slice(-4))}). App version ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""}.</p>
     <div class="row"><button class="btn primary" id="sync-now">Sync now</button>${syncShowQr ? "" : `<button class="btn" id="sync-qr">Connect another device</button>`}<button class="btn" id="sync-off">Turn off on this device</button></div>
     ${qr}
     ${cfg.errorStatus === 401 || cfg.errorStatus === 403 ? `<div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a new key" class="grow"><button class="btn" id="sync-on">Use new key</button></div>

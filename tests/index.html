@@ -1182,7 +1182,7 @@ test("Sync: answers, study days and sessions from both devices are kept", () => 
   eq(m.activity["2026-12-02"].questions, 4, "a day's counts never double");
   eq(m.activity["2026-12-03"].questions, 5);
   eq(m.goals.daily, 25, "the newer setting wins");
-  eq(m.focus, "biology", "what this device is doing stays");
+  eq(m.focus, "chemistry", "the newer device's space");
   eq(m.updatedAt, 200);
 });
 test("Sync: merging twice changes nothing (no endless syncing)", () => {
@@ -1191,7 +1191,7 @@ test("Sync: merging twice changes nothing (no endless syncing)", () => {
   a.history.x = [{ d: "2026-12-01", p: 1 }]; b.history.x = [{ d: "2026-12-02", p: 2 }];
   const m = syncMerge(a, b), m2 = syncMerge(m, b), m3 = syncMerge(b, m);
   eq(stableStringify(m2), stableStringify(m));
-  eq(stableStringify({ ...m3, focus: null }), stableStringify({ ...m, focus: null }));
+  eq(stableStringify(m3), stableStringify(m));
 });
 test("Sync: review schedules keep the most recent review", () => {
   const a = freshState(), b = freshState();
@@ -1219,10 +1219,10 @@ test("Sync: a removed paper stays removed; papers added on either device are kep
 });
 test("Sync: a restore or clear on one device replaces the other's copy", () => {
   const a = freshState(), b = freshState();
-  a.history.x = [{ d: "2026-12-01", p: 1 }]; a.updatedAt = 99; a.focus = "maths";
+  a.history.x = [{ d: "2026-12-01", p: 1 }]; a.updatedAt = 99; a.mock = { phase: "running" };
   b.syncEpoch = 5; b.updatedAt = 10;
   const m = syncMerge(a, b);
-  eq(m.history, {}); eq(m.syncEpoch, 5); eq(m.focus, "maths");
+  eq(m.history, {}); eq(m.syncEpoch, 5); eq(m.mock.phase, "running");
   eq(syncMerge(b, a).history, {}, "the device with the newer epoch keeps its copy");
 });
 
@@ -1240,10 +1240,10 @@ test("Sync: the Arabic course and plan from one device are never emptied by the 
   const f = freshState(), g = freshState(); f.updatedAt = 9; g.updatedAt = 1; g.furtherOptions = ["WFM02"];
   eq(syncMerge(f, g).furtherOptions, null, "turning Further Maths off still syncs");
 });
-test("Sync: the theme syncs; what you're doing right now stays on each device", () => {
+test("Sync: theme and the space you were in sync; a mock in progress stays on its device", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 1; b.updatedAt = 2;
-  b.theme = "dark"; b.focus = "maths"; b.mock = { phase: "running" };
-  const m = syncMerge(a, b); eq(m.theme, "dark"); eq(m.focus, null); eq(m.mock, null);
+  b.theme = "dark"; b.focus = "maths"; b.arabicMode = true; b.mock = { phase: "running" };
+  const m = syncMerge(a, b); eq(m.theme, "dark"); eq(m.focus, "maths"); eq(m.arabicMode, true); eq(m.mock, null);
 });
 
 /* ---------- Report ---------- */
