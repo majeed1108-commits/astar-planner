@@ -396,7 +396,7 @@ function syncCard() {
       <li><a class="btn" href="${SYNC_TOKEN_URL}" target="_blank" rel="noopener">Make a sync key on GitHub</a>
         <p class="muted small">Sign in, leave only the <strong>gist</strong> box ticked, set <strong>Expiration</strong> to <strong>No expiration</strong>, then press <strong>Generate token</strong> and copy it.</p></li>
       <li><label for="sync-token">Paste the key here</label>
-        <div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..." class="grow"><button class="btn primary" id="sync-on">Turn on sync</button></div></li>
+        <div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_... (or the whole sync link)" class="grow"><button class="btn primary" id="sync-on">Turn on sync</button></div></li>
       <li><p class="muted small">Then show the QR code that appears here to your phone's camera, and it joins too.</p></li>
     </ol>
     <p class="muted small" id="sync-status" role="status"></p></div>`;
@@ -409,7 +409,8 @@ function syncCard() {
       qr = `<div class="sync-qr"><div class="sync-qr-code">${q.createSvgTag({ cellSize: 5, margin: 3, scalable: true })}</div>
         <p class="muted small">On your phone, open the camera and point it at this code, then open the link. The phone keeps its own progress too: the two are merged. On an iPhone, open the link in Safari, then add it to your Home Screen from there.</p>
         <p class="muted small">This code contains your key: don't share it or post it anywhere.</p>
-        <div class="row"><button class="btn" id="sync-copy">Copy link instead</button><button class="btn" id="sync-qr-hide">Hide code</button></div></div>`;
+        <div class="row"><button class="btn" id="sync-copy-key">Copy the key</button><button class="btn" id="sync-copy">Copy link instead</button><button class="btn" id="sync-qr-hide">Hide code</button></div>
+        <p class="muted small">If the phone app asks for a key, copy it here, send it to yourself (e.g. WhatsApp to yourself or email), then paste it into the phone app's Sync card and press Turn on sync.</p></div>`;
     } catch { qr = `<p class="muted">Couldn't draw the code. Use Copy link instead.</p><button class="btn" id="sync-copy">Copy link</button>`; }
   }
   const time = (t) => t ? new Date(t).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "never";
@@ -462,7 +463,9 @@ function initSyncSettings(root) {
     const t = e.target.closest("button");
     if (!t) return;
     if (t.id === "sync-on") {
-      const token = $("sync-token").value.trim();
+      // Accept the key on its own or the whole join link.
+      const raw = $("sync-token").value.trim(), fromLink = /#sync=([^&\s]+)/.exec(raw);
+      const token = fromLink ? decodeURIComponent(fromLink[1]) : raw;
       const say = (m) => { const s = $("sync-status"); if (s) s.innerHTML = `<span class="form-error">${escapeHtml(m)}</span>`; };
       if (!token) return say("Paste the key first.");
       if (!/^(ghp_|github_pat_|gho_)[A-Za-z0-9_]+$/.test(token)) return say("That doesn't look like a GitHub key (they start with ghp_ or github_pat_).");
@@ -488,6 +491,11 @@ function initSyncSettings(root) {
     if (t.id === "sync-now") { t.disabled = true; await syncRun("manual"); refreshSyncCard(); }
     if (t.id === "sync-qr") { syncShowQr = true; refreshSyncCard(); }
     if (t.id === "sync-qr-hide") { syncShowQr = false; refreshSyncCard(); }
+    if (t.id === "sync-copy-key") {
+      const key = syncConfig().token || "";
+      try { await navigator.clipboard.writeText(key); toast("Key copied. Paste it into the Sync card on your other device. Keep it private."); }
+      catch { prompt("Copy this key and paste it on your other device:", key); }
+    }
     if (t.id === "sync-copy") {
       try { await navigator.clipboard.writeText(syncLink()); toast("Link copied. Open it on your other device. It contains your key, so keep it private."); }
       catch { prompt("Copy this link and open it on your other device:", syncLink()); }
