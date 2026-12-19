@@ -389,6 +389,7 @@ function syncAgo(t) {
 let syncShowQr = false;
 function syncCard() {
   const cfg = syncConfig();
+  setTimeout(syncCheckVersion, 0);
   if (!cfg.token) return `<div class="card" id="sync-card"><h3>Sync between devices</h3>
     <p class="muted">Use the app on your laptop and your phone with the same progress. Your data is kept in a private Gist on your own GitHub account, and each device keeps its own copy so the app still works offline. Changes made on both devices are merged, not overwritten.</p>
     <ol class="sync-steps">
@@ -422,6 +423,7 @@ function syncCard() {
     <p class="muted">Your progress is merged with your other devices whenever the app opens, after each change, and every couple of minutes while it's open. It is kept in a private Gist on your GitHub account (key ending ${escapeHtml(cfg.token.slice(-4))}). App version ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""}.</p>
     <div class="row"><button class="btn primary" id="sync-now">Sync now</button>${syncShowQr ? "" : `<button class="btn" id="sync-qr">Connect another device</button>`}<button class="btn" id="sync-off">Turn off on this device</button></div>
     ${qr}
+    <p class="muted small" id="sync-update"></p>
     <details class="sync-force"><summary>Still different? Copy one device to the other</summary>
       <p class="muted small">Use these on the device that has the progress you want, then on the other one. A snapshot is kept first, so either can be undone from Backup and restore.</p>
       <div class="row"><button class="btn" id="sync-send">Send this device's progress to the cloud</button></div>
@@ -431,7 +433,28 @@ function syncCard() {
     ${cfg.errorStatus === 401 || cfg.errorStatus === 403 ? `<div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a new key" class="grow"><button class="btn" id="sync-on">Use new key</button></div>
       <p class="muted small"><a href="${SYNC_TOKEN_URL}" target="_blank" rel="noopener">Make a new key</a> with only the gist box ticked and No expiration.</p>` : ""}</div>`;
 }
-function refreshSyncCard() { const c = $("sync-card"); if (c) c.outerHTML = syncCard(); }
+function refreshSyncCard() { const c = $("sync-card"); if (c) c.outerHTML = syncCard(); syncCheckVersion(); }
+// Is a newer version of the app published than the one running? Shown on the sync card,
+// because two devices on different versions can't be expected to agree.
+let syncLatest = null;
+async function syncCheckVersion() {
+  try {
+    if (!syncLatest) {
+      const r = await fetch("js/settings.js?v=" + Date.now(), { cache: "no-store" });
+      syncLatest = (/APP_VERSION = "([\d.]+)"/.exec(await r.text()) || [])[1] || null;
+    }
+  } catch { return; }
+  const el = $("sync-update");
+  if (!el || !syncLatest || syncLatest === APP_VERSION) return;
+  el.innerHTML = `<span class="form-error">Version ${escapeHtml(syncLatest)} is out, but this device is still on ${APP_VERSION}.</span> <button class="btn" id="sync-update-now">Update now</button>`;
+}
+// Fetch every file fresh and restart. Your progress is in local storage, which this never touches.
+async function syncForceUpdate() {
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
+  sessionStorage.setItem("astar-updated", "1");
+  location.reload();
+}
 syncListeners.add(refreshSyncCard);
 
 function initSyncSettings(root) {
@@ -461,6 +484,7 @@ function initSyncSettings(root) {
       catch (err) { toast(err.message, "error"); }
       refreshSyncCard(); return;
     }
+    if (t.id === "sync-update-now") { t.disabled = true; syncForceUpdate(); return; }
     if (t.id === "sync-now") { t.disabled = true; await syncRun("manual"); refreshSyncCard(); }
     if (t.id === "sync-qr") { syncShowQr = true; refreshSyncCard(); }
     if (t.id === "sync-qr-hide") { syncShowQr = false; refreshSyncCard(); }

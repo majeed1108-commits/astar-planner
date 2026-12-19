@@ -199,12 +199,15 @@ else boot();
 // unless the student is in the middle of something, when a banner asks first.
 function busyWithWork() {
   if (typeof quiz !== "undefined" && quiz && quiz.i < quiz.items.length) return true;
-  if (state.mock && state.mock.phase !== "ready") return true;
+  // A mock counts only while you're on its screen: one left unfinished mustn't hold back updates for ever.
+  if (state.mock && state.mock.phase !== "ready" && currentTab === "practice" && document.visibilityState === "visible") return true;
   if (typeof arStageOpen === "function" && arStageOpen()) return true;   // a mock in progress waits for the Reload button
   return [...document.querySelectorAll("main textarea, main input:not([type]), main input[type=text]")].some(el => el.value.trim());
 }
 function updateBanner() {
   if ($("update-banner")) return;
+  // Never wait more than one app switch: the next time the app is hidden, reload quietly.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { sessionStorage.setItem("astar-updated", "1"); location.reload(); } }, { once: true });
   document.body.insertAdjacentHTML("beforeend", `<div id="update-banner" class="update-banner" role="status">
     <span><strong>A new version is ready.</strong> Reload when you've finished this.</span>
     <button class="btn primary" type="button" id="update-reload">Reload</button></div>`);
