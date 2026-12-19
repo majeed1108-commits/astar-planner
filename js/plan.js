@@ -3,15 +3,18 @@
    How it works:
    1. Each unit can have its own exam date (IAL exams are modular).
    2. The last few weeks before each unit's exam are an exam window:
-      mostly timed full papers for that unit, plus fixing weak spots.
-   3. Before that, topics are scheduled "earliest exam first", and within
-      that, weakest first. Weak topics (low ratings, marks lost in papers)
-      get more hours.
-   4. Every learning week has past-paper questions, rising from 25% to 45%
+      mostly timed full papers (real length plus marking time), shared
+      across the units in that series, plus fixing weak spots.
+   3. With a long run-up, a revision pass comes before the window: every
+      topic again, weakest first, so early topics are fresh for the exam.
+   4. Before that, topics are learned "earliest exam first", AS before A2,
+      in specification order, with every subject moving forward each week.
+      Weak topics (low ratings, marks lost in papers) get more hours.
+   5. Every learning week has past-paper questions, rising from 25% to 45%
       of the week as the next exam gets closer, plus a short spaced review.
-   5. Topic need comes from the Readiness Engine (mastery from your answers
+   6. Topic need comes from the Readiness Engine (mastery from your answers
       and paper topic marks), so mastered topics get little time.
-   6. The plan notices when your evidence changes a lot and offers to
+   7. The plan notices when your evidence changes a lot and offers to
       rebuild from today, so it keeps adapting as you improve.
    ======================================================================= */
 // A fingerprint of your evidence: when it moves enough, the plan offers a rebuild.
@@ -50,60 +53,140 @@ function makePlan(fromToday = false) {
   const lastExam = units.map(dateOf).sort().pop();
   const totalWeeks = Math.max(1, Math.ceil(daysBetween(start, lastExam) / 7));
   const weekOf = (date) => clamp(Math.floor(daysBetween(start, date) / 7), 0, totalWeeks - 1);
+  const unitOf = (code) => allUnits().find(u => u.code === code);
+  // One full timed paper: the real paper length plus about 30 minutes to mark it.
+  const paperHours = (code) => Math.max(1, round(((typeof mockSpec === "function" && mockSpec(code)?.min) || 90) / 60 + 0.5));
 
-  // Exam window per unit: about a quarter of its time, 1 to 4 weeks.
+  // Phases per unit, counted back from its exam:
+  //   exam window: timed full papers. Long enough for about 3 papers of every unit sitting in the same series
+  //                (4 to 8 weeks), but never more than a quarter of the time before the exam.
+  //   revision:    with 16+ weeks to go before the window, a second pass over every topic, weakest first
+  //                (15% of the time, 2 to 8 weeks), so topics learned months earlier are fresh again.
+  //   learning:    everything before that, one subject's topics alongside the other's.
+  // Units sitting in the same series (exams within 5 weeks of each other) share their phases,
+  // counted back from the series' first exam; each unit's papers carry on until its own exam.
   const unitInfo = {};
   units.forEach(code => {
     const examWeek = weekOf(dateOf(code));
-    const windowWeeks = clamp(Math.round((examWeek + 1) * 0.25), 1, 4);
-    unitInfo[code] = { examWeek, windowStart: Math.max(0, examWeek - windowWeeks + 1) };
+    const series = units.filter(v => Math.abs(daysBetween(dateOf(v), dateOf(code))) <= 35);
+    const firstWeek = Math.min(...series.map(v => weekOf(dateOf(v))));
+    const needWeeks = Math.ceil(3 * series.reduce((s, v) => s + paperHours(v), 0) / (hours * 0.65));
+    const windowWeeks = clamp(Math.round((firstWeek + 1) * 0.25), 1, clamp(needWeeks, 4, 8));
+    const windowStart = Math.max(0, firstWeek - windowWeeks + 1);
+    const reviseWeeks = windowStart >= 16 ? clamp(Math.round(windowStart * 0.15), 2, 8) : 0;
+    unitInfo[code] = { examWeek, windowStart, reviseStart: windowStart - reviseWeeks };
   });
   const inWindow = (w) => units.filter(u => w >= unitInfo[u].windowStart && w <= unitInfo[u].examWeek);
+  const inRevision = (w) => units.filter(u => w >= unitInfo[u].reviseStart && w < unitInfo[u].windowStart);
   const nextExamWeek = (w) => Math.min(...units.map(u => unitInfo[u].examWeek).filter(e => e >= w), totalWeeks - 1);
   // Past-paper share in learning weeks rises from 25% to 45% as the next exam gets closer.
   const ppShare = (w) => 0.25 + 0.2 * clamp(1 - (nextExamWeek(w) - w) / 8, 0, 1);
   const topicShare = (w) => inWindow(w).length ? 0.25 : 1 - ppShare(w) - 0.1;
 
-  // Topics, with a deadline (the week their unit's exam window starts) and a weight.
+  // Topics: a learning pass (due when revision starts) and, when there's time, a revision pass
+  // (due when the exam window starts). Each unit's hours come from the weeks it is in that phase,
+  // shared with the other units in the same phase by their weight.
   const topics = [];
   allUnits().filter(u => units.includes(u.code)).forEach(u => u.topics.forEach((topic, order) => {
     const need = topicNeed(topic, u.code);
-    topics.push({ topic, unit: u.code, subjectKey: u.subjectKey, need, weight: need * topic.points.length, order,
-                  deadline: unitInfo[u.code].windowStart });
+    topics.push({ topic, unit: u.code, subjectKey: u.subjectKey, a2: isA2(u.code), need, weight: need * topic.points.length, order });
   }));
-  let capacity = 0;
-  for (let w = 0; w < totalWeeks; w++) capacity += hours * topicShare(w);
-  const totalWeight = topics.reduce((s, t) => s + t.weight, 0) || 1;
-  topics.forEach(t => t.left = Math.max(0.5, Math.floor(t.weight / totalWeight * capacity * 2) / 2));
-  // Earliest deadline first; then weakest first; alternate subjects on ties.
-  const queue = topics.sort((a, b) => a.deadline - b.deadline || b.need - a.need || a.order - b.order);
+  const unitWeight = {};
+  topics.forEach(t => unitWeight[t.unit] = (unitWeight[t.unit] || 0) + t.weight);
+  const learning = (u, w) => w < unitInfo[u].reviseStart, revising = (u, w) => w >= unitInfo[u].reviseStart && w < unitInfo[u].windowStart;
+  const capacity = (u, phase) => {
+    let c = 0;
+    for (let w = 0; w < totalWeeks; w++) {
+      if (!phase(u, w)) continue;
+      const share = units.filter(v => phase(v, w)).reduce((s, v) => s + (unitWeight[v] || 0), 0) || 1;
+      c += hours * topicShare(w) * (unitWeight[u] || 0) / share;
+    }
+    return c;
+  };
+  const cap = {};
+  units.forEach(u => cap[u] = { learn: capacity(u, learning), revise: capacity(u, revising) });
+  // A unit whose exam is too close for a learning phase still gets its topics, squeezed into the time left.
+  const items0 = [];
+  topics.forEach(t => {
+    const info = unitInfo[t.unit], share = t.weight / (unitWeight[t.unit] || 1);
+    const learnCap = cap[t.unit].learn || cap[t.unit].revise || hours * 0.25;
+    items0.push({ ...t, kind: "learn", notBefore: 0, deadline: info.reviseStart || info.windowStart,
+                  left: Math.max(0.5, Math.floor(share * learnCap * 2) / 2) });
+    if (cap[t.unit].learn && cap[t.unit].revise)
+      items0.push({ ...t, kind: "revise", notBefore: info.reviseStart, deadline: info.windowStart,
+                    left: Math.max(0.5, Math.floor(share * cap[t.unit].revise * 2) / 2) });
+  });
+  // Learning: earliest deadline first, AS units before A2 (A2 builds on AS), then in specification order.
+  // Revision: earliest deadline first, then weakest first.
+  const queue = items0.sort((a, b) => a.deadline - b.deadline || (a.kind === "revise") - (b.kind === "revise")
+    || (a.kind === "revise" ? b.need - a.need : (a.a2 - b.a2 || a.unit.localeCompare(b.unit) || a.order - b.order)));
 
+  // Fill a week's topic time: each subject gets an equal share, so every subject moves forward every week;
+  // time a subject can't use goes to the others.
+  function takeTopics(w, room) {
+    const items = [];
+    const ready = () => queue.filter(t => t.notBefore <= w && t.left >= 0.5);
+    const take = (subjectKey, limit) => {
+      let used = 0;
+      for (const t of ready().filter(t => t.subjectKey === subjectKey)) {
+        const h = Math.min(t.left, Math.floor((limit - used) * 2) / 2);
+        if (h < 0.5) break;
+        const late = w >= t.deadline && t.deadline > 0;
+        const prev = items.find(i => i.topicId === t.topic.id && i.kind === t.kind);
+        if (prev) prev.hours = round(prev.hours + h);
+        else items.push({ type: "topic", kind: t.kind, subjectKey: t.subjectKey, hours: h, topicId: t.topic.id,
+          text: `${t.kind === "revise" ? "Revise: " : ""}${t.unit} · ${t.topic.title}`,
+          note: t.kind === "revise" ? (late ? "catch up: exam window has started" : "redo its exam questions from memory, then fix the gaps")
+                                    : (late ? "catch up: revision should have started" : "learn it, then its exam questions") });
+        t.left = round(t.left - h); used += h;
+      }
+      return used;
+    };
+    // Shares follow how much each subject still has to do before its deadline, so subjects finish together.
+    const left = {};
+    ready().forEach(t => left[t.subjectKey] = (left[t.subjectKey] || 0) + t.left);
+    const total = Object.values(left).reduce((a, b) => a + b, 0), r0 = room;
+    Object.keys(left).forEach(s => room -= take(s, Math.max(0.5, Math.round(r0 * left[s] / total * 2) / 2)));
+    for (const s of [...new Set(ready().map(t => t.subjectKey))]) if (room >= 0.5) room -= take(s, room);
+    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].left < 0.5) queue.splice(i, 1);
+    return { items, room };
+  }
+
+  const papersDone = {}, fixedWeak = new Set();
   const weeks = [];
   for (let w = 0; w < totalWeeks; w++) {
-    const items = [], window = inWindow(w);
-    let room = hours * topicShare(w);
-    while (room >= 0.5 && queue.length) {
-      const t = queue[0], h = Math.min(t.left, round(room));
-      if (h < 0.5) break;
-      const late = w >= t.deadline && t.deadline > 0;
-      items.push({ type: "topic", subjectKey: t.subjectKey, hours: h, topicId: t.topic.id,
-                   text: `${t.unit} · ${t.topic.title}`, note: late ? "catch up: exam window has started" : "learn it, then its exam questions" });
-      t.left = round(t.left - h); room -= h;
-      if (t.left < 0.5) queue.shift();
-    }
+    const window = inWindow(w), revision = inRevision(w);
+    const { items, room: spare } = takeTopics(w, hours * topicShare(w));
     if (window.length) {
-      window.forEach(u => items.push({ type: "pp", hours: round(hours * 0.6 / window.length),
-        text: `Full ${u} paper, timed. Mark it, read the examiner report, log it in Practice → Papers & results` }));
-      const weak = topics.filter(t => window.includes(t.unit)).sort((a, b) => b.need - a.need).slice(0, 2);
+      // Timed papers: spread across the units in the window, fewest papers so far first, then nearest exam.
+      let ppRoom = hours * 0.6 + spare;
+      const count = {};
+      for (;;) {   // at most 2 papers of one unit a week
+        const u = window.filter(v => (count[v] || 0) < 2)
+          .sort((a, b) => (count[a] || 0) - (count[b] || 0) || (papersDone[a] || 0) - (papersDone[b] || 0) || dateOf(a).localeCompare(dateOf(b)))
+          .find(v => paperHours(v) <= ppRoom);
+        if (!u) break;
+        count[u] = (count[u] || 0) + 1; papersDone[u] = (papersDone[u] || 0) + 1; ppRoom -= paperHours(u);
+      }
+      Object.entries(count).sort((a, b) => dateOf(a[0]).localeCompare(dateOf(b[0]))).forEach(([u, n]) => items.push({ type: "pp", hours: round(n * paperHours(u)),
+        text: `${n > 1 ? n + " full " + u + " papers, timed. Mark each" : "Full " + u + " paper, timed. Mark it"}, read the examiner report, log it in Practice → Papers & results` }));
+      if (ppRoom >= 0.5) items.push({ type: "pp", hours: round(ppRoom), text: `Timed exam questions from ${window.join(", ")} past papers, on your weakest topics` });
+      // Weak spots: the two weakest topics of the window's units, moving down the list week by week.
+      const pool = topics.filter(t => window.includes(t.unit)).sort((a, b) => b.need - a.need);
+      let fresh = pool.filter(t => !fixedWeak.has(t));
+      if (fresh.length < 2) { pool.forEach(t => fixedWeak.delete(t)); fresh = pool; }
+      const weak = fresh.slice(0, 2);
+      weak.forEach(t => fixedWeak.add(t));
       weak.forEach(t => items.push({ type: "topic", subjectKey: t.subjectKey, hours: Math.max(0.5, round(hours * 0.15 / Math.max(1, weak.length))),
         topicId: t.topic.id, text: `Fix weak spot: ${t.unit} · ${t.topic.title}`, note: "redo the questions you dropped marks on" }));
     } else {
-      const covered = [...new Set(weeks.flatMap(wk => wk.items).concat(items).filter(i => i.type === "topic").map(i => i.text.split(" · ")[0]))];
-      items.push({ type: "pp", hours: round(hours * ppShare(w)), text: `Past-paper questions on topics done so far (${covered.join(", ")})` });
+      const covered = [...new Set(weeks.flatMap(wk => wk.items).concat(items).filter(i => i.type === "topic").map(i => i.text.replace(/^Revise: /, "").split(" · ")[0]))];
+      items.push({ type: "pp", hours: round(hours * ppShare(w) + spare), text: covered.length
+        ? `Past-paper questions on topics done so far (${covered.join(", ")})` : "Past-paper questions on the topics you know best" });
       items.push({ type: "review", hours: round(hours * 0.1), text: "Spaced review: clear the reviews due on the Coach page" });
     }
     const exams = units.filter(u => unitInfo[u].examWeek === w);
-    weeks.push({ start: addDays(start, w * 7), phase: window.length ? "exam" : "learn", exams, items });
+    weeks.push({ start: addDays(start, w * 7), phase: window.length ? "exam" : revision.length ? "revise" : "learn", exams, items });
   }
 
   state.plan = { weeks, made: todayStr(), signature: evidenceSignature(), leftover: queue.reduce((s, t) => s + t.left, 0) };
@@ -128,7 +211,7 @@ function renderPlan() {
   $("plan").innerHTML = notices.join("") + plan.weeks.map((wk, w) => {
     const current = wk.start <= todayStr() && todayStr() < addDays(wk.start, 7);
     return `<div class="card week ${wk.phase} ${current ? "current" : ""}">
-      <h3>Week ${w + 1} <span class="muted">from ${niceDate(wk.start)} · ${wk.phase === "exam" ? "Exam practice" : "Learn and practise"}</span>
+      <h3>Week ${w + 1} <span class="muted">from ${niceDate(wk.start)} · ${wk.phase === "exam" ? "Exam practice" : wk.phase === "revise" ? "Revise and practise" : "Learn and practise"}</span>
         ${current ? '<span class="pill due">This week</span>' : ""}${wk.exams.filter(unitInScope).map(u => `<span class="pill soon">${u} exam</span>`).join("")}</h3>
       <ul>${wk.items.map((it, i) => {
         if (!show(it)) return "";
