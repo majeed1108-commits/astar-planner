@@ -1725,3 +1725,5 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .sync-qr { margin-top: 12px; }
 .sync-qr-code { width: min(240px, 70vw); padding: 8px; background: #fff; border-radius: var(--r-sm); border: 1px solid var(--line-2); }
 .sync-qr-code svg { display: block; width: 100%; height: auto; }
+.sync-force { margin-top: 12px; }
+.sync-force summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

@@ -168,16 +168,20 @@ async function gh(path, opts = {}, token = syncConfig().token) {
   if (!res.ok) throw new SyncError(`GitHub had a problem (${res.status}). Sync will try again shortly.`, res.status);
   return res.status === 204 ? null : res.json();
 }
-// Find the gist that holds the data (made by another device), or null.
-async function syncFindGist(token) {
+// Every gist holding sync data, oldest first. Normally one; two devices that switched on
+// sync at about the same time (or after a failed read) could each have made their own.
+async function syncListGists(token) {
+  const out = [];
   for (let page = 1; page <= 5; page++) {
     const list = await gh(`/gists?per_page=100&page=${page}`, {}, token);
-    const hit = list.find(g => g.files && g.files[SYNC_FILE]);
-    if (hit) return hit.id;
-    if (list.length < 100) return null;
+    out.push(...list.filter(g => g.files && g.files[SYNC_FILE]));
+    if (list.length < 100) break;
   }
-  return null;
+  return out.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).map(g => g.id);
 }
+// The one every device uses: the oldest. Null if there is none yet.
+async function syncFindGist(token) { return (await syncListGists(token))[0] || null; }
+let syncGistsChecked = false;
 async function syncReadGist(id) {
   const g = await gh(`/gists/${id}`);
   const f = g.files?.[SYNC_FILE];
@@ -208,14 +212,22 @@ function syncStatusChanged() { syncListeners.forEach(f => { try { f(); } catch {
 async function syncCore(local, apply) {
   let cfg = syncConfig();
   if (!cfg.token) return { changed: false };
-  if (!cfg.gistId) {
-    const found = await syncFindGist(cfg.token);
-    cfg = syncSaveConfig({ gistId: found || null });
+  // Once each time the app opens: make sure every device is on the same gist, and fold in any stray copies.
+  let extra = [];
+  if (!cfg.gistId || !syncGistsChecked) {
+    const ids = await syncListGists(cfg.token);
+    syncGistsChecked = true;
+    if (cfg.gistId && ids.length && !ids.includes(cfg.gistId)) ids.push(cfg.gistId);
+    extra = ids.slice(1);
+    cfg = syncSaveConfig({ gistId: ids[0] || cfg.gistId || null });
   }
   let remote = null;
   if (cfg.gistId) {
     try { remote = await syncReadGist(cfg.gistId); }
     catch (err) { if (err.status !== 404) throw err; cfg = syncSaveConfig({ gistId: null }); }
+  }
+  for (const id of extra) {
+    try { const d = await syncReadGist(id); if (d) remote = remote ? syncMerge(remote, d) : d; } catch {}
   }
   // Another device restored a backup or cleared its data: keep a snapshot of this copy before it's replaced.
   if (remote && (remote.syncEpoch || 0) > (local.syncEpoch || 0) && typeof takeSnapshot === "function") takeSnapshot("before sync replaced it", true);
@@ -326,6 +338,29 @@ function initSync() {
   setInterval(() => { if (document.visibilityState === "visible") syncSoon(500); }, 120000);
 }
 
+/* ---------- Manual overrides ----------
+   For when you simply want one device's copy everywhere. */
+async function syncSendReplace() {
+  takeSnapshot("before sending to cloud", true);
+  syncNewEpoch(); save();        // a new epoch: other devices take this copy instead of merging
+  let cfg = syncConfig();
+  if (!cfg.gistId) cfg = syncSaveConfig({ gistId: await syncFindGist(cfg.token) });
+  if (cfg.gistId) await syncWriteGist(cfg.gistId, JSON.parse(JSON.stringify(state)));
+  else syncSaveConfig({ gistId: await syncCreateGist(JSON.parse(JSON.stringify(state))) });
+  syncSaveConfig({ pushAt: Date.now(), last: Date.now(), error: null, joined: true });
+}
+async function syncTakeCloud() {
+  let cfg = syncConfig();
+  const id = cfg.gistId || await syncFindGist(cfg.token);
+  const remote = id ? await syncReadGist(id) : null;
+  if (!remote) throw new SyncError("There's nothing in the cloud yet. Send your progress from the other device first.", 0);
+  takeSnapshot("before taking cloud copy", true);
+  const copy = JSON.parse(JSON.stringify(remote));
+  syncApply(copy);               // keeps this device's mock in progress, replaces everything else
+  syncSaveConfig({ gistId: id, pullAt: Date.now(), last: Date.now(), error: null, joined: true });
+  syncRerender();
+}
+
 /* ---------- Joining from a link or QR code ----------
    The link puts the key after a # in the address, which browsers never send
    to any server. It is read here and removed from the address at once. */
@@ -380,13 +415,19 @@ function syncCard() {
   const A = state.arabic, words = A ? Object.values(A.words || {}).filter(w => (w.r || 0) + (w.c || 0) + (w.w || 0) > 0).length : 0;
   const answers = Object.values(state.history || {}).reduce((n, h) => n + h.length, 0);
   const diag = `This device: ${A && A.start ? `Arabic day ${A.day}, ${plural(words, "word")} practised, ${(A.log || []).length} Arabic ${(A.log || []).length === 1 ? "activity" : "activities"} logged` : "Arabic not started"}; ${plural(answers, "A level answer")}.
-    Last sent to GitHub: ${time(cfg.pushAt)}. Last brought in from your other device: ${time(cfg.pullAt)}.`;
+    Last sent to GitHub: ${time(cfg.pushAt)}. Last brought in from your other device: ${time(cfg.pullAt)}. Sync file …${escapeHtml(String(cfg.gistId || "none").slice(-6))} (the same on every device).`;
   return `<div class="card" id="sync-card"><h3>Sync between devices <span class="pill">On</span></h3>
     <p id="sync-status" role="status">${status}</p>
     <p class="muted small" id="sync-diag">${diag}</p>
     <p class="muted">Your progress is merged with your other devices whenever the app opens, after each change, and every couple of minutes while it's open. It is kept in a private Gist on your GitHub account (key ending ${escapeHtml(cfg.token.slice(-4))}). App version ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""}.</p>
     <div class="row"><button class="btn primary" id="sync-now">Sync now</button>${syncShowQr ? "" : `<button class="btn" id="sync-qr">Connect another device</button>`}<button class="btn" id="sync-off">Turn off on this device</button></div>
     ${qr}
+    <details class="sync-force"><summary>Still different? Copy one device to the other</summary>
+      <p class="muted small">Use these on the device that has the progress you want, then on the other one. A snapshot is kept first, so either can be undone from Backup and restore.</p>
+      <div class="row"><button class="btn" id="sync-send">Send this device's progress to the cloud</button></div>
+      <p class="muted small">Replaces the cloud copy with this device's. Your other devices then take it on their next sync.</p>
+      <div class="row"><button class="btn" id="sync-take">Replace this device with the cloud copy</button></div>
+      <p class="muted small">Replaces everything on this device with the copy in the cloud.</p></details>
     ${cfg.errorStatus === 401 || cfg.errorStatus === 403 ? `<div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a new key" class="grow"><button class="btn" id="sync-on">Use new key</button></div>
       <p class="muted small"><a href="${SYNC_TOKEN_URL}" target="_blank" rel="noopener">Make a new key</a> with only the gist box ticked and No expiration.</p>` : ""}</div>`;
 }
@@ -410,6 +451,15 @@ function initSyncSettings(root) {
         await syncRun("manual");
       } catch (err) { say(err.message); t.disabled = false; return; }
       refreshSyncCard();
+    }
+    if (t.id === "sync-send" || t.id === "sync-take") {
+      const send = t.id === "sync-send";
+      if (!confirm(send ? "Send this device's progress to the cloud? It replaces the cloud copy, and your other devices take this one." :
+        "Replace everything on this device with the cloud copy? A snapshot of this device is kept first.")) return;
+      t.disabled = true;
+      try { await (send ? syncSendReplace() : syncTakeCloud()); toast(send ? "Sent. Open the app on your other device (or press Sync now there) to get it." : "Done. This device now has the cloud copy."); }
+      catch (err) { toast(err.message, "error"); }
+      refreshSyncCard(); return;
     }
     if (t.id === "sync-now") { t.disabled = true; await syncRun("manual"); refreshSyncCard(); }
     if (t.id === "sync-qr") { syncShowQr = true; refreshSyncCard(); }
