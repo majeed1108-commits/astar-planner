@@ -59,6 +59,10 @@ Off by default. Everything else works without it.
 - **How it's built (`js/tutor.js`):** direct calls from the browser to the Messages API with structured JSON output, so marks can be checked and clamped before they're used. Errors (no connection, wrong key, rate limits, overload) are shown in plain words and never lose your answer. Without a key, nothing is sent anywhere.
 - **Testing so far:** the tutor was tested against a simulated API (correct replies, wrong key, overload, no connection, refusals, bad JSON). It has not yet been run with a real key, so the first real use is its first live test.
 
+## Sync between laptop and phone
+
+Optional. Settings → Sync between devices keeps the same progress on every device. Data is stored in a private Gist on your own GitHub account, reached with a GitHub key that has only the gist permission. Each device keeps its full copy and works offline; syncing merges the copies (answers, study days, sessions and papers from both are kept, and for settings the latest change wins). Restoring a backup or clearing data replaces the copy on other devices instead of merging. Code: `js/sync.js`; QR codes use `vendor/qrcode` (MIT, Kazuhiko Arase). Steps are in PHONE-SETUP.md.
+
 ## Running it
 - **On a computer:** open `index.html` in a browser. Everything works except installing it as an app.
 - **On a phone:** host the folder on GitHub Pages, then use "Install app" or "Add to Home Screen". The steps are in `PHONE-SETUP.md`.

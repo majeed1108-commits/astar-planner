@@ -181,12 +181,17 @@ function start() {
   addEventListener("pagehide", adaptCheckpoint);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") adaptCheckpoint(); });
 }
-try { start(); }
-catch (err) {
-  console.error(err);
-  document.body.insertAdjacentHTML("afterbegin", `<div class="fatal" role="alert"><strong>The app couldn't start.</strong> Your data is still saved on this phone.
-    Try closing and reopening it. If this keeps happening, open Settings and download a backup.</div>`);
+function boot() {
+  try { start(); initSync(); }
+  catch (err) {
+    console.error(err);
+    document.body.insertAdjacentHTML("afterbegin", `<div class="fatal" role="alert"><strong>The app couldn't start.</strong> Your data is still saved on this phone.
+      Try closing and reopening it. If this keeps happening, open Settings and download a backup.</div>`);
+  }
 }
+// With sync on, changes from your other device are brought in first (a few seconds at most).
+if (syncOn() && navigator.onLine !== false) syncBeforeStart().catch(() => {}).finally(boot);
+else boot();
 
 // Offline support: only on https or localhost.
 // Updates: the new version's files are fetched fresh (never from the browser's

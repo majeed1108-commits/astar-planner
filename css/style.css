@@ -1716,3 +1716,12 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .t-had input { margin-top: 4px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
 .today-proof { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 8px 10px; border-radius: 12px; background: var(--good-soft, rgba(27,122,67,.08)); font-size: 14px; line-height: 1.35; }
 .today-proof svg { color: var(--good); flex: none; margin-top: 2px; }
+
+/* Sync between devices (js/sync.js) */
+.sync-steps { margin: 8px 0 0; padding-left: 22px; }
+.sync-steps li { margin: 0 0 14px; }
+.sync-steps label { display: block; margin-bottom: 4px; }
+.sync-steps .row { margin-top: 0; }
+.sync-qr { margin-top: 12px; }
+.sync-qr-code { width: min(240px, 70vw); padding: 8px; background: #fff; border-radius: var(--r-sm); border: 1px solid var(--line-2); }
+.sync-qr-code svg { display: block; width: 100%; height: auto; }

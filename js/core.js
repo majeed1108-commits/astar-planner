@@ -72,6 +72,9 @@ function freshState() {
     mockLog: [],      // finished mocks, newest last, kept for review (the last 12)
     arabic: null,     // the 90-day Arabic course (js/arabic.js)
     arabicMode: false, // true while the Arabic space is your start screen
+    tomb: {},         // papers removed, so the removal reaches your other devices (js/sync.js)
+    syncEpoch: 0,     // set by restore and clear: that copy then replaces the one on your other devices
+    updatedAt: 0,     // when this device last saved a change (ms), for sync
     teach: {}         // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
   };
 }
@@ -117,7 +120,9 @@ function migrate(data) {
 let saveFailed = false;
 function save() {
   try {
+    state.updatedAt = Date.now();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof syncSoon === "function") syncSoon();
     if (saveFailed) { saveFailed = false; toast("Saving works again."); }
   } catch (err) {
     saveFailed = true;

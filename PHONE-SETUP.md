@@ -33,3 +33,12 @@ The A* icon appears on your home screen and opens full screen, like any other ap
 4. Open the app on your phone with internet on, then close and reopen it.
 
 Your progress is kept through updates, including the move to version 3. The app also keeps a snapshot of your data each day (the last 5 days), which you can restore in **Settings**. To be extra safe, use **Settings → Download backup** now and then and keep the file somewhere other than your phone.
+
+## Same progress on your laptop and phone (sync)
+
+1. On your laptop, open the app, go to **Settings → Sync between devices**.
+2. Press **Make a sync key on GitHub**. Sign in, leave only the **gist** box ticked, set **Expiration** to **No expiration**, press **Generate token** and copy it.
+3. Paste it into the app and press **Turn on sync**. A QR code appears.
+4. On your phone, point the camera at the QR code and open the link. The phone joins, and progress from both devices is merged (nothing is overwritten).
+
+From then on the app syncs when it opens, a few seconds after each change, and every couple of minutes while it's on screen. It still works offline and catches up when you're back online. Your data lives in a private Gist on your own GitHub account. The key is kept only on your devices and is never put in backups.

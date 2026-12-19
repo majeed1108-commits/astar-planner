@@ -447,8 +447,9 @@ function initPapers() {
     const i = e.target.closest("[data-del]")?.dataset.del;
     if (i === undefined) return;
     const removed = state.papers.splice(Number(i), 1)[0];
+    syncTombstone(removed);
     save(); renderPaperLog();
-    undoToast(`Removed ${removed.session} ${removed.unit}.`, () => { state.papers.splice(Number(i), 0, removed); save(); renderPaperLog(); });
+    undoToast(`Removed ${removed.session} ${removed.unit}.`, () => { state.papers.splice(Number(i), 0, removed); syncTombstone(removed, false); save(); renderPaperLog(); });
   });
   $("results-form").addEventListener("change", (e) => {
     const code = e.target.dataset.result;

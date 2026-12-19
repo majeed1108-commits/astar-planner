@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.18.0";
+const APP_VERSION = "6.19.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -10,6 +10,8 @@ function backupNotice() {
   if (!hasProgress()) return "";
   const days = state.lastBackup ? daysBetween(state.lastBackup, todayStr()) : null;
   if (days !== null && days < 14) return "";
+  const sc = typeof syncConfig === "function" ? syncConfig() : {};
+  if (sc.token && sc.last && Date.now() - sc.last < 14 * 86400000) return "";   // synced copies count as a backup
   return `<div class="card notice compact"><span class="notice-icon">${icon("shield", 20)}</span><div class="grow-1"><strong>${days === null ? "You haven't made a backup yet" : `Last backup ${days} days ago`}</strong>
     <p class="muted">Your progress lives only on this phone. A backup file keeps it safe if the phone is lost or reset.</p></div>
     <button class="btn" data-backup="1">Download backup</button></div>`;
@@ -67,8 +69,9 @@ function renderSettings() {
     <div class="card"><h3>Appearance</h3>
       <div class="seg theme-seg" role="radiogroup" aria-label="Theme">${[["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) =>
         `<button role="radio" data-theme-choice="${v}" aria-checked="${state.theme === v}">${l}</button>`).join("")}</div></div>
+    ${syncCard()}
     <div class="card"><h3>Backup and restore</h3>
-      <p class="muted">Everything is stored on this device only. ${state.lastBackup ? `Last backup: ${niceDate(state.lastBackup)}.` : "No backup yet."}</p>
+      <p class="muted">${syncOn() ? "Your progress is stored on this device and synced to your GitHub account." : "Everything is stored on this device only."} ${state.lastBackup ? `Last backup: ${niceDate(state.lastBackup)}.` : "No backup yet."}</p>
       <div class="row">
         <button class="btn primary" data-backup="1">Download backup</button>
         <label class="btn" for="import">Restore from file</label><input type="file" id="import" accept=".json,application/json" class="sr-only">
@@ -83,7 +86,7 @@ function renderSettings() {
     </div>
     ${aiSettingsCard()}
     <div class="card"><h3>Privacy</h3>
-      <p>${icon("shield", 18)} No account, no tracking, no adverts. Your answers, marks and results never leave this phone unless you download a backup yourself. The app only goes online to update itself, when you open a Pearson link, and, only if you turn on the AI tutor, to send the question you're working on and your answer to Anthropic.</p></div>
+      <p>${icon("shield", 18)} No account, no tracking, no adverts. Your answers, marks and results never leave this phone unless you download a backup yourself or turn on sync, which keeps a copy in a private Gist on your own GitHub account. The app only goes online to update itself, when you open a Pearson link, to sync (only if you turn it on), and, only if you turn on the AI tutor, to send the question you're working on and your answer to Anthropic.</p></div>
     <div class="card"><h3>About</h3>
       <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL ${escapeHtml(Object.values(board().subjects).map(s => `${s.name} (${s.code})`).join(", "))}. Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
       <button class="btn danger" id="reset">Clear all my data</button></div>`;
@@ -145,6 +148,7 @@ function applyTheme() {
 function restoreData(data, reason) {
   takeSnapshot("before " + reason, true);
   state = migrate(data);
+  syncNewEpoch();   // this copy replaces the one on your other devices
   save();
   toast("Restored. Reloading…");
   setTimeout(() => location.reload(), 700);
@@ -184,6 +188,7 @@ function initSettings() {
     }
   });
   initAiSettings(root);
+  initSyncSettings(root);
   root.addEventListener("click", (e) => {
     const t = e.target.closest("button");
     if (!t) return;
@@ -207,7 +212,7 @@ function initSettings() {
     if (t.id === "reset") {
       if (!confirm("Delete all your answers, papers, results, streaks and plan from this phone? A snapshot is kept so you can undo from this page.")) return;
       takeSnapshot("before clearing", true);
-      state = freshState(); save(); location.reload();
+      state = freshState(); syncNewEpoch(); save(); location.reload();
     }
   });
 }

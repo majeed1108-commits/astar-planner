@@ -4,13 +4,13 @@
   the phone. When the app changes, VERSION is bumped so phones fetch the new
   files. Your saved progress is in localStorage, which updates never touch.
 */
-const VERSION = "astar-v6.18.0";
+const VERSION = "astar-v6.19.0";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/arabic.css", "./js/phone.js",
   "./js/data.js", "./js/frequency.js", "./js/lessons-biology.js", "./js/lessons-chemistry.js",
   "./js/mcq-biology.js", "./js/mcq-biology-more.js", "./js/mcq-chemistry.js", "./js/mcq-chemistry-more.js", "./js/exam-biology.js",
   "./js/exam-chemistry.js", "./js/exam-physics.js", "./js/core.js", "./js/engine.js", "./js/explain.js", "./js/adapt.js", "./js/weakness.js", "./js/revision.js", "./js/habit.js", "./js/tutor.js", "./js/ui.js", "./js/coach.js", "./js/home.js", "./js/today.js", "./js/teach.js", "./js/teach-maths-p1.js", "./js/teach-bio-u1.js", "./js/learn.js",
-  "./js/practice.js", "./js/mock.js", "./js/feed.js", "./js/insights.js", "./js/plan.js", "./js/arabic-days.js", "./js/arabic.js", "./js/arabic-adapt.js", "./js/arabic-voice.js", "./js/arabic-play.js", "./js/arabic-story.js", "./js/settings.js", "./js/main.js",
+  "./js/practice.js", "./js/mock.js", "./js/feed.js", "./js/insights.js", "./js/plan.js", "./js/arabic-days.js", "./js/arabic.js", "./js/arabic-adapt.js", "./js/arabic-voice.js", "./js/arabic-play.js", "./js/arabic-story.js", "./js/sync.js", "./vendor/qrcode/qrcode.js", "./js/settings.js", "./js/main.js",
   "./js/frequency-maths.js", "./js/lessons-maths-p1.js", "./js/lessons-maths-p2.js", "./js/lessons-maths-p3.js", "./js/lessons-maths-p4.js", "./js/lessons-maths-m1.js", "./js/lessons-maths-s1.js", "./js/lessons-maths-d1.js", "./js/lessons-maths-m2.js", "./js/lessons-maths-s2.js", "./js/lessons-maths-fp1.js", "./js/lessons-maths-fp2.js", "./js/lessons-maths-fp3.js", "./js/lessons-maths-m3.js", "./js/lessons-maths-s3.js", "./js/mcq-maths-more.js", "./js/exam-maths.js", "./js/maths.js",
   "./js/frequency-physics.js", "./js/lessons-physics-u1.js", "./js/lessons-physics-u2.js", "./js/lessons-physics-u4.js", "./js/lessons-physics-u5.js",
   "./js/lessons-physics-practical.js", "./js/mcq-physics-more.js", "./js/physics.js",
@@ -54,6 +54,8 @@ self.addEventListener("activate", (event) => {
 // Cache first; fall back to the network (Pearson links); offline page falls back to the app.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Sync talks to GitHub directly: never answer those requests from the cache.
+  if (/(^|\.)(api\.github\.com|githubusercontent\.com)$/.test(new URL(event.request.url).hostname)) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((hit) => hit || fetch(event.request).catch(() =>
       event.request.mode === "navigate" ? caches.match("./index.html") : Response.error()))

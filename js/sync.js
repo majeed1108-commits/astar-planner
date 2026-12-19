@@ -1,0 +1,367 @@
+/* =======================================================================
+   SYNC: the same progress on your laptop and your phone.
+   Your data is kept in a secret GitHub Gist on your own GitHub account,
+   reached with a key (a GitHub token with only the "gist" permission) that
+   you paste once on each device. No server of ours is involved.
+
+   How it stays safe:
+   - Every device keeps its full copy, so the app still works offline.
+   - Syncing MERGES the two copies instead of overwriting: answers, study
+     days, sessions and papers from both devices are kept. For a setting
+     changed on both, the most recent change wins.
+   - "Restore a backup" and "Clear all my data" start a new epoch, so the
+     other device takes that copy instead of merging the old data back in.
+   - A snapshot is taken before the first sync on a device.
+   ======================================================================= */
+const SYNC_STORE = "astar-sync";                 // this device's key and status; never synced or backed up
+const SYNC_FILE = "astar-coach-sync.json";
+const SYNC_DESC = "A* Coach sync data (private: do not delete)";
+const SYNC_API = "https://api.github.com";
+const SYNC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&description=A*%20Coach%20sync";
+// Fields that describe what this device is doing right now, not your progress.
+const SYNC_LOCAL_ONLY = ["mock", "lesson", "focus", "subject", "arabicMode", "theme", "lastBackup"];
+
+function syncConfig() { try { return JSON.parse(localStorage.getItem(SYNC_STORE) || "{}") || {}; } catch { return {}; } }
+function syncSaveConfig(patch) {
+  const cfg = Object.assign(syncConfig(), patch);
+  try { localStorage.setItem(SYNC_STORE, JSON.stringify(cfg)); } catch {}
+  return cfg;
+}
+const syncOn = () => !!syncConfig().token;
+
+/* ---------- Merging two copies ---------- */
+function stableStringify(v) {
+  if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ":" + stableStringify(v[k])).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const itemTime = (x) => isObj(x) ? String(x.d ?? x.date ?? x.at ?? x.time ?? x.start ?? x.finished ?? "") : "";
+
+// Paths are dot-joined keys; "*" matches any one key.
+const SYNC_UNION = ["history.*", "papers", "mockLog", "adapt.sessions", "arabic.log", "arabic.mistakes", "arabic.exams", "arabic.chats"];
+const SYNC_ATOMIC = ["plan", "coachDone", "examDates", "goals", "reminder", "mathsOptions", "furtherOptions", "form", "arabic.setup", "arabic.startScores"];
+const SYNC_MAX = ["activity", "trimmed"];       // counters: the bigger count is the truer one (never add, or a day counts twice)
+function pathMatches(path, patterns) {
+  return patterns.some(p => { const a = p.split("."); return a.length === path.length && a.every((k, i) => k === "*" || k === path[i]); });
+}
+function unionArrays(n, o) {
+  const seen = new Set(n.map(stableStringify));
+  const extra = o.filter(x => !seen.has(stableStringify(x)));
+  if (!extra.length) return n.slice();
+  const all = extra.concat(n);
+  // Keep time order when the items carry a date, so "newest last" lists stay that way.
+  if (all.every(x => itemTime(x))) all.sort((a, b) => itemTime(a).localeCompare(itemTime(b)));
+  return all;
+}
+function mergeValue(n, o, path) {
+  if (n === undefined) return o;
+  if (o === undefined) return n;
+  if (pathMatches(path, SYNC_ATOMIC)) return n;
+  if (path[0] === "srs" && path.length === 2 && isObj(n) && isObj(o)) {
+    // A review schedule belongs together: keep the one reviewed most recently.
+    const ln = n.last || "", lo = o.last || "";
+    return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;
+  }
+  if (Array.isArray(n) && Array.isArray(o)) return pathMatches(path, SYNC_UNION) ? unionArrays(n, o) : n;
+  if (isObj(n) && isObj(o)) {
+    const out = {};
+    for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) out[k] = mergeValue(n[k], o[k], path.concat(k));
+    return out;
+  }
+  if (typeof n === "number" && typeof o === "number" && SYNC_MAX.includes(path[0])) return Math.max(n, o);
+  return n;
+}
+// Merge two saved states. `local` is this device's; the result keeps its device-only fields.
+function syncMerge(local, remote) {
+  if (!isObj(remote)) return local;
+  const keepLocal = (s) => { for (const k of SYNC_LOCAL_ONLY) if (k in local) s[k] = local[k]; return s; };
+  const le = local.syncEpoch || 0, re = remote.syncEpoch || 0;
+  // A restore or a clear on one device starts a new epoch: the newer epoch replaces the older one outright.
+  if (le !== re) return le > re ? local : keepLocal(JSON.parse(JSON.stringify(remote)));
+  const remoteNewer = (remote.updatedAt || 0) > (local.updatedAt || 0);
+  const [n, o] = remoteNewer ? [remote, local] : [local, remote];
+  const out = mergeValue(n, o, []);
+  // Papers you removed stay removed.
+  out.tomb = Object.assign({}, o.tomb, n.tomb);
+  if (Array.isArray(out.papers)) out.papers = out.papers.filter(p => !out.tomb[paperKey(p)]);
+  // Each point keeps its 20 most recent answers, as on a single device.
+  let dropped = 0;
+  for (const [id, h] of Object.entries(out.history || {})) if (Array.isArray(h) && h.length > 20) { dropped += h.length - 20; out.history[id] = h.slice(-20); }
+  if (dropped) out.trimmed = (out.trimmed || 0) + dropped;
+  out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
+  return keepLocal(out);
+}
+function paperKey(p) { const { topicMarks, weakTopics, ...rest } = p || {}; return stableStringify(rest); }
+// Called when a paper is removed (and undone) so the removal reaches your other device.
+function syncTombstone(paper, on = true) {
+  state.tomb ||= {};
+  if (on) state.tomb[paperKey(paper)] = todayStr(); else delete state.tomb[paperKey(paper)];
+}
+// Called by restore and clear: this copy replaces the one on your other devices.
+function syncNewEpoch() { state.syncEpoch = Date.now(); }
+
+/* ---------- Talking to GitHub ---------- */
+class SyncError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+async function gh(path, opts = {}, token = syncConfig().token) {
+  let res;
+  try {
+    res = await fetch(SYNC_API + path, { cache: "no-store", ...opts, headers: {
+      "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+      "Authorization": "Bearer " + token, ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
+  } catch { throw new SyncError("You're offline. Your progress is saved here and syncs when you're back online.", 0); }
+  if (res.status === 401) throw new SyncError("GitHub didn't accept the sync key. It may have expired: make a new one and paste it below.", 401);
+  if (res.status === 403 || res.status === 404) {
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 404 && path.startsWith("/gists/")) throw new SyncError("The sync data on GitHub was deleted.", 404);
+    throw new SyncError(/rate limit/i.test(body.message || "") ? "GitHub is busy. Sync will try again shortly." :
+      "That key can't use Gists. When you make the key, tick the \"gist\" box.", res.status);
+  }
+  if (!res.ok) throw new SyncError(`GitHub had a problem (${res.status}). Sync will try again shortly.`, res.status);
+  return res.status === 204 ? null : res.json();
+}
+// Find the gist that holds the data (made by another device), or null.
+async function syncFindGist(token) {
+  for (let page = 1; page <= 5; page++) {
+    const list = await gh(`/gists?per_page=100&page=${page}`, {}, token);
+    const hit = list.find(g => g.files && g.files[SYNC_FILE]);
+    if (hit) return hit.id;
+    if (list.length < 100) return null;
+  }
+  return null;
+}
+async function syncReadGist(id) {
+  const g = await gh(`/gists/${id}`);
+  const f = g.files?.[SYNC_FILE];
+  if (!f) return null;
+  let text = f.content;
+  if (f.truncated || text == null) {
+    const r = await fetch(f.raw_url, { cache: "no-store" }).catch(() => null);
+    if (!r || !r.ok) throw new SyncError("Couldn't download the sync data from GitHub. Sync will try again shortly.", 0);
+    text = await r.text();
+  }
+  try { const j = JSON.parse(text); return j && j.app === "astar-coach" ? j.data : null; } catch { return null; }
+}
+const syncPayload = (data) => JSON.stringify({ app: "astar-coach", version: typeof APP_VERSION !== "undefined" ? APP_VERSION : "", saved: new Date().toISOString(), data });
+async function syncCreateGist(data) {
+  const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: SYNC_DESC, public: false, files: { [SYNC_FILE]: { content: syncPayload(data) } } }) });
+  return g.id;
+}
+async function syncWriteGist(id, data) {
+  await gh(`/gists/${id}`, { method: "PATCH", body: JSON.stringify({ files: { [SYNC_FILE]: { content: syncPayload(data) } } }) });
+}
+
+/* ---------- The sync itself ---------- */
+let syncRunning = null, syncTimer = null, syncAgain = false;
+const syncListeners = new Set();
+function syncStatusChanged() { syncListeners.forEach(f => { try { f(); } catch {} }); }
+
+// Pull, merge, push. `apply(merged)` decides how a changed local copy is put in place.
+async function syncCore(local, apply) {
+  let cfg = syncConfig();
+  if (!cfg.token) return { changed: false };
+  if (!cfg.gistId) {
+    const found = await syncFindGist(cfg.token);
+    cfg = syncSaveConfig({ gistId: found || null });
+  }
+  let remote = null;
+  if (cfg.gistId) {
+    try { remote = await syncReadGist(cfg.gistId); }
+    catch (err) { if (err.status !== 404) throw err; cfg = syncSaveConfig({ gistId: null }); }
+  }
+  // Another device restored a backup or cleared its data: keep a snapshot of this copy before it's replaced.
+  if (remote && (remote.syncEpoch || 0) > (local.syncEpoch || 0) && typeof takeSnapshot === "function") takeSnapshot("before sync replaced it", true);
+  const merged = remote ? syncMerge(local, remote) : local;
+  const localChanged = stableStringify(merged) !== stableStringify(local);
+  if (localChanged) apply(merged);
+  const strip = (s) => { const c = { ...s }; SYNC_LOCAL_ONLY.forEach(k => delete c[k]); return stableStringify(c); };
+  if (!cfg.gistId) syncSaveConfig({ gistId: await syncCreateGist(merged) });
+  else if (!remote || strip(merged) !== strip(remote)) await syncWriteGist(cfg.gistId, merged);
+  syncSaveConfig({ last: Date.now(), error: null, joined: true });
+  return { changed: localChanged, hadRemote: !!remote, first: !cfg.joined };
+}
+
+function syncRun(reason = "auto") {
+  if (!syncOn()) return Promise.resolve(null);
+  if (syncRunning) { syncAgain = true; return syncRunning; }
+  syncRunning = (async () => {
+    clearTimeout(syncTimer);
+    // Don't swap the data underneath a quiz, mock or Arabic lesson: push only, and pull again afterwards.
+    const busy = typeof busyWithWork === "function" && busyWithWork();
+    let deferred = false;
+    try {
+      const firstHere = !syncConfig().joined;
+      if (firstHere && typeof takeSnapshot === "function") takeSnapshot("before first sync", true);
+      const r = await syncCore(JSON.parse(JSON.stringify(state)), (merged) => {
+        if (busy) { deferred = true; return; }
+        syncApply(merged);
+      });
+      if (r.changed && !deferred) {
+        syncRerender();
+        toast(r.first ? "Sync is on. Progress from your other device has been merged in." : "Synced: progress from your other device is here.");
+      } else if (reason === "manual") toast(r.first && r.hadRemote ? "Sync is on. Everything was already up to date." : r.first ? "Sync is on. Now connect your other device." : "Up to date.");
+      if (deferred) syncSoon(15000);
+    } catch (err) {
+      syncSaveConfig({ error: err.message, errorStatus: err.status || 0 });
+      if (reason === "manual" || err.status === 401) toast(err.message, "error");
+      if (err.status !== 401 && err.status !== 403) syncSoon(60000);
+    } finally {
+      syncRunning = null;
+      syncStatusChanged();
+      if (syncAgain) { syncAgain = false; syncSoon(1000); }
+    }
+  })();
+  return syncRunning;
+}
+// Put a merged copy in place without counting it as a new change on this device.
+function syncApply(merged) {
+  const fresh = migrate(merged);
+  for (const k of Object.keys(state)) if (!(k in fresh)) delete state[k];
+  Object.assign(state, fresh);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  if (typeof adaptCache !== "undefined") adaptCache = null;
+}
+function syncRerender() {
+  try {
+    if (typeof currentTab === "undefined" || !currentTab) return;
+    renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
+    if (typeof renderPaperLog === "function") renderPaperLog();
+    updateSwitch();
+    showTab(currentTab, { fromHistory: true });
+  } catch (err) { console.error(err); location.reload(); }
+}
+// After a change: sync a few seconds later, so a burst of answers goes up as one.
+function syncSoon(ms = 4000) {
+  if (!syncOn()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { if (navigator.onLine !== false) syncRun(); }, ms);
+}
+
+/* Before the app first draws: bring in changes from your other device, so you
+   see them straight away. Gives up after a few seconds (slow signal) or at once
+   when offline; the app then starts with what's on this device. */
+async function syncBeforeStart() {
+  if (!syncOn() || navigator.onLine === false) return;
+  load();
+  const firstHere = !syncConfig().joined;
+  if (firstHere && typeof takeSnapshot === "function") takeSnapshot("before first sync", true);
+  let note = null, started = false, late = false;
+  const work = syncCore(JSON.parse(JSON.stringify(state)), (merged) => {
+    if (!started) {
+      state = migrate(merged);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    } else late = true;   // the app has started meanwhile: the normal sync below brings it in safely
+  }).then(r => {
+    if (late) return;
+    if (r.changed) note = r.first ? "Sync is on. Progress from your other device has been merged in." : "Synced: progress from your other device is here.";
+    else if (r.first) note = r.hadRemote ? "Sync is on. Everything was already up to date." : "Sync is on. Now connect your other device.";
+  }).catch(err => { syncSaveConfig({ error: err.message, errorStatus: err.status || 0 }); if (err.status === 401) note = err.message; });
+  const timeout = new Promise(r => setTimeout(r, 3500));
+  await Promise.race([work, timeout]);
+  started = true;
+  if (note) setTimeout(() => toast(note), 700);
+  // If it's still going, let it finish in the background; a normal sync follows.
+  work.finally(() => syncSoon(2000));
+}
+
+function initSync() {
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncSoon(300); });
+  addEventListener("online", () => syncSoon(500));
+  addEventListener("focus", () => syncSoon(1000));
+  syncSoon(30000);     // and every so often while the app stays open on screen
+  setInterval(() => { if (document.visibilityState === "visible") syncSoon(500); }, 120000);
+}
+
+/* ---------- Joining from a link or QR code ----------
+   The link puts the key after a # in the address, which browsers never send
+   to any server. It is read here and removed from the address at once. */
+function syncLink() {
+  const base = location.origin + location.pathname;
+  return base + "#sync=" + encodeURIComponent(syncConfig().token || "");
+}
+(function readJoinLink() {
+  const m = /^#sync=([^&]+)/.exec(location.hash);
+  if (!m) return;
+  const token = decodeURIComponent(m[1]).trim();
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!/^[A-Za-z0-9_]{20,255}$/.test(token)) return;
+  const cfg = syncConfig();
+  if (cfg.token !== token) syncSaveConfig({ token, gistId: null, joined: false, error: null, last: null });
+})();
+
+/* ---------- Settings card ---------- */
+function syncAgo(t) {
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return niceDate(dateStr(new Date(t)));
+}
+let syncShowQr = false;
+function syncCard() {
+  const cfg = syncConfig();
+  if (!cfg.token) return `<div class="card" id="sync-card"><h3>Sync between devices</h3>
+    <p class="muted">Use the app on your laptop and your phone with the same progress. Your data is kept in a private Gist on your own GitHub account, and each device keeps its own copy so the app still works offline. Changes made on both devices are merged, not overwritten.</p>
+    <ol class="sync-steps">
+      <li><a class="btn" href="${SYNC_TOKEN_URL}" target="_blank" rel="noopener">Make a sync key on GitHub</a>
+        <p class="muted small">Sign in, leave only the <strong>gist</strong> box ticked, set <strong>Expiration</strong> to <strong>No expiration</strong>, then press <strong>Generate token</strong> and copy it.</p></li>
+      <li><label for="sync-token">Paste the key here</label>
+        <div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..." class="grow"><button class="btn primary" id="sync-on">Turn on sync</button></div></li>
+      <li><p class="muted small">Then show the QR code that appears here to your phone's camera, and it joins too.</p></li>
+    </ol>
+    <p class="muted small" id="sync-status" role="status"></p></div>`;
+  const status = cfg.error ? `<span class="form-error">${escapeHtml(cfg.error)}</span>` :
+    syncRunning ? "Syncing…" : cfg.last ? `${icon("check", 16)} Synced ${syncAgo(cfg.last)}.` : "Not synced yet.";
+  let qr = "";
+  if (syncShowQr) {
+    try {
+      const q = qrcode(0, "M"); q.addData(syncLink()); q.make();
+      qr = `<div class="sync-qr"><div class="sync-qr-code">${q.createSvgTag({ cellSize: 5, margin: 3, scalable: true })}</div>
+        <p class="muted small">On your phone, open the camera and point it at this code, then open the link. The phone keeps its own progress too: the two are merged. On an iPhone, open the link in Safari, then add it to your Home Screen from there.</p>
+        <p class="muted small">This code contains your key: don't share it or post it anywhere.</p>
+        <div class="row"><button class="btn" id="sync-copy">Copy link instead</button><button class="btn" id="sync-qr-hide">Hide code</button></div></div>`;
+    } catch { qr = `<p class="muted">Couldn't draw the code. Use Copy link instead.</p><button class="btn" id="sync-copy">Copy link</button>`; }
+  }
+  return `<div class="card" id="sync-card"><h3>Sync between devices <span class="pill">On</span></h3>
+    <p id="sync-status" role="status">${status}</p>
+    <p class="muted">Your progress is merged with your other devices whenever the app opens, after each change, and every couple of minutes while it's open. It is kept in a private Gist on your GitHub account (key ending ${escapeHtml(cfg.token.slice(-4))}).</p>
+    <div class="row"><button class="btn primary" id="sync-now">Sync now</button>${syncShowQr ? "" : `<button class="btn" id="sync-qr">Connect another device</button>`}<button class="btn" id="sync-off">Turn off on this device</button></div>
+    ${qr}
+    ${cfg.errorStatus === 401 || cfg.errorStatus === 403 ? `<div class="row"><input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a new key" class="grow"><button class="btn" id="sync-on">Use new key</button></div>
+      <p class="muted small"><a href="${SYNC_TOKEN_URL}" target="_blank" rel="noopener">Make a new key</a> with only the gist box ticked and No expiration.</p>` : ""}</div>`;
+}
+function refreshSyncCard() { const c = $("sync-card"); if (c) c.outerHTML = syncCard(); }
+syncListeners.add(refreshSyncCard);
+
+function initSyncSettings(root) {
+  root.addEventListener("click", async (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.id === "sync-on") {
+      const token = $("sync-token").value.trim();
+      const say = (m) => { const s = $("sync-status"); if (s) s.innerHTML = `<span class="form-error">${escapeHtml(m)}</span>`; };
+      if (!token) return say("Paste the key first.");
+      if (!/^(ghp_|github_pat_|gho_)[A-Za-z0-9_]+$/.test(token)) return say("That doesn't look like a GitHub key (they start with ghp_ or github_pat_).");
+      t.disabled = true; $("sync-status").textContent = "Checking the key…";
+      try {
+        const gistId = await syncFindGist(token);
+        syncSaveConfig({ token, gistId, joined: false, error: null, errorStatus: 0, last: null });
+        syncShowQr = true;
+        await syncRun("manual");
+      } catch (err) { say(err.message); t.disabled = false; return; }
+      refreshSyncCard();
+    }
+    if (t.id === "sync-now") { t.disabled = true; await syncRun("manual"); refreshSyncCard(); }
+    if (t.id === "sync-qr") { syncShowQr = true; refreshSyncCard(); }
+    if (t.id === "sync-qr-hide") { syncShowQr = false; refreshSyncCard(); }
+    if (t.id === "sync-copy") {
+      try { await navigator.clipboard.writeText(syncLink()); toast("Link copied. Open it on your other device. It contains your key, so keep it private."); }
+      catch { prompt("Copy this link and open it on your other device:", syncLink()); }
+    }
+    if (t.id === "sync-off") {
+      if (!confirm("Stop syncing on this device? Your progress stays here, and your other devices keep their copies.")) return;
+      try { localStorage.removeItem(SYNC_STORE); } catch {}
+      syncShowQr = false; refreshSyncCard(); toast("Sync turned off on this device.");
+    }
+  });
+}
