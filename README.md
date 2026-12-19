@@ -61,7 +61,7 @@ Off by default. Everything else works without it.
 
 ## Sync between laptop and phone
 
-Optional. Settings → Sync between devices keeps the same progress on every device. Data is stored in a private Gist on your own GitHub account, reached with a GitHub key that has only the gist permission. Each device keeps its full copy and works offline; syncing merges the copies (answers, study days, sessions and papers from both are kept, and for settings the latest change wins). Restoring a backup or clearing data replaces the copy on other devices instead of merging. Code: `js/sync.js`; QR codes use `vendor/qrcode` (MIT, Kazuhiko Arase). Steps are in PHONE-SETUP.md.
+Optional. Settings → Sync between devices keeps the same progress on every device. Data is stored in a private Gist on your own GitHub account, reached with a GitHub key that has only the gist permission. Each device keeps its full copy and works offline; syncing merges the copies (answers, study days, sessions and papers from both are kept, and for settings the latest change wins; the Arabic course and theme sync too, while the screen you are on and a mock in progress stay per device). Restoring a backup or clearing data replaces the copy on other devices instead of merging. Code: `js/sync.js`; QR codes use `vendor/qrcode` (MIT, Kazuhiko Arase). Steps are in PHONE-SETUP.md.
 
 ## Running it
 - **On a computer:** open `index.html` in a browser. Everything works except installing it as an app.

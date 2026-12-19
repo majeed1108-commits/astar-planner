@@ -1226,6 +1226,26 @@ test("Sync: a restore or clear on one device replaces the other's copy", () => {
   eq(syncMerge(b, a).history, {}, "the device with the newer epoch keeps its copy");
 });
 
+test("Sync: the Arabic course and plan from one device are never emptied by the other", () => {
+  const a = freshState(), b = freshState();
+  a.updatedAt = 1; b.updatedAt = 99;              // b is newer but never started Arabic
+  a.arabic = arFresh(); a.arabic.start = "2026-12-01"; a.arabic.day = 9; a.arabic.play = { xp: 120, best: 5, runs: 3, day: {} };
+  a.arabic.words["1:hello:eg"] = { r: 3, p: [], c: 3, w: 0, box: 2, due: "2026-12-20", first: "2026-12-01" };
+  a.plan = { weeks: [{ start: "2026-12-15" }] };
+  let m = syncMerge(a, b);
+  eq(m.arabic.day, 9); eq(m.arabic.words["1:hello:eg"].box, 2); eq(m.plan.weeks.length, 1);
+  m = syncMerge(b, a); eq(m.arabic.day, 9);
+  const c = JSON.parse(JSON.stringify(a)); c.updatedAt = 200; c.arabic.day = 4; c.arabic.play.xp = 30;
+  m = syncMerge(c, a); eq(m.arabic.day, 9, "course progress never goes back"); eq(m.arabic.play.xp, 120);
+  const f = freshState(), g = freshState(); f.updatedAt = 9; g.updatedAt = 1; g.furtherOptions = ["WFM02"];
+  eq(syncMerge(f, g).furtherOptions, null, "turning Further Maths off still syncs");
+});
+test("Sync: the theme syncs; what you're doing right now stays on each device", () => {
+  const a = freshState(), b = freshState(); a.updatedAt = 1; b.updatedAt = 2;
+  b.theme = "dark"; b.focus = "maths"; b.mock = { phase: "running" };
+  const m = syncMerge(a, b); eq(m.theme, "dark"); eq(m.focus, null); eq(m.mock, null);
+});
+
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);
 document.getElementById("results").innerHTML = results.map(([n, e]) =>

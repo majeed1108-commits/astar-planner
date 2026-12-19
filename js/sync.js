@@ -19,7 +19,8 @@ const SYNC_DESC = "A* Coach sync data (private: do not delete)";
 const SYNC_API = "https://api.github.com";
 const SYNC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&description=A*%20Coach%20sync";
 // Fields that describe what this device is doing right now, not your progress.
-const SYNC_LOCAL_ONLY = ["mock", "lesson", "focus", "subject", "arabicMode", "theme", "lastBackup"];
+// Everything else (all subjects, the Arabic course, papers, plan, goals, theme) syncs.
+const SYNC_LOCAL_ONLY = ["mock", "lesson", "focus", "subject", "arabicMode", "lastBackup"];
 
 function syncConfig() { try { return JSON.parse(localStorage.getItem(SYNC_STORE) || "{}") || {}; } catch { return {}; } }
 function syncSaveConfig(patch) {
@@ -41,7 +42,11 @@ const itemTime = (x) => isObj(x) ? String(x.d ?? x.date ?? x.at ?? x.time ?? x.s
 // Paths are dot-joined keys; "*" matches any one key.
 const SYNC_UNION = ["history.*", "papers", "mockLog", "adapt.sessions", "arabic.log", "arabic.mistakes", "arabic.exams", "arabic.chats"];
 const SYNC_ATOMIC = ["plan", "coachDone", "examDates", "goals", "reminder", "mathsOptions", "furtherOptions", "form", "arabic.setup", "arabic.startScores"];
-const SYNC_MAX = ["activity", "trimmed"];       // counters: the bigger count is the truer one (never add, or a day counts twice)
+// Counters: the bigger count is the truer one (never add, or a day counts twice). A pattern also covers everything under it.
+const SYNC_MAX = ["activity", "trimmed", "arabic.day", "arabic.play", "arabic.words.*.box", "arabic.words.*.r", "arabic.words.*.c", "arabic.words.*.w"];
+// Empty (null) here means "chosen to be off", so an empty value from the newer device wins.
+const SYNC_NULL_WINS = ["furtherOptions"];
+const underAny = (path, patterns) => patterns.some(p => { const a = p.split("."); return path.length >= a.length && a.every((k, i) => k === "*" || k === path[i]); });
 function pathMatches(path, patterns) {
   return patterns.some(p => { const a = p.split("."); return a.length === path.length && a.every((k, i) => k === "*" || k === path[i]); });
 }
@@ -57,6 +62,9 @@ function unionArrays(n, o) {
 function mergeValue(n, o, path) {
   if (n === undefined) return o;
   if (o === undefined) return n;
+  // Something that exists on one device and is empty on the other (the Arabic course, a plan) is kept.
+  if (n === null && o !== null && !pathMatches(path, SYNC_NULL_WINS)) return o;
+  if (o === null) return n;
   if (pathMatches(path, SYNC_ATOMIC)) return n;
   if (path[0] === "srs" && path.length === 2 && isObj(n) && isObj(o)) {
     // A review schedule belongs together: keep the one reviewed most recently.
@@ -69,7 +77,7 @@ function mergeValue(n, o, path) {
     for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) out[k] = mergeValue(n[k], o[k], path.concat(k));
     return out;
   }
-  if (typeof n === "number" && typeof o === "number" && SYNC_MAX.includes(path[0])) return Math.max(n, o);
+  if (typeof n === "number" && typeof o === "number" && underAny(path, SYNC_MAX)) return Math.max(n, o);
   return n;
 }
 // Merge two saved states. `local` is this device's; the result keeps its device-only fields.
@@ -100,6 +108,26 @@ function syncTombstone(paper, on = true) {
 }
 // Called by restore and clear: this copy replaces the one on your other devices.
 function syncNewEpoch() { state.syncEpoch = Date.now(); }
+
+/* Version 6.19.0 could empty a part of your data that existed on only one
+   device (the Arabic course, a study plan) when the other device synced as
+   newer. The snapshot taken before syncing still has it: put it back, once. */
+const SYNC_REPAIR = ["arabic", "plan"];
+function syncRepair() {
+  const cfg = syncConfig();
+  if (cfg.repaired >= 1 || typeof snapshots !== "function") return false;
+  let fixed = false;
+  for (const k of SYNC_REPAIR) {
+    if (state[k] != null) continue;
+    for (const snap of snapshots()) {
+      let d = null; try { d = JSON.parse(snap.data); } catch {}
+      if (d && d[k] != null && !(d.syncEpoch > (state.syncEpoch || 0))) { state[k] = d[k]; fixed = true; break; }
+    }
+  }
+  if (fixed) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+  syncSaveConfig({ repaired: 1 });
+  return fixed;
+}
 
 /* ---------- Talking to GitHub ---------- */
 class SyncError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
@@ -190,6 +218,7 @@ function syncRun(reason = "auto") {
     const busy = typeof busyWithWork === "function" && busyWithWork();
     let deferred = false;
     try {
+      if (syncRepair()) syncRerender();
       const firstHere = !syncConfig().joined;
       if (firstHere && typeof takeSnapshot === "function") takeSnapshot("before first sync", true);
       const r = await syncCore(JSON.parse(JSON.stringify(state)), (merged) => {
@@ -243,6 +272,7 @@ function syncSoon(ms = 4000) {
 async function syncBeforeStart() {
   if (!syncOn() || navigator.onLine === false) return;
   load();
+  syncRepair();
   const firstHere = !syncConfig().joined;
   if (firstHere && typeof takeSnapshot === "function") takeSnapshot("before first sync", true);
   let note = null, started = false, late = false;
