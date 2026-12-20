@@ -55,7 +55,7 @@ const REFRESHERS = {
         ["Iron(II), iron(III)", "Fe²⁺, Fe³⁺", "Oxide, sulfide", "O²⁻, S²⁻"],
         ["Copper(II), zinc", "Cu²⁺, Zn²⁺", "Chloride, bromide, iodide", "Cl⁻, Br⁻, I⁻"]
       ] },
-    used: ["chem-amounts.0", "chem-amounts.1", "chem-amounts.2", "chem-amounts.3", "chem-amounts.4", "chem-atomic.0", "chem-bonding.0", "chem-groups.1", "chem-groups.4", "chem-groups.5", "chem-entropy.2"],
+    used: ["chem-amounts.0", "chem-amounts.2", "chem-amounts.4", "chem-atomic.0", "chem-bonding.0", "chem-groups.1", "chem-groups.4", "chem-groups.5", "chem-entropy.2"],
     checks: [
       { q: "What is the formula of calcium nitrate?", o: ["CaNO₃", "Ca(NO₃)₂", "Ca₂NO₃", "Ca(NO₃)₃"], a: 1, why: "Ca²⁺ needs two NO₃⁻ ions to balance its charge, and the brackets show two whole nitrate ions." },
       { q: "What is the formula of aluminium oxide?", o: ["AlO", "Al₃O₂", "Al₂O₃", "AlO₃"], a: 2, why: "Two Al³⁺ give +6 and three O²⁻ give −6, so the charges cancel." },
@@ -76,7 +76,7 @@ const REFRESHERS = {
       "State symbols: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water. Water itself is (l), not (aq).",
       "Example: magnesium burns in oxygen: 2Mg(s) + O₂(g) → 2MgO(s)."
     ],
-    used: ["chem-amounts.0", "chem-amounts.2", "chem-amounts.3", "chem-amounts.5", "chem-alkanes.3"],
+    used: ["chem-amounts.2", "chem-amounts.3", "chem-amounts.5", "chem-alkanes.3"],
     checks: [
       { q: "Balance: __CH₄ + __O₂ → __CO₂ + __H₂O", o: ["1, 1, 1, 2", "1, 2, 1, 2", "2, 3, 2, 4", "1, 2, 1, 1"], a: 1, why: "1 C gives 1 CO₂. 4 H give 2 H₂O. That is 2 + 2 = 4 O on the right, so 2 O₂ on the left." },
       { q: "Which state symbol shows sodium chloride dissolved in water?", o: ["(s)", "(l)", "(aq)", "(g)"], a: 2, why: "(aq) means aqueous: dissolved in water. (l) is for a pure liquid, such as water itself." },
@@ -157,7 +157,7 @@ const REFRESHERS = {
       "Reactivity series (most to least reactive): K, Na, Ca, Mg, Al, (C), Zn, Fe, (H), Cu, Ag, Au. A more reactive metal **displaces** a less reactive one from its compounds.",
       "Halogens get less reactive down group 7. A more reactive halogen displaces a less reactive one from a solution of its halide: Cl₂ + 2KBr → 2KCl + Br₂."
     ],
-    used: ["chem-groups.0", "chem-groups.3", "chem-groups.4", "chem-redox2.0", "chem-tm.0"],
+    used: ["chem-groups.0", "chem-groups.3", "chem-groups.4", "chem-redox2.0"],
     checks: [
       { q: "In Zn + CuSO₄ → ZnSO₄ + Cu, which species is oxidised?", o: ["Cu²⁺", "Zn", "SO₄²⁻", "Cu"], a: 1, why: "Zn → Zn²⁺ + 2e⁻: zinc loses electrons, so it is oxidised. Cu²⁺ is reduced." },
       { q: "Which is the half-equation for chlorine forming chloride ions?", o: ["Cl₂ → 2Cl⁻ + 2e⁻", "Cl₂ + 2e⁻ → 2Cl⁻", "Cl + e⁻ → Cl⁻", "Cl₂ + e⁻ → 2Cl⁻"], a: 1, why: "Two Cl atoms each gain one electron. The charge is −2 on both sides." },
@@ -279,7 +279,7 @@ const REFRESHERS = {
       "Lipid test: shake with **ethanol**, then pour into water. A white cloudy **emulsion** shows a lipid.",
       "Sucrose is a non-reducing sugar: it stays blue with Benedict's unless you first boil it with dilute acid."
     ],
-    used: ["bio-t1.1", "bio-t1.2", "bio-t1.10", "bio-t2.3", "bio-t4.1", "bio-p1.0"],
+    used: ["bio-t1.1", "bio-t1.2", "bio-t1.10", "bio-t2.3", "bio-t4.1", "bio-p1.0", "bio-t8.10"],
     checks: [
       { q: "What colour shows a positive biuret test?", o: ["Brick-red", "Blue-black", "Purple", "White emulsion"], a: 2, why: "Biuret turns from blue to purple with protein. Brick-red is Benedict's, blue-black is iodine, emulsion is the lipid test." },
       { q: "Which food test needs heating in a water bath?", o: ["Iodine", "Benedict's", "Biuret", "Ethanol emulsion"], a: 1, why: "Benedict's only reacts with reducing sugars when heated." },
@@ -299,7 +299,7 @@ const REFRESHERS = {
       "Units: **1 mm = 1000 μm** and 1 μm = 1000 nm. Most animal cells are 10 to 30 μm across; bacteria about 1 to 5 μm.",
       "**Magnification = image size ÷ actual size**, with both in the same units. Electron microscopes have a much higher magnification and resolution than light microscopes."
     ],
-    used: ["bio-t2.0", "bio-t3.0", "bio-t3.1", "bio-t3.2", "bio-t3.10", "bio-t4.0"],
+    used: ["bio-t2.0", "bio-t3.0", "bio-t3.1", "bio-t3.2", "bio-t3.10", "bio-t4.0", "bio-t3.8"],
     checks: [
       { q: "Which structure is in plant cells but not animal cells?", o: ["Ribosome", "Mitochondrion", "Chloroplast", "Cell membrane"], a: 2, why: "Chloroplasts (and the cellulose wall and permanent vacuole) are found only in plant cells." },
       { q: "Where is the DNA in a bacterium?", o: ["In a nucleus", "In a loop in the cytoplasm, plus plasmids", "In the mitochondria", "In the cell wall"], a: 1, why: "Prokaryotes have no nucleus; their DNA is free in the cytoplasm." },
@@ -318,7 +318,7 @@ const REFRESHERS = {
       "**Surface area to volume ratio**: as an organism gets bigger, its ratio gets smaller. Large organisms can't rely on diffusion through their surface, so they need exchange surfaces (lungs, gills) and a transport system.",
       "In pure water a plant cell takes in water and becomes **turgid**; in a strong sugar or salt solution it loses water and becomes **flaccid**, then **plasmolysed**. An animal cell would burst or shrivel."
     ],
-    used: ["bio-t1.3", "bio-t2.1", "bio-t2.2", "bio-t4.4", "bio-t7.7"],
+    used: ["bio-t1.3", "bio-t2.1", "bio-t2.2", "bio-t7.7"],
     checks: [
       { q: "Which of these needs energy from respiration?", o: ["Diffusion", "Osmosis", "Active transport", "Evaporation"], a: 2, why: "Active transport moves substances against their concentration gradient, which needs energy." },
       { q: "What is the surface area to volume ratio of a cube with 2 cm sides?", o: ["2 : 1", "3 : 1", "6 : 1", "1 : 3"], a: 1, why: "Surface area = 6 × 2 × 2 = 24 cm². Volume = 2 × 2 × 2 = 8 cm³. 24 : 8 = 3 : 1." },
@@ -337,7 +337,7 @@ const REFRESHERS = {
       "Substrate concentration: the rate rises until all the active sites are in use, then levels off.",
       "Rate = 1 ÷ time taken, or amount of product made ÷ time."
     ],
-    used: ["bio-t2.4", "bio-t1.6", "bio-t8.10"],
+    used: ["bio-t2.4", "bio-t8.10", "bio-t5.8"],
     checks: [
       { q: "Why does an enzyme stop working at 70 °C?", o: ["It is killed", "Its active site changes shape: it is denatured", "The substrate is used up", "The particles move too fast to react"], a: 1, why: "Enzymes aren't alive, so they can't be killed. Heat breaks the bonds holding the shape of the active site." },
       { q: "A reaction takes 40 s. What is the rate, as 1 ÷ time?", o: ["40 s⁻¹", "0.025 s⁻¹", "0.25 s⁻¹", "4 s⁻¹"], a: 1, why: "1 ÷ 40 = 0.025 s⁻¹." },
@@ -377,7 +377,7 @@ const REFRESHERS = {
       "A Punnett square for Aa × Aa gives 1 AA : 2 Aa : 1 aa. That is a 3 : 1 ratio of dominant to recessive phenotype, and a 25% chance of aa.",
       "A **mutation** is a change in the DNA base sequence. It can change the protein that is made."
     ],
-    used: ["bio-t2.5", "bio-t2.6", "bio-t2.7", "bio-t2.8", "bio-t2.9", "bio-t3.6", "bio-t3.9", "bio-t4.8"],
+    used: ["bio-t2.5", "bio-t2.6", "bio-t2.7", "bio-t2.8", "bio-t2.9", "bio-t3.6", "bio-t3.9", "bio-t4.8", "bio-t3.8"],
     checks: [
       { q: "Cystic fibrosis is caused by a recessive allele. Two heterozygous parents (Ff × Ff) have a child. What is the probability the child has cystic fibrosis?", o: ["0%", "25%", "50%", "75%"], a: 1, why: "Ff × Ff gives FF, Ff, Ff, ff. Only ff has the condition: 1 in 4." },
       { q: "What does 'phenotype' mean?", o: ["The alleles an organism has", "The characteristics an organism shows", "The number of chromosomes", "The order of bases in DNA"], a: 1, why: "Phenotype is what you see; genotype is the alleles that cause it." },
@@ -395,7 +395,7 @@ const REFRESHERS = {
       "**Stem cells** are undifferentiated cells that can divide and become specialised. Embryonic stem cells can become almost any type of cell; adult stem cells, fewer. Plants have stem cells in **meristems**.",
       "Cancer is the result of uncontrolled cell division, forming a tumour."
     ],
-    used: ["bio-t3.3", "bio-t3.4", "bio-t3.5", "bio-t3.7", "bio-t3.8"],
+    used: ["bio-t3.3", "bio-t3.4", "bio-t3.5", "bio-t3.7"],
     checks: [
       { q: "How many chromosomes are in a human sperm cell?", o: ["46", "23", "92", "22"], a: 1, why: "Gametes are haploid: half of 46." },
       { q: "Mitosis produces:", o: ["four genetically different haploid cells", "two genetically identical diploid cells", "two haploid cells", "four identical cells"], a: 1, why: "Mitosis copies cells exactly, for growth and repair. Meiosis makes four different gametes." },
@@ -434,7 +434,7 @@ const REFRESHERS = {
       "**Antibiotics** kill bacteria (or stop them growing) but have no effect on viruses. Overuse selects for **resistant** bacteria such as MRSA.",
       "Growing bacteria safely uses aseptic technique: sterilise the loop in a flame, tape the lid on the dish, and incubate at no more than 25 °C in a school lab."
     ],
-    used: ["bio-t6.0", "bio-t6.3", "bio-t6.4", "bio-t6.5", "bio-t6.6", "bio-t6.7", "bio-t6.8"],
+    used: ["bio-t6.0", "bio-t6.3", "bio-t6.4", "bio-t6.5", "bio-t6.6", "bio-t6.7", "bio-t6.8", "bio-t4.6"],
     checks: [
       { q: "Why can't antibiotics treat flu?", o: ["Flu is caused by a bacterium", "Flu is caused by a virus, and antibiotics don't affect viruses", "Antibiotics are too strong", "You are already immune to flu"], a: 1, why: "Viruses reproduce inside your cells and have none of the structures antibiotics target." },
       { q: "Which cells make antibodies?", o: ["Phagocytes", "Lymphocytes", "Platelets", "Red blood cells"], a: 1, why: "Lymphocytes make antibodies. Phagocytes engulf pathogens." },
