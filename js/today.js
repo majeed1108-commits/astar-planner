@@ -13,7 +13,14 @@
 function todayTimedDone(k, t = todayStr()) {
   return Object.entries(state.history).some(([id, h]) => pointInfo(id)?.subjectKey === k && h.some(e => e.d === t && (e.s === "timed" || e.s === "mock")));
 }
-// Every A-level subject gets the full daily goal plus one timed exam question.
+// The subjects you sit: those with a unit ticked in the Plan or given an exam date (all of them until you've set either),
+// so a Biology and Chemistry student isn't asked for Maths and Physics every day.
+function todaySubjects() {
+  const codes = new Set([...(state.form?.units || []), ...Object.keys(state.examDates || {})]);
+  const all = Object.entries(board().subjects), mine = all.filter(([, s]) => s.units.some(u => codes.has(u.code)));
+  return mine.length ? mine : all;
+}
+// Every A-level subject you sit gets the full daily goal plus one timed exam question.
 function todaySteps() {
   const t = todayStr(), goal = state.goals?.daily || 10, steps = [];
   if (!Object.keys(state.examDates).length)
@@ -36,7 +43,7 @@ function todaySteps() {
     if (mx) steps.push({ k: "mixup", key: mixKey(mx), done: false, label: `Mix-up drill: ${mx[2]}`,
       why: "Two things that are easy to confuse, recalled one after the other. About 8 minutes." });
   }
-  for (const [k, sub] of Object.entries(board().subjects)) {
+  for (const [k, sub] of todaySubjects()) {
     const did = state.activity[t]?.[k]?.questions || 0, timed = todayTimedDone(k, t);
     const due = dueIds().filter(id => pointInfo(id)?.subjectKey === k).length;
     if (subjectFresh(k)) { steps.push({ k: "starter", s: k, done: false, label: `${sub.name}: 3 starter questions`, why: `They place you on the ${sub.name} map. Then the daily ${goal} and a timed question start.` }); continue; }
@@ -45,7 +52,7 @@ function todaySteps() {
   }
   // Past papers from the start, not only at the end: exam technique is where A becomes A*.
   const wp = state.goals?.weeklyPapers || 0;
-  if (wp && !Object.keys(board().subjects).every(subjectFresh)) {
+  if (wp && !todaySubjects().every(([k]) => subjectFresh(k))) {
     const ws = weekStart(t), n = Object.entries(state.activity).filter(([d]) => d >= ws && d <= t).reduce((s2, [, a]) => s2 + (a.papers || 0) + (a.mocks || 0), 0);
     if (n < wp || Object.entries(state.activity).some(([d, a]) => d === t && (a.papers || a.mocks)))
       steps.push({ k: "paper", done: n >= wp, label: n >= wp ? "Past paper done this week" : `Past paper this week (${n} of ${wp})`,

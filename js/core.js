@@ -352,8 +352,11 @@ function updateSrs(id, p) {
   interval = Math.min(interval, SRS.maxInterval);
   // Spread the load: move the review by up to about 5% to the quietest nearby day.
   interval = balancedInterval(id, today, interval);
-  // Always one more review before the exam, if there's room for it.
-  if (daysLeft !== null && daysLeft > 2) interval = Math.min(interval, daysLeft - 2);
+  // Always one review in the exam's final three weeks: one that would fall after the exam is booked on the
+  // quietest day of those weeks (later preferred), so a unit's points don't all land 2 days before it (v6.22.1).
+  // A review already inside those weeks books another before the exam only if recall would fall under 95%.
+  if (daysLeft !== null && daysLeft > 2 && interval > daysLeft - 2 && (daysLeft > SRS.examWindow || recallAt(daysLeft, mem.S) < SRS.examTarget))
+    interval = quietestDay(id, today, Math.max(1, daysLeft - SRS.examWindow), daysLeft - 2);
   Object.assign(s, { S: mem.S, D: mem.D, interval, reps: g === 1 ? 0 : (s.reps || 0) + 1, last: today, due: addDays(today, interval), prev, pSum, pN });
   // A clear miss is retested later the same day (the booster on Today's list), not only tomorrow.
   if (pSum / pN < 50) s.missAt = Date.now(); else delete s.missAt;
@@ -376,6 +379,18 @@ function balancedInterval(id, today, interval) {
   let best = interval, bestCost = Infinity;
   for (let d = lo; d <= hi; d++) {
     const cost = (load[addDays(today, d)] || 0) + Math.abs(d - interval) * 0.5;
+    if (cost < bestCost) { best = d; bestCost = cost; }
+  }
+  return best;
+}
+// The day from lo to hi (days from today) with the fewest reviews booked, leaning to later days.
+function quietestDay(id, today, lo, hi) {
+  if (lo >= hi) return hi;
+  const load = {};
+  for (const [k, x] of Object.entries(state.srs)) if (k !== id && x?.due) load[x.due] = (load[x.due] || 0) + 1;
+  let best = hi, bestCost = Infinity;
+  for (let d = hi; d >= lo; d--) {
+    const cost = (load[addDays(today, d)] || 0) + (hi - d) * 0.1;
     if (cost < bestCost) { best = d; bestCost = cost; }
   }
   return best;

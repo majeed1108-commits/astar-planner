@@ -68,6 +68,7 @@
 <script src="../js/teach.js"></script>
 <script src="../js/refreshers.js"></script>
 <script src="../js/review.js"></script>
+<script src="../js/today.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
 <script src="../js/arabic-adapt.js"></script>
@@ -203,11 +204,29 @@ test("memory model: older SM-2 reviews carry over", () => {
   updateSrs("bio-t1.0", 95);
   ok(state.srs["bio-t1.0"].S > 6 && state.srs["bio-t1.0"].ease === undefined, "not converted");
 });
-test("memory model: there is always a review before the exam", () => {
+test("memory model: there is always a review in the exam's final three weeks", () => {
+  state.examDates = { WBI11: addDays(T, 60) };
+  state.srs["bio-t1.0"] = { S: 60, D: 3, interval: 60, last: ago(60), due: T, reps: 4 };
+  updateSrs("bio-t1.0", 100);
+  const due = state.srs["bio-t1.0"].due;
+  ok(due >= addDays(T, 60 - SRS.examWindow) && due <= addDays(T, 58), "due " + due);
+});
+test("memory model: a review inside the final weeks adds another only if recall would drop under 95%", () => {
   state.examDates = { WBI11: addDays(T, 10) };
   state.srs["bio-t1.0"] = { S: 60, D: 3, interval: 60, last: ago(60), due: T, reps: 4 };
   updateSrs("bio-t1.0", 100);
-  ok(state.srs["bio-t1.0"].due <= addDays(T, 8), "due " + state.srs["bio-t1.0"].due);
+  ok(recallAt(10, state.srs["bio-t1.0"].S) >= SRS.examTarget && state.srs["bio-t1.0"].due > addDays(T, 10), "booked an extra review");
+  state.srs["bio-t1.1"] = { S: 3, D: 6, interval: 3, last: ago(3), due: T, reps: 2 };
+  updateSrs("bio-t1.1", 70);
+  ok(state.srs["bio-t1.1"].due <= addDays(T, 8), "due " + state.srs["bio-t1.1"].due);
+});
+test("memory model: pre-exam reviews are spread over the final weeks, not piled 2 days before", () => {
+  state.examDates = { WBI11: addDays(T, 90), WBI12: addDays(T, 90) };
+  const ids = allPoints().filter(p => ["WBI11", "WBI12"].includes(p.unit.code)).slice(0, 60).map(p => p.id);
+  ids.forEach(id => { state.srs[id] = { S: 80, D: 3, interval: 80, last: ago(40), due: T, reps: 4 }; updateSrs(id, 100); });
+  const load = {}; ids.forEach(id => load[state.srs[id].due] = (load[state.srs[id].due] || 0) + 1);
+  ok(ids.every(id => state.srs[id].due <= addDays(T, 88)), "a review falls after the exam");
+  ok(Math.max(...Object.values(load)) <= 8, "busiest day " + JSON.stringify(load));
 });
 test("several answers on one day count as a single review", () => {
   updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100); updateSrs("bio-t1.0", 100);
@@ -1382,6 +1401,12 @@ test("Review: a mix-up pair opens once both are studied, then follows its own sc
     eq(mixupItems(k).map(x => x.pointId), [m[0], m[1], m[0], m[1]]);
   });
   state.mix = saved;
+});
+test("Today: only the subjects you sit, once units or exam dates are set", () => {
+  eq(todaySubjects().length, Object.keys(board().subjects).length);
+  state.examDates = { WBI11: addDays(T, 90) }; state.form = { units: ["WCH11"] };
+  eq(todaySubjects().map(([k]) => k).sort(), ["biology", "chemistry"]);
+  ok(!todaySteps().some(s => /Mathematics|Physics/.test(s.label)), "Maths or Physics on Today");
 });
 test("Sync: mix-up schedules merge like review schedules", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
