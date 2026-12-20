@@ -128,7 +128,7 @@ M("bio-t1.11",
     "Myoglobin in muscle stays almost saturated until oxygen runs very low during intense exercise, then releases its store. A curve further left means a higher affinity."],
   ["How many oxygen molecules can one haemoglobin molecule carry?",
     ["1", "2", "4", "8"], 2,
-    "Haemoglobin has four polypeptide chains, each with a haem group containing one iron ion. Each haem binds one O2 molecule, so four in total."]);
+    "Haemoglobin has four polypeptide chains, each with a haem group containing one iron ion. Each haem binds one O₂ molecule, so four in total."]);
 
 M("bio-t1.12",
   ["Why is a double-blind trial used to test an antioxidant supplement?",
@@ -170,7 +170,7 @@ M("bio-t2.2",
     "Thin, flattened cells in the alveolus walls and capillary walls mean gases cross only two thin cells. A large number of alveoli gives the large surface area instead."],
   ["How does ventilation help maintain a steep concentration gradient in the lungs?",
     ["It brings fresh air in and removes air rich in carbon dioxide", "It increases the thickness of the alveoli", "It slows the blood flow", "It removes oxygen from the alveoli"], 0,
-    "Breathing keeps the oxygen concentration in the alveoli high and the CO2 concentration low. Blood flow does the same on the other side, keeping the gradient steep."]);
+    "Breathing keeps the oxygen concentration in the alveoli high and the CO₂ concentration low. Blood flow does the same on the other side, keeping the gradient steep."]);
 
 M("bio-t2.3",
   ["Which bonds form between the R groups of amino acids to hold the tertiary structure of a protein?",
@@ -223,7 +223,7 @@ M("bio-t2.6",
     "Bases are read in successive groups of three, with each base belonging to one triplet. That is why one inserted or deleted base shifts every following codon."]);
 
 M("bio-t2.7",
-  ["What type of mutation causes the most common form of cystic fibrosis (ΔF508)?",
+  ["What type of mutation causes the most common form of cystic fibrosis (ΔF₅₀₈)?",
     ["A substitution of one base", "A deletion of three bases, removing one amino acid", "A duplication of the whole gene", "A change in chromosome number"], 1,
     "Three bases are lost, so one phenylalanine is missing from the CFTR protein. The reading frame is not shifted, but the protein folds wrongly and is destroyed."],
   ["Why does cystic fibrosis cause thick, sticky mucus?",
@@ -582,18 +582,18 @@ M("bio-t5.1",
 M("bio-t5.2",
   ["Which enzyme fixes carbon dioxide in the Calvin cycle?",
     ["ATP synthase", "RuBisCO", "DNA polymerase", "Amylase"], 1,
-    "RuBisCO combines CO2 with ribulose bisphosphate (RuBP), forming two molecules of glycerate 3-phosphate (GP)."],
+    "RuBisCO combines CO₂ with ribulose bisphosphate (RuBP), forming two molecules of glycerate 3-phosphate (GP)."],
   ["If the carbon dioxide concentration falls, what happens to the levels of RuBP and GP?",
     ["RuBP rises and GP falls", "RuBP falls and GP rises", "Both rise", "Both fall"], 0,
-    "Less CO2 means less RuBP is used, so RuBP builds up; less GP is made but GP is still converted to GALP, so GP falls."]);
+    "Less CO₂ means less RuBP is used, so RuBP builds up; less GP is made but GP is still converted to GALP, so GP falls."]);
 
 M("bio-t5.3",
   ["What is a limiting factor?",
     ["A factor that increases the rate whatever its level", "The factor that is in shortest supply and so limits the rate", "A factor that stops photosynthesis", "Always temperature"], 1,
     "Increasing the limiting factor increases the rate. When the rate stops rising, another factor has become limiting."],
-  ["At high light intensity, raising the CO2 concentration increases the rate of photosynthesis. What was limiting it?",
+  ["At high light intensity, raising the CO₂ concentration increases the rate of photosynthesis. What was limiting it?",
     ["Light intensity", "Carbon dioxide concentration", "Chlorophyll", "Water"], 1,
-    "If raising CO2 raises the rate, CO2 was the factor in shortest supply. Raising light intensity at that point would have no effect."],
+    "If raising CO₂ raises the rate, CO₂ was the factor in shortest supply. Raising light intensity at that point would have no effect."],
   ["In an experiment, a lamp is moved from 10 cm to 20 cm from a plant. By what factor does the light intensity change?",
     ["It halves", "It falls to a quarter", "It doubles", "It stays the same"], 1,
     "Light intensity is proportional to 1 ÷ d². Doubling the distance gives 1 ÷ 2² = 1/4 of the intensity."]);
@@ -625,12 +625,12 @@ M("bio-t5.6",
     ["Their colour shows temperature", "Wider rings form in years with warmer, wetter conditions", "Rings form only in cold years", "They contain pollen"], 1,
     "Dendrochronology: growth is faster in good conditions, giving wider rings. Counting back gives a year-by-year record."],
   ["How do ice cores provide evidence about past carbon dioxide levels?",
-    ["The ice changes colour", "Air bubbles trapped in the ice can be analysed for CO2", "The ice is radioactive", "They contain tree rings"], 1,
+    ["The ice changes colour", "Air bubbles trapped in the ice can be analysed for CO₂", "The ice is radioactive", "They contain tree rings"], 1,
     "Each layer of ice formed in a particular year traps air. Analysing the bubbles, and oxygen isotopes for temperature, gives records going back hundreds of thousands of years."]);
 
 M("bio-t5.7",
   ["How does burning fossil fuels affect the carbon cycle?",
-    ["It removes CO2 from the atmosphere", "It releases carbon that was locked away for millions of years as CO2", "It increases photosynthesis", "It has no effect"], 1,
+    ["It removes CO₂ from the atmosphere", "It releases carbon that was locked away for millions of years as CO₂", "It increases photosynthesis", "It has no effect"], 1,
     "Fossil fuels formed from organisms that lived long ago. Burning them adds carbon to the atmosphere much faster than it is removed."],
   ["Why is methane a greater concern per molecule than carbon dioxide?",
     ["It is more abundant", "It absorbs much more infrared radiation per molecule", "It is toxic to plants", "It destroys ozone"], 1,
@@ -639,7 +639,7 @@ M("bio-t5.7",
     ["They let in more sunlight", "They absorb infrared radiation emitted by the Earth and re-emit some of it back towards the surface", "They destroy the ozone layer", "They reflect sunlight"], 1,
     "Short-wave radiation from the sun passes through. The Earth emits longer-wave infrared, which greenhouse gases absorb, keeping energy in the lower atmosphere."],
   ["How can reforestation help reduce atmospheric carbon dioxide?",
-    ["Trees release CO2", "Growing trees take in CO2 for photosynthesis and store the carbon in wood", "Trees reduce rainfall", "Trees increase methane"], 1,
+    ["Trees release CO₂", "Growing trees take in CO₂ for photosynthesis and store the carbon in wood", "Trees reduce rainfall", "Trees increase methane"], 1,
     "Young, growing forests are carbon sinks, storing more carbon than they release in respiration. Mature forests store a lot but take up less extra."]);
 
 M("bio-t5.8",
@@ -661,13 +661,13 @@ M("bio-t5.9",
     ["The populations look different", "The populations can no longer interbreed to produce fertile offspring", "The populations live in different places", "One population is larger"], 1,
     "A species is defined by the ability to interbreed and produce fertile offspring. Reproductive isolation stops gene flow between the groups."],
   ["Why might scientists disagree about whether climate change is caused by humans?",
-    ["They have no data", "They may interpret data differently, or the data may have been collected with different methods", "Climate never changes", "There is no CO2 data"], 1,
+    ["They have no data", "They may interpret data differently, or the data may have been collected with different methods", "Climate never changes", "There is no CO₂ data"], 1,
     "Data can be interpreted in different ways, and sources can be biased. Peer review and repeated studies help the scientific community reach a consensus."]);
 
 M("bio-t5.10",
   ["What are the products of ATP hydrolysis?",
     ["AMP and water", "ADP and inorganic phosphate", "Glucose and oxygen", "ADP and water"], 1,
-    "ATP + H2O → ADP + Pi, releasing energy. ATP synthase reverses this in a condensation reaction, using energy from respiration or light."],
+    "ATP + H₂O → ADP + Pi, releasing energy. ATP synthase reverses this in a condensation reaction, using energy from respiration or light."],
   ["What does an action spectrum of photosynthesis show?",
     ["The wavelengths each pigment absorbs", "The rate of photosynthesis at different wavelengths of light", "The colour of the leaf", "The amount of chlorophyll"], 1,
     "An absorption spectrum shows how much light each pigment absorbs; the action spectrum shows how much photosynthesis each wavelength drives. They match closely."]);
@@ -678,7 +678,7 @@ M("bio-t5.11",
     "Models depend on assumptions about human behaviour and on processes we do not fully understand. Running several models gives a range of possible outcomes."],
   ["Which is an example of a solution to reduce climate change?",
     ["Burning more coal", "Using renewable energy sources such as wind and solar", "Cutting down more forests", "Increasing cattle farming"], 1,
-    "Renewable energy releases little CO2 when generating electricity. Other approaches include reforestation and carbon capture."]);
+    "Renewable energy releases little CO₂ when generating electricity. Other approaches include reforestation and carbon capture."]);
 
 /* ---------- Topic 6: microbiology, immunity and forensics ---------- */
 M("bio-t6.0",
@@ -714,7 +714,7 @@ M("bio-t6.2",
 M("bio-t6.3",
   ["How does HIV damage the immune system?",
     ["It destroys red blood cells", "It infects and destroys T helper cells", "It kills B cells directly", "It destroys antibodies"], 1,
-    "HIV binds to CD4 receptors on T helper cells and replicates inside them. As their numbers fall, the immune response fails, leading to AIDS."],
+    "HIV binds to CD₄ receptors on T helper cells and replicates inside them. As their numbers fall, the immune response fails, leading to AIDS."],
   ["What enzyme does HIV use to make DNA from its RNA genome?",
     ["DNA polymerase", "Reverse transcriptase", "RNA polymerase", "Ligase"], 1,
     "Reverse transcriptase copies the viral RNA into DNA, which is then inserted into the host cell's DNA by integrase."],
@@ -783,13 +783,13 @@ M("bio-t6.8",
 M("bio-t6.9",
   ["How do decomposers break down dead organisms?",
     ["By photosynthesis", "By secreting enzymes onto the material and absorbing the soluble products (saprotrophic nutrition)", "By engulfing them whole", "By producing oxygen"], 1,
-    "Bacteria and fungi release enzymes that digest proteins, carbohydrates and lipids outside their cells, then absorb the products and respire them, releasing CO2."],
+    "Bacteria and fungi release enzymes that digest proteins, carbohydrates and lipids outside their cells, then absorb the products and respire them, releasing CO₂."],
   ["Why does decomposition happen more slowly in cold, waterlogged soil?",
     ["There are more decomposers", "Low temperatures slow enzymes, and waterlogging means little oxygen for aerobic respiration", "There is too much light", "Plants grow faster"], 1,
     "This is why peat forms in cold, wet bogs. Carbon stays locked in the dead material instead of returning to the air."],
   ["Which process removes carbon dioxide from the atmosphere in the carbon cycle?",
     ["Respiration", "Photosynthesis", "Combustion", "Decomposition"], 1,
-    "Producers fix CO2 into organic compounds by photosynthesis. Respiration, combustion and decomposition all return it to the atmosphere."]);
+    "Producers fix CO₂ into organic compounds by photosynthesis. Respiration, combustion and decomposition all return it to the atmosphere."]);
 
 /* ---------- Topic 7: respiration, muscles and the internal environment ---------- */
 M("bio-t7.0",
@@ -798,7 +798,7 @@ M("bio-t7.0",
     "Glycolysis is in the cytoplasm; the link reaction and Krebs cycle are in the matrix; oxidative phosphorylation is on the inner membrane (cristae)."],
   ["What is produced in the link reaction from each pyruvate?",
     ["Glucose and oxygen", "Acetyl coenzyme A, carbon dioxide and reduced NAD", "Lactate", "Two ATP"], 1,
-    "Pyruvate is decarboxylated and oxidised: CO2 is removed, NAD is reduced, and the acetyl group joins coenzyme A to enter the Krebs cycle."]);
+    "Pyruvate is decarboxylated and oxidised: CO₂ is removed, NAD is reduced, and the acetyl group joins coenzyme A to enter the Krebs cycle."]);
 
 M("bio-t7.1",
   ["Why is the inner mitochondrial membrane folded into cristae?",
@@ -814,10 +814,10 @@ M("bio-t7.2",
     "The oxygen used for this, after exercise, is part of the oxygen debt. Lactate is oxidised to pyruvate, which can be respired or made into glucose."],
   ["What is the respiratory quotient (RQ) when glucose is respired aerobically?",
     ["0.7", "1.0", "0.9", "1.3"], 1,
-    "C6H12O6 + 6O2 → 6CO2 + 6H2O. RQ = CO2 given out ÷ O2 taken in = 6 ÷ 6 = 1.0. Lipids give about 0.7."],
+    "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O. RQ = CO₂ given out ÷ O₂ taken in = 6 ÷ 6 = 1.0. Lipids give about 0.7."],
   ["In a respirometer, why is soda lime used?",
     ["To provide oxygen", "To absorb carbon dioxide, so the volume change shows oxygen uptake", "To kill the organisms", "To provide food"], 1,
-    "Organisms take in O2 and give out CO2. With the CO2 absorbed, the fall in gas volume equals the oxygen used, shown by the movement of the coloured liquid."]);
+    "Organisms take in O₂ and give out CO₂. With the CO₂ absorbed, the fall in gas volume equals the oxygen used, shown by the movement of the coloured liquid."]);
 
 M("bio-t7.3",
   ["What happens to the sarcomere when a muscle contracts?",
@@ -896,7 +896,7 @@ M("bio-t7.9",
     ["To kill the yeast", "Temperature affects the rate of respiration, so it is a control variable", "To make the dye work", "To provide oxygen"], 1,
     "Only the variable being investigated, such as the type of sugar, should change. A water bath keeps the temperature the same in every tube."],
   ["Why does methylene blue lose its colour faster when yeast respires faster?",
-    ["Oxygen makes it colourless", "It accepts hydrogen from dehydrogenase reactions in respiration and becomes reduced", "It is broken down by yeast", "It reacts with CO2"], 1,
+    ["Oxygen makes it colourless", "It accepts hydrogen from dehydrogenase reactions in respiration and becomes reduced", "It is broken down by yeast", "It reacts with CO₂"], 1,
     "Methylene blue is a redox indicator, blue when oxidised and colourless when reduced. The faster dehydrogenation happens, the faster it is reduced."],
   ["Why is the yeast and methylene blue mixture not shaken during the experiment?",
     ["Shaking adds oxygen, which would re-oxidise the methylene blue and turn it blue again", "It would kill the yeast", "It would change the temperature", "It would dilute the yeast"], 0,

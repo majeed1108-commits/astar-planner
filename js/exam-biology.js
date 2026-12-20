@@ -100,7 +100,7 @@
 
   add("bio-t1.11", [
     { q: "Explain how the structure and properties of haemoglobin allow it to load oxygen in the lungs and unload it in respiring tissues.", marks: 6, n: [0, 1, 2, 3],
-      ms: ["four polypeptide chains (quaternary structure), each with a haem group containing iron(II)", "each haem binds one O2, so one molecule carries four O2", "high partial pressure of oxygen in the lungs, so haemoglobin has a high affinity and becomes (almost) saturated", "binding of the first O2 changes the shape so further O2 binds more easily (cooperative binding), giving the S-shaped curve", "low partial pressure of oxygen in respiring tissues, so oxygen dissociates / is unloaded", "steep part of the curve: a small fall in pO2 releases a lot of oxygen", "high CO2 in active tissue lowers the affinity (Bohr effect), shifting the curve right, so more oxygen is unloaded"] },
+      ms: ["four polypeptide chains (quaternary structure), each with a haem group containing iron(II)", "each haem binds one O₂, so one molecule carries four O₂", "high partial pressure of oxygen in the lungs, so haemoglobin has a high affinity and becomes (almost) saturated", "binding of the first O₂ changes the shape so further O₂ binds more easily (cooperative binding), giving the S-shaped curve", "low partial pressure of oxygen in respiring tissues, so oxygen dissociates / is unloaded", "steep part of the curve: a small fall in pO₂ releases a lot of oxygen", "high CO₂ in active tissue lowers the affinity (Bohr effect), shifting the curve right, so more oxygen is unloaded"] },
     { q: "Haemoglobin is 97% saturated in the lungs and 25% saturated in an exercising muscle. Fully saturated haemoglobin carries 1.34 cm³ of oxygen per gram, and blood contains 150 g of haemoglobin per dm³. Calculate the volume of oxygen released to the muscle from each dm³ of blood.", marks: 3, n: [1, 3],
       ms: ["150 × 1.34 = 201 cm³ per dm³ when fully saturated", "fall in saturation = 97 − 25 = 72%", "0.72 × 201 = 145 cm³ (144.7)"], ans: "145 cm³ per dm³ (144.7)",
       worked: ["Oxygen capacity = 150 g × 1.34 cm³ g⁻¹ = 201 cm³ per dm³.", "Saturation falls from 97% to 25%, a fall of 72%.", "Released = 0.72 × 201 = 144.7 cm³, about 145 cm³ per dm³ of blood."] }
@@ -334,14 +334,14 @@
   ]);
 
   add("bio-t5.2", [
-    { q: "How many molecules of CO2 are fixed, and how many molecules of GP, ATP and reduced NADP are used, to make one molecule of glucose (six turns of the Calvin cycle)?", marks: 3, n: [1, 2, 3],
-      ms: ["6 CO2 fixed, forming 12 GP", "12 ATP and 12 reduced NADP used to reduce 12 GP to 12 GALP", "6 more ATP used to regenerate RuBP, so 18 ATP in total"] }
+    { q: "How many molecules of CO₂ are fixed, and how many molecules of GP, ATP and reduced NADP are used, to make one molecule of glucose (six turns of the Calvin cycle)?", marks: 3, n: [1, 2, 3],
+      ms: ["6 CO₂ fixed, forming 12 GP", "12 ATP and 12 reduced NADP used to reduce 12 GP to 12 GALP", "6 more ATP used to regenerate RuBP, so 18 ATP in total"] }
   ]);
 
   add("bio-t5.3", [
     { q: "In core practical 10 a lamp was placed at different distances from pondweed. Light intensity is proportional to 1/d². Use the data to explain whether light intensity was the only limiting factor between 20 cm and 10 cm.", marks: 3, n: [6, 7, 0],
       table: { cap: "Rate of oxygen release", head: ["Distance / cm", "10", "15", "20", "30", "40"], rows: [["Bubbles per minute", "48", "30", "17", "8", "4"]] },
-      ms: ["halving the distance from 20 to 10 cm increases light intensity 4 times (1/100 ÷ 1/400)", "rate increased only 2.8 times (48 ÷ 17)", "so at higher light intensity another factor (CO2 / temperature) was also limiting"] }
+      ms: ["halving the distance from 20 to 10 cm increases light intensity 4 times (1/100 ÷ 1/400)", "rate increased only 2.8 times (48 ÷ 17)", "so at higher light intensity another factor (CO₂ / temperature) was also limiting"] }
   ]);
 
   add("bio-t5.5", [
@@ -353,13 +353,13 @@
   ]);
 
   add("bio-t5.7", [
-    { q: "Calculate the percentage increase in atmospheric CO2 between 1960 and 2020.", marks: 2, n: [3],
-      table: { cap: "Atmospheric CO2 and global temperature anomaly", head: ["Year", "1960", "1980", "2000", "2020"], rows: [["CO2 / ppm", "317", "339", "370", "414"], ["Temperature anomaly / °C", "0.03", "0.26", "0.39", "1.01"]] },
+    { q: "Calculate the percentage increase in atmospheric CO₂ between 1960 and 2020.", marks: 2, n: [3],
+      table: { cap: "Atmospheric CO₂ and global temperature anomaly", head: ["Year", "1960", "1980", "2000", "2020"], rows: [["CO₂ / ppm", "317", "339", "370", "414"], ["Temperature anomaly / °C", "0.03", "0.26", "0.39", "1.01"]] },
       ms: ["(414 − 317) ÷ 317 × 100", "= 30.6%"], ans: "30.6%",
       worked: ["Increase = 414 − 317 = 97 ppm.", "97 ÷ 317 × 100 = 30.6%."] },
     { q: "Using the data in the table and your own knowledge, evaluate whether these data show that increasing carbon dioxide causes global warming.", marks: 6, levels: true, n: [2, 3],
-      table: { cap: "Atmospheric CO2 and global temperature anomaly", head: ["Year", "1960", "1980", "2000", "2020"], rows: [["CO2 / ppm", "317", "339", "370", "414"], ["Temperature anomaly / °C", "0.03", "0.26", "0.39", "1.01"]] },
-      ms: ["positive correlation: both CO2 and temperature rise", "CO2 up about 31% while temperature rose about 1 °C", "a mechanism exists: CO2 absorbs and re-radiates infrared, so it is a greenhouse gas", "correlation does not prove causation", "other factors may contribute: methane, water vapour, solar activity, volcanic activity", "only four data points / averages; temperature rise is not steady (largest 2000–2020)", "other evidence (ice cores, models) supports the link", "a judgement: consistent with CO2 causing warming but these data alone cannot prove it"] }
+      table: { cap: "Atmospheric CO₂ and global temperature anomaly", head: ["Year", "1960", "1980", "2000", "2020"], rows: [["CO₂ / ppm", "317", "339", "370", "414"], ["Temperature anomaly / °C", "0.03", "0.26", "0.39", "1.01"]] },
+      ms: ["positive correlation: both CO₂ and temperature rise", "CO₂ up about 31% while temperature rose about 1 °C", "a mechanism exists: CO₂ absorbs and re-radiates infrared, so it is a greenhouse gas", "correlation does not prove causation", "other factors may contribute: methane, water vapour, solar activity, volcanic activity", "only four data points / averages; temperature rise is not steady (largest 2000–2020)", "other evidence (ice cores, models) supports the link", "a judgement: consistent with CO₂ causing warming but these data alone cannot prove it"] }
   ]);
 
   add("bio-t5.8", [
@@ -398,7 +398,7 @@
 
   add("bio-t6.3", [
     { q: "Explain how infection with HIV leads to AIDS.", marks: 6, n: [3, 4],
-      ms: ["HIV attaches to (CD4) receptors on T helper cells and its RNA enters", "reverse transcriptase makes DNA from the viral RNA", "the DNA is inserted into the host's DNA, where it can stay latent", "new viruses are made and leave, destroying T helper cells", "over years the number of T helper cells falls", "fewer B cells activated / fewer antibodies and fewer cytotoxic T cells", "the immune system fails: opportunistic infections such as TB develop (AIDS)"] },
+      ms: ["HIV attaches to (CD₄) receptors on T helper cells and its RNA enters", "reverse transcriptase makes DNA from the viral RNA", "the DNA is inserted into the host's DNA, where it can stay latent", "new viruses are made and leave, destroying T helper cells", "over years the number of T helper cells falls", "fewer B cells activated / fewer antibodies and fewer cytotoxic T cells", "the immune system fails: opportunistic infections such as TB develop (AIDS)"] },
     { q: "Compare the structure of tobacco mosaic virus (TMV) and λ (lambda) phage.", marks: 3, n: [5],
       ms: ["both have nucleic acid inside a protein capsid and no envelope", "TMV contains RNA, λ phage contains DNA", "TMV is rod-shaped and infects plants; λ phage has a head and tail and infects bacteria"] }
   ]);
@@ -426,13 +426,13 @@
 
   add("bio-t6.9", [
     { q: "Describe how carbon in a dead leaf can become part of a growing tree.", marks: 5, n: [0, 1],
-      ms: ["decomposers (bacteria and fungi) secrete enzymes onto the leaf (extracellular digestion)", "they absorb the soluble products", "and respire them, releasing carbon dioxide", "the tree takes in CO2 through stomata and fixes it in photosynthesis (Calvin cycle)", "making glucose, which is used to make cellulose / other organic molecules for growth"] }
+      ms: ["decomposers (bacteria and fungi) secrete enzymes onto the leaf (extracellular digestion)", "they absorb the soluble products", "and respire them, releasing carbon dioxide", "the tree takes in CO₂ through stomata and fixes it in photosynthesis (Calvin cycle)", "making glucose, which is used to make cellulose / other organic molecules for growth"] }
   ]);
 
   /* ===================== Unit 5, Topic 7 ===================== */
   add("bio-t7.0", [
-    { q: "For one molecule of glucose respired aerobically, give the number of molecules of reduced NAD made in glycolysis, in the link reaction and in the Krebs cycle, and the total number of CO2 molecules released.", marks: 3, n: [0, 1, 3],
-      ms: ["glycolysis 2 and link reaction 2", "Krebs cycle 6 (3 per turn, two turns)", "6 CO2 (2 in the link reaction, 4 in the Krebs cycle)"] }
+    { q: "For one molecule of glucose respired aerobically, give the number of molecules of reduced NAD made in glycolysis, in the link reaction and in the Krebs cycle, and the total number of CO₂ molecules released.", marks: 3, n: [0, 1, 3],
+      ms: ["glycolysis 2 and link reaction 2", "Krebs cycle 6 (3 per turn, two turns)", "6 CO₂ (2 in the link reaction, 4 in the Krebs cycle)"] }
   ]);
 
   add("bio-t7.1", [
@@ -445,7 +445,7 @@
       ms: ["muscles need more ATP than aerobic respiration can supply / not enough oxygen", "oxidative phosphorylation is limited, so reduced NAD builds up", "pyruvate is reduced to lactate, regenerating NAD", "so glycolysis continues, making 2 ATP per glucose", "lactate diffuses into the blood", "afterwards lactate is carried to the liver and oxidised back to pyruvate / converted to glucose (or glycogen)", "extra oxygen needed for this: the oxygen debt (EPOC)"] }
   ], [
     { q: "Worked example: in a respirometer with soda lime, germinating peas took in 0.84 cm³ of oxygen in 10 minutes. Without soda lime the gas volume fell by 0.21 cm³ in 10 minutes. Find the RQ and suggest the substrate.",
-      steps: ["With soda lime all CO2 is absorbed, so the fall (0.84 cm³) is the oxygen taken in.", "Without soda lime the fall is O2 taken in − CO2 given out, so CO2 = 0.84 − 0.21 = 0.63 cm³.", "RQ = CO2 produced ÷ O2 used = 0.63 ÷ 0.84 = 0.75.", "0.75 is close to 0.7, so the peas are mainly respiring lipid (carbohydrate gives 1.0)."] }
+      steps: ["With soda lime all CO₂ is absorbed, so the fall (0.84 cm³) is the oxygen taken in.", "Without soda lime the fall is O₂ taken in − CO₂ given out, so CO₂ = 0.84 − 0.21 = 0.63 cm³.", "RQ = CO₂ produced ÷ O₂ used = 0.63 ÷ 0.84 = 0.75.", "0.75 is close to 0.7, so the peas are mainly respiring lipid (carbohydrate gives 1.0)."] }
   ]);
 
   add("bio-t7.3", [
@@ -460,7 +460,7 @@
     { q: "On an ECG the time between two R peaks is 0.80 s. The stroke volume is 70 cm³. Calculate the heart rate and the cardiac output in dm³ per minute.", marks: 3, n: [5],
       ms: ["heart rate = 60 ÷ 0.80 = 75 beats per minute", "cardiac output = 70 × 75 = 5 250 cm³ per minute", "= 5.25 dm³ per minute"], ans: "75 bpm; 5.25 dm³ min⁻¹" },
     { q: "Explain how heart rate increases at the start of exercise.", marks: 6, n: [4, 3],
-      ms: ["more respiration raises CO2 / lowers blood pH", "detected by chemoreceptors in the carotid arteries, aorta and medulla", "impulses sent to the cardiovascular centre in the medulla", "more impulses along sympathetic nerves to the SAN (fewer along the vagus nerve)", "SAN sends waves of excitation more often, so heart rate increases", "adrenaline also increases SAN rate", "more oxygen and glucose delivered to muscles, CO2 removed faster"] }
+      ms: ["more respiration raises CO₂ / lowers blood pH", "detected by chemoreceptors in the carotid arteries, aorta and medulla", "impulses sent to the cardiovascular centre in the medulla", "more impulses along sympathetic nerves to the SAN (fewer along the vagus nerve)", "SAN sends waves of excitation more often, so heart rate increases", "adrenaline also increases SAN rate", "more oxygen and glucose delivered to muscles, CO₂ removed faster"] }
   ]);
 
   add("bio-t7.6", [

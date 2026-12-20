@@ -39,7 +39,7 @@ const LESSONS = {
   "bio-t1.1": {
     title: "Carbohydrates: sugars, starch and glycogen",
     notes: [
-      "Monosaccharides are single sugar units, e.g. glucose, fructose and galactose (all C6H12O6). Glucose exists as α-glucose and β-glucose, which differ in the position of the OH group on carbon 1.",
+      "Monosaccharides are single sugar units, e.g. glucose, fructose and galactose (all C₆H₁₂O₆). Glucose exists as α-glucose and β-glucose, which differ in the position of the OH group on carbon 1.",
       "Two monosaccharides join by a condensation reaction, forming a glycosidic bond and releasing a molecule of water. Maltose = glucose + glucose. Sucrose = glucose + fructose. Lactose = glucose + galactose.",
       "Hydrolysis breaks a glycosidic bond by adding water.",
       "Starch is the energy store in plants. It is a mixture of amylose (α-1,4 glycosidic bonds, unbranched, coils into a compact helix) and amylopectin (α-1,4 and α-1,6 bonds, branched).",
@@ -255,18 +255,18 @@ const LESSONS = {
   "bio-t1.11": {
     title: "Haemoglobin and oxygen transport",
     notes: [
-      "Haemoglobin is a globular protein with quaternary structure: four polypeptide chains, each with a haem group containing an iron(II) ion. Each haem binds one oxygen molecule, so one haemoglobin carries up to four O2.",
-      "In the lungs the partial pressure of oxygen (pO2) is high, so haemoglobin loads oxygen and becomes almost fully saturated. In respiring tissues pO2 is low, so oxyhaemoglobin unloads (dissociates) oxygen.",
-      "The oxygen dissociation curve is S-shaped (sigmoid). Binding the first O2 changes the shape of the molecule, making it easier for the next ones to bind (cooperative binding). So a small fall in pO2 on the steep part of the curve releases a lot of oxygen.",
-      "The Bohr effect: a higher partial pressure of CO2 (as in actively respiring tissue) lowers the affinity of haemoglobin for oxygen. The curve shifts to the right, so more oxygen is unloaded where it is needed.",
-      "Fetal haemoglobin has a higher affinity for oxygen than adult haemoglobin, so its curve is to the left. At the low pO2 in the placenta, oxygen moves from the mother's haemoglobin to the fetus's."
+      "Haemoglobin is a globular protein with quaternary structure: four polypeptide chains, each with a haem group containing an iron(II) ion. Each haem binds one oxygen molecule, so one haemoglobin carries up to four O₂.",
+      "In the lungs the partial pressure of oxygen (pO2) is high, so haemoglobin loads oxygen and becomes almost fully saturated. In respiring tissues pO₂ is low, so oxyhaemoglobin unloads (dissociates) oxygen.",
+      "The oxygen dissociation curve is S-shaped (sigmoid). Binding the first O₂ changes the shape of the molecule, making it easier for the next ones to bind (cooperative binding). So a small fall in pO₂ on the steep part of the curve releases a lot of oxygen.",
+      "The Bohr effect: a higher partial pressure of CO₂ (as in actively respiring tissue) lowers the affinity of haemoglobin for oxygen. The curve shifts to the right, so more oxygen is unloaded where it is needed.",
+      "Fetal haemoglobin has a higher affinity for oxygen than adult haemoglobin, so its curve is to the left. At the low pO₂ in the placenta, oxygen moves from the mother's haemoglobin to the fetus's."
     ],
     terms: ["haemoglobin", "haem", "partial pressure (pO2)", "saturation", "dissociation curve", "Bohr effect", "fetal haemoglobin", "affinity"],
     examiner: ["high partial pressure of oxygen in the lungs so haemoglobin loads oxygen", "carbon dioxide lowers the affinity of haemoglobin for oxygen", "curve shifts to the right", "more oxygen released to respiring tissues", "fetal haemoglobin has a higher affinity for oxygen"],
-    mistake: "Saying the Bohr effect makes haemoglobin 'take up more oxygen'. More CO2 lowers affinity, so more oxygen is released.",
+    mistake: "Saying the Bohr effect makes haemoglobin 'take up more oxygen'. More CO₂ lowers affinity, so more oxygen is released.",
     questions: [
       { q: "Explain how the Bohr effect helps supply oxygen to exercising muscle.", marks: 3,
-        ms: ["muscle respires more, so the partial pressure of CO2 rises", "this lowers the affinity of haemoglobin for oxygen / shifts the curve to the right", "so more oxygen is unloaded / dissociates at the muscle"] },
+        ms: ["muscle respires more, so the partial pressure of CO₂ rises", "this lowers the affinity of haemoglobin for oxygen / shifts the curve to the right", "so more oxygen is unloaded / dissociates at the muscle"] },
       { q: "Explain why fetal haemoglobin has a dissociation curve to the left of adult haemoglobin.", marks: 2,
         ms: ["fetal haemoglobin has a higher affinity for oxygen", "so it can take up oxygen from the mother's haemoglobin at the low partial pressure in the placenta"] }
     ]
@@ -319,7 +319,7 @@ const LESSONS = {
   "bio-t2.1": {
     title: "Moving substances across membranes",
     notes: [
-      "Diffusion: the net movement of particles from a region of higher concentration to a region of lower concentration. It is passive (no ATP). Small, non-polar molecules such as O2 and CO2 diffuse straight through the bilayer.",
+      "Diffusion: the net movement of particles from a region of higher concentration to a region of lower concentration. It is passive (no ATP). Small, non-polar molecules such as O₂ and CO₂ diffuse straight through the bilayer.",
       "Facilitated diffusion: passive movement down a concentration gradient through channel proteins or carrier proteins. Used for ions and polar molecules that cannot cross the hydrophobic core.",
       "Osmosis: the net movement of water molecules from a region of higher water potential (more dilute) to a region of lower water potential (more concentrated), across a partially permeable membrane.",
       "Active transport: movement against a concentration gradient using carrier proteins and energy from ATP (made in respiration). The carrier changes shape when ATP is hydrolysed.",
@@ -360,7 +360,7 @@ const LESSONS = {
   "bio-t2.3": {
     title: "Proteins: structure and shape",
     notes: [
-      "An amino acid has a central carbon attached to an amine group (NH2), a carboxyl group (COOH), a hydrogen atom and a variable R group. There are 20 different R groups.",
+      "An amino acid has a central carbon attached to an amine group (NH₂), a carboxyl group (COOH), a hydrogen atom and a variable R group. There are 20 different R groups.",
       "Two amino acids join by a condensation reaction between the carboxyl group of one and the amine group of the other, forming a peptide bond and releasing water. Many amino acids form a polypeptide.",
       "Primary structure: the sequence of amino acids. Secondary structure: the chain coils into an α-helix or folds into a β-pleated sheet, held by hydrogen bonds.",
       "Tertiary structure: further folding into a specific 3D shape, held by hydrogen bonds, ionic bonds, disulfide bridges and hydrophobic interactions between R groups.",
@@ -983,16 +983,16 @@ Object.assign(LESSONS, {
     notes: [
       "Plant fibres (e.g. cotton, hemp, sisal) are strong because they are made of long cellulose microfibrils, often in lignified sclerenchyma. They can be used for ropes, textiles and building materials.",
       "Starch can be made into bioplastics, which can replace some oil-based plastics.",
-      "Why this is more sustainable: plants are renewable (they can be regrown); they absorb CO2 while growing, so they add less to atmospheric CO2 overall; and products are often biodegradable, so less waste goes to landfill.",
+      "Why this is more sustainable: plants are renewable (they can be regrown); they absorb CO₂ while growing, so they add less to atmospheric CO₂ overall; and products are often biodegradable, so less waste goes to landfill.",
       "Limits: growing them uses land, water and fertiliser, can compete with food crops, and processing still uses energy.",
       "Sustainable resources can be used without being used up and without damaging the environment for future generations."
     ],
     terms: ["sustainable", "renewable", "biodegradable", "bioplastic", "plant fibre"],
-    examiner: ["renewable / can be regrown", "biodegradable", "plants absorb CO2 as they grow", "less use of fossil fuels / oil"],
-    mistake: "Saying plant-based products produce no CO2. Processing and transport still release some; the gain is in renewability and CO2 taken up while growing.",
+    examiner: ["renewable / can be regrown", "biodegradable", "plants absorb CO₂ as they grow", "less use of fossil fuels / oil"],
+    mistake: "Saying plant-based products produce no CO₂. Processing and transport still release some; the gain is in renewability and CO₂ taken up while growing.",
     questions: [
       { q: "Explain why using starch-based plastics is more sustainable than using oil-based plastics.", marks: 3,
-        ms: ["starch comes from plants, which are renewable / can be regrown", "oil is a finite resource", "starch plastics are biodegradable / less landfill", "plants absorb CO2 as they grow, so less net CO2"] }
+        ms: ["starch comes from plants, which are renewable / can be regrown", "oil is a finite resource", "starch plastics are biodegradable / less landfill", "plants absorb CO₂ as they grow, so less net CO₂"] }
     ]
   }
 });
@@ -1091,7 +1091,7 @@ Object.assign(LESSONS, {
     mistake: "Describing every data point instead of the overall trend, or giving a trend without any numbers.",
     questions: [
       { q: "Rate of oxygen release from pondweed was 5, 12, 20, 21 and 21 bubbles per minute at light intensities of 10, 20, 30, 40 and 50 units. Write a conclusion.", marks: 3,
-        ms: ["rate increases as light intensity increases up to 30 units", "then levels off at about 21 bubbles per minute", "light is the limiting factor at first; above 30 another factor (e.g. CO2, temperature) limits"] }
+        ms: ["rate increases as light intensity increases up to 30 units", "then levels off at about 21 bubbles per minute", "light is the limiting factor at first; above 30 another factor (e.g. CO₂, temperature) limits"] }
     ]
   }
 });
@@ -1123,18 +1123,18 @@ Object.assign(LESSONS, {
     title: "The light-dependent reactions",
     notes: [
       "Light energy is absorbed by chlorophyll in photosystems in the thylakoid membranes. It excites electrons, which leave the chlorophyll.",
-      "The electrons pass along a chain of electron carriers. Energy released is used to pump protons (H+) into the thylakoid space. Protons flow back through ATP synthase, making ATP from ADP and Pi. This is photophosphorylation.",
-      "Photolysis: light energy splits water: 2H2O → 4H+ + 4e− + O2. The electrons replace those lost by chlorophyll. Oxygen is released as a by-product.",
+      "The electrons pass along a chain of electron carriers. Energy released is used to pump protons (H⁺) into the thylakoid space. Protons flow back through ATP synthase, making ATP from ADP and Pi. This is photophosphorylation.",
+      "Photolysis: light energy splits water: 2H₂O → 4H+ + 4e− + O₂. The electrons replace those lost by chlorophyll. Oxygen is released as a by-product.",
       "The protons and electrons reduce NADP to reduced NADP.",
       "Products for the Calvin cycle: ATP and reduced NADP. Waste: oxygen.",
       "Non-cyclic photophosphorylation makes ATP, reduced NADP and oxygen. Cyclic photophosphorylation uses only photosystem I and makes ATP only."
     ],
     terms: ["photosystem", "photophosphorylation", "photolysis", "electron carrier", "ATP synthase", "NADP", "reduced NADP", "cyclic / non-cyclic"],
-    examiner: ["light excites electrons in chlorophyll", "electrons pass along electron carriers", "photolysis of water produces H+, electrons and oxygen", "ATP made by photophosphorylation", "NADP reduced"],
+    examiner: ["light excites electrons in chlorophyll", "electrons pass along electron carriers", "photolysis of water produces H⁺, electrons and oxygen", "ATP made by photophosphorylation", "NADP reduced"],
     mistake: "Saying the oxygen released comes from carbon dioxide. It comes from water, by photolysis.",
     questions: [
       { q: "Describe the role of water in the light-dependent reactions.", marks: 3,
-        ms: ["water split by light / photolysis", "provides electrons to replace those lost by chlorophyll", "provides H+ to reduce NADP", "oxygen released as a by-product"] },
+        ms: ["water split by light / photolysis", "provides electrons to replace those lost by chlorophyll", "provides H⁺ to reduce NADP", "oxygen released as a by-product"] },
       { q: "Name the two products of the light-dependent reactions used in the light-independent reactions.", marks: 2, ms: ["ATP", "reduced NADP"] }
     ]
   },
@@ -1146,16 +1146,16 @@ Object.assign(LESSONS, {
       "GP is reduced to glyceraldehyde 3-phosphate (GALP) using reduced NADP and ATP.",
       "Most GALP (5 of every 6 molecules) is used to regenerate RuBP, using more ATP.",
       "The rest of the GALP is used to make glucose and other useful substances: starch, cellulose, sucrose, amino acids and lipids.",
-      "If light stops, GP builds up and RuBP falls, because ATP and reduced NADP run out. If CO2 falls, RuBP builds up and GP falls."
+      "If light stops, GP builds up and RuBP falls, because ATP and reduced NADP run out. If CO₂ falls, RuBP builds up and GP falls."
     ],
     terms: ["Calvin cycle", "RuBP", "RuBisCO", "GP", "GALP", "carbon fixation", "stroma"],
-    examiner: ["CO2 combines with RuBP", "catalysed by RuBisCO", "forms two GP", "GP reduced to GALP using reduced NADP and ATP", "RuBP regenerated"],
+    examiner: ["CO₂ combines with RuBP", "catalysed by RuBisCO", "forms two GP", "GP reduced to GALP using reduced NADP and ATP", "RuBP regenerated"],
     mistake: "Calling the Calvin cycle the 'dark reaction' that only happens at night. It needs products of the light-dependent reaction, so it stops soon after dark.",
     questions: [
       { q: "Describe how carbon dioxide is converted into GALP in the Calvin cycle.", marks: 4,
-        ms: ["CO2 combines with RuBP", "catalysed by RuBisCO", "forms two molecules of GP", "GP reduced to GALP", "using ATP and reduced NADP from the light-dependent reaction"] },
+        ms: ["CO₂ combines with RuBP", "catalysed by RuBisCO", "forms two molecules of GP", "GP reduced to GALP", "using ATP and reduced NADP from the light-dependent reaction"] },
       { q: "Explain why the concentration of GP rises when a plant is moved from light into darkness.", marks: 3,
-        ms: ["no ATP / reduced NADP produced in the dark", "GP cannot be reduced to GALP", "but GP still made from RuBP and CO2 for a short time"] }
+        ms: ["no ATP / reduced NADP produced in the dark", "GP cannot be reduced to GALP", "but GP still made from RuBP and CO₂ for a short time"] }
     ]
   },
   "bio-t5.3": {
@@ -1163,21 +1163,21 @@ Object.assign(LESSONS, {
     notes: [
       "A limiting factor is the factor in shortest supply, which restricts the rate of a process. Increasing it increases the rate.",
       "Light intensity: affects the light-dependent reactions (ATP and reduced NADP).",
-      "Carbon dioxide concentration: affects the Calvin cycle (CO2 fixation by RuBisCO).",
+      "Carbon dioxide concentration: affects the Calvin cycle (CO₂ fixation by RuBisCO).",
       "Temperature: affects enzymes such as RuBisCO. Too high and enzymes denature.",
       "On a graph, where the line rises, the factor on the x-axis is limiting. Where it levels off, another factor is limiting.",
-      "Growers increase yield in glasshouses by adding CO2, artificial lighting and heating, as long as the extra cost is less than the value of extra crop.",
-      "Core practical 10: investigate a factor affecting the rate of photosynthesis in an aquatic plant (e.g. Elodea or Cabomba). Place the plant in sodium hydrogencarbonate solution (to supply CO2). Change light intensity by moving a lamp, or change wavelength with coloured filters, CO2 concentration or temperature. Measure the volume of oxygen collected in a capillary tube (photosynthometer) or count bubbles in a fixed time. Use a heat shield (a beaker of water) so the lamp does not change the temperature, and let the plant acclimatise at each new setting.",
+      "Growers increase yield in glasshouses by adding CO₂, artificial lighting and heating, as long as the extra cost is less than the value of extra crop.",
+      "Core practical 10: investigate a factor affecting the rate of photosynthesis in an aquatic plant (e.g. Elodea or Cabomba). Place the plant in sodium hydrogencarbonate solution (to supply CO₂). Change light intensity by moving a lamp, or change wavelength with coloured filters, CO₂ concentration or temperature. Measure the volume of oxygen collected in a capillary tube (photosynthometer) or count bubbles in a fixed time. Use a heat shield (a beaker of water) so the lamp does not change the temperature, and let the plant acclimatise at each new setting.",
       "Light intensity is proportional to 1/d², where d is the distance from the lamp, so halving the distance gives four times the light intensity."
     ],
     terms: ["limiting factor", "light intensity", "carbon dioxide concentration", "temperature", "RuBisCO", "photosynthometer", "inverse square law"],
     examiner: ["when the curve rises, the x-axis factor is limiting", "when the curve plateaus, another factor is limiting", "named factor linked to the reaction it affects"],
     mistake: "Saying 'light is no longer a factor' at the plateau. Light is still needed; it is just no longer limiting.",
     questions: [
-      { q: "At low light the rate of photosynthesis was the same at 0.04% and 0.1% CO2. At high light the rate was higher at 0.1% CO2. Explain.", marks: 3,
-        ms: ["at low light, light intensity is the limiting factor", "so increasing CO2 has no effect", "at high light, CO2 concentration is limiting, so more CO2 increases rate"] },
+      { q: "At low light the rate of photosynthesis was the same at 0.04% and 0.1% CO₂. At high light the rate was higher at 0.1% CO₂. Explain.", marks: 3,
+        ms: ["at low light, light intensity is the limiting factor", "so increasing CO₂ has no effect", "at high light, CO₂ concentration is limiting, so more CO₂ increases rate"] },
       { q: "In core practical 10, a student measured the rate of photosynthesis of pondweed with a lamp at different distances. Give three variables they should control, and explain why the lamp light should pass through a beaker of water first.", marks: 4,
-        ms: ["temperature (water bath)", "CO2 concentration / same concentration of sodium hydrogencarbonate", "same plant / same length / same species of plant; same wavelength of light; same time to acclimatise", "beaker of water absorbs heat from the lamp so temperature does not change with distance / acts as a heat shield"] }
+        ms: ["temperature (water bath)", "CO₂ concentration / same concentration of sodium hydrogencarbonate", "same plant / same length / same species of plant; same wavelength of light; same time to acclimatise", "beaker of water absorbs heat from the lamp so temperature does not change with distance / acts as a heat shield"] }
     ]
   },
   "bio-t5.4": {
@@ -1227,7 +1227,7 @@ Object.assign(LESSONS, {
       "Temperature records: direct measurements from weather stations and satellites over about 150 years show warming. Older records may be less reliable or come from fewer places.",
       "Dendrochronology: tree rings are wider in warm, wet years. Dated rings give a record of past climate over hundreds or thousands of years.",
       "Pollen in peat bogs: peat builds up in layers without decaying, preserving pollen. Older layers are deeper. The types of pollen show which plants grew, and therefore the climate at the time.",
-      "Ice cores: trapped air bubbles show past CO2 levels, and isotope ratios show past temperature.",
+      "Ice cores: trapped air bubbles show past CO₂ levels, and isotope ratios show past temperature.",
       "Each source has limitations: local records may not represent the whole world, and tree ring width is affected by factors other than temperature."
     ],
     terms: ["dendrochronology", "peat bog", "pollen analysis", "ice core", "temperature records"],
@@ -1245,16 +1245,16 @@ Object.assign(LESSONS, {
     notes: [
       "Carbon dioxide is removed from the air by photosynthesis and returned by respiration of plants, animals and decomposers.",
       "Carbon is also stored in fossil fuels, wood and oceans. Combustion of fossil fuels releases carbon locked away for millions of years.",
-      "The greenhouse effect: the Earth's surface absorbs sunlight and emits infrared radiation. Greenhouse gases (CO2, methane, water vapour) absorb this infrared and re-radiate it, some back towards the Earth, warming the atmosphere.",
-      "Human activities increasing greenhouse gases: burning fossil fuels, deforestation (less photosynthesis, and burning releases CO2), rice farming and cattle (methane).",
-      "Reducing CO2: renewable energy, reforestation, biofuels (carbon neutral in theory), and carbon capture."
+      "The greenhouse effect: the Earth's surface absorbs sunlight and emits infrared radiation. Greenhouse gases (CO₂, methane, water vapour) absorb this infrared and re-radiate it, some back towards the Earth, warming the atmosphere.",
+      "Human activities increasing greenhouse gases: burning fossil fuels, deforestation (less photosynthesis, and burning releases CO₂), rice farming and cattle (methane).",
+      "Reducing CO₂: renewable energy, reforestation, biofuels (carbon neutral in theory), and carbon capture."
     ],
     terms: ["carbon cycle", "greenhouse effect", "infrared radiation", "methane", "deforestation", "carbon neutral", "biofuel"],
-    examiner: ["fossil fuel combustion releases CO2", "deforestation reduces photosynthesis / CO2 uptake", "greenhouse gases absorb / trap infrared radiation", "decomposers respire"],
+    examiner: ["fossil fuel combustion releases CO₂", "deforestation reduces photosynthesis / CO₂ uptake", "greenhouse gases absorb / trap infrared radiation", "decomposers respire"],
     mistake: "Confusing the greenhouse effect with ozone depletion. They are different processes.",
     questions: [
       { q: "Explain how deforestation contributes to increased atmospheric carbon dioxide.", marks: 3,
-        ms: ["fewer trees so less CO2 removed by photosynthesis", "trees often burned, releasing CO2", "decomposition of remaining wood by microorganisms releases CO2 by respiration"] }
+        ms: ["fewer trees so less CO₂ removed by photosynthesis", "trees often burned, releasing CO₂", "decomposition of remaining wood by microorganisms releases CO₂ by respiration"] }
     ]
   },
   "bio-t5.8": {
@@ -1318,20 +1318,20 @@ Object.assign(LESSONS, {
   "bio-t5.11": {
     title: "Climate models, evidence and solutions",
     notes: [
-      "Climate models use data on CO2 emissions, temperature and other factors to predict future climate. Predictions depend on assumptions (e.g. future emissions), so models give a range of possible outcomes.",
+      "Climate models use data on CO₂ emissions, temperature and other factors to predict future climate. Predictions depend on assumptions (e.g. future emissions), so models give a range of possible outcomes.",
       "Extrapolating a trend beyond the data is uncertain, because factors may change. Shorter-range predictions are more reliable than long-range ones.",
       "Conclusions about climate change can be affected by who is drawing them: the source of funding and the organisation's interests (e.g. an oil company or an environmental group). Peer review and repeated independent studies make conclusions more trustworthy.",
-      "Reforestation: growing trees takes CO2 from the atmosphere as they photosynthesise, storing carbon in wood (a carbon sink).",
-      "Biofuels (e.g. bioethanol from sugar cane) are made from plants that absorbed CO2 as they grew, so they are closer to carbon neutral than fossil fuels. But land used for fuel cannot grow food, forests may be cleared to grow them, and farming and processing release CO2."
+      "Reforestation: growing trees takes CO₂ from the atmosphere as they photosynthesise, storing carbon in wood (a carbon sink).",
+      "Biofuels (e.g. bioethanol from sugar cane) are made from plants that absorbed CO₂ as they grew, so they are closer to carbon neutral than fossil fuels. But land used for fuel cannot grow food, forests may be cleared to grow them, and farming and processing release CO₂."
     ],
     terms: ["climate model", "extrapolation", "peer review", "reforestation", "carbon sink", "biofuel", "carbon neutral"],
-    examiner: ["models are based on assumptions / data", "extrapolation is uncertain", "funding or bias may affect conclusions", "trees remove CO2 by photosynthesis", "biofuel crops absorbed CO2 as they grew"],
-    mistake: "Calling biofuels completely carbon neutral. Growing, fertilising, transporting and processing them releases CO2.",
+    examiner: ["models are based on assumptions / data", "extrapolation is uncertain", "funding or bias may affect conclusions", "trees remove CO₂ by photosynthesis", "biofuel crops absorbed CO₂ as they grew"],
+    mistake: "Calling biofuels completely carbon neutral. Growing, fertilising, transporting and processing them releases CO₂.",
     questions: [
       { q: "Explain why predictions about temperature in 2100 from climate models are uncertain.", marks: 3,
-        ms: ["future CO2 emissions are not known / depend on human actions", "models are based on assumptions / incomplete data", "extrapolation beyond the data range is unreliable / other factors may change"] },
+        ms: ["future CO₂ emissions are not known / depend on human actions", "models are based on assumptions / incomplete data", "extrapolation beyond the data range is unreliable / other factors may change"] },
       { q: "Discuss whether replacing petrol with bioethanol reduces the carbon dioxide concentration in the atmosphere.", marks: 4,
-        ms: ["crops absorb CO2 by photosynthesis as they grow", "the same CO2 is released when burned, so close to carbon neutral", "but energy for farming, fertiliser, transport and processing releases CO2", "clearing forests to grow crops releases CO2 / removes a carbon sink"] }
+        ms: ["crops absorb CO₂ by photosynthesis as they grow", "the same CO₂ is released when burned, so close to carbon neutral", "but energy for farming, fertiliser, transport and processing releases CO₂", "clearing forests to grow crops releases CO₂ / removes a carbon sink"] }
     ]
   },
 
@@ -1524,17 +1524,17 @@ Object.assign(LESSONS, {
     title: "Decomposers and carbon recycling",
     notes: [
       "Decomposers (bacteria and fungi) break down dead organisms and waste. They secrete enzymes onto the material (extracellular digestion) and absorb the products.",
-      "Decomposers respire, so carbon in dead material is released to the atmosphere as CO2. Plants then take up the CO2 in photosynthesis, so carbon is recycled.",
+      "Decomposers respire, so carbon in dead material is released to the atmosphere as CO₂. Plants then take up the CO₂ in photosynthesis, so carbon is recycled.",
       "Decomposition also releases mineral ions, such as nitrates and phosphates, back into the soil for plants to absorb.",
       "The rate of decomposition depends on temperature, water, oxygen and pH, because these affect the decomposers' enzymes and growth.",
       "If conditions prevent decomposition (e.g. waterlogged, acidic, low oxygen), carbon stays locked in dead material, which over millions of years can form peat and fossil fuels."
     ],
     terms: ["decomposer", "saprotroph", "extracellular digestion", "carbon cycle", "recycling"],
-    examiner: ["decomposers secrete enzymes / extracellular digestion", "respiration by decomposers releases CO2", "CO2 used by plants in photosynthesis", "mineral ions returned to the soil"],
+    examiner: ["decomposers secrete enzymes / extracellular digestion", "respiration by decomposers releases CO₂", "CO₂ used by plants in photosynthesis", "mineral ions returned to the soil"],
     mistake: "Saying decomposers 'eat' the material. They secrete enzymes outside their cells and then absorb the soluble products.",
     questions: [
       { q: "Describe the role of decomposers in recycling carbon.", marks: 3,
-        ms: ["decomposers secrete enzymes to digest dead material / extracellular digestion", "absorb the products and respire them", "releasing CO2 into the atmosphere, which plants use in photosynthesis"] },
+        ms: ["decomposers secrete enzymes to digest dead material / extracellular digestion", "absorb the products and respire them", "releasing CO₂ into the atmosphere, which plants use in photosynthesis"] },
       { q: "Explain why dead leaves decompose more slowly in cold, waterlogged soil.", marks: 2,
         ms: ["low temperature: enzymes work slowly / less kinetic energy", "waterlogged: little oxygen, so less aerobic respiration by decomposers"] }
     ]
@@ -1549,9 +1549,9 @@ Object.assign(LESSONS, {
     title: "Glycolysis, the link reaction and the Krebs cycle",
     notes: [
       "Glycolysis happens in the cytoplasm. Glucose is phosphorylated using 2 ATP, then split into two triose phosphate molecules. These are oxidised to two pyruvate. Net yield per glucose: 2 ATP and 2 reduced NAD.",
-      "Link reaction (mitochondrial matrix): pyruvate is decarboxylated (CO2 removed) and dehydrogenated (reduced NAD formed), forming an acetyl group that combines with coenzyme A to make acetyl CoA.",
+      "Link reaction (mitochondrial matrix): pyruvate is decarboxylated (CO₂ removed) and dehydrogenated (reduced NAD formed), forming an acetyl group that combines with coenzyme A to make acetyl CoA.",
       "Krebs cycle (matrix): acetyl CoA (2C) combines with oxaloacetate (4C) to form citrate (6C). Citrate is decarboxylated and dehydrogenated in steps, regenerating oxaloacetate.",
-      "Per turn of the Krebs cycle: 2 CO2, 3 reduced NAD, 1 reduced FAD and 1 ATP (by substrate-level phosphorylation). The cycle turns twice per glucose.",
+      "Per turn of the Krebs cycle: 2 CO₂, 3 reduced NAD, 1 reduced FAD and 1 ATP (by substrate-level phosphorylation). The cycle turns twice per glucose.",
       "The main purpose of the link reaction and Krebs cycle is to produce reduced NAD and reduced FAD, which carry hydrogen to oxidative phosphorylation."
     ],
     terms: ["glycolysis", "phosphorylation", "triose phosphate", "pyruvate", "link reaction", "acetyl CoA", "Krebs cycle", "decarboxylation", "dehydrogenation", "NAD", "FAD"],
@@ -1559,7 +1559,7 @@ Object.assign(LESSONS, {
     mistake: "Saying glycolysis happens in the mitochondria. It happens in the cytoplasm; only pyruvate enters the mitochondrion.",
     questions: [
       { q: "Describe what happens in the link reaction.", marks: 3,
-        ms: ["pyruvate enters the mitochondrial matrix", "decarboxylated / CO2 removed and dehydrogenated / NAD reduced", "acetyl group combines with coenzyme A to form acetyl CoA"] },
+        ms: ["pyruvate enters the mitochondrial matrix", "decarboxylated / CO₂ removed and dehydrogenated / NAD reduced", "acetyl group combines with coenzyme A to form acetyl CoA"] },
       { q: "Explain why the Krebs cycle is described as a cycle.", marks: 2,
         ms: ["oxaloacetate is regenerated at the end", "so it can combine with another acetyl CoA"] }
     ]
@@ -1568,7 +1568,7 @@ Object.assign(LESSONS, {
     title: "Oxidative phosphorylation and chemiosmosis",
     notes: [
       "Reduced NAD and reduced FAD deliver hydrogen atoms to the electron transport chain on the inner mitochondrial membrane (cristae).",
-      "Hydrogen atoms split into protons (H+) and electrons. Electrons pass along a chain of carriers, losing energy at each step.",
+      "Hydrogen atoms split into protons (H⁺) and electrons. Electrons pass along a chain of carriers, losing energy at each step.",
       "The energy is used to pump protons from the matrix into the intermembrane space, creating a proton concentration (electrochemical) gradient.",
       "Chemiosmosis: protons diffuse back into the matrix through ATP synthase, which uses the energy to make ATP from ADP and Pi.",
       "Oxygen is the final electron acceptor. It combines with electrons and protons to form water. Without oxygen, the chain stops and reduced NAD cannot be reoxidised.",
@@ -1590,12 +1590,12 @@ Object.assign(LESSONS, {
       "Without oxygen, oxidative phosphorylation stops. In animals, pyruvate is reduced to lactate using reduced NAD. This regenerates NAD so glycolysis can continue, making 2 ATP per glucose.",
       "Lactate is carried to the liver and converted back to pyruvate or glucose. The extra oxygen needed afterwards is the oxygen debt (excess post-exercise oxygen consumption).",
       "In plants and yeast, pyruvate is converted to ethanol and carbon dioxide.",
-      "Respiratory quotient: RQ = CO2 produced ÷ O2 used. Carbohydrate gives RQ of 1.0, lipids about 0.7, proteins about 0.9.",
-      "A respirometer measures oxygen uptake. Organisms are in a sealed tube with soda lime (absorbs CO2). As they use oxygen, the volume of gas falls and the coloured liquid in the capillary tube moves towards them. Volume = πr² × distance moved. A control tube with glass beads of equal volume compensates for temperature and pressure changes.",
-      "Core practical 16: use a simple respirometer to find the rate of respiration and RQ. Run it first with soda lime (absorbs CO2) to measure O2 uptake. Then run it without soda lime: the movement now shows O2 taken in minus CO2 given out. CO2 produced = O2 uptake − (movement without soda lime). RQ = CO2 produced ÷ O2 used. Keep the respirometer in a water bath and use a control tube with glass beads of the same volume as the organisms."
+      "Respiratory quotient: RQ = CO₂ produced ÷ O₂ used. Carbohydrate gives RQ of 1.0, lipids about 0.7, proteins about 0.9.",
+      "A respirometer measures oxygen uptake. Organisms are in a sealed tube with soda lime (absorbs CO₂). As they use oxygen, the volume of gas falls and the coloured liquid in the capillary tube moves towards them. Volume = πr² × distance moved. A control tube with glass beads of equal volume compensates for temperature and pressure changes.",
+      "Core practical 16: use a simple respirometer to find the rate of respiration and RQ. Run it first with soda lime (absorbs CO₂) to measure O₂ uptake. Then run it without soda lime: the movement now shows O₂ taken in minus CO₂ given out. CO₂ produced = O₂ uptake − (movement without soda lime). RQ = CO₂ produced ÷ O₂ used. Keep the respirometer in a water bath and use a control tube with glass beads of the same volume as the organisms."
     ],
     terms: ["anaerobic respiration", "lactate", "oxygen debt", "respiratory quotient", "respirometer", "soda lime"],
-    examiner: ["reduced NAD reoxidised so glycolysis continues", "soda lime absorbs CO2", "fall in volume due to O2 uptake", "control tube with glass beads", "volume = πr²h"],
+    examiner: ["reduced NAD reoxidised so glycolysis continues", "soda lime absorbs CO₂", "fall in volume due to O₂ uptake", "control tube with glass beads", "volume = πr²h"],
     mistake: "Saying anaerobic respiration produces no ATP. It produces 2 ATP per glucose from glycolysis.",
     questions: [
       { q: "Explain why lactate production allows ATP to be made without oxygen.", marks: 2,
@@ -1603,7 +1603,7 @@ Object.assign(LESSONS, {
       { q: "In a respirometer the liquid moved 25 mm in 10 minutes in a capillary of radius 0.5 mm. Calculate the rate of oxygen uptake in mm³ per minute.", marks: 2,
         ms: ["volume = π × 0.5² × 25 = 19.6 mm³", "÷ 10 = 1.96 mm³ per minute"] },
       { q: "Germinating seeds took up 1.2 cm³ of oxygen in 20 minutes (with soda lime). Without soda lime, the gas volume fell by 0.3 cm³ in 20 minutes. Calculate the RQ.", marks: 2,
-        ms: ["CO2 produced = 1.2 − 0.3 = 0.9 cm³", "RQ = 0.9 ÷ 1.2 = 0.75"] }
+        ms: ["CO₂ produced = 1.2 − 0.3 = 0.9 cm³", "RQ = 0.9 ÷ 1.2 = 0.75"] }
     ]
   },
   "bio-t7.3": {
@@ -1637,7 +1637,7 @@ Object.assign(LESSONS, {
       "The sinoatrial node (SAN), the pacemaker in the right atrium wall, sends waves of electrical activity across both atria, which contract.",
       "A layer of non-conducting tissue stops the wave reaching the ventricles directly. The atrioventricular node (AVN) delays it briefly, so the atria finish emptying.",
       "The wave travels down the bundle of His and into Purkyne fibres in the ventricle walls, so ventricles contract from the apex upwards, pushing blood into the arteries.",
-      "The cardiovascular centre in the medulla changes heart rate: sympathetic nerves increase SAN rate; the vagus (parasympathetic) nerve decreases it. Inputs come from chemoreceptors (CO2, pH) and baroreceptors (pressure).",
+      "The cardiovascular centre in the medulla changes heart rate: sympathetic nerves increase SAN rate; the vagus (parasympathetic) nerve decreases it. Inputs come from chemoreceptors (CO₂, pH) and baroreceptors (pressure).",
       "An ECG shows electrical activity: P wave (atrial depolarisation), QRS complex (ventricular depolarisation), T wave (ventricular repolarisation). Heart rate = 60 ÷ time for one beat in seconds."
     ],
     terms: ["myogenic", "SAN", "AVN", "bundle of His", "Purkyne fibres", "cardiovascular centre", "sympathetic", "parasympathetic", "ECG", "P wave", "QRS", "T wave"],
@@ -1652,19 +1652,19 @@ Object.assign(LESSONS, {
   "bio-t7.5": {
     title: "Breathing, tidal volume and minute ventilation (core practical 17)",
     notes: [
-      "The ventilation centre in the medulla controls breathing. During exercise, CO2 rises and blood pH falls. Chemoreceptors in the medulla, aorta and carotid arteries detect this and send impulses to the ventilation centre, which increases the rate and depth of breathing.",
+      "The ventilation centre in the medulla controls breathing. During exercise, CO₂ rises and blood pH falls. Chemoreceptors in the medulla, aorta and carotid arteries detect this and send impulses to the ventilation centre, which increases the rate and depth of breathing.",
       "Tidal volume: the volume of air breathed in or out in one normal breath (about 0.5 dm³ at rest).",
       "Vital capacity: the maximum volume that can be breathed out after a maximum breath in.",
       "Minute ventilation (respiratory minute ventilation) = tidal volume × breathing rate (breaths per minute).",
       "During exercise, tidal volume and breathing rate both rise, so minute ventilation and oxygen consumption increase.",
-      "Core practical 17: use spirometer traces to find tidal volume, breathing rate, minute ventilation and oxygen consumption, at rest and after exercise. Soda lime absorbs CO2, so the trace slopes downward as oxygen is used; the slope (volume fall ÷ time) gives oxygen consumption. Without soda lime the trace stays level, because the CO2 breathed out replaces the O2 used. Safety: disinfect the mouthpiece, use medical-grade oxygen, stop if the person feels dizzy, and do not test people with asthma or heart problems."
+      "Core practical 17: use spirometer traces to find tidal volume, breathing rate, minute ventilation and oxygen consumption, at rest and after exercise. Soda lime absorbs CO₂, so the trace slopes downward as oxygen is used; the slope (volume fall ÷ time) gives oxygen consumption. Without soda lime the trace stays level, because the CO₂ breathed out replaces the O₂ used. Safety: disinfect the mouthpiece, use medical-grade oxygen, stop if the person feels dizzy, and do not test people with asthma or heart problems."
     ],
     terms: ["ventilation centre", "chemoreceptors", "tidal volume", "vital capacity", "minute ventilation", "oxygen consumption", "spirometer"],
-    examiner: ["increased CO2 / decreased pH detected by chemoreceptors", "impulses to ventilation centre in medulla", "increased rate and depth", "soda lime absorbs CO2 so trace falls as O2 used"],
-    mistake: "Saying low oxygen is the main trigger for faster breathing in exercise. The main stimulus is rising CO2 / falling pH.",
+    examiner: ["increased CO₂ / decreased pH detected by chemoreceptors", "impulses to ventilation centre in medulla", "increased rate and depth", "soda lime absorbs CO₂ so trace falls as O₂ used"],
+    mistake: "Saying low oxygen is the main trigger for faster breathing in exercise. The main stimulus is rising CO₂ / falling pH.",
     questions: [
       { q: "Explain how breathing rate increases during exercise.", marks: 4,
-        ms: ["more CO2 produced by respiration", "blood pH falls", "detected by chemoreceptors (medulla / aortic / carotid bodies)", "impulses sent to the ventilation centre in the medulla", "more impulses to intercostal muscles and diaphragm"] },
+        ms: ["more CO₂ produced by respiration", "blood pH falls", "detected by chemoreceptors (medulla / aortic / carotid bodies)", "impulses sent to the ventilation centre in the medulla", "more impulses to intercostal muscles and diaphragm"] },
       { q: "A person has a tidal volume of 0.6 dm³ and a breathing rate of 15 per minute. Calculate their ventilation rate.", marks: 1,
         ms: ["0.6 × 15 = 9 dm³ per minute"] },
       { q: "On a spirometer trace (with soda lime), the volume fell by 0.60 dm³ over 50 seconds. Calculate the oxygen consumption in dm³ per minute.", marks: 2,
@@ -1757,9 +1757,9 @@ Object.assign(LESSONS, {
     title: "Neurones and the action potential",
     notes: [
       "Neurones carry electrical impulses. Motor neurones have a cell body, dendrites, and a long axon, often wrapped in a myelin sheath made by Schwann cells with gaps called nodes of Ranvier.",
-      "Resting potential (about −70 mV): the sodium-potassium pump moves 3 Na+ out and 2 K+ in. The membrane is more permeable to K+, which diffuses out. The inside is negative relative to the outside: the membrane is polarised.",
-      "Depolarisation: a stimulus opens voltage-gated sodium channels. Na+ diffuses in, making the inside positive (about +40 mV).",
-      "Repolarisation: sodium channels close and voltage-gated potassium channels open. K+ diffuses out, making the inside negative again. Hyperpolarisation briefly overshoots below resting potential.",
+      "Resting potential (about −70 mV): the sodium-potassium pump moves 3 Na⁺ out and 2 K⁺ in. The membrane is more permeable to K⁺, which diffuses out. The inside is negative relative to the outside: the membrane is polarised.",
+      "Depolarisation: a stimulus opens voltage-gated sodium channels. Na⁺ diffuses in, making the inside positive (about +40 mV).",
+      "Repolarisation: sodium channels close and voltage-gated potassium channels open. K⁺ diffuses out, making the inside negative again. Hyperpolarisation briefly overshoots below resting potential.",
       "Refractory period: sodium channels cannot reopen for a short time, so impulses travel in one direction and are separate.",
       "Saltatory conduction: in myelinated neurones, depolarisation only occurs at nodes of Ranvier, so impulses jump from node to node and travel faster. Larger axon diameter also increases speed.",
       "All-or-nothing: an action potential only happens if the threshold is reached, and it is always the same size. A stronger stimulus causes more frequent impulses.",
@@ -2068,7 +2068,7 @@ Object.assign(LESSONS, {
     mistake: "Listing control variables without saying how they are controlled. 'Temperature' alone scores less than 'temperature kept at 25 °C using a thermostatically controlled water bath'.",
     questions: [
       { q: "Plan an investigation into the effect of temperature on the rate of respiration in yeast. Give the key points of your plan.", marks: 6,
-        ms: ["IV: temperature, at least five values, e.g. 20–60 °C in 10 °C steps, water bath", "DV: volume of CO2 / gas produced per minute, gas syringe / respirometer, or rate of methylene blue decolourisation", "control: concentration / volume of glucose solution", "control: mass / concentration of yeast", "control: pH with buffer / time acclimatised", "repeats at each temperature and mean", "control experiment, e.g. boiled yeast", "risk: hot water / glassware"] }
+        ms: ["IV: temperature, at least five values, e.g. 20–60 °C in 10 °C steps, water bath", "DV: volume of CO₂ / gas produced per minute, gas syringe / respirometer, or rate of methylene blue decolourisation", "control: concentration / volume of glucose solution", "control: mass / concentration of yeast", "control: pH with buffer / time acclimatised", "repeats at each temperature and mean", "control experiment, e.g. boiled yeast", "risk: hot water / glassware"] }
     ]
   },
   "bio-p2.2": {
