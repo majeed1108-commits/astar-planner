@@ -67,6 +67,7 @@
 <script src="../js/physics.js"></script>
 <script src="../js/teach.js"></script>
 <script src="../js/refreshers.js"></script>
+<script src="../js/review.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
 <script src="../js/arabic-adapt.js"></script>
@@ -162,9 +163,28 @@ test("a weak answer brings the point back tomorrow", () => {
   updateSrs("bio-t1.0", 20);
   eq(state.srs["bio-t1.0"].due, addDays(T, 1));
 });
-test("memory model: a good first review sets stability from FSRS defaults", () => {
+test("memory model: a good first review sets stability from FSRS defaults, then a next-day learning step", () => {
   updateSrs("bio-t1.0", 70);
-  near(state.srs["bio-t1.0"].S, FSRS_W[2], 1e-9); eq(state.srs["bio-t1.0"].interval, Math.round(FSRS_W[2]));
+  near(state.srs["bio-t1.0"].S, FSRS_W[2], 1e-9); eq(state.srs["bio-t1.0"].interval, 1);
+});
+test("memory model: an easy first review waits 3 days; a second success uses the model's longer gap", () => {
+  updateSrs("bio-t1.2", 100); eq(state.srs["bio-t1.2"].interval, 3);
+  state.srs["bio-t1.3"] = { S: 10, D: 5, interval: 10, last: ago(9), due: T, reps: 2 };
+  updateSrs("bio-t1.3", 80); ok(state.srs["bio-t1.3"].interval > 10, "gap " + state.srs["bio-t1.3"].interval);
+});
+test("memory model: reviews are spread to the quietest nearby day", () => {
+  const saved = state.srs; state.srs = {};
+  const want = Math.round(intervalFor(nextMemory({ S: 40, D: 5 }, 3, 40).S, weightedTarget("bio-t1.0")));
+  for (let i = 0; i < 6; i++) state.srs["x" + i] = { due: addDays(T, want) };
+  state.srs["bio-t1.0"] = { S: 40, D: 5, interval: 40, last: ago(40), due: T, reps: 3 };
+  updateSrs("bio-t1.0", 80);
+  const got = state.srs["bio-t1.0"].interval;
+  ok(got !== want && Math.abs(got - want) <= Math.max(1, Math.round(want * 0.05)), `want ${want}, got ${got}`);
+  state.srs = saved;
+});
+test("a clear miss is flagged for a same-day retest, and cleared by a good answer", () => {
+  updateSrs("bio-t1.4", 0); ok(state.srs["bio-t1.4"].missAt > 0, "no missAt");
+  updateSrs("bio-t1.4", 100); updateSrs("bio-t1.4", 100); ok(!state.srs["bio-t1.4"].missAt, "missAt kept");
 });
 test("memory model: success grows stability, failure shrinks it", () => {
   state.srs["bio-t1.0"] = { S: 10, D: 5, interval: 10, last: ago(10), due: T, reps: 2 };
@@ -1304,6 +1324,69 @@ test("Sync: refresher answers from both devices are kept", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 1; b.updatedAt = 2;
   a.refresh = { "gc-ions": { d: "2026-12-19", k: { 0: 1 } } }; b.refresh = { "gb-cells": { d: "2026-12-20", k: { 2: 2 } } };
   const m = syncMerge(a, b); eq(Object.keys(m.refresh).sort(), ["gb-cells", "gc-ions"]);
+});
+
+/* ---------- Review (v6.22) ---------- */
+if (typeof plural === "undefined") window.plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function withSrs(srs, fn) { const a = state.srs, b = state.history, c = state.goals; state.srs = srs; state.history = {}; state.goals = { ...c, minutes: 120 };
+  try { fn(); } finally { state.srs = a; state.history = b; state.goals = c; } }
+test("Review: often-examined points are kept at higher recall than rarely examined ones", () => {
+  const hi = Object.keys(EXAM_FREQ.weights).find(id => EXAM_FREQ.weights[id] >= 1.5), lo = Object.keys(EXAM_FREQ.weights).find(id => EXAM_FREQ.weights[id] <= 0.8);
+  ok(weightedTarget(hi) > SRS.target && weightedTarget(lo) < SRS.target, `${weightedTarget(hi)} / ${weightedTarget(lo)}`);
+  ok(weightedTarget(hi) <= 0.93 + 1e-9 && weightedTarget(lo) >= 0.87 - 1e-9, "outside 87-93%");
+});
+test("Review: only studied points are reviewed; most at risk first; within the daily budget", () => {
+  const srs = {};
+  const ids = allPoints().filter(p => LESSONS[p.id] && p.subjectKey === "biology").slice(0, 40).map(p => p.id);
+  ids.forEach((id, i) => srs[id] = { S: 5, D: 5, last: ago(5 + i), due: ago(i), reps: 2, interval: 5 });
+  withSrs(srs, () => {
+    const plan = reviewPlan();
+    eq(plan.cap, 24); eq(plan.today.length, 24); eq(plan.backlog, 16);
+    ok(plan.today.every(id => ids.includes(id)), "reviewed an unstudied point");
+    ok(reviewRisk(plan.today[0]) >= reviewRisk(plan.today[23]), "not sorted by risk");
+    const items = reviewItems(plan.today);
+    ok(items.every(x => x.mode === "recall"), "a review item isn't recall");
+    const r = reviewOnTrack(); ok(r.left === 24 && /beyond today's budget/.test(r.warn), r.warn);
+  });
+});
+test("Review: recall slots are never multiple choice, and a retry avoids the question just missed", () => {
+  const id = allPoints().find(p => LESSONS[p.id] && hasMcq(p.id) && LESSONS[p.id].questions.length > 1).id;
+  for (let i = 0; i < 30; i++) {
+    const it = resolveSlot({ type: "slot", pointId: id, mode: "recall", retry: true, avoidQ: 0 }, 0);
+    ok(it.type !== "mcq", "got multiple choice");
+    if (it.type === "exam") ok(it.qi !== 0, "repeated the missed question");
+  }
+});
+test("Review: still-solid colours follow the last answer and the time since", () => {
+  withSrs({ "bio-t1.0": { S: 30, D: 5, last: ago(1), due: addDays(T, 20), reps: 3 }, "bio-t1.1": { S: 2, D: 5, last: ago(20), due: ago(18), reps: 1 } }, () => {
+    state.history = { "bio-t1.0": [{ d: ago(1), p: 100 }], "bio-t1.1": [{ d: ago(20), p: 100 }] };
+    eq(pointSolid("bio-t1.0"), "green"); eq(pointSolid("bio-t1.1"), "red");
+    state.history["bio-t1.0"] = [{ d: ago(1), p: 30 }]; eq(pointSolid("bio-t1.0"), "red");
+    const tm = coveredTopics("biology").find(t => t.topic.id === "bio-t1"); eq(tm.ids.length, 2); eq(tm.colour, "red");
+  });
+});
+test("Review: same-day booster waits an hour after a miss", () => {
+  withSrs({ "bio-t1.0": { S: 1, D: 6, last: T, due: addDays(T, 1), reps: 0, missAt: Date.now() - 30 * 60000 } }, () => {
+    eq(boosterIds().length, 0);
+    state.srs["bio-t1.0"].missAt = Date.now() - 61 * 60000; eq(boosterIds(), ["bio-t1.0"]);
+  });
+});
+test("Review: a mix-up pair opens once both are studied, then follows its own schedule", () => {
+  const m = MIXUPS[0], k = mixKey(m), saved = state.mix; state.mix = {};
+  ok(MIXUPS.every(x => pointInfo(x[0]) !== undefined && LESSONS[x[0]] && LESSONS[x[1]]), "a mix-up names a point with no lesson");
+  withSrs({ [m[0]]: { S: 5, D: 5, last: ago(2), due: addDays(T, 3) } }, () => {
+    eq(dueMixups().length, 0);
+    state.srs[m[1]] = { S: 5, D: 5, last: ago(1), due: addDays(T, 3) };
+    eq(dueMixups().map(mixKey), [k]);
+    mixDone(k, 80); eq(state.mix[k].due, addDays(T, 1)); eq(dueMixups().length, 0);
+    eq(mixupItems(k).map(x => x.pointId), [m[0], m[1], m[0], m[1]]);
+  });
+  state.mix = saved;
+});
+test("Sync: mix-up schedules merge like review schedules", () => {
+  const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
+  a.mix = { k: { last: "2026-12-01", reps: 1 } }; b.mix = { k: { last: "2026-12-05", reps: 2 } };
+  eq(syncMerge(a, b).mix.k.last, "2026-12-05");
 });
 
 /* ---------- Report ---------- */

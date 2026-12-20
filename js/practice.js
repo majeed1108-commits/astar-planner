@@ -58,8 +58,11 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     return weightedPick(ranked.slice(0, Math.max(length * 3, 30)), length).map(p => ({ type: "slot", pointId: p.id, mode: "focus", kind }));
   }
   if (mode === "due") {
+    // Reviews: most at risk of being forgotten first (review.js), asked as recall questions.
+    const risk = typeof reviewRisk === "function" ? reviewRisk : (id) => overdueDays(id);
     points = dueIds().map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode))
-      .sort((a, b) => overdueDays(b.id) - overdueDays(a.id)).slice(0, length);
+      .sort((a, b) => risk(b.id) - risk(a.id)).slice(0, length);
+    return points.map(p => ({ type: "slot", pointId: p.id, mode: "recall", review: true }));
   } else if (mode === "mistakes") {
     points = recentMistakes(7).map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode)).slice(0, length);
   } else {
@@ -126,6 +129,15 @@ function resolveSlot(it, shift, used = []) {
   const qs = LESSONS[it.pointId].questions, { level, why } = pointLevel(it.pointId, shift);
   // Questions already asked on this point in this quiz are skipped while others remain.
   const fresh = (i) => used.length >= qs.length || !used.includes(i) ? 1 : 0;
+  // Reviews and retries are active recall: a blank to fill or a written answer, never multiple choice.
+  // A retry uses a different question from the one just missed.
+  if (it.mode === "recall") {
+    const cards = makeCards(it.pointId);
+    if (cards.length && Math.random() < (it.retry ? 0.6 : 0.35)) return { ...cards[Math.floor(Math.random() * cards.length)], level, why, review: it.review, retry: it.retry };
+    let idx = qs.map((_, i) => i).filter(i => i !== it.avoidQ);
+    if (!idx.length) idx = qs.map((_, i) => i);
+    return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level) * (fresh(i) || 0.001)))], level, why, review: it.review, retry: it.retry };
+  }
   if (it.kind) {
     const idx = qs.map((q, i) => i).filter(i => qKindOf(qs[i]) === it.kind);
     if (idx.length) return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level)))], level, why };
@@ -152,7 +164,7 @@ function startQuiz(options) {
     return;
   }
   adaptBegin(quizMethod(options.pointIds || options.kind ? "mistakes" : options.mode));
-  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null,
+  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null, mixup: options.mixup || null,
     starter: options.starter || null, dayWasActive: activeDay(state.activity[todayStr()]) };
   $("quiz-setup").classList.add("collapsed");
   renderQuizItem();
@@ -218,7 +230,7 @@ function renderQuizItem() {
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
   if (!quiz.shownAt) quiz.shownAt = Date.now();
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
-    <div class="quiz-meta"><p class="eyebrow">${it.warm ? "Warm-up · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
+    <div class="quiz-meta"><p class="eyebrow">${it.warm ? "Warm-up · " : it.retry ? "Second try · " : it.review ? "Review · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
     <span class="row tight">${questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
     ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</span></div>`;
   let body;
@@ -278,7 +290,20 @@ function answerQuiz(got, max) {
   const extra = it.type === "exam" ? { q: it.qi } : {};
   if (quiz.cf) extra.cf = quiz.cf;
   if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
-  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : "quiz", extra);
+  // A second try later in the same session is practice, not evidence: tomorrow's review is the real test.
+  if (it.retry) {
+    (quiz.retries ||= []).push({ pointId: it.pointId, ok: got / max >= 0.65 });
+    if (it.type === "mcq") { renderQuizItem(); return; }
+    if (it.type === "exam" && got < max) { quiz.explain = { got, missed: null }; renderQuizItem(); return; }
+    return nextQuizItem();
+  }
+  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : it.review ? "review" : "quiz", extra);
+  // A clear miss comes back once, a few questions later, as a different recall question.
+  if (got / max < 0.5 && !it.warm && !it.timed && !quiz.starter && !(quiz.retried ||= new Set()).has(it.pointId)) {
+    quiz.retried.add(it.pointId);
+    const at = Math.min(quiz.items.length, quiz.i + 4);
+    quiz.items.splice(at, 0, { type: "slot", pointId: it.pointId, mode: "recall", retry: true, avoidQ: it.type === "exam" ? it.qi : undefined });
+  }
   quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null, boxBefore, firstEvidence });
   checkMilestones();
   // Multiple choice: show the answer and why, then move on with Next.
@@ -313,6 +338,8 @@ function renderQuizSummary() {
   const remembered = new Set(quiz.results.filter(r => r.got === r.max && !r.firstEvidence && (state.history[r.pointId] || []).some(e => e.d < todayStr())).map(r => r.pointId)).size;
   const sureWrong = [...new Set(quiz.results.filter(r => r.cf === 3 && r.got / r.max < 0.5).map(r => r.pointId))];
   if (quiz.actionKey) { markActionDone(quiz.actionKey); pendingAction = null; }
+  if (quiz.mixup && typeof mixDone === "function") mixDone(quiz.mixup, score);
+  const retries = quiz.retries || [], retryOk = retries.filter(r => r.ok).length;
   logReadiness(); save();
   if (quiz.starter) {
     $("quiz-setup").classList.add("collapsed");
@@ -331,6 +358,8 @@ function renderQuizSummary() {
         ${earlyKeys.length ? `<p>${earlyKeys.map(k => `${escapeHtml(board().subjects[k].name)}: ${ESTIMATE_AT - subjectAnswers(k) > 0 ? `${plural(ESTIMATE_AT - subjectAnswers(k), "more answer")} to your first estimate` : "first estimate ready"}`).join(" · ")}.</p>`
           : `<p>${plural(up, "point")} gained mastery. ${change ? `A* readiness ${quiz.readinessBefore} → <strong>${after}</strong> (${change > 0 ? "+" : ""}${change}).` : `A* readiness holds at <strong>${after}</strong>.`}</p>`}
         <p class="muted">Priorities have been updated: weak answers come back tomorrow, strong ones later.</p></div></div>
+    ${retries.length ? `<p class="${retryOk ? "good-note" : "muted"}">${icon("redo", 16)} Second tries: ${retryOk} of ${retries.length} right after a gap. ${retryOk === retries.length ? "Missed, then recalled: that's how memories get stronger." : "The rest come back later today and tomorrow."}</p>` : ""}
+    ${quiz.mixup ? `<div class="row"><button class="btn" data-mix-side="${escapeHtml(quiz.mixup)}">See the pair side by side</button></div>` : ""}
     ${remembered ? `<p class="good-note">${icon("check", 16)} You remembered ${plural(remembered, "thing")} from an earlier day. That's memory doing its job.</p>` : ""}
     ${sureWrong.length ? `<div class="notice"><div><strong>${plural(sureWrong.length, "thing")} you were sure about</strong><p class="muted">These are the most valuable finds: a misunderstanding caught now can't cost marks in the exam. They come back first.</p></div></div>` : ""}
     ${weak.length ? `<h4>Coming back tomorrow, so they stick</h4><ul class="list">${weak.map(id =>

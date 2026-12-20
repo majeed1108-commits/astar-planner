@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.21.1";
+const APP_VERSION = "6.22.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -58,6 +58,7 @@ function renderSettings() {
     <div class="card"><h3>Goals</h3>
       <div class="row">
         <div><label for="goal-daily">Questions per day</label><input type="number" inputmode="numeric" id="goal-daily" min="1" max="200" class="num" value="${state.goals.daily}"></div>
+        <div><label for="goal-minutes">Study minutes per day</label><input type="number" inputmode="numeric" id="goal-minutes" min="15" max="600" step="15" class="num" value="${state.goals.minutes || 120}"></div>
         <div><label for="goal-papers">Past papers per week</label><input type="number" inputmode="numeric" id="goal-papers" min="0" max="20" class="num" value="${state.goals.weeklyPapers}"></div>
       </div></div>
     <div class="card"><h3>Reminders</h3>
@@ -174,6 +175,7 @@ function initSettings() {
     }
     if (t.id === "goal-daily") { state.goals.daily = clamp(Math.round(Number(t.value)) || 10, 1, 200); t.value = state.goals.daily; save(); toast("Goal saved."); }
     if (t.id === "remind-time" && /^\d\d:\d\d$/.test(t.value)) { state.reminder = { time: t.value }; save(); $("remind-late").hidden = !lateReminder(t.value); }
+    if (t.id === "goal-minutes") { state.goals.minutes = clamp(Math.round(Number(t.value)) || 120, 15, 600); t.value = state.goals.minutes; save(); toast(`Saved. Up to ${reviewBudget()} reviews a day; the rest of the time is new learning and exam practice.`); }
     if (t.id === "goal-papers") { state.goals.weeklyPapers = clamp(Math.round(Number(t.value)) || 0, 0, 20); t.value = state.goals.weeklyPapers; save(); toast("Goal saved."); }
     if (t.id === "import") {
       const file = t.files[0]; t.value = "";

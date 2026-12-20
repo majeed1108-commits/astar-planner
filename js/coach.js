@@ -181,6 +181,7 @@ function renderCoach() {
     ${welcome()}
     ${lateNote()}
     ${todayCard()}
+    ${typeof memoryMapCard === "function" ? memoryMapCard() : ""}
     ${coachHero()}
     ${weekOneCard()}
     ${focusCard()}

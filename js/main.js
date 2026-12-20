@@ -100,6 +100,7 @@ function initHistory(first) {
     if ($("feed") && !st.overlay) { closeFeed(false, true); }
     if ($("lesson-sheet") && !st.overlay) { closeLessonSheet(true); }
     if ($("refresher-sheet") && !st.overlay) { closeRefresher(true); }
+    if ($("review-sheet") && !st.overlay) { closeReviewSheet(true); }
     if (typeof arStageOpen === "function" && arStageOpen() && !st.overlay) { arCloseStage(true); }
     if (!st.overlay && st.tab !== currentTab) showTab(st.tab, { fromHistory: true, keepScroll: true });
   });
@@ -162,7 +163,7 @@ function start() {
   initSegs();
   initTooltips();
   watchMath(); initAnswerChecks();
-  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initToday(); initMock(); initArabic();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initToday(); initReview(); initMock(); initArabic();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";

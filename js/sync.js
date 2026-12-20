@@ -82,7 +82,7 @@ function mergeValue(n, o, path) {
   if (n === null && o !== null && !pathMatches(path, SYNC_NULL_WINS)) return o;
   if (o === null) return n;
   if (pathMatches(path, SYNC_ATOMIC)) return n;
-  if (path[0] === "srs" && path.length === 2 && isObj(n) && isObj(o)) {
+  if ((path[0] === "srs" || path[0] === "mix") && path.length === 2 && isObj(n) && isObj(o)) {
     // A review schedule belongs together: keep the one reviewed most recently.
     const ln = n.last || "", lo = o.last || "";
     return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;

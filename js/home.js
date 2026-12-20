@@ -86,6 +86,7 @@ function renderHome() {
     </div>
     ${lateNote()}
     ${fresh ? starterCard(true) : todayCard()}
+    ${fresh || typeof memoryMapCard !== "function" ? "" : memoryMapCard()}
     ${fresh ? "" : weekOneCard()}
     <p class="home-lead">${fresh ? "Or open a subject to look around first." : "Choose a subject to work on. Everything inside it, from the Coach to the plan, is just that subject."}</p>
     <div class="subject-cards">${Object.keys(board().subjects).map(subjectCard).join("")}${arabicHomeCard()}</div>

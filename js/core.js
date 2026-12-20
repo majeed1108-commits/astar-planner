@@ -54,7 +54,7 @@ function freshState() {
     papers: [],       // { unit, session, score, max, aBoundary?, topicMarks: {topicId:{got,of}}, weakTopics: [], date }
     results: {},      // official UMS % for units already sat: { "WBI11": 86 }
     activity: {},     // per day totals for streaks and stats
-    goals: { daily: 10, weeklyPapers: 1, target: "A*" },
+    goals: { daily: 10, weeklyPapers: 1, target: "A*", minutes: 120 },
     theme: "auto",
     readinessLog: {}, // { "2026-11-30": { overall: 54, biology: 50, chemistry: 58 } } for trend graphs
     coachDone: {},    // today's recommended actions you finished: { date, keys: [] }
@@ -76,6 +76,7 @@ function freshState() {
     syncEpoch: 0,     // set by restore and clear: that copy then replaces the one on your other devices
     updatedAt: 0,     // when this device last saved a change (ms), for sync
     refresh: {},      // GCSE refreshers (js/refreshers.js): { refresherId: { d: last answered, k: { question: option picked } } }
+    mix: {},          // mix-up pairs drilled (js/review.js): { "idA|idB": { S, D, interval, reps, last, due } }
     teach: {}         // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
   };
 }
@@ -291,7 +292,13 @@ function sumActivity(fromDay, toDay = todayStr()) {
    Recall fades as R = (1 + t / (9S))^-1. A good answer when recall was low
    grows S the most; a failed answer shrinks it. The next review is set for
    when recall is predicted to fall to the target: 90% normally, 95% in the
-   last three weeks before that unit's exam, and never after the exam. */
+   last three weeks before that unit's exam, and never after the exam.
+   v6.21: 90% stays the everyday target, the most efficient point (higher
+   costs many more reviews for little gain), with 95% in each exam's final
+   three weeks so you walk in at your peak. New and relearned
+   points get a short first step (tomorrow, or 3 days if it was easy) before
+   the model's longer gaps take over, and each gap is nudged by a day or so
+   to the quietest nearby day, so no day piles up with reviews. */
 const FSRS_W = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
 const SRS = { target: 0.9, examTarget: 0.95, examWindow: 21, maxInterval: 365 };
 const gradeFromPct = (p) => p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1;   // easy, good, hard, again
@@ -335,16 +342,43 @@ function updateSrs(id, p) {
   // Target recall: higher in the run-up to this point's exam.
   const info = pointInfo(id), exam = info && typeof examDate === "function" ? examDate(info.unit.code) : null;
   const daysLeft = exam ? daysBetween(today, exam) : null;
-  const target = daysLeft !== null && daysLeft >= 0 && daysLeft <= SRS.examWindow ? SRS.examTarget : SRS.target;
+  const target = daysLeft !== null && daysLeft >= 0 && daysLeft <= SRS.examWindow ? SRS.examTarget : weightedTarget(id);
   // The personal forgetting curve stretches or shortens the gap (see adapt.js).
   const mult = typeof intervalMultiplier === "function" ? intervalMultiplier() : 1;
   let interval = g === 1 ? 1 : Math.max(1, Math.round(intervalFor(mem.S, target) * mult));
+  // Learning step: a new or just-relearned point is checked again tomorrow (3 days if it was easy),
+  // before the model's longer gaps take over.
+  if (!(s.reps > 0)) interval = Math.min(interval, g === 4 ? 3 : 1);
   interval = Math.min(interval, SRS.maxInterval);
+  // Spread the load: move the review by up to about 5% to the quietest nearby day.
+  interval = balancedInterval(id, today, interval);
   // Always one more review before the exam, if there's room for it.
   if (daysLeft !== null && daysLeft > 2) interval = Math.min(interval, daysLeft - 2);
   Object.assign(s, { S: mem.S, D: mem.D, interval, reps: g === 1 ? 0 : (s.reps || 0) + 1, last: today, due: addDays(today, interval), prev, pSum, pN });
+  // A clear miss is retested later the same day (the booster on Today's list), not only tomorrow.
+  if (pSum / pN < 50) s.missAt = Date.now(); else delete s.missAt;
   delete s.ease;
   state.srs[id] = s;
+}
+// Time goes where the marks are: a point the mark schemes reward often is kept at up to 93% recall,
+// one they rarely reward at down to 87% (fewer reviews). Unweighted units stay at 90%.
+function weightedTarget(id) {
+  const w = typeof examWeight === "function" ? examWeight(id) : 1;
+  return clamp(SRS.target + (w - 1) * 0.05, SRS.target - 0.03, SRS.target + 0.03);
+}
+// Load balancing (like FSRS's): gaps of 3 days or more may move by about 5% either way, to the
+// day with the fewest reviews already booked, preferring the planned day when it's a tie.
+function balancedInterval(id, today, interval) {
+  if (interval < 3) return interval;
+  const spread = Math.max(1, Math.round(interval * 0.05)), lo = Math.max(2, interval - spread), hi = interval + spread;
+  const load = {};
+  for (const [k, x] of Object.entries(state.srs)) if (k !== id && x?.due) load[x.due] = (load[x.due] || 0) + 1;
+  let best = interval, bestCost = Infinity;
+  for (let d = lo; d <= hi; d++) {
+    const cost = (load[addDays(today, d)] || 0) + Math.abs(d - interval) * 0.5;
+    if (cost < bestCost) { best = d; bestCost = cost; }
+  }
+  return best;
 }
 const isDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();
 const overdueDays = (id) => isDue(id) ? daysBetween(state.srs[id].due, todayStr()) : 0;

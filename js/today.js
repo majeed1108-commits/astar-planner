@@ -18,12 +18,38 @@ function todaySteps() {
   const t = todayStr(), goal = state.goals?.daily || 10, steps = [];
   if (!Object.keys(state.examDates).length)
     steps.push({ k: "dates", done: false, label: "Add your exam dates", why: "The plan works back from them to A*. About a minute." });
+  // v6.21: reviews come first. Each names the areas, most at risk first, within the day's review budget.
+  if (typeof reviewPlan === "function") {
+    const plan = reviewPlan();
+    for (const [k, sub] of Object.entries(board().subjects)) {
+      const ids = plan.bySubject[k] || [], did = reviewedToday(k);
+      if (ids.length) {
+        const lasts = ids.map(id => daysBetween(state.srs[id].last, t)), lo = Math.min(...lasts), hi = Math.max(...lasts);
+        steps.push({ k: "review", s: k, done: false, label: `${sub.name}: recall ${areaNames(ids)}`,
+          why: `${plural(ids.length, "point")} last recalled ${lo === hi ? plural(lo, "day") : `${lo} to ${hi} days`} ago, now at the point where memory starts to slip. Recalling them now resets the clock, about ${ids.length * REVIEW.minutesPer} minutes.` });
+      } else if (did) steps.push({ k: "review", s: k, done: true, label: `${sub.name}: ${plural(did, "review")} done`, why: "" });
+    }
+    const boost = boosterIds();
+    if (boost.length) steps.push({ k: "booster", done: false, label: `Retest today's misses: ${areaNames(boost)}`,
+      why: `${plural(boost.length, "point")} you missed earlier today. Recalling them again after a gap, the same day, makes tomorrow's review far more likely to stick.` });
+    const mx = dueMixups()[0];
+    if (mx) steps.push({ k: "mixup", key: mixKey(mx), done: false, label: `Mix-up drill: ${mx[2]}`,
+      why: "Two things that are easy to confuse, recalled one after the other. About 8 minutes." });
+  }
   for (const [k, sub] of Object.entries(board().subjects)) {
     const did = state.activity[t]?.[k]?.questions || 0, timed = todayTimedDone(k, t);
     const due = dueIds().filter(id => pointInfo(id)?.subjectKey === k).length;
     if (subjectFresh(k)) { steps.push({ k: "starter", s: k, done: false, label: `${sub.name}: 3 starter questions`, why: `They place you on the ${sub.name} map. Then the daily ${goal} and a timed question start.` }); continue; }
-    const parts = [did >= goal ? `${did} questions done` : `${did} of ${goal} questions${due ? ` (${plural(due, "review")} due first)` : ""}`, timed ? "timed question done" : "timed question to do"];
+    const parts = [did >= goal ? `${did} questions done` : `${did} of ${goal} questions${due && typeof reviewPlan !== "function" ? ` (${plural(due, "review")} due first)` : ""}`, timed ? "timed question done" : "timed question to do"];
     steps.push({ k: did < goal ? "quiz" : "timed", s: k, done: did >= goal && timed, label: `${sub.name}: ${goal} questions, then 1 timed exam question`, why: parts.join(" · ") + "." });
+  }
+  // Past papers from the start, not only at the end: exam technique is where A becomes A*.
+  const wp = state.goals?.weeklyPapers || 0;
+  if (wp && !Object.keys(board().subjects).every(subjectFresh)) {
+    const ws = weekStart(t), n = Object.entries(state.activity).filter(([d]) => d >= ws && d <= t).reduce((s2, [, a]) => s2 + (a.papers || 0) + (a.mocks || 0), 0);
+    if (n < wp || Object.entries(state.activity).some(([d, a]) => d === t && (a.papers || a.mocks)))
+      steps.push({ k: "paper", done: n >= wp, label: n >= wp ? "Past paper done this week" : `Past paper this week (${n} of ${wp})`,
+        why: n >= wp ? "" : "A timed mock from real exam-style questions, or a real paper you mark and log. Do one even before you've covered everything: technique is where the marks between A and A* are won." });
   }
   const A = state.arabic;
   if (A?.start && typeof arBlocksFor === "function") {
@@ -65,13 +91,15 @@ function todayCard() {
   const steps = todaySteps(), done = steps.filter(s => s.done).length, next = steps.find(s => !s.done);
   return `<section class="card week-one today-card" aria-label="Today's work">
     <div class="card-head"><h3>${next ? "Today's A* work" : "Today's target is done"}</h3><span class="muted">${done} of ${steps.length} done</span></div>
+    ${(() => { const ot = typeof reviewOnTrack === "function" ? reviewOnTrack() : null;
+      return ot ? `<p class="on-track">${icon(ot.left ? "review" : "check", 16)}<span>${escapeHtml(ot.text)}</span></p>${ot.warn ? `<p class="notice warn small behind">${escapeHtml(ot.warn)}</p>` : ""}` : ""; })()}
     ${(() => { const m = memoryProof(); const bits = [m.pts ? plural(m.pts, "A-level point") : "", m.words ? `${m.words} Arabic words` : ""].filter(Boolean);
       return bits.length ? `<p class="today-proof">${icon("check", 16)}<span><strong>Your memory is working.</strong> ${bits.join(" and ")} remembered on a later day.</span></p>` : ""; })()}
     <div class="progress" role="progressbar" aria-label="Today's steps" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}"><span style="width:${done / steps.length * 100}%"></span></div>
     <ol class="w1-steps">${steps.map(s => `<li class="${s.done ? "done" : s === next ? "next" : ""}">
       <span class="w1-mark">${s.done ? icon("check", 16) : steps.indexOf(s) + 1}</span>
       <span class="grow-1"><strong>${escapeHtml(s.label)}</strong>${s.why ? `<span class="muted w1-why">${escapeHtml(s.why)}</span>` : ""}</span>
-      ${s.done ? "" : `<button class="btn ${s === next ? "primary" : ""} small-btn" data-today="${s.k}" ${s.block ? `data-today-block="${s.block}"` : ""} ${s.s ? `data-today-subject="${s.s}"` : ""}>${s === next ? "Start" : "Go"}</button>`}</li>`).join("")}</ol>
+      ${s.done ? "" : `<button class="btn ${s === next ? "primary" : ""} small-btn" data-today="${s.k}" ${s.block ? `data-today-block="${s.block}"` : ""} ${s.key ? `data-today-key="${s.key}"` : ""} ${s.s ? `data-today-subject="${s.s}"` : ""}>${s === next ? "Start" : "Go"}</button>`}</li>`).join("")}</ol>
     ${next ? `<p class="muted small">Each session starts with 2 warm-up questions you're likely to get. Getting some later ones wrong is normal and useful: that's how you find what to fix before the exam does.</p>` : `<p class="muted">Everything on today's list is done. More practice now is extra on top of the target.</p>`}
   </section>`;
 }
@@ -88,6 +116,14 @@ function initToday() {
     if (!b) return;
     const k = b.dataset.today, subj = b.dataset.todaySubject || scope();
     if (k === "dates") return showTab("plan");
+    if (k === "paper") return openMockView();
+    if (k === "booster") return startQuiz({ mode: "due", items: reviewItems(boosterIds()), subjectKey: scope() });
+    if (k === "mixup") return startMixup(b.dataset.todayKey);
+    if (k === "review") {
+      if (subj && subj !== scope()) setScope(subj);
+      const ids = reviewPlan().bySubject[subj] || [];
+      return startQuiz({ mode: "due", items: reviewItems(ids), subjectKey: subj });
+    }
     if (k === "starter") return startStarter(subj || Object.keys(board().subjects)[0]);
     if (subj && subj !== scope() && k !== "starter") setScope(subj);
     if (k === "quiz") {
