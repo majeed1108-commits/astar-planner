@@ -66,6 +66,7 @@ function renderLesson() {
     </div>
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}${L.spec ? ` <span class="spec-ref">· ${/^\d/.test(L.spec) ? `specification statement${/[,–-]/.test(L.spec) ? "s" : ""} ${escapeHtml(L.spec)}` : escapeHtml(L.spec)}</span>` : ""}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
+    ${refresherLinksHtml(id)}
     ${lessonModeTabs(id)}
     ${currentLessonMode(id) === "learn" ? teachHtml(id) : `
     <h4>${hasTeach(id) ? "Summary notes" : "Notes"}</h4>${listHtml(L.notes)}
@@ -153,9 +154,9 @@ function lessonSheetList() {
     const u = units[p.unit.code] ||= { code: p.unit.code, title: p.unit.title, topics: {} };
     (u.topics[p.topic.title] ||= []).push(id);
   });
-  const list = Object.values(units);
-  if (!list.length) return `<p class="empty">No lessons match “${escapeHtml(lessonSheet.q)}”.</p>`;
-  return list.map(u => `<section class="ls-unit">
+  const list = Object.values(units), gcse = refresherListHtml(lessonSheet.subject, lessonSheet.q);
+  if (!list.length && !gcse) return `<p class="empty">No lessons match “${escapeHtml(lessonSheet.q)}”.</p>`;
+  return gcse + list.map(u => `<section class="ls-unit">
     <h3 class="ls-unit-head"><span class="ls-code">${escapeHtml(u.code)}</span>${escapeHtml(u.title)}</h3>
     ${Object.entries(u.topics).map(([t, ids]) => `<h4 class="ls-topic">${escapeHtml(t)}</h4>
       <ul class="ls-list">${ids.map(id => {
@@ -187,6 +188,8 @@ function openLessonSheet() {
   const root = $("lesson-sheet");
   root.addEventListener("click", (e) => {
     if (e.target === root || e.target.closest(".sheet-close")) return closeLessonSheet();
+    const rf = e.target.closest("[data-refresher]");
+    if (rf) { const rid = rf.dataset.refresher; closeLessonSheet(); setTimeout(() => openRefresher(rid), 60); return; }
     const pick = e.target.closest("[data-pick]");
     if (pick) { const id = pick.dataset.pick; closeLessonSheet(); setTimeout(() => { openLesson(id); window.scrollTo(0, 0); }, 60); return; }
     const subj = e.target.closest("[data-ls-subj]");
@@ -233,8 +236,9 @@ function initLearn() {
     clearTimeout(typingTimer); typingTimer = setTimeout(save, 400);
   });
   $("lesson").addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score],[data-lmcq],[data-lmcq-next],#tutor-ask");
+    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score],[data-lmcq],[data-lmcq-next],[data-refresher],#tutor-ask");
     if (!t) return;
+    if (t.dataset.refresher) return openRefresher(t.dataset.refresher);
     if (t.dataset.lmcqNext !== undefined && lessonMcq) {
       lessonMcq = { id: lessonMcq.id, item: mcqItem(lessonMcq.id), picked: undefined };
       renderLesson();

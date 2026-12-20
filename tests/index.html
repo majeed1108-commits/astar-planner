@@ -53,6 +53,7 @@
 <script src="../js/exam-physics.js"></script>
 <script src="../js/teach-maths-p1.js"></script>
 <script src="../js/teach-bio-u1.js"></script>
+<script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/explain.js"></script>
@@ -65,6 +66,7 @@
 <script src="../js/maths.js"></script>
 <script src="../js/physics.js"></script>
 <script src="../js/teach.js"></script>
+<script src="../js/refreshers.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
 <script src="../js/arabic-adapt.js"></script>
@@ -1265,6 +1267,43 @@ test("Sync: Arabic evidence, mistakes and exams merge without duplicates", () =>
   eq(m.arabic.ev.map(e => e.t), [1000, 2000, 3000]);
   eq(m.arabic.mistakes.length, 2); eq(m.arabic.mistakes.find(x => x.key === "eg|hi|ahlan").n, 3);
   eq(m.arabic.exams.length, 1); eq(m.arabic.exams[0].score, 80);
+});
+
+/* ---------- GCSE refreshers ---------- */
+test("GCSE refreshers: complete, markable and linked to real lessons", () => {
+  const ids = Object.keys(REFRESHERS);
+  ok(refresherIds("chemistry").length >= 10 && refresherIds("biology").length >= 10, "refreshers for both subjects");
+  ids.forEach(rid => {
+    const R = REFRESHERS[rid];
+    ok(["biology", "chemistry"].includes(R.subject), rid + " subject");
+    ok(R.title && R.why && R.notes.length >= 4, rid + " has a title, a reason and notes");
+    ok(R.used.length, rid + " is used by at least one lesson");
+    R.used.forEach(id => { ok(LESSONS[id] && pointInfo(id), `${rid} links to unknown lesson ${id}`); ok(id.startsWith(R.subject === "biology" ? "bio-" : "chem-"), `${rid} links to ${id} in another subject`); });
+    ok(R.checks.length >= 3, rid + " has at least 3 checks");
+    R.checks.forEach((c, qi) => {
+      ok(c.q && c.why && c.o.length === 4, `${rid}#${qi} has a question, 4 options and a reason`);
+      ok(Number.isInteger(c.a) && c.a >= 0 && c.a < 4, `${rid}#${qi} answer index`);
+      eq(new Set(c.o).size, 4, `${rid}#${qi} options are distinct:`);
+    });
+    if (R.table) R.table.rows.forEach((r, i) => eq(r.length, R.table.head.length, `${rid} table row ${i}:`));
+  });
+  ok(refreshersFor("chem-amounts.0").includes("gc-ions"), "the first Chemistry lesson links the ions refresher");
+  ok(refreshersFor("bio-t1.0").length, "the first Biology lesson links a refresher");
+});
+test("GCSE refreshers: answers are scored but never count as evidence", () => {
+  const R = REFRESHERS["gc-ions"];
+  eq(refresherStatus("gc-ions"), { tried: 0, right: 0, total: R.checks.length, done: false });
+  state.refresh["gc-ions"] = { d: T, k: Object.fromEntries(R.checks.map((c, qi) => [qi, qi === 0 ? (c.a + 1) % 4 : c.a])) };
+  const s = refresherStatus("gc-ions");
+  eq([s.done, s.right], [true, R.checks.length - 1]);
+  eq(Object.keys(state.history), [], "no evidence recorded");
+  ok(refresherBodyHtml("gc-ions").includes("Try the checks again"), "a retry is offered after a miss");
+  ok(refresherLinksHtml("chem-amounts.0").includes('data-refresher="gc-ions"'), "lesson shows the link");
+});
+test("Sync: refresher answers from both devices are kept", () => {
+  const a = freshState(), b = freshState(); a.updatedAt = 1; b.updatedAt = 2;
+  a.refresh = { "gc-ions": { d: "2026-12-19", k: { 0: 1 } } }; b.refresh = { "gb-cells": { d: "2026-12-20", k: { 2: 2 } } };
+  const m = syncMerge(a, b); eq(Object.keys(m.refresh).sort(), ["gb-cells", "gc-ions"]);
 });
 
 /* ---------- Report ---------- */

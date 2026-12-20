@@ -75,6 +75,7 @@ function freshState() {
     tomb: {},         // papers removed, so the removal reaches your other devices (js/sync.js)
     syncEpoch: 0,     // set by restore and clear: that copy then replaces the one on your other devices
     updatedAt: 0,     // when this device last saved a change (ms), for sync
+    refresh: {},      // GCSE refreshers (js/refreshers.js): { refresherId: { d: last answered, k: { question: option picked } } }
     teach: {}         // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
   };
 }

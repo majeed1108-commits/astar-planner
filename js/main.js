@@ -99,6 +99,7 @@ function initHistory(first) {
     }
     if ($("feed") && !st.overlay) { closeFeed(false, true); }
     if ($("lesson-sheet") && !st.overlay) { closeLessonSheet(true); }
+    if ($("refresher-sheet") && !st.overlay) { closeRefresher(true); }
     if (typeof arStageOpen === "function" && arStageOpen() && !st.overlay) { arCloseStage(true); }
     if (!st.overlay && st.tab !== currentTab) showTab(st.tab, { fromHistory: true, keepScroll: true });
   });
