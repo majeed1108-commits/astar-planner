@@ -38,7 +38,13 @@ function weightedIndex(ws) {
   return ws.length - 1;
 }
 
-function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, length = 10, pointIds = null, kind = null }) {
+// A point you've studied: a finished lesson or full lesson, any answer, or your own confidence rating.
+// A topic quiz asks only about these, so it never tests lessons you haven't reached yet.
+function studiedPoint(id) {
+  return !!((state.history[id] || []).length || state.ratings[id] || state.teach?.[id]?.done || (LESSONS[id] && typeof lessonResult === "function" && lessonResult(id)));
+}
+
+function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, fromId = null, length = 10, pointIds = null, kind = null }) {
   let points;
   const hasKind = (id) => !kind || LESSONS[id].questions.some(q => qKindOf(q) === kind);
   if (pointIds) {
@@ -58,6 +64,7 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     points = recentMistakes(7).map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode)).slice(0, length);
   } else {
     let ranked = rankedPoints({ subjectKey, unitCode, topicId, onlyWithLessons: true });
+    if (topicId) ranked = ranked.filter(p => p.id === fromId || studiedPoint(p.id));
     if (mode === "mcq") ranked = ranked.filter(p => hasMcq(p.id));
     if (!topicId) ranked = ranked.slice(0, Math.max(length * 3, 30));
     if (mode === "timed") ranked = ranked.filter(p => LESSONS[p.id].questions.some(q => q.marks >= 3)).concat(ranked);
@@ -78,6 +85,9 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     }
     return out;
   }
+  // A topic quiz on only one or two studied lessons goes round them again (with different questions)
+  // rather than reaching into lessons you haven't done.
+  if (topicId && points.length) for (let i = 0; points.length < length; i++) points.push(points[i]);
   // Questions are chosen one at a time as you reach them, so the difficulty can follow how you're doing.
   return points.map(p => ({ type: "slot", pointId: p.id, mode, timed: mode === "timed" }));
 }
@@ -112,8 +122,10 @@ function quizShift(results) {
   }
   return shift;
 }
-function resolveSlot(it, shift) {
+function resolveSlot(it, shift, used = []) {
   const qs = LESSONS[it.pointId].questions, { level, why } = pointLevel(it.pointId, shift);
+  // Questions already asked on this point in this quiz are skipped while others remain.
+  const fresh = (i) => used.length >= qs.length || !used.includes(i) ? 1 : 0;
   if (it.kind) {
     const idx = qs.map((q, i) => i).filter(i => qKindOf(qs[i]) === it.kind);
     if (idx.length) return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level)))], level, why };
@@ -125,7 +137,7 @@ function resolveSlot(it, shift) {
       if (cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why };
     } else if (r < cs + ms && hasMcq(it.pointId)) return { ...mcqItem(it.pointId), level, why };
   }
-  let qi = weightedIndex(qs.map(q => difficultyWeight(q.marks, level)));
+  let qi = weightedIndex(qs.map((q, i) => difficultyWeight(q.marks, level) * fresh(i)));
   if (it.timed) qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
   return { type: "exam", pointId: it.pointId, qi, timed: it.timed, level, why };
 }
@@ -135,7 +147,7 @@ function startQuiz(options) {
   const items = options.items || buildQuiz(options);
   showTab("practice"); showView($("tab-practice"), "quiz");
   if (!items.length) {
-    const why = options.mode === "due" ? "No reviews are due right now." : options.mode === "mistakes" ? "No recent mistakes to redo. Nice." : "No questions match. Try another subject or unit.";
+    const why = options.mode === "due" ? "No reviews are due right now." : options.mode === "mistakes" ? "No recent mistakes to redo. Nice." : options.topicId ? "You haven't studied any lessons in this topic yet. Finish a lesson first, then quiz yourself on it." : "No questions match. Try another subject or unit.";
     $("quiz-area").innerHTML = `<div class="card empty"><p>${why}</p><button class="btn primary" data-again="1">Start a smart quiz</button></div>`;
     return;
   }
@@ -185,10 +197,24 @@ function questionMeta(it, L) {
   return `<span class="pill kind-pill" data-tip="${escapeHtml(KIND_INFO[kind].tip)}">${escapeHtml(KIND_INFO[kind].label)}</span>`;
 }
 
+// A lesson question that says "the reaction above" leans on the one before it; in a quiz,
+// where it appears on its own, that question is shown first so it makes sense.
+function followsOn(L, qi) {
+  const m = qi > 0 && /\b([a-z]+) above\b/i.exec(L.questions[qi].q);
+  if (!m || !/^(reaction|titration|steps|boat|experiment|circuit|data|results)$/i.test(m[1])) return null;
+  const stem = m[1].slice(0, 4).toLowerCase();
+  for (let i = qi - 1; i >= 0; i--) if (L.questions[i].q.toLowerCase().includes(stem)) return i;
+  return qi - 1;
+}
+
 function renderQuizItem() {
   if (!quiz) { $("quiz-area").innerHTML = ""; return; }
   if (quiz.i >= quiz.items.length) return renderQuizSummary();
-  if (quiz.items[quiz.i].type === "slot") quiz.items[quiz.i] = resolveSlot(quiz.items[quiz.i], quizShift(quiz.results));
+  if (quiz.items[quiz.i].type === "slot") {
+    const pid = quiz.items[quiz.i].pointId;
+    const used = quiz.items.slice(0, quiz.i).filter(x => x.type === "exam" && x.pointId === pid).map(x => x.qi);
+    quiz.items[quiz.i] = resolveSlot(quiz.items[quiz.i], quizShift(quiz.results), used);
+  }
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
   if (!quiz.shownAt) quiz.shownAt = Date.now();
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
@@ -198,7 +224,9 @@ function renderQuizItem() {
   let body;
   if (it.type === "exam") {
     const q = L.questions[it.qi];
-    body = `<div class="q">${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
+    const lead = followsOn(L, it.qi);
+    body = `${lead !== null ? `<div class="box follows-on"><p class="muted small">This question follows on from:</p><div class="q">${questionHtml(L.questions[lead])}</div></div>` : ""}
+      <div class="q">${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
       <label class="sr-only" for="quiz-answer">Your answer</label>
       <textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer, then check the mark scheme"}">${escapeHtml(quiz.draft || "")}</textarea>
       ${quiz.explain ? "" : answerCheckHtml(it.pointId + "#" + it.qi, q)}

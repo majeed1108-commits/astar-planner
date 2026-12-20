@@ -15,6 +15,11 @@ function gradeChanceBar(ch) {
   return `<div class="chance-bar" role="img" aria-label="${shown.map(g => `${g} ${pct(ch[g])}%`).join(", ")}">${shown.map(g =>
     `<span class="ch-${label(g)}" style="width:${ch[g] * 100}%" data-tip="<b>${g}</b><br>${pct(ch[g])}% of simulated results">${ch[g] >= 0.08 ? `${g} ${pct(ch[g])}%` : ""}</span>`).join("")}</div>`;
 }
+// How many of a unit's lessons are finished, so a predicted mark isn't read as progress.
+function unitLessonCount(code) {
+  const ids = unitPoints(code).filter(p => LESSONS[p.id]).map(p => p.id);
+  return `${ids.filter(lessonResult).length} of ${ids.length} lessons done.`;
+}
 function predictionCard(s) {
   const a2Gap = 90 - s.a2, overallGap = 80 - s.overall, rule = board().subjects[s.subjectKey].aStar;
   const advice = s.noEvidence ? "" : s.grade === "A*" ? "On course for A*. Keep the A2 papers at 90%+." :
@@ -24,7 +29,7 @@ function predictionCard(s) {
   const rows = s.units.map(u => `<div class="pred-row">
       <span class="pred-code">${u.code}<span class="muted">${u.estimated ? "estimate" : isA2(u.code) ? "A2" : "AS"}${umsWeight(u.code) < Math.max(...s.units.map(x => umsWeight(x.code))) ? " · ½" : ""}</span></span>
       ${rangeBar(u, { a2: aStarUnit(u.code) })}
-      <span class="pred-val">${Math.round(u.pred)}%</span></div>`).join("");
+      <span class="pred-val" data-tip="Predicted mark for ${u.code} (UMS), not how much is done. ${unitLessonCount(u.code)}">${Math.round(u.pred)}%</span></div>`).join("");
   let chances = "";
   if (!s.noEvidence) {
     const ch = gradeChances(s.subjectKey, s), d = predictionDrivers(s.subjectKey);
@@ -42,7 +47,7 @@ function predictionCard(s) {
     <p class="muted">${s.noEvidence ? "Answer questions or log a paper in this subject and a prediction appears here. " : ""}${s.noEvidence ? "" : s.gradeLow === s.gradeHigh ? `Likely grade ${s.grade}.` : `Likely between ${s.gradeLow} and ${s.gradeHigh}.`} ${advice}</p>
     ${board().subjects[s.subjectKey].coverage ? `<p class="muted small">${escapeHtml(board().subjects[s.subjectKey].coverage)}</p>` : ""}
     ${chances}
-    ${s.noEvidence ? "" : `<div class="pred">${rangeScale()}${rows}</div>
+    ${s.noEvidence ? "" : `<p class="muted small">Each unit's % is its predicted mark (UMS) from your answers so far, not how much of it you've done. Lessons you haven't reached count as 0, so it rises as you finish more. Tap a % to see lessons done.</p><div class="pred">${rangeScale()}${rows}</div>
     <div class="legend"><span><i class="sw band"></i>Likely range</span><span><i class="sw dotk"></i>Prediction</span><span><i class="sw line-a"></i>A and A* lines</span></div>`}
     ${s.noEvidence ? "" : tableView(["Unit", "Predicted UMS", "Range", "Confidence", "Papers", "Evidence on"],
       s.units.map(u => [u.code, Math.round(u.pred) + "%", u.official ? "official" : `${Math.round(u.low)}-${Math.round(u.high)}%${u.estimated ? " (no evidence yet)" : ""}`, u.label, u.papers, pct(u.coverage) + "% of points"]))}

@@ -76,7 +76,7 @@ function renderLesson() {
     ${lessonMcqHtml(id)}
     <h4>Exam-style questions</h4>${questions}
     ${result ? `<div class="box good" role="status"><strong>You scored ${result.got}/${result.max} (${result.pct}%).</strong> Mastery is now ${pct(pointMastery(id).m)}%. Next review ${niceDate(srs?.due || todayStr())}.</div>` : ""}
-    <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}">Quiz me on this topic</button></div>
+    <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}" data-quiz-from="${id}">Quiz me on this topic</button><span class="muted small">Only lessons in this topic you've already studied</span></div>
     ${aiOn() ? `<div class="box tutor-box"><strong>Ask the tutor</strong> <span class="pill">AI</span>
       <label class="sr-only" for="tutor-q">Your question about this lesson</label>
       <textarea id="tutor-q" placeholder="For example: why does the curve shift right?">${escapeHtml(tutorChat.q || "")}</textarea>
@@ -258,7 +258,7 @@ function initLearn() {
       return;
     }
     const d = t.dataset;
-    if (d.quizTopic) return startQuiz({ topicId: d.quizTopic, length: 5 });
+    if (d.quizTopic) return startQuiz({ topicId: d.quizTopic, fromId: d.quizFrom, length: 5 });
     if (d.reveal) { revealed.add(d.reveal); renderLesson(); $("lesson").querySelector(`[data-score="${d.reveal}"]`)?.focus(); }
     if (d.score) scoreLessonQuestion(d.score, Number(d.m));
   });
@@ -277,6 +277,7 @@ function renderChecklist() {
   const open = new Set([...document.querySelectorAll("#checklist details[open]")].map(d => d.dataset.key));
   $("checklist").innerHTML = subject.units.map(unit => {
     const u = unitPrediction(unit.code);
+    const uLessons = unitPoints(unit.code).filter(p => LESSONS[p.id]).map(p => p.id), uDone = uLessons.filter(lessonResult).length;
     const topicsHtml = u.topics.map(tm => {
       const topic = tm.topic;
       const points = topic.points.map((text, i) => {
@@ -291,7 +292,7 @@ function renderChecklist() {
         <summary><span>${escapeHtml(topic.title)}</span><span class="topic-meta"><span class="mini-bar wide" data-tip="Mastery ${pct(tm.m)}%"><span class="${masteryClass(tm.m, tm.coverage > 0 || tm.paper.pct !== null)}" style="width:${Math.max(2, pct(tm.m))}%"></span></span><span class="num-label">${pct(tm.m)}%</span></span></summary>${points}</details>`;
     }).join("");
     return `<details class="card unit" data-key="${unit.code}" ${open.has(unit.code) ? "open" : ""}>
-      <summary><div><h3>${escapeHtml(unit.title)}</h3><span class="muted">${unit.code} · predicted ${Math.round(u.pred)}% UMS · evidence on ${pct(u.coverage)}% of points</span></div>
+      <summary><div><h3>${escapeHtml(unit.title)}</h3><span class="muted">${unit.code} · ${uDone} of ${uLessons.length} lessons done · predicted mark ${Math.round(u.pred)}% UMS · evidence on ${pct(u.coverage)}% of points</span></div>
         <span class="mini-bar wide"><span class="${masteryClass(u.mastery, u.coverage > 0)}" style="width:${Math.max(2, pct(u.mastery))}%"></span></span></summary>
       ${topicsHtml}</details>`;
   }).join("");

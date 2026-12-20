@@ -441,7 +441,7 @@
   ]);
 
   add("chem-equilibria.1", [
-    { q: "For the esterification above, Kc = 4.1 at 298 K. Calculate ΔStotal, and state the effect on Kc of adding more ethanol.", marks: 3, n: [5],
+    { q: "For the esterification CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O, Kc = 4.1 at 298 K. Calculate ΔStotal, and state the effect on Kc of adding more ethanol.", marks: 3, n: [5],
       ms: ["ΔStotal = R ln K = 8.31 × ln 4.1", "= +11.7 J K⁻¹ mol⁻¹ (accept 11.7 to 11.8)", "Kc does not change; only temperature changes K (the position moves right)"], ans: "about +11.7 J K⁻¹ mol⁻¹" }
   ]);
 

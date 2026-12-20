@@ -381,8 +381,16 @@ test("extra multiple choice: valid, weighted by exam frequency, and served in ro
   const id = "chem-acids.1", seen = new Set();
   for (let i = 0; i < 40; i++) { const it = mcqItem(id); eq(it.options[it.correct], mcqPool(id)[it.n][1][mcqPool(id)[it.n][2]], "answer kept after shuffle"); seen.add(it.n); }
   ok(seen.size >= 3, "questions rotate");
+  eq(buildQuiz({ mode: "smart", subjectKey: "chemistry", topicId: "chem-acids", length: 5 }).length, 0, "a topic quiz never asks about lessons not yet studied");
+  topicPoints("chem-acids").forEach(p => state.history[p.id] = [{ d: todayStr(), p: 50, s: "quiz" }]);
   const quiz = buildQuiz({ mode: "mcq", subjectKey: "chemistry", topicId: "chem-acids", length: 12 });
   eq(quiz.length, 12, "a topic quiz goes round the points again");
+  topicPoints("chem-acids").forEach(p => delete state.history[p.id]);
+  state.history["chem-acids.0"] = [{ d: todayStr(), p: 50, s: "quiz" }];
+  const one = buildQuiz({ mode: "smart", subjectKey: "chemistry", topicId: "chem-acids", fromId: "chem-acids.2", length: 5 });
+  eq(one.length, 5, "a topic quiz on two studied lessons still has 5 questions");
+  ok(one.every(x => ["chem-acids.0", "chem-acids.2"].includes(x.pointId)), "a topic quiz uses only studied lessons and the one you came from");
+  delete state.history["chem-acids.0"];
   eq(new Set(quiz.map(q => q.q)).size, 12, "without repeating a question");
 });
 test("interleaving avoids two of the same topic in a row when it can", () => {
