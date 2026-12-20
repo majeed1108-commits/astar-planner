@@ -152,7 +152,11 @@ function makePlan(fromToday = false) {
     return { items, room };
   }
 
-  const papersDone = {}, fixedWeak = new Set();
+  const papersDone = {}, fixedWeak = new Set(), rehearsed = new Map();
+  // Units whose exams fall on the same day, e.g. Biology and Chemistry Unit 2 on one Tuesday.
+  const byDate = {};
+  units.forEach(u => (byDate[dateOf(u)] ||= []).push(u));
+  const sameDay = Object.values(byDate).filter(g => g.length >= 2);
   const weeks = [];
   for (let w = 0; w < totalWeeks; w++) {
     const window = inWindow(w), revision = inRevision(w);
@@ -161,14 +165,34 @@ function makePlan(fromToday = false) {
       // Timed papers: spread across the units in the window, fewest papers so far first, then nearest exam.
       let ppRoom = hours * 0.6 + spare;
       const count = {};
+      // Exam week: the day before each exam goes on final revision for that paper, in exam order.
+      window.filter(u => unitInfo[u].examWeek === w).sort((a, b) => dateOf(a).localeCompare(dateOf(b))).forEach(u => {
+        const h = Math.min(1.5, Math.max(0.5, round(ppRoom / 4)));
+        if (ppRoom < h) return;
+        items.push({ type: "pp", hours: h, text: `Final revision for ${u} on the day before its exam (${niceDate(dateOf(u))}): your mistake log, definitions, required practicals, one timed section` });
+        ppRoom -= h;
+      });
+      // Exam-day rehearsal: where two of your exams share a day, sit both papers on one day first.
+      const pair = sameDay.filter(g => g.every(u => window.includes(u)) && unitInfo[g[0]].examWeek > w)
+        .sort((a, b) => (rehearsed.get(a) || 0) - (rehearsed.get(b) || 0) || dateOf(a[0]).localeCompare(dateOf(b[0])))[0];
+      if (pair && (rehearsed.get(pair) || 0) < 2) {
+        const h = pair.reduce((x, u) => x + paperHours(u), 0);
+        if (h <= ppRoom) {
+          rehearsed.set(pair, (rehearsed.get(pair) || 0) + 1);
+          pair.forEach(u => { count[u] = (count[u] || 0) + 1; papersDone[u] = (papersDone[u] || 0) + 1; });
+          ppRoom -= h;
+          items.push({ type: "pp", hours: round(h), text: `Exam-day rehearsal: ${pair.join(" in the morning, then ")} in the afternoon, both timed on the same day, as on ${niceDate(dateOf(pair[0]))}. Mark both and log them` });
+        }
+      }
+      const paired = new Set(items.filter(i => /^Exam-day rehearsal/.test(i.text)).flatMap(() => pair));
       for (;;) {   // at most 2 papers of one unit a week
-        const u = window.filter(v => (count[v] || 0) < 2)
+        const u = window.filter(v => (count[v] || 0) < 2 && unitInfo[v].examWeek > w)   // not in its own exam week
           .sort((a, b) => (count[a] || 0) - (count[b] || 0) || (papersDone[a] || 0) - (papersDone[b] || 0) || dateOf(a).localeCompare(dateOf(b)))
           .find(v => paperHours(v) <= ppRoom);
         if (!u) break;
         count[u] = (count[u] || 0) + 1; papersDone[u] = (papersDone[u] || 0) + 1; ppRoom -= paperHours(u);
       }
-      Object.entries(count).sort((a, b) => dateOf(a[0]).localeCompare(dateOf(b[0]))).forEach(([u, n]) => items.push({ type: "pp", hours: round(n * paperHours(u)),
+      Object.entries(count).map(([u, n]) => [u, n - (paired.has(u) ? 1 : 0)]).filter(([, n]) => n > 0).sort((a, b) => dateOf(a[0]).localeCompare(dateOf(b[0]))).forEach(([u, n]) => items.push({ type: "pp", hours: round(n * paperHours(u)),
         text: `${n > 1 ? n + " full " + u + " papers, timed. Mark each" : "Full " + u + " paper, timed. Mark it"}, read the examiner report, log it in Practice → Papers & results` }));
       if (ppRoom >= 0.5) items.push({ type: "pp", hours: round(ppRoom), text: `Timed exam questions from ${window.join(", ")} past papers, on your weakest topics` });
       // Weak spots: the two weakest topics of the window's units, moving down the list week by week.
