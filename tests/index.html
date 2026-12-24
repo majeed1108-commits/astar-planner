@@ -53,6 +53,7 @@
 <script src="../js/exam-physics.js"></script>
 <script src="../js/teach-maths-p1.js"></script>
 <script src="../js/teach-bio-u1.js"></script>
+<script src="../js/teach-chem-u1.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
@@ -67,7 +68,11 @@
 <script src="../js/physics.js"></script>
 <script src="../js/teach.js"></script>
 <script src="../js/refreshers.js"></script>
+<script src="../js/learn.js"></script>
 <script src="../js/review.js"></script>
+<script src="../js/today.js"></script>
+<script src="../js/focus.js"></script>
+<script src="../js/talk.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
 <script src="../js/arabic-adapt.js"></script>
@@ -1387,6 +1392,61 @@ test("Sync: mix-up schedules merge like review schedules", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
   a.mix = { k: { last: "2026-12-01", reps: 1 } }; b.mix = { k: { last: "2026-12-05", reps: 2 } };
   eq(syncMerge(a, b).mix.k.last, "2026-12-05");
+});
+
+
+/* ---------- Focus plan, study log and Talk me through it (v6.23) ---------- */
+test("Focus: Chemistry lessons in spec order, Unit 1 first, and the pace line", () => {
+  const saved = JSON.stringify(state); state.focusPlan = null;
+  const ids = focusLessonIds("chemistry");
+  eq(ids[0], "chem-amounts.0"); ok(ids.length >= 90, "every Chemistry lesson is in the plan");
+  const p = focusPace("2026-12-24");
+  ok(p.total === ids.length && p.daysLeft === 97 && p.slack === p.daysLeft - p.left, "97 days from 24 Dec to 30 Mar, one lesson a day");
+  eq(p.cls, p.slack >= 0 ? "good" : "warn");
+  const late = focusPace("2027-03-20");
+  ok(late.cls === "warn" || late.left <= late.daysLeft, "behind is flagged near the end");
+  Object.assign(state, JSON.parse(saved));
+});
+test("Focus: Today's list is Chemistry only, with the next lesson and no Arabic", () => {
+  const saved = JSON.stringify(state); state.focusPlan = { ...FOCUS_DEFAULT, start: todayStr(), until: addDays(todayStr(), 30) };
+  const steps = todaySteps();
+  ok(steps.some(s => s.k === "lesson" && s.key === nextFocusLesson()), "the next lesson is on the list");
+  ok(!steps.some(s => s.k === "arabic" || (s.s && s.s !== "chemistry")), "nothing outside Chemistry");
+  state.focusPlan.off = true;
+  ok(!todaySteps().some(s => s.k === "lesson"), "off: back to every subject");
+  Object.assign(state, JSON.parse(saved));
+});
+test("Study log: minutes away from the app keep the day active, not mastery", () => {
+  const saved = JSON.stringify(state), d = "2026-11-02";
+  delete state.activity[d]; const hist = JSON.stringify(state.history);
+  ok(!activeDay(state.activity[d]), "empty day");
+  logStudy(d, 40, "notes", "chemistry");
+  ok(activeDay(state.activity[d]), "logged notes make it a study day");
+  eq(loggedMinutesOn(d), 40); eq(JSON.stringify(state.history), hist);
+  Object.assign(state, JSON.parse(saved));
+});
+test("Secure needs good answers on 3 separate days, not one right answer", () => {
+  const saved = JSON.stringify(state.history);
+  state.history["chem-amounts.4"] = [{ d: "2026-12-01", p: 100, s: "lesson" }];
+  ok(!pointSecure("chem-amounts.4"), "one day is not secure");
+  state.history["chem-amounts.4"].push({ d: "2026-12-03", p: 100, s: "review" }, { d: "2026-12-08", p: 80, s: "review" });
+  ok(pointSecure("chem-amounts.4"), "three days, away from the lesson");
+  state.history = JSON.parse(saved);
+});
+test("Talk: chemistry is spoken in words, and spoken answers are understood", () => {
+  eq(speakable("CO₃²⁻(aq) + 2H⁺(aq) → H₂O(l)"), "CO3 2 minus aqueous + 2H plus aqueous gives H2O liquid");
+  ok(/10 to the 23/.test(speakable("6.02 × 10²³")), "powers of ten");
+  eq(pickFromSpeech(["bee"], ["w", "x", "y", "z"]), 1);
+  eq(pickFromSpeech(["option D"], ["w", "x", "y", "z"]), 3);
+  eq(pickFromSpeech(["magnesium chloride"], ["magnesium fluoride", "magnesium chloride"]), 1);
+  eq(numberFromSpeech(["two marks"]), 2); eq(numberFromSpeech(["0.5"]), 0.5);
+});
+test("Talk: every lesson builds a script ending in its exam questions", () => {
+  ["chem-amounts.2", "chem-amounts.5", "bio-t1.0"].forEach(id => {
+    const st = talkScript(id);
+    ok(st.filter(x => x.t === "q").length === LESSONS[id].questions.length, id + ": every exam question");
+    ok(!TEACH[id] || st.some(x => x.t === "ex"), id + ": worked examples read out");
+  });
 });
 
 /* ---------- Report ---------- */

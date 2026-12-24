@@ -44,7 +44,7 @@ Object.assign(LESSONS, {
       "Ionic equations show only the species that react. Split soluble ionic compounds (aq) into ions, then cancel the spectator ions that appear unchanged on both sides.",
       "Examples: neutralisation H⁺(aq) + OH⁻(aq) → H₂O(l). Precipitation of silver chloride: Ag⁺(aq) + Cl⁻(aq) → AgCl(s).",
       "Solids, liquids, gases and weak acids are not split into ions.",
-      "Write ionic equations for simple test-tube reactions: displacement (Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)), acid reactions (H⁺(aq) + OH⁻(aq) → H₂O(l); CO₃²⁻(s) + 2H⁺(aq) → CO₂(g) + H2O(l)) and precipitation (Ag⁺(aq) + Cl⁻(aq) → AgCl(s)). Leave out spectator ions and include state symbols."
+      "Write ionic equations for simple test-tube reactions: displacement (Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)), acid reactions (H⁺(aq) + OH⁻(aq) → H₂O(l); CO₃²⁻(aq) + 2H⁺(aq) → CO₂(g) + H₂O(l), or for a solid carbonate CaCO₃(s) + 2H⁺(aq) → Ca²⁺(aq) + CO₂(g) + H₂O(l)) and precipitation (Ag⁺(aq) + Cl⁻(aq) → AgCl(s)). Leave out spectator ions and include state symbols."
     ],
     terms: ["balanced equation", "state symbols", "ionic equation", "spectator ions", "precipitate"],
     examiner: ["correct formulae", "balanced", "state symbols where asked", "spectator ions removed", "charges balance"],

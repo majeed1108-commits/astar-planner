@@ -1780,3 +1780,24 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .mix-col h4 { margin: 0 0 6px; }
 .mix-col ul { margin: 0; padding-left: 16px; }
 @media (max-width: 520px) { .mix-cols { grid-template-columns: 1fr; } .mem-topics li { flex-wrap: wrap; } .mem-btns { width: 100%; justify-content: flex-start; padding-left: 22px; } }
+
+/* Focus plan and Talk me through it (js/focus.js, js/talk.js) */
+.focus-panel { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); }
+.focus-panel p { margin: 4px 0; }
+.focus-panel .progress { margin: 6px 0; }
+.focus-low { gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.warn-text { color: var(--warn, #9a5b00); }
+.talk-start-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.talk { position: fixed; inset: 0; z-index: 1000; background: var(--bg, #fff); display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.talk-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.talk-title { font-weight: 600; }
+.talk .progress { margin: 10px 0 18px; }
+.talk-body { flex: 1; max-width: 640px; width: 100%; margin: 0 auto; }
+.talk-line { font-size: 1.3rem; line-height: 1.5; }
+.talk-steps li { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.45; }
+.talk-heard { font-style: italic; }
+.talk-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 640px; width: 100%; margin: 16px auto 0; }
+.talk-controls .btn { min-height: 52px; }
+.check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; }
+#study-log .sheet { height: auto; padding: 18px; gap: 6px; }
+.focus-more { margin-top: 8px; } .focus-more summary { cursor: pointer; color: var(--muted, #666); font-size: 14px; } .focus-time { margin-top: 10px; }

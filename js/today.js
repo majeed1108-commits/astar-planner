@@ -16,6 +16,8 @@ function todayTimedDone(k, t = todayStr()) {
 // Every A-level subject gets the full daily goal plus one timed exam question.
 function todaySteps() {
   const t = todayStr(), goal = state.goals?.daily || 10, steps = [];
+  // v6.23: while the focus plan runs, only the focus subject, one lesson a day (js/focus.js).
+  if (typeof focusActive === "function" && focusActive(t)) return focusSteps();
   if (!Object.keys(state.examDates).length)
     steps.push({ k: "dates", done: false, label: "Add your exam dates", why: "The plan works back from them to A*. About a minute." });
   // v6.21: reviews come first. Each names the areas, most at risk first, within the day's review budget.
@@ -89,18 +91,21 @@ function memoryProof() {
 }
 function todayCard() {
   const steps = todaySteps(), done = steps.filter(s => s.done).length, next = steps.find(s => !s.done);
+  const focus = typeof focusActive === "function" && focusActive();
   return `<section class="card week-one today-card" aria-label="Today's work">
     <div class="card-head"><h3>${next ? "Today's A* work" : "Today's target is done"}</h3><span class="muted">${done} of ${steps.length} done</span></div>
-    ${(() => { const ot = typeof reviewOnTrack === "function" ? reviewOnTrack() : null;
+    ${focus ? focusPanelHtml() : ""}
+    ${focus ? "" : (() => { const ot = typeof reviewOnTrack === "function" ? reviewOnTrack() : null;
       return ot ? `<p class="on-track">${icon(ot.left ? "review" : "check", 16)}<span>${escapeHtml(ot.text)}</span></p>${ot.warn ? `<p class="notice warn small behind">${escapeHtml(ot.warn)}</p>` : ""}` : ""; })()}
-    ${(() => { const m = memoryProof(); const bits = [m.pts ? plural(m.pts, "A-level point") : "", m.words ? `${m.words} Arabic words` : ""].filter(Boolean);
+    ${focus ? "" : (() => { const m = memoryProof(); const bits = [m.pts ? plural(m.pts, "A-level point") : "", m.words ? `${m.words} Arabic words` : ""].filter(Boolean);
       return bits.length ? `<p class="today-proof">${icon("check", 16)}<span><strong>Your memory is working.</strong> ${bits.join(" and ")} remembered on a later day.</span></p>` : ""; })()}
     <div class="progress" role="progressbar" aria-label="Today's steps" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}"><span style="width:${done / steps.length * 100}%"></span></div>
     <ol class="w1-steps">${steps.map(s => `<li class="${s.done ? "done" : s === next ? "next" : ""}">
       <span class="w1-mark">${s.done ? icon("check", 16) : steps.indexOf(s) + 1}</span>
-      <span class="grow-1"><strong>${escapeHtml(s.label)}</strong>${s.why ? `<span class="muted w1-why">${escapeHtml(s.why)}</span>` : ""}</span>
+      <span class="grow-1"><strong>${escapeHtml(s.label)}</strong>${s.why && s === next ? `<span class="muted w1-why">${escapeHtml(s.why)}</span>` : ""}</span>
       ${s.done ? "" : `<button class="btn ${s === next ? "primary" : ""} small-btn" data-today="${s.k}" ${s.block ? `data-today-block="${s.block}"` : ""} ${s.key ? `data-today-key="${s.key}"` : ""} ${s.s ? `data-today-subject="${s.s}"` : ""}>${s === next ? "Start" : "Go"}</button>`}</li>`).join("")}</ol>
-    ${next ? `<p class="muted small">Each session starts with 2 warm-up questions you're likely to get. Getting some later ones wrong is normal and useful: that's how you find what to fix before the exam does.</p>` : `<p class="muted">Everything on today's list is done. More practice now is extra on top of the target.</p>`}
+    ${focus ? focusFooterHtml() : ""}
+    ${focus ? "" : next ? `<p class="muted small">Each session starts with 2 warm-up questions you're likely to get. Getting some later ones wrong is normal and useful: that's how you find what to fix before the exam does.</p>` : `<p class="muted">Everything on today's list is done. More practice now is extra on top of the target.</p>`}
   </section>`;
 }
 function initToday() {
@@ -117,6 +122,9 @@ function initToday() {
     const k = b.dataset.today, subj = b.dataset.todaySubject || scope();
     if (k === "dates") return showTab("plan");
     if (k === "paper") return openMockView();
+    if (k === "gcse") return openRefresher(b.dataset.todayKey);
+    if (k === "lesson") { const fk = focusPlan()?.subject; if (fk && fk !== scope()) setScope(fk); openLesson(b.dataset.todayKey); return; }
+    if (k === "timedpt") { if (subj && subj !== scope()) setScope(subj); return startQuiz({ mode: "timed", items: [{ type: "slot", pointId: b.dataset.todayKey, mode: "timed", timed: true }], subjectKey: subj }); }
     if (k === "booster") return startQuiz({ mode: "due", items: reviewItems(boosterIds()), subjectKey: scope() });
     if (k === "mixup") return startMixup(b.dataset.todayKey);
     if (k === "review") {

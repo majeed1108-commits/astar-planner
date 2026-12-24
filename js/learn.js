@@ -67,6 +67,7 @@ function renderLesson() {
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}${L.spec ? ` <span class="spec-ref">· ${/^\d/.test(L.spec) ? `specification statement${/[,–-]/.test(L.spec) ? "s" : ""} ${escapeHtml(L.spec)}` : escapeHtml(L.spec)}</span>` : ""}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
     ${refresherLinksHtml(id)}
+    <div class="talk-start-row"><button class="btn primary talk-start" data-talk-start="${id}">${state.talkPos?.[id] ? "Carry on: talk me through it" : "Talk me through it"}</button><span class="muted small">Read aloud, one step at a time. Answer by voice, a tap or typing.</span></div>
     ${lessonModeTabs(id)}
     ${currentLessonMode(id) === "learn" ? teachHtml(id) : `
     <h4>${hasTeach(id) ? "Summary notes" : "Notes"}</h4>${listHtml(L.notes)}

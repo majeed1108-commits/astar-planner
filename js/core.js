@@ -257,7 +257,8 @@ function logActivity({ questions = 0, marks = 0, max = 0, lessons = 0, papers = 
   if (typeof habitAfterStudy === "function") habitAfterStudy();
 }
 // A study day: any answer (quiz, lesson, swipe card, mock), lesson or paper. Opening the app doesn't count.
-const activeDay = (d) => !!d && (d.questions + d.lessons + d.papers + (d.mocks || 0)) > 0;
+// v6.23: study logged away from the app (d.away minutes: handwritten notes, a voice lesson) counts too.
+const activeDay = (d) => !!d && (d.questions + d.lessons + d.papers + (d.mocks || 0) + (d.away || 0)) > 0;
 // Rest days (habit.js) bridge a missed day: the streak carries on but the rest day isn't counted as studied.
 const restDay = (d) => !!state.habit?.rest?.[d];
 function currentStreak() {
