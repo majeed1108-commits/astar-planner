@@ -1801,3 +1801,4 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; }
 #study-log .sheet { height: auto; padding: 18px; gap: 6px; }
 .focus-more { margin-top: 8px; } .focus-more summary { cursor: pointer; color: var(--muted, #666); font-size: 14px; } .focus-time { margin-top: 10px; }
+.real-papers summary { cursor: pointer; } .rp-list { margin: 8px 0 0; padding-left: 18px; } .rp-list li { margin: 0 0 8px; } .rp-links { display: block; font-size: 14px; }

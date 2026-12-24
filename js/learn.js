@@ -77,6 +77,7 @@ function renderLesson() {
     <div class="box warn"><strong>Common mistake:</strong> ${escapeHtml(L.mistake)}</div>
     ${lessonMcqHtml(id)}
     <h4>Exam-style questions</h4>${questions}
+    ${realPapersHtml(id)}
     ${result ? `<div class="box good" role="status"><strong>You scored ${result.got}/${result.max} (${result.pct}%).</strong> Mastery is now ${pct(pointMastery(id).m)}%. Next review ${niceDate(srs?.due || todayStr())}.</div>` : ""}
     <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}" data-quiz-from="${id}">Quiz me on this topic</button><span class="muted small">Only lessons in this topic you've already studied</span></div>
     ${aiOn() ? `<div class="box tutor-box"><strong>Ask the tutor</strong> <span class="pill">AI</span>
@@ -315,4 +316,20 @@ function initChecklist() {
     if (state.ratings[key] === r) delete state.ratings[key]; else state.ratings[key] = r;
     save(); renderChecklist();
   });
+}
+
+/* ---------- Real Pearson questions on this point (js/paper-map.js) ---------- */
+function realPapersHtml(id) {
+  const rows = typeof PAPER_MAP !== "undefined" && PAPER_MAP[id];
+  if (!rows?.length) return "";
+  const groups = new Map();
+  rows.forEach(r => { const k = r[0] + "|" + r[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  const month = (s) => { const [y, m] = s.split("-"); return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(m) - 1]} ${y}`; };
+  const marks = rows.reduce((a, r) => a + r[3], 0);
+  return `<details class="box real-papers"><summary><strong>Real Pearson questions on this</strong> <span class="muted">${plural(rows.length, "question part")}, ${marks} marks, ${groups.size} papers</span></summary>
+    <p class="muted small">Do them on paper, timed at about a minute and a quarter a mark, then mark them with the official mark scheme. Listed by the topic Pearson's question was filed under, so a few may be about a neighbouring point.</p>
+    <ul class="rp-list">${[...groups.values()].map(g => { const [qp, ms] = PAPER_DOCS[g[0][5]];
+      return `<li><strong>${escapeHtml(g[0][0])} ${month(g[0][1])}</strong>: ${g.map(r => `Q${escapeHtml(r[2])} [${r[3]}]${r[4] ? " (MCQ)" : ""}`).join(", ")}
+        <span class="rp-links"><a href="${escapeHtml(qp)}" target="_blank" rel="noopener">Paper</a> · <a href="${escapeHtml(ms)}" target="_blank" rel="noopener">Mark scheme</a></span></li>`; }).join("")}</ul>
+  </details>`;
 }

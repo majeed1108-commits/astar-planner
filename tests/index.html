@@ -54,6 +54,7 @@
 <script src="../js/teach-maths-p1.js"></script>
 <script src="../js/teach-bio-u1.js"></script>
 <script src="../js/teach-chem-u1.js"></script>
+<script src="../js/paper-map.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
@@ -1449,6 +1450,11 @@ test("Talk: every lesson builds a script ending in its exam questions", () => {
   });
 });
 
+test("Real papers: every mapped point is a real lesson, and links are Pearson's", () => {
+  Object.entries(PAPER_MAP).forEach(([id, rows]) => { ok(LESSONS[id] && pointInfo(id), id + " is a lesson");
+    rows.forEach(r => ok(PAPER_DOCS[r[5]] && PAPER_DOCS[r[5]].every(u => u.startsWith("https://qualifications.pearson.com/")), id + " links")); });
+  ok(/WCH11/.test(realPapersHtml("chem-amounts.0")), "shown in the lesson");
+});
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);
 document.getElementById("results").innerHTML = results.map(([n, e]) =>
