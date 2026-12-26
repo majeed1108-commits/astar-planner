@@ -392,7 +392,8 @@ function lessonStudied(id) {
   if (state.teach?.[id]?.done) return true;
   if (typeof lessonResult === "function" && lessonResult(id)) return true;
   const asked = new Set((state.history[id] || []).filter(e => e.s === "lesson" && e.q !== undefined).map(e => e.q));
-  return L.questions.length > 0 && asked.size >= L.questions.length;
+  const core = coreQuestions(id);
+  return core.length > 0 && core.every(({ qi }) => asked.has(qi));
 }
 const isDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();
 const overdueDays = (id) => isDue(id) ? daysBetween(state.srs[id].due, todayStr()) : 0;

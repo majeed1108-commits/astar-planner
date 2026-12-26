@@ -65,9 +65,9 @@ M("chem-amounts.4",
   ["What volume of water must be added to 50.0 cm³ of 2.00 mol dm⁻³ acid to dilute it to 0.500 mol dm⁻³?",
     ["200 cm³", "100 cm³", "150 cm³", "12.5 cm³"], 2,
     "The concentration falls by a factor of 4, so the final volume is 4 × 50.0 = 200 cm³. The water added is 200 − 50.0 = 150 cm³; 200 cm³ is the final volume, not the water added."],
-  ["25.0 cm³ of sodium carbonate solution reacts with 20.0 cm³ of 0.100 mol dm⁻³ HCl: Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂. What is the concentration of the sodium carbonate?",
-    ["0.0400 mol dm⁻³", "0.0800 mol dm⁻³", "0.160 mol dm⁻³", "0.0625 mol dm⁻³"], 0,
-    "Moles HCl = 0.100 × 20.0 ÷ 1000 = 2.00 × 10⁻³. The ratio is 1 : 2, so Na₂CO₃ = 1.00 × 10⁻³ mol in 0.0250 dm³ = 0.0400 mol dm⁻³. Using 1 : 1 gives 0.0800."]);
+  ["Dry air contains about 420 ppm of carbon dioxide by volume. What volume of carbon dioxide is in 5.00 m³ of air? (1 m³ = 1000 dm³)",
+    ["2.10 dm³", "0.00210 dm³", "2100 dm³", "21.0 dm³"], 0,
+    "420 ÷ 10⁶ × 5.00 m³ = 0.00210 m³, and × 1000 gives 2.10 dm³. 0.00210 is the volume in m³, not dm³."]);
 
 M("chem-amounts.5",
   ["What is the volume of 0.0500 mol of an ideal gas at 298 K and 101 kPa? (R = 8.31 J mol⁻¹ K⁻¹)",

@@ -31,7 +31,7 @@ const focusActive = (t = todayStr()) => { const f = focusPlan(); return !!f && !
 
 // Every lesson in the subject, in specification order (Unit 1 first).
 const focusLessonIds = (k = focusPlan()?.subject) => lessonIds().filter(id => pointInfo(id).subjectKey === k);
-const lessonIsDone = (id) => !!lessonResult(id) || !!state.teach?.[id]?.done && LESSONS[id].questions.every((_, qi) => state.scores[id + "#" + qi] !== undefined);
+const lessonIsDone = (id) => !!lessonResult(id) || !!state.teach?.[id]?.done && coreQuestions(id).every(({ qi }) => state.scores[id + "#" + qi] !== undefined);
 // The day a lesson was finished: its last lesson answer.
 function lessonDoneOn(id) {
   if (!lessonResult(id)) return null;
@@ -96,7 +96,9 @@ function focusSteps() {
       why: `${hasTeach(next) ? "Taught step by step, then" : "Read the notes, then"} the exam-style questions with the mark scheme. Use "Talk me through it" to do it by voice, on a walk if you like.` });
   } else if (doneToday.length) steps.push({ k: "lesson", done: true, label: `Today's lesson done: ${LESSONS[doneToday[0]].title}`, why: "" });
   // Exam technique from day one: one timed exam question on a lesson you've done.
-  const timedOn = doneToday[0] || focusLessonIds().filter(id => lessonResult(id)).pop();
+  // An A* question you haven't tried comes first, from the oldest finished lesson, so it's recalled after a gap.
+  const finished = focusLessonIds().filter(id => lessonResult(id));
+  const timedOn = finished.find(id => !doneToday.includes(id) && astarLeft(id).length) || doneToday[0] || finished[finished.length - 1];
   if (timedOn) steps.push({ k: "timedpt", key: timedOn, s: k, done: todayTimedDone(k, t), label: `1 timed exam question: ${LESSONS[timedOn].title}`,
     why: "At real exam pace, marked against the mark scheme. This is where exam technique is built, from the first lesson, not just at the end." });
   const boost = typeof boosterIds === "function" ? boosterIds().filter(id => pointInfo(id)?.subjectKey === k) : [];

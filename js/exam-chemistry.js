@@ -56,10 +56,14 @@
       ms: ["HCl added = 0.500 × 0.0500 = 0.0250 mol", "HCl left over = NaOH = 0.400 × 0.02140 = 0.00856 mol", "HCl that reacted with CaCO₃ = 0.0250 − 0.00856 = 0.01644 mol", "CaCO₃ + 2HCl, so CaCO₃ = 0.01644 ÷ 2 = 0.00822 mol; mass = 0.00822 × 100.1 = 0.823 g", "percentage = 0.823 ÷ 1.00 × 100 = 82.3%"], ans: "82.3%",
       worked: ["This is a back titration: the tablet does not dissolve easily, so add excess acid and titrate what is left.", "HCl added = 0.500 × 50.0 ÷ 1000 = 0.0250 mol. HCl left = 0.400 × 21.40 ÷ 1000 = 0.00856 mol (1 : 1 with NaOH).", "HCl used by the tablet = 0.0250 − 0.00856 = 0.01644 mol. CaCO₃ + 2HCl → CaCl₂ + CO₂ + H₂O, so CaCO₃ = 0.00822 mol.", "Mass = 0.00822 × 100.1 = 0.823 g, which is 82.3% of the 1.00 g tablet."] },
     { q: "A 250 g sample of drinking water contains 0.0050 g of nitrate ions. Calculate the concentration in parts per million.", marks: 1, n: [4],
-      ms: ["0.0050 ÷ 250 × 10⁶ = 20 ppm"], ans: "20 ppm" }
+      ms: ["0.0050 ÷ 250 × 10⁶ = 20 ppm"], ans: "20 ppm" },
+    { q: "Calculate the concentration, in mol dm⁻³, of a solution made by dissolving 2.65 g of sodium carbonate, Na₂CO₃ (Mr 106.0), in water and making it up to 250 cm³.", marks: 2, n: [0],
+      ms: ["moles = 2.65 ÷ 106.0 = 0.0250 mol", "concentration = 0.0250 ÷ 0.250 = 0.100 mol dm⁻³"], ans: "0.100 mol dm⁻³" },
+    { q: "Calculate the mass of sodium hydroxide, NaOH (Mr 40.0), needed to make 500 cm³ of a 0.150 mol dm⁻³ solution.", marks: 2, n: [0, 2],
+      ms: ["moles = 0.150 × 0.500 = 0.0750 mol", "mass = 0.0750 × 40.0 = 3.00 g"], ans: "3.00 g" }
   ], [
-    { q: "Worked example: a 25.0 cm³ sample of diluted vinegar needs 22.50 cm³ of 0.100 mol dm⁻³ NaOH. The vinegar had been diluted 10 times. Find the concentration of ethanoic acid in the original vinegar.",
-      steps: ["Moles NaOH = 0.100 × 22.50 ÷ 1000 = 2.25 × 10⁻³ mol.", "CH₃COOH + NaOH → CH₃COONa + H₂O is 1 : 1, so moles of acid in 25.0 cm³ = 2.25 × 10⁻³ mol.", "Concentration of the diluted acid = 2.25 × 10⁻³ ÷ 0.0250 = 0.0900 mol dm⁻³.", "Undo the dilution: 0.0900 × 10 = 0.900 mol dm⁻³ in the original vinegar.", "Exam tip: set out each step with its label (moles, ratio, concentration, scale-up). Each step usually earns a mark even if a later one goes wrong."] }
+    { q: "Worked example: find the concentration of chloride ions, in g dm⁻³, when 1.11 g of calcium chloride, CaCl₂ (Mr 111.1), is dissolved to make 200 cm³ of solution. (Ar: Cl = 35.5)",
+      steps: ["Moles of CaCl₂ = 1.11 ÷ 111.1 = 0.00999 mol.", "Concentration of CaCl₂ = 0.00999 ÷ 0.200 = 0.0500 mol dm⁻³.", "Each CaCl₂ gives 2 Cl⁻, so the chloride concentration is 0.0999 mol dm⁻³.", "In g dm⁻³: 0.0999 × 35.5 = 3.55 g dm⁻³.", "Exam tip: write each step on its own line. Marks go to the steps, even if a later one goes wrong."] }
   ]);
 
   add("chem-amounts.5", [

@@ -169,7 +169,7 @@ const BOARDS = {
               "Empirical and molecular formulae",
               "Balanced and ionic equations, including state symbols",
               "Reacting masses, percentage yield and atom economy",
-              "Concentrations and titration calculations",
+              "Concentration in mol dm⁻³ and g dm⁻³, and parts per million (ppm)",
               "Molar volume, gas volumes and pV = nRT (core practical 1)"
             ]},
             { id: "chem-atomic", title: "Atomic Structure and the Periodic Table", points: [

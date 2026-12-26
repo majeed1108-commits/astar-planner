@@ -86,7 +86,7 @@ function buildMock(code, { size = "full", extra = false } = {}) {
   const seen = answeredQuestions();
   // Written questions on offer: weight = how often the point is examined, lower once answered.
   const cands = pts.flatMap(p => LESSONS[p.id].questions.map((q, qi) => ({ id: p.id, qi, m: q.marks, key: `${p.id}#${qi}`,
-    w: examWeight(p.id) * (seen.has(`${p.id}#${qi}`) ? MOCK.seenWeight : 1) * (spec.maths ? q.marks : 1) })));
+    w: examWeight(p.id) * (seen.has(`${p.id}#${qi}`) ? MOCK.seenWeight : 1) * (spec.maths ? q.marks : 1) })).filter(c => !LESSONS[c.id].questions[c.qi].later));
   const writtenTotal = cands.reduce((s, c) => s + c.m, 0);
   // Multiple choice: distinct points first (by exam weight), then round again with other questions.
   let mcqWant = half ? Math.round(spec.mcq / 2) : spec.mcq;
@@ -380,7 +380,7 @@ function mockHomeHtml() {
 function mockSetupHtml(u, setup) {
   const s = mockSpec(u.code), half = setup.size === "half";
   const pts = unitPoints(u.code).filter(p => LESSONS[p.id]);
-  const avail = pts.reduce((n, p) => n + LESSONS[p.id].questions.reduce((a, q) => a + q.marks, 0), 0);
+  const avail = pts.reduce((n, p) => n + LESSONS[p.id].questions.reduce((a, q) => a + (q.later ? 0 : q.marks), 0), 0);
   const short = avail < (half ? s.marks / 2 : s.marks) - (half ? Math.round(s.mcq / 2) : s.mcq);
   const mins = (half ? s.min / 2 : s.min) * (setup.extra ? MOCK.extraTime : 1);
   const weighted = typeof EXAM_FREQ !== "undefined" && pts.some(p => EXAM_FREQ.weights[p.id]);

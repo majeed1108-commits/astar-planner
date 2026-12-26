@@ -9,8 +9,8 @@ const revealed = new Set();   // mark schemes shown on screen (not saved)
 
 // A lesson's total once every question has a score; null until then.
 function lessonResult(id) {
-  const qs = LESSONS[id].questions;
-  const scores = qs.map((_, qi) => state.scores[id + "#" + qi]);
+  const core = coreQuestions(id), qs = core.map(o => o.q);   // A* extras and later-unit questions aren't needed
+  const scores = core.map(o => state.scores[id + "#" + o.qi]);
   if (scores.some(s => s === undefined)) return null;
   const got = scores.reduce((a, b) => a + b, 0), max = qs.reduce((a, q) => a + q.marks, 0);
   return { got, max, pct: Math.round(got / max * 100) };
@@ -41,14 +41,17 @@ function renderLesson() {
   const id = state.lesson, L = LESSONS[id], p = pointInfo(id);
   if (!L || !p) { $("lesson").innerHTML = '<p class="muted">No lessons here yet.</p>'; return; }
   const pm = pointMastery(id), srs = state.srs[id];
-  const questions = L.questions.map((q, qi) => {
+  // Numbered in the order shown: questions for a later unit come last.
+  const shownAs = L.questions.map((_, i) => i).sort((a, b) => !!L.questions[a].later - !!L.questions[b].later || a - b);
+  const cards = L.questions.map((q, qi) => {
+    const num = shownAs.indexOf(qi) + 1;
     const qid = id + "#" + qi, got = state.scores[qid];
     const shown = got !== undefined || revealed.has(qid);
     const scoreButtons = Array.from({ length: q.marks + 1 }, (_, m) =>
       `<button class="score-btn ${got === m ? "on" : ""}" data-score="${qid}" data-m="${m}" aria-pressed="${got === m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("");
     return `<div class="question">
-      <div class="q-text"><strong>Q${qi + 1}.</strong> ${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
-      <label class="sr-only" for="ans-${qi}">Your answer to question ${qi + 1}</label>
+      <div class="q-text"><strong>Q${num}.</strong> ${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
+      <label class="sr-only" for="ans-${qi}">Your answer to question ${num}</label>
       <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer first, then check the mark scheme"}">${escapeHtml(state.answers[qid] || "")}</textarea>
       ${answerCheckHtml(qid, q)}
       ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(${q.levels ? "indicative content" : "one mark per point"}, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}
@@ -56,7 +59,10 @@ function renderLesson() {
                  ${got !== undefined && got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}`
               : `<button class="btn" data-reveal="${qid}">Show mark scheme</button>`}
     </div>`;
-  }).join("");
+  });
+  const pickCards = (f) => cards.filter((_, qi) => f(L.questions[qi])).join("");
+  const questions = pickCards(isCoreQ), later = pickCards(q => q.later), stars = pickCards(q => q.x);
+  const starAll = L.questions.filter(q => q.x).length, starLeft = astarLeft(id).length;
 
   const result = lessonResult(id);
   $("lesson").innerHTML = `
@@ -76,7 +82,10 @@ function renderLesson() {
     <div class="box tip"><strong>Phrases that earn marks</strong>${listHtml(L.examiner)}</div>
     <div class="box warn"><strong>Common mistake:</strong> ${escapeHtml(L.mistake)}</div>
     ${lessonMcqHtml(id)}
+    ${astarExamHtml(id)}
     <h4>Exam-style questions</h4>${questions}
+    ${stars ? `<div class="astar-qs"><h4>A* questions</h4><p class="muted">As hard as the hardest questions in the real papers. ${starLeft ? `Do one now, or leave them: they come back one at a time as your daily timed question, so the lesson counts as finished without them.` : `You've tried ${starAll === 1 ? "it" : `all ${starAll}`}.`}</p>${stars}</div>` : ""}
+    ${later ? `<details class="box later-qs"><summary><strong>Not needed yet: ${escapeHtml(L.questions.find(q => q.later).later)}</strong></summary><p class="muted small">Pearson doesn't examine these in this unit. They're here for when you reach that lesson.</p>${later}</details>` : ""}
     ${realPapersHtml(id)}
     ${result ? `<div class="box good" role="status"><strong>You scored ${result.got}/${result.max} (${result.pct}%).</strong> Mastery is now ${pct(pointMastery(id).m)}%. Next review ${niceDate(srs?.due || todayStr())}.</div>` : ""}
     <div class="row"><button class="btn" data-quiz-topic="${p.topic.id}" data-quiz-from="${id}">Quiz me on this topic</button><span class="muted small">Only lessons in this topic you've already studied</span></div>

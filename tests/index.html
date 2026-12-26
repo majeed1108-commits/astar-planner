@@ -54,6 +54,10 @@
 <script src="../js/teach-maths-p1.js"></script>
 <script src="../js/teach-bio-u1.js"></script>
 <script src="../js/teach-chem-u1.js"></script>
+<script src="../js/teach-chem-u1b.js"></script>
+<script src="../js/astar-chem-u1.js"></script>
+<script src="../js/astar-chem-u2.js"></script>
+<script src="../js/astar.js"></script>
 <script src="../js/paper-map.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
@@ -890,7 +894,7 @@ test("teaching progress is saved separately and never changes marks", () => {
   eq(currentLessonMode(id), "practise", "a finished lesson opens on practice");
   delete state.teach[id];
   eq(currentLessonMode(id), "learn", "a new lesson opens on Learn it");
-  eq(currentLessonMode("chem-atomic.0"), "practise", "lessons without teaching stay as they were");
+  eq(currentLessonMode(Object.keys(LESSONS).find(k => !TEACH[k])), "practise", "lessons without teaching stay as they were");
 });
 test("worked examples fade: every lesson has a studied example and a your-turn example", () => {
   Object.entries(TEACH).forEach(([id, T]) => {
@@ -1481,7 +1485,7 @@ test("Talk: chemistry is spoken in words, and spoken answers are understood", ()
 test("Talk: every lesson builds a script ending in its exam questions", () => {
   ["chem-amounts.2", "chem-amounts.5", "bio-t1.0"].forEach(id => {
     const st = talkScript(id);
-    ok(st.filter(x => x.t === "q").length === LESSONS[id].questions.length, id + ": every exam question");
+    ok(st.filter(x => x.t === "q").length === coreQuestions(id).length, id + ": every exam question the lesson needs");
     ok(!TEACH[id] || st.some(x => x.t === "ex"), id + ": worked examples read out");
   });
 });
@@ -1526,6 +1530,32 @@ test("Printed mock: the paper hides the answers, the mark scheme shows them, and
   ok(ms.includes(point), "scheme has the mark points"); ok(!qp.includes("pr-ms") && !qp.includes("Answer:"), "no answers on the paper");
   ok(qp.includes("Section A") && qp.includes("Section B") && qp.includes(`${mk.marks} marks`));
   mk.onPaper = true; mockAutoMark(mk); eq(toMark(mk).length, mk.items.filter(x => x.t === "q").length);
+});
+/* ---------- A* paper level (v6.26) ---------- */
+const U1_CHEM = Object.keys(LESSONS).filter(id => pointInfo(id)?.unit.code === "WCH11");
+test("A* level: every Chemistry Unit 1 lesson has teaching, exam advice and at least 2 A* questions", () => {
+  eq(U1_CHEM.length, 28);
+  U1_CHEM.forEach(id => { const a = ASTAR[id]; ok(TEACH[id], id + " teaching"); ok(a && a.ask.length && a.win.length && a.lose.length, id + " advice");
+    ok(a.qs.length >= 2, id + " A* questions"); });
+});
+test("A* level: each A* question has one mark-scheme line per mark, an answer and a worked solution", () => {
+  Object.entries(ASTAR).forEach(([id, a]) => a.qs.forEach((q, i) => {
+    eq(q.ms.length, q.marks, id + " A* " + (i + 1)); ok((q.ans || q.kind !== "calc") && q.worked.length >= 2, id + " A* " + (i + 1) + " worked");
+    q.n.forEach(n => ok(LESSONS[id].notes[n], id + " A* note " + n)); }));
+});
+test("A* level: a finished lesson stays finished, and its new A* questions wait in practice", () => {
+  const saved = JSON.stringify(state), id = "chem-amounts.4";
+  coreQuestions(id).forEach(({ q, qi }) => { state.scores[id + "#" + qi] = q.marks; (state.history[id] ||= []).push({ d: todayStr(), p: 100, q: qi }); });
+  ok(lessonStudied(id), "studied without the A* or later-unit questions");
+  eq(astarLeft(id).length, ASTAR[id].qs.length);
+  Object.assign(state, JSON.parse(saved)); ["scores", "history"].forEach(k => { state[k] = JSON.parse(saved)[k]; });
+});
+test("A* level: titration questions are never asked in Unit 1 quizzes or mocks", () => {
+  ok(LESSONS["chem-amounts.4"].questions.slice(0, 3).every(q => q.later), "marked for Unit 2");
+  for (let i = 0; i < 40; i++) {
+    buildQuiz({ pointIds: ["chem-amounts.4"], length: 5 }).filter(x => x.type === "written" || x.qi !== undefined).forEach(x => ok(!LESSONS[x.pointId].questions[x.qi]?.later || x.type === "mcq", "quiz asked a later question"));
+    buildMock("WCH11").items.filter(x => x.t === "q").forEach(x => ok(!mockQ(x).later, "mock asked a later question"));
+  }
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

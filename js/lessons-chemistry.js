@@ -77,23 +77,25 @@ Object.assign(LESSONS, {
     ]
   },
   "chem-amounts.4": {
-    title: "Concentrations and titration calculations",
+    title: "Concentration and parts per million",
     notes: [
       "Concentration (mol dm⁻³) = moles ÷ volume (dm³). Convert cm³ to dm³ by dividing by 1000.",
       "Concentration in g dm⁻³ = mol dm⁻³ × molar mass.",
-      "Titration method: use a pipette for the solution in the flask, a burette for the other solution, add an indicator, add until the colour changes (end point). Repeat until you get concordant titres (within 0.10 cm³) and average them.",
-      "Calculation: moles of the known solution = conc × volume; use the equation ratio; then find the unknown concentration.",
+      "To make a solution of known concentration, work out the moles you need (concentration × volume in dm³), then the mass (moles × molar mass). For a hydrated solid, use the molar mass with its water included.",
+      "One formula unit can release several ions. In 0.10 mol dm⁻³ MgCl₂ the chloride ion concentration is 0.20 mol dm⁻³, because each MgCl₂ gives 2 Cl⁻. (Titration calculations are not examined in Unit 1. They come in Unit 2.)",
       "ppm (parts per million) is used for very small concentrations: mass of solute ÷ mass of solution × 10⁶.",
       "Parts per million (ppm) for gases are usually by volume: ppm = (volume of the gas ÷ total volume of the mixture) × 10⁶. For example, 0.04% CO₂ in air is 400 ppm."
     ],
-    terms: ["concentration", "titre", "concordant", "end point", "pipette", "burette", "ppm"],
-    examiner: ["convert cm³ to dm³", "mean of concordant titres", "use mole ratio from equation", "answer with units and sensible significant figures"],
-    mistake: "Including a rough titre in the mean. Only average concordant titres.",
+    terms: ["concentration", "solute", "solvent", "hydrated", "anhydrous", "ppm"],
+    examiner: ["convert cm³ to dm³ (÷ 1000)", "moles = concentration × volume", "multiply by the number of ions in the formula", "ppm ÷ 10⁶ gives the fraction"],
+    mistake: "Using a volume in cm³ in moles = concentration × volume. Divide by 1000 first.",
     questions: [
       { q: "25.0 cm³ of NaOH was neutralised by 20.0 cm³ of 0.100 mol dm⁻³ HCl. Calculate the concentration of the NaOH.", marks: 3,
-        ms: ["moles HCl = 0.100 × 20.0 ÷ 1000 = 2.00 × 10⁻³", "1 : 1 so moles NaOH = 2.00 × 10⁻³", "2.00 × 10⁻³ ÷ 0.0250 = 0.0800 mol dm⁻³"] },
+        ms: ["moles HCl = 0.100 × 20.0 ÷ 1000 = 2.00 × 10⁻³", "1 : 1 so moles NaOH = 2.00 × 10⁻³", "2.00 × 10⁻³ ÷ 0.0250 = 0.0800 mol dm⁻³"],
+        worked: ["Start with the solution you know both values for: 0.100 × 0.0200 dm³ = 2.00 × 10⁻³ mol of HCl.", "HCl + NaOH → NaCl + H₂O is 1 : 1, so there are 2.00 × 10⁻³ mol of NaOH in 25.0 cm³. Dividing by 0.0250 dm³ gives 0.0800 mol dm⁻³."] },
       { q: "Titres were 24.50, 23.80, 23.70 and 23.75 cm³. Calculate the mean titre.", marks: 1,
-        ms: ["24.50 is rough / not concordant: (23.80 + 23.70 + 23.75) ÷ 3 = 23.75 cm³"] }
+        ms: ["24.50 is rough / not concordant: (23.80 + 23.70 + 23.75) ÷ 3 = 23.75 cm³"],
+        worked: ["Only average titres that agree within 0.10 cm³ (concordant titres). 24.50 is the rough one, so leave it out: (23.80 + 23.70 + 23.75) ÷ 3 = 23.75 cm³."] }
     ]
   },
   "chem-amounts.5": {

@@ -45,7 +45,7 @@ const studiedPoint = (id) => lessonStudied(id);
 
 function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, fromId = null, length = 10, pointIds = null, kind = null }) {
   let points;
-  const hasKind = (id) => !kind || LESSONS[id].questions.some(q => qKindOf(q) === kind);
+  const hasKind = (id) => !kind || LESSONS[id].questions.some(q => !q.later && qKindOf(q) === kind);
   if (pointIds) {
     // A focused set (e.g. a recurring weakness): weakest first, each point at most twice.
     const ranked = pointIds.filter(id => LESSONS[id] && pointInfo(id) && hasKind(id)).sort((a, b) => pointMastery(a).m - pointMastery(b).m);
@@ -128,17 +128,19 @@ function resolveSlot(it, shift, used = []) {
   const qs = LESSONS[it.pointId].questions, { level, why } = pointLevel(it.pointId, shift);
   // Questions already asked on this point in this quiz are skipped while others remain.
   const fresh = (i) => used.length >= qs.length || !used.includes(i) ? 1 : 0;
+  // Questions that belong to a later unit are never asked here.
+  const open = qs.map((_, i) => i).filter(i => !qs[i].later);
   // Reviews and retries are active recall: a blank to fill or a written answer, never multiple choice.
   // A retry uses a different question from the one just missed.
   if (it.mode === "recall") {
     const cards = makeCards(it.pointId);
     if (cards.length && Math.random() < (it.retry ? 0.6 : 0.35)) return { ...cards[Math.floor(Math.random() * cards.length)], level, why, review: it.review, retry: it.retry };
-    let idx = qs.map((_, i) => i).filter(i => i !== it.avoidQ);
-    if (!idx.length) idx = qs.map((_, i) => i);
+    let idx = open.filter(i => i !== it.avoidQ);
+    if (!idx.length) idx = open;
     return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level) * (fresh(i) || 0.001)))], level, why, review: it.review, retry: it.retry };
   }
   if (it.kind) {
-    const idx = qs.map((q, i) => i).filter(i => qKindOf(qs[i]) === it.kind);
+    const idx = open.filter(i => qKindOf(qs[i]) === it.kind);
     if (idx.length) return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level)))], level, why };
   }
   if (it.mode === "smart") {
@@ -148,8 +150,13 @@ function resolveSlot(it, shift, used = []) {
       if (cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why };
     } else if (r < cs + ms && hasMcq(it.pointId)) return { ...mcqItem(it.pointId), level, why };
   }
-  let qi = weightedIndex(qs.map((q, i) => difficultyWeight(q.marks, level) * fresh(i)));
-  if (it.timed) qi = qs.reduce((best, q, i) => q.marks > qs[best].marks ? i : best, 0);
+  let qi = open[weightedIndex(open.map(i => difficultyWeight(qs[i].marks, level) * (fresh(i) || 0.001)))];
+  // Timed: an A* question you haven't tried, or else the A* or longest question you did longest ago.
+  if (it.timed) {
+    const last = (i) => (state.history[it.pointId] || []).filter(e => e.q === i).map(e => e.d).sort().pop() || "";
+    const pool = open.some(i => qs[i].x) ? open.filter(i => qs[i].x) : open;
+    qi = astarLeft(it.pointId)[0] ?? pool.slice().sort((a, b) => last(a).localeCompare(last(b)) || qs[b].marks - qs[a].marks)[0];
+  }
   return { type: "exam", pointId: it.pointId, qi, timed: it.timed, level, why };
 }
 

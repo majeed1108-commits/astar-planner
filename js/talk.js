@@ -116,7 +116,9 @@ function talkScript(id, { gcse = true } = {}) {
     say(`Phrases that earn marks: ${L.examiner.join(". ")}. And the common mistake: ${L.mistake}`, "Exam phrases");
   }
   if (hasMcq(id)) for (let n = 0; n < Math.min(2, mcqPool(id).length); n++) steps.push({ t: "mcq", item: mcqItem(id, n), id, h: "Quick checks" });
-  L.questions.forEach((q, qi) => steps.push({ t: "q", id, qi, h: "Exam questions" }));
+  if (ASTAR[id]) say(`What wins the marks in the real paper: ${ASTAR[id].win.join(" ")} What loses them: ${ASTAR[id].lose.join(" ")}`, "Exam marks");
+  coreQuestions(id).forEach(({ qi }) => steps.push({ t: "q", id, qi, h: "Exam questions" }));
+  // The A* questions need paper and a calculator, so they're left for the daily timed question.
   say("That's the lesson. Well done. Tomorrow's review will bring it back just as it starts to fade, which is what makes it stick for the exam.", "Done");
   return steps;
 }

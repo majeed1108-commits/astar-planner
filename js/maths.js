@@ -245,7 +245,7 @@ function msLegend(q) {
 // A question's text, plus its data table when it has one (q.table = { cap, head: [], rows: [[]] }).
 function questionHtml(q) {
   const t = q.table;
-  return escapeHtml(q.q) + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "");
+  return escapeHtml(q.q).replace(/\n/g, "<br>") + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "");
 }
 // The same as plain text, for the AI tutor.
 function questionText(q) {
