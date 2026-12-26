@@ -5,17 +5,7 @@
    every calculation worked again separately. Not reviewed by a teacher.
    Kept in short parts on purpose: one idea, one example, one check. */
 (() => {
-const P = (x) => ({ t: "p", x });
-const K = (h, x) => ({ t: "key", h, x });
-const L = (...x) => ({ t: "list", x });
-const X = (lvl, q, s, a) => ({ t: "ex", lvl, q, s, a });
-const C = (q, o, c, why) => ({ t: "chk", q, o, c, why });
-const N = (q, v, a, why, tol = 0.01, hint = "a number") => ({ t: "chk", q, v: [v], a, why, tol, hint });
-const W = (w, r, why) => ({ t: "mis", w, r, why });
-const T = (head, ...rows) => ({ t: "table", head, rows });
-const V = (w, h, label, body, cap) => ({ t: "svg", svg: `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`, cap });
-const tx = (x, y, s, cls = "", anchor = "middle") => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
-const ln = (x1, y1, x2, y2, cls = "c1") => `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const { P, K, L, X, C, N, W, T, V, tx, ln, zig, arrowHead } = window.TEACH_KIT;
 const TEACH_U1 = {};
 const lesson = (id, mins, goal, know, parts, sum) => { TEACH_U1[id] = { mins, goal, know, parts: parts.map(([h, ...b]) => ({ h, b })), sum }; };
 
@@ -376,7 +366,6 @@ lesson("chem-bonding.5", 25, "work out the structure of a substance from its pro
  ["Match the clues: melting temperature, then conduction as a solid and when molten.", "Simple molecules melt when weak intermolecular forces are overcome. Covalent bonds stay whole.", "Giant covalent: many strong covalent bonds must break.", "Graphite and graphene have one delocalised electron per carbon. Diamond has none."]);
 
 /* ============ Topic 4 ============ */
-const zig = (pts, cls = "c1") => `<path class="${cls}" d="M${pts.map(p => p.join(",")).join(" L")}"/>`;
 const skelFig = V(430, 150, "Skeletal formulae of butane, 2-methylbutane and but-1-ene",
   zig([[25, 80], [55, 55], [85, 80], [115, 55]]) + tx(70, 120, "butane") + zig([[165, 80], [195, 55], [225, 80], [255, 55]]) + ln(195, 55, 195, 22) + tx(210, 120, "2-methylbutane") + zig([[305, 80], [335, 55], [365, 80], [395, 55]]) + ln(309, 87, 339, 62) + tx(350, 120, "but-1-ene") + tx(215, 142, "every end and every corner is a carbon", "m"),
   "Skeletal formulae. Hydrogens on carbon aren't drawn.");
@@ -522,8 +511,8 @@ lesson("chem-alkanes.5", 12, "tell hazard from risk and give specific safety mea
 
 /* ============ Topic 5 ============ */
 const sigPi = V(420, 170, "A sigma bond formed by end-on overlap between two carbon nuclei, and a pi bond formed by sideways overlap of p orbitals above and below the line between the nuclei",
-  `<ellipse class="shade" cx="95" cy="80" rx="52" ry="18"/>` + ln(60, 80, 130, 80, "dash") + `<circle class="pt1" cx="60" cy="80" r="6"/><circle class="pt1" cx="130" cy="80" r="6"/>` + tx(95, 130, "σ bond", "a1") + tx(95, 150, "end-on overlap", "m") +
-  `<ellipse class="shade2" cx="305" cy="42" rx="62" ry="16"/><ellipse class="shade2" cx="305" cy="112" rx="62" ry="16"/>` + `<ellipse class="c2" cx="265" cy="50" rx="13" ry="25"/><ellipse class="c2" cx="265" cy="104" rx="13" ry="25"/><ellipse class="c2" cx="345" cy="50" rx="13" ry="25"/><ellipse class="c2" cx="345" cy="104" rx="13" ry="25"/>` + ln(265, 77, 345, 77, "dash") + `<circle class="pt1" cx="265" cy="77" r="6"/><circle class="pt1" cx="345" cy="77" r="6"/>` + tx(305, 147, "π bond", "a2") + tx(305, 165, "sideways overlap of p orbitals", "m"),
+  `<ellipse class="shade" cx="95" cy="80" rx="52" ry="18"/>` + ln(60, 80, 130, 80, "c1 dash") + `<circle class="pt1" cx="60" cy="80" r="6"/><circle class="pt1" cx="130" cy="80" r="6"/>` + tx(95, 130, "σ bond", "a1") + tx(95, 150, "end-on overlap", "m") +
+  `<ellipse class="shade2" cx="305" cy="42" rx="62" ry="16"/><ellipse class="shade2" cx="305" cy="112" rx="62" ry="16"/>` + `<ellipse class="c2" cx="265" cy="50" rx="13" ry="25"/><ellipse class="c2" cx="265" cy="104" rx="13" ry="25"/><ellipse class="c2" cx="345" cy="50" rx="13" ry="25"/><ellipse class="c2" cx="345" cy="104" rx="13" ry="25"/>` + ln(265, 77, 345, 77, "c1 dash") + `<circle class="pt1" cx="265" cy="77" r="6"/><circle class="pt1" cx="345" cy="77" r="6"/>` + tx(305, 147, "π bond", "a2") + tx(305, 165, "sideways overlap of p orbitals", "m"),
   "Dots are carbon nuclei. The σ bond lies between them. The π bond is above and below.");
 lesson("chem-alkenes.0", 20, "describe σ and π bonds in the words that score, and use them to explain why alkenes react.",
  ["An orbital holds up to two electrons; p orbitals are dumbbell-shaped.", "What a covalent bond is."],
@@ -570,7 +559,6 @@ lesson("chem-alkenes.1", 25, "decide whether a molecule has E/Z isomers, name th
    C("Which name fits CH₃ groups on the same side of but-2-ene?", ["E or trans", "E or cis", "Z or trans", "Z or cis"], 3, "Same side is Z, and because the groups match, it can also be called cis.")]],
  ["Say both: restricted rotation about C=C, and two different groups on each carbon.", "Priority goes to the higher atomic number. If they tie, move along.", "Z: same side. E: opposite sides.", "Cis/trans only works when both carbons share a group."]);
 
-const arrowHead = (x, y, a) => { const r = a * Math.PI / 180, p = (d) => `${(x - 9 * Math.cos(r + d)).toFixed(1)},${(y - 9 * Math.sin(r + d)).toFixed(1)}`; return `<path class="pt2" d="M${x},${y} L${p(0.45)} L${p(-0.45)} Z"/>`; };
 const hbrFig = V(440, 210, "Mechanism for hydrogen bromide and ethene. Step 1: a curly arrow from the C=C bond to the hydrogen, and a curly arrow from the H–Br bond to bromine. Step 2: a curly arrow from the lone pair on the bromide ion to the positive carbon",
   tx(100, 20, "Step 1", "m") + tx(65, 130, "H₂C") + tx(140, 130, "CH₂") + ln(84, 122, 122, 122) + ln(84, 129, 122, 129) + tx(103, 66, "H") + tx(103, 50, "δ+", "a2") + ln(113, 61, 160, 61) + tx(174, 66, "Br") + tx(174, 50, "δ−", "a2") +
   `<path class="c2" d="M100,117 C90,100 90,88 99,74"/>` + arrowHead(101, 71, -55) + `<path class="c2" d="M137,66 C142,90 166,92 172,76"/>` + arrowHead(174, 72, -65) +

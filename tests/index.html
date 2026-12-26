@@ -54,7 +54,9 @@
 <script src="../js/teach-maths-p1.js"></script>
 <script src="../js/teach-bio-u1.js"></script>
 <script src="../js/teach-chem-u1.js"></script>
+<script src="../js/teach-kit.js"></script>
 <script src="../js/teach-chem-u1b.js"></script>
+<script src="../js/teach-chem-u2.js"></script>
 <script src="../js/astar-chem-u1.js"></script>
 <script src="../js/astar-chem-u2.js"></script>
 <script src="../js/astar.js"></script>
@@ -1532,10 +1534,11 @@ test("Printed mock: the paper hides the answers, the mark scheme shows them, and
   mk.onPaper = true; mockAutoMark(mk); eq(toMark(mk).length, mk.items.filter(x => x.t === "q").length);
 });
 /* ---------- A* paper level (v6.26) ---------- */
-const U1_CHEM = Object.keys(LESSONS).filter(id => pointInfo(id)?.unit.code === "WCH11");
-test("A* level: every Chemistry Unit 1 lesson has teaching, exam advice and at least 2 A* questions", () => {
-  eq(U1_CHEM.length, 28);
-  U1_CHEM.forEach(id => { const a = ASTAR[id]; ok(TEACH[id], id + " teaching"); ok(a && a.ask.length && a.win.length && a.lose.length, id + " advice");
+const ASTAR_UNITS = { WCH11: 28, WCH12: 20 };
+test("A* level: every Chemistry Unit 1 and 2 lesson has teaching, exam advice and at least 2 A* questions", () => {
+  const ids = Object.keys(LESSONS).filter(id => ASTAR_UNITS[pointInfo(id)?.unit.code]);
+  Object.entries(ASTAR_UNITS).forEach(([u, n]) => eq(ids.filter(id => pointInfo(id).unit.code === u).length, n, u));
+  ids.forEach(id => { const a = ASTAR[id]; ok(TEACH[id], id + " teaching"); ok(a && a.ask.length && a.win.length && a.lose.length, id + " advice");
     ok(a.qs.length >= 2, id + " A* questions"); });
 });
 test("A* level: each A* question has one mark-scheme line per mark, an answer and a worked solution", () => {

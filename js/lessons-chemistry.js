@@ -778,11 +778,11 @@ Object.assign(LESSONS, {
       "Core practical 3: find the concentration of hydrochloric acid by titrating it against a standard alkali (e.g. sodium hydroxide or sodium carbonate solution of known concentration), using a suitable indicator.",
       "Core practical 4: prepare a standard solution from a solid acid (e.g. sulfamic acid). Weigh it accurately by difference, dissolve it in distilled water in a beaker, transfer the solution and all the washings to a volumetric flask, make up to the mark (bottom of the meniscus on the line) and invert to mix. Then use it to find the concentration of a sodium hydroxide solution by titration.",
       "Indicators: methyl orange (red in acid, yellow in alkali, orange at the end point) and phenolphthalein (colourless in acid, pink in alkali). For a strong acid with a strong base either works; use methyl orange with sodium carbonate.",
-      "Minimising uncertainty: use a volumetric pipette and a burette, read the bottom of the meniscus at eye level, aim for titres of about 20–25 cm³ so the percentage uncertainty is small, and repeat until titres are concordant (within 0.10 cm³). The overall percentage uncertainty is the sum of the percentage uncertainties of the balance, flask, pipette and burette.",
+      "Minimising uncertainty: use a volumetric pipette and a burette, read the bottom of the meniscus at eye level, aim for titres of about 20–25 cm³ so the percentage uncertainty is small, and repeat until titres are concordant (within 0.20 cm³). The overall percentage uncertainty is the sum of the percentage uncertainties of the balance, flask, pipette and burette.",
       "Tests for ions: carbonate and hydrogencarbonate ions fizz with dilute acid, giving CO₂, which turns limewater cloudy; sulfate ions give a white precipitate of barium sulfate with acidified barium chloride; ammonium ions release ammonia when warmed with sodium hydroxide, which turns damp red litmus blue and forms white smoke with HCl fumes."
     ],
     terms: ["standard solution", "volumetric flask", "weighing by difference", "concordant titres", "methyl orange", "phenolphthalein", "percentage uncertainty", "limewater"],
-    examiner: ["weigh by difference", "transfer washings to the volumetric flask", "make up to the mark and invert to mix", "concordant titres within 0.10 cm³", "acidified barium chloride gives a white precipitate", "damp red litmus turns blue"],
+    examiner: ["weigh by difference", "transfer washings to the volumetric flask", "make up to the mark and invert to mix", "concordant titres within 0.20 cm³", "acidified barium chloride gives a white precipitate", "damp red litmus turns blue"],
     mistake: "Forgetting to rinse the beaker and transfer the washings to the volumetric flask. Some solute is lost, so the standard solution is weaker than calculated.",
     questions: [
       { q: "1.30 g of sulfamic acid, H₂NSO₃H (Mr 97.1), was dissolved and made up to 250 cm³. 25.0 cm³ of this solution neutralised 22.40 cm³ of NaOH. Sulfamic acid is monoprotic. Calculate the concentration of the NaOH.", marks: 3,
@@ -877,7 +877,7 @@ Object.assign(LESSONS, {
       "Nucleophilic substitution with aqueous NaOH (heat under reflux) gives an alcohol. With KCN in ethanol, it gives a nitrile (one more carbon). With excess ammonia in ethanol, heated in a sealed tube, it gives an amine.",
       "Elimination: with ethanolic KOH (hot, alcoholic), OH⁻ acts as a base, removing H⁺ and forming an alkene.",
       "Rate of hydrolysis: C–I > C–Br > C–Cl. Bond enthalpy, not polarity, decides this: the C–I bond is weakest and breaks most easily. Test by adding silver nitrate in ethanol to each halogenoalkane in a water bath and timing the precipitate.",
-      "Primary halogenoalkanes react mostly by an SN2 mechanism (one step); tertiary by SN1 (carbocation intermediate).",
+      "Primary halogenoalkanes react mostly by an SN2 mechanism (one step); tertiary by SN1 (carbocation intermediate). (The names SN1 and SN2 are examined in Unit 4, not Unit 2.)",
       "Core practical 5: compare rates of hydrolysis. Warm equal volumes of 1-chlorobutane, 1-bromobutane and 1-iodobutane with ethanol and aqueous silver nitrate in a water bath, and time how long a precipitate takes to appear (white AgCl, cream AgBr, yellow AgI). Ethanol is used because halogenoalkanes do not dissolve in water. Repeat with a primary, secondary and tertiary isomer (e.g. of bromobutane): tertiary reacts fastest. In Unit 2 you need these trends; the SN1/SN2 mechanisms are covered in detail later."
     ],
     terms: ["halogenoalkane", "primary / secondary / tertiary", "nucleophile", "nucleophilic substitution", "elimination", "reflux", "SN1", "SN2"],
@@ -997,7 +997,7 @@ Object.assign(LESSONS, {
       "Use a pipette filler. Fill the pipette so the bottom of the meniscus is on the line at eye level. Let it drain and touch the tip on the flask surface.",
       "Fill the burette including the tip below the tap (no air bubble). Read to 0.05 cm³ at the bottom of the meniscus.",
       "Add a few drops of indicator. Do a rough titration, then accurate titrations adding dropwise near the end point while swirling. Stand the flask on a white tile.",
-      "Repeat until you have concordant titres within 0.10 cm³ and calculate the mean of these.",
+      "Repeat until you have concordant titres within 0.20 cm³ and calculate the mean of these.",
       "Indicators: methyl orange (red in acid, yellow in alkali, orange at end point); phenolphthalein (colourless in acid, pink in alkali)."
     ],
     terms: ["pipette", "burette", "meniscus", "indicator", "rough titration", "concordant", "white tile"],
