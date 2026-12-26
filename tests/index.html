@@ -65,6 +65,8 @@
 <script src="../js/habit.js"></script>
 <script src="../js/practice.js"></script>
 <script src="../js/mock.js"></script>
+<script src="../js/real-papers.js"></script>
+<script src="../js/papers.js"></script>
 <script src="../js/maths.js"></script>
 <script src="../js/physics.js"></script>
 <script src="../js/teach.js"></script>
@@ -747,7 +749,7 @@ function eachMockUnit(fn) {
   return done;
 }
 test("mock papers use the real lengths and totals", () => {
-  eq(["WBI11", "WBI14", "WBI13", "WBI16"].map(c => [mockSpec(c).min, mockSpec(c).marks]), [[90, 80], [105, 90], [80, 50], [90, 50]]);
+  eq(["WBI11", "WBI14", "WBI13", "WBI16"].map(c => [mockSpec(c).min, mockSpec(c).marks]), [[90, 80], [105, 90], [80, 50], [80, 50]]);
   eq(["WCH11", "WCH15", "WCH16"].map(c => [mockSpec(c).min, mockSpec(c).marks, mockSpec(c).mcq]), [[90, 80, 20], [105, 90, 20], [80, 50, 0]]);
   eq(["WPH12", "WPH14", "WPH13"].map(c => [mockSpec(c).min, mockSpec(c).marks, mockSpec(c).mcq]), [[90, 80, 10], [105, 90, 10], [80, 50, 0]]);
   withMathsPair(["WME01", "WST01"], () => eq(["WMA11", "WMA14", "WME01", "WST01"].map(c => [mockSpec(c).min, mockSpec(c).marks, mockSpec(c).mcq]), [[90, 75, 0], [90, 75, 0], [90, 75, 0], [90, 75, 0]]));
@@ -1488,6 +1490,42 @@ test("Real papers: every mapped point is a real lesson, and links are Pearson's"
   Object.entries(PAPER_MAP).forEach(([id, rows]) => { ok(LESSONS[id] && pointInfo(id), id + " is a lesson");
     rows.forEach(r => ok(PAPER_DOCS[r[5]] && PAPER_DOCS[r[5]].every(u => u.startsWith("https://qualifications.pearson.com/")), id + " links")); });
   ok(/WCH11/.test(realPapersHtml("chem-amounts.0")), "shown in the lesson");
+});
+/* ---------- Real past papers against the clock (v6.25) ---------- */
+test("Past papers: every Biology and Chemistry unit has open papers, newest first, linked not stored", () => {
+  const codes = allUnits().filter(u => ["biology", "chemistry"].includes(u.subjectKey)).map(u => u.code);
+  eq(Object.keys(REAL_PAPERS).sort(), codes.slice().sort());
+  for (const [code, rows] of Object.entries(REAL_PAPERS)) {
+    ok(mockSpec(code) && rows.length >= 15, code + " has papers and a time limit");
+    eq(rows.map(r => r[0]), rows.map(r => r[0]).sort().reverse());
+    eq(new Set(rows.map(paperKeyOf)).size, rows.length);
+    rows.forEach(r => { ok(/^https:\/\/qualifications\.pearson\.com\/.+\.pdf$/.test(paperUrl(r[2])), code + " paper link");
+      ok(!r[3] || /^https:\/\/(qualifications\.pearson\.com|pmt\.physicsandmathstutor\.com)\/.+\.pdf$/.test(paperUrl(r[3])), code + " mark scheme link"); });
+  }
+});
+test("Past papers: the clock uses the real time limit, pauses, and moves to marking when time is up", () => {
+  const saved = JSON.stringify(state), key = paperKeyOf(REAL_PAPERS.WCH14[0]);
+  ok(startPaper("WCH14", key, false)); eq([state.paperSit.minutes, state.paperSit.marks], [105, 90]);
+  pausePaper(true); ok(state.paperSit.pausedLeft > 104 * 60000); pausePaper(false); eq(state.paperSit.pausedLeft, null);
+  ok(startPaper("WCH14", key, true)); eq(state.paperSit.minutes, 131);
+  state.paperSit.endsAt = Date.now() - 1000; paperTick();
+  eq([state.paperSit.phase, state.paperSit.timeUp], ["mark", true]);
+  paperSaved("WCH14", "some other paper"); ok(state.paperSit, "another paper leaves it open");
+  paperSaved("WCH14", paperSessionName(REAL_PAPERS.WCH14[0])); eq(state.paperSit, null);
+  Object.assign(state, JSON.parse(saved)); state.paperSit = null; paperTick();
+});
+test("Past papers: a logged paper is recognised by full or short session name", () => {
+  const saved = JSON.stringify(state.papers), r = REAL_PAPERS.WCH11.find(x => x[0] === "2024-01");
+  state.papers = [{ unit: "WCH11", session: "Jan 2024", score: 60, max: 80, date: todayStr() }];
+  ok(paperLogged("WCH11", r)); ok(!paperLogged("WCH12", r)); ok(!paperLogged("WCH11", REAL_PAPERS.WCH11[0]));
+  state.papers = JSON.parse(saved);
+});
+test("Printed mock: the paper hides the answers, the mark scheme shows them, and paper answers aren't marked 0", () => {
+  const mk = buildMock("WCH11"), qp = mockPrintHtml(mk, false), ms = mockPrintHtml(mk, true);
+  const it = mk.items.find(x => x.t === "q"), point = escapeHtml(mockQ(it).ms[0]);
+  ok(ms.includes(point), "scheme has the mark points"); ok(!qp.includes("pr-ms") && !qp.includes("Answer:"), "no answers on the paper");
+  ok(qp.includes("Section A") && qp.includes("Section B") && qp.includes(`${mk.marks} marks`));
+  mk.onPaper = true; mockAutoMark(mk); eq(toMark(mk).length, mk.items.filter(x => x.t === "q").length);
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

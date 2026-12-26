@@ -69,6 +69,7 @@ function freshState() {
     furtherOptions: null, // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
     habit: { restDays: 1, rest: {}, earned: {} }, // streak rest days and the motivation loop (habit.js)
     mock: null,       // the mock exam in progress (js/mock.js), saved as you type
+    paperSit: null,   // the real past paper being sat against the clock (js/papers.js)
     mockLog: [],      // finished mocks, newest last, kept for review (the last 12)
     arabic: null,     // the 90-day Arabic course (js/arabic.js)
     arabicMode: false, // true while the Arabic space is your start screen

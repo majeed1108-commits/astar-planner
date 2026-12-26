@@ -194,7 +194,7 @@ function filterBar() {
 }
 
 function paperTrend() {
-  if (!state.papers.length) return `<div class="card"><h3>Past paper trend</h3><p class="muted">Log papers in Practice → Papers &amp; results to see your UMS trend against the A and A* lines.</p></div>`;
+  if (!state.papers.length) return `<div class="card"><h3>Past paper trend</h3><p class="muted">Log papers in Practice → Results to see your UMS trend against the A and A* lines.</p></div>`;
   const papers = state.papers.map(p => ({ ...p, ums: paperUms(p) })).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   const units = [...new Set(papers.map(p => p.unit))].slice(0, 6);
   const series = units.map((u, si) => ({ name: u, cls: "s" + (si + 1),

@@ -162,7 +162,7 @@ function start() {
   initSegs();
   initTooltips();
   watchMath(); initAnswerChecks();
-  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initToday(); initFocus(); initTalk(); initReview(); initMock(); initArabic();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initToday(); initFocus(); initTalk(); initReview(); initMock(); initRealPapers(); initArabic();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";

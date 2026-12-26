@@ -22,6 +22,7 @@
     js/coach.js         Coach (home)         js/learn.js     Learn: lessons + topic map
     js/practice.js      Quiz + past papers   js/insights.js  Predicted grades and graphs
     js/mock.js          Timed mock exams: build, sit, mark, results
+    js/papers.js        Real past papers against the clock, and printing (links: js/real-papers.js)
     js/plan.js          Adaptive plan        js/settings.js  Goals, theme, backup
     js/adapt.js         self-learning coach  js/feed.js      swipe feed
     js/main.js          navigation and start-up
@@ -113,8 +114,9 @@
     <div class="page-head"><h2 id="h-practice">Practice</h2>
       <div class="seg" role="tablist" aria-label="Practice views">
         <button role="tab" data-view="quiz" aria-selected="true">Quiz</button>
+        <button role="tab" data-view="real" aria-selected="false">Past papers</button>
         <button role="tab" data-view="mock" aria-selected="false">Mock exams</button>
-        <button role="tab" data-view="papers" aria-selected="false">Papers &amp; results</button>
+        <button role="tab" data-view="papers" aria-selected="false">Results</button>
         <button role="tab" data-view="technique" aria-selected="false">Technique</button>
       </div>
     </div>
@@ -132,6 +134,9 @@
         </div>
       </div>
       <div id="quiz-area" aria-live="polite"></div>
+    </div>
+    <div data-pane="real" class="hidden">
+      <div id="real-papers"></div>
     </div>
     <div data-pane="mock" class="hidden">
       <div id="mock" aria-live="off"></div>
@@ -262,6 +267,8 @@
 <script src="js/learn.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/mock.js"></script>
+<script src="js/real-papers.js"></script>
+<script src="js/papers.js"></script>
 <script src="js/feed.js"></script>
 <script src="js/insights.js"></script>
 <script src="js/plan.js"></script>

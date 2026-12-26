@@ -467,6 +467,7 @@ function savePaper() {
   finishPendingAction(x => x.key.includes("paper:"));
   const ums = Math.round(paperUms(state.papers[state.papers.length - 1]));
   toast(`Saved: ${Math.round(score / max * 100)}% raw, about ${ums}% UMS (grade ${gradeOf(ums)}).`);
+  if (typeof paperSaved === "function") paperSaved($("pp-unit").value, session);
   ["pp-session", "pp-score", "pp-a"].forEach(id => $(id).value = "");
   renderPaperTopics(); renderPaperLog();
   return true;

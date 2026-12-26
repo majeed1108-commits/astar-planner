@@ -24,7 +24,7 @@
    are 1 hour 30 minutes for 75 marks with no multiple choice. */
 const MOCK_SPEC = {
   WBI11: { min: 90, marks: 80, mcq: 6 }, WBI12: { min: 90, marks: 80, mcq: 8 }, WBI13: { min: 80, marks: 50, mcq: 0 },
-  WBI14: { min: 105, marks: 90, mcq: 8 }, WBI15: { min: 105, marks: 90, mcq: 9 }, WBI16: { min: 90, marks: 50, mcq: 0 },
+  WBI14: { min: 105, marks: 90, mcq: 8 }, WBI15: { min: 105, marks: 90, mcq: 9 }, WBI16: { min: 80, marks: 50, mcq: 0 },
   WCH11: { min: 90, marks: 80, mcq: 20, sectionA: true }, WCH12: { min: 90, marks: 80, mcq: 20, sectionA: true }, WCH13: { min: 80, marks: 50, mcq: 0 },
   WCH14: { min: 105, marks: 90, mcq: 20, sectionA: true }, WCH15: { min: 105, marks: 90, mcq: 20, sectionA: true }, WCH16: { min: 80, marks: 50, mcq: 0 },
   WPH11: { min: 90, marks: 80, mcq: 10, sectionA: true }, WPH12: { min: 90, marks: 80, mcq: 10, sectionA: true }, WPH13: { min: 80, marks: 50, mcq: 0 },
@@ -155,7 +155,7 @@ function mockAutoMark(mk) {
   mk.items.forEach((it, i) => {
     if (mk.marked[i]) return;
     if (it.t === "mcq") mk.marked[i] = { got: mk.ans[i] === mockMcq(it).correct ? 1 : 0, auto: true };
-    else if (!isAnswered(mk, i)) mk.marked[i] = { got: 0, auto: true, blank: true };
+    else if (!mk.onPaper && !isAnswered(mk, i)) mk.marked[i] = { got: 0, auto: true, blank: true };
   });
 }
 const toMark = (mk) => mk.items.map((_, i) => i).filter(i => !mk.marked[i]);
@@ -420,6 +420,10 @@ function mockCoverHtml(mk) {
       <li>Your result is logged as a paper for ${escapeHtml(mk.unit)} and every answer updates that point's mastery and next review.</li>
     </ul>
     <div class="row"><button class="btn primary mock-go" data-mock-start="1">${icon("timer", 18)} Start the clock</button><button class="btn ghost" data-mock-discard="1">Cancel</button></div>
+    <h4>Rather write on paper?</h4>
+    <p class="muted">Print this paper, or choose "Save as PDF" in the print window. Then start the clock here, write your answers by hand, tap in your multiple-choice answers and mark the rest at the end.</p>
+    <div class="row"><button class="btn" data-mock-print="paper">Print question paper</button><button class="btn" data-mock-print="scheme">Print mark scheme</button></div>
+    <label class="mock-check"><input type="checkbox" data-mock-onpaper ${mk.onPaper ? "checked" : ""}> <span>I'm writing my answers on paper</span></label>
   </div>`;
 }
 
@@ -532,7 +536,7 @@ function mockMarkHtml(mk) {
       : a?.result ? `<div class="box tip ai-result" role="status"><strong>AI examiner: ${a.result.marks}/${it.m}</strong> <span class="pill">AI</span><p>${escapeHtml(a.result.feedback)}</p>${a.result.misconception ? `<p><strong>Misconception:</strong> ${escapeHtml(a.result.misconception)}</p>` : ""}<p class="muted">Check the ticks below and change anything you disagree with.</p></div>`
       : `<div class="row"><button class="btn" data-mock-ai="${i}">${icon("spark", 18)} Mark with AI</button><span class="muted">or tick the points yourself</span></div>`;
     body = `${head}<div class="q">${questionHtml(q)}</div>
-      <div class="mock-your"><span class="field-label">Your answer</span>${ans ? `<div class="mock-your-text">${escapeHtml(ans)}</div>` : `<p class="muted">No answer written.</p>`}
+      <div class="mock-your"><span class="field-label">Your answer</span>${ans ? `<div class="mock-your-text">${escapeHtml(ans)}</div>` : `<p class="muted">${mk.onPaper ? "Check the answer you wrote on paper." : "No answer written."}</p>`}
         ${fin ? `<p class="mock-your-final"><strong>Final answer:</strong> ${escapeHtml(fin)}</p>` : ""}${checkMsg}</div>
       ${m?.blank ? `<div class="ms"><strong>No answer: 0 marks.</strong>${solutionHtml(q)}<ul>${q.ms.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`
         : `<div class="ms">${aiBox}<strong>Mark scheme</strong> <span class="muted">Tick each point your answer makes.</span>${msLegend(q)}
@@ -660,6 +664,7 @@ function initMock() {
       return startQuiz({ mode: "smart", pointIds: ids, length: ids.length });
     }
     if (!mk) return;
+    if (d.mockPrint) { if (d.mockPrint === "paper") { mk.onPaper = true; save(); renderMock(); } return void printMock(d.mockPrint === "scheme"); }
     if (d.mockStart) return mockStartClock();
     if (d.mockDiscard) return mockDiscard();
     if (d.mockDiscardAsk) return askDiscard();
@@ -702,6 +707,7 @@ function initMock() {
   root.addEventListener("change", (e) => {
     if (e.target.matches("[data-mock-extra]")) { mockView.setup.extra = e.target.checked; renderMock(); root.querySelector("[data-mock-extra]")?.focus(); return; }
     const mk = state.mock;
+    if (mk && e.target.matches("[data-mock-onpaper]")) { mk.onPaper = e.target.checked; save(); return; }
     if (!mk || e.target.dataset.mockTick === undefined) return;
     const k = Number(e.target.dataset.mockTick), ticks = mockTicks[mk.cur] ||= new Set();
     e.target.checked ? ticks.add(k) : ticks.delete(k);

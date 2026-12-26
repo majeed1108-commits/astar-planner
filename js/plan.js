@@ -193,7 +193,7 @@ function makePlan(fromToday = false) {
         count[u] = (count[u] || 0) + 1; papersDone[u] = (papersDone[u] || 0) + 1; ppRoom -= paperHours(u);
       }
       Object.entries(count).map(([u, n]) => [u, n - (paired.has(u) ? 1 : 0)]).filter(([, n]) => n > 0).sort((a, b) => dateOf(a[0]).localeCompare(dateOf(b[0]))).forEach(([u, n]) => items.push({ type: "pp", hours: round(n * paperHours(u)),
-        text: `${n > 1 ? n + " full " + u + " papers, timed. Mark each" : "Full " + u + " paper, timed. Mark it"}, read the examiner report, log it in Practice → Papers & results` }));
+        text: `${n > 1 ? n + " full " + u + " papers, timed. Mark each" : "Full " + u + " paper, timed. Mark it"}, read the examiner report, log it in Practice → Results` }));
       if (ppRoom >= 0.5) items.push({ type: "pp", hours: round(ppRoom), text: `Timed exam questions from ${window.join(", ")} past papers, on your weakest topics` });
       // Weak spots: the two weakest topics of the window's units, moving down the list week by week.
       const pool = topics.filter(t => window.includes(t.unit)).sort((a, b) => b.need - a.need);

@@ -21,7 +21,7 @@ const SYNC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&descr
 // Fields that describe what this device is doing right now, not your progress.
 // Everything else syncs: all subjects, the Arabic course, papers, plan, goals, theme, and the space you were last in
 // (a subject or Arabic), so the other device opens where you left off. A mock you're partway through stays on its device.
-const SYNC_LOCAL_ONLY = ["mock", "lastBackup"];
+const SYNC_LOCAL_ONLY = ["mock", "paperSit", "lastBackup"];
 
 function syncConfig() { try { return JSON.parse(localStorage.getItem(SYNC_STORE) || "{}") || {}; } catch { return {}; } }
 function syncSaveConfig(patch) {
