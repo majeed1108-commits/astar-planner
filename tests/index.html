@@ -65,6 +65,7 @@
 <script src="../js/astar-chem-u4.js"></script>
 <script src="../js/astar-chem-u5.js"></script>
 <script src="../js/astar-chem-prac.js"></script>
+<script src="../js/astar-bio-u1.js"></script>
 <script src="../js/astar.js"></script>
 <script src="../js/paper-map.js"></script>
 <script src="../js/refreshers-data.js"></script>
@@ -1540,8 +1541,8 @@ test("Printed mock: the paper hides the answers, the mark scheme shows them, and
   mk.onPaper = true; mockAutoMark(mk); eq(toMark(mk).length, mk.items.filter(x => x.t === "q").length);
 });
 /* ---------- A* paper level (v6.26) ---------- */
-const ASTAR_UNITS = { WCH11: 28, WCH12: 20, WCH14: 19, WCH15: 22, WCH13: 5, WCH16: 4 };
-test("A* level: every Chemistry lesson has teaching, exam advice and at least 2 A* questions", () => {
+const ASTAR_UNITS = { WCH11: 28, WCH12: 20, WCH14: 19, WCH15: 22, WCH13: 5, WCH16: 4, WBI11: 23 };
+test("A* level: every Chemistry and Biology Unit 1 lesson has teaching, exam advice and at least 2 A* questions", () => {
   const ids = Object.keys(LESSONS).filter(id => ASTAR_UNITS[pointInfo(id)?.unit.code]);
   Object.entries(ASTAR_UNITS).forEach(([u, n]) => eq(ids.filter(id => pointInfo(id).unit.code === u).length, n, u));
   ids.forEach(id => { const a = ASTAR[id]; ok(TEACH[id], id + " teaching"); ok(a && a.ask.length && a.win.length && a.lose.length, id + " advice");
