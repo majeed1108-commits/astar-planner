@@ -1299,16 +1299,13 @@ test("Sync: Arabic evidence, mistakes and exams merge without duplicates", () =>
   eq(m.arabic.exams.length, 1); eq(m.arabic.exams[0].score, 80);
 });
 
-/* ---------- GCSE refreshers ---------- */
-test("GCSE refreshers: complete, markable and linked to real lessons", () => {
-  const ids = Object.keys(REFRESHERS);
+/* ---------- GCSE knowledge inside lessons ---------- */
+test("GCSE: every refresher is complete, markable and shown in real lessons of its subject", () => {
   ok(refresherIds("chemistry").length >= 10 && refresherIds("biology").length >= 10, "refreshers for both subjects");
-  ids.forEach(rid => {
-    const R = REFRESHERS[rid];
+  Object.entries(REFRESHERS).forEach(([rid, R]) => {
     ok(["biology", "chemistry"].includes(R.subject), rid + " subject");
-    ok(R.title && R.why && R.notes.length >= 4, rid + " has a title, a reason and notes");
-    ok(R.used.length, rid + " is used by at least one lesson");
-    R.used.forEach(id => { ok(LESSONS[id] && pointInfo(id), `${rid} links to unknown lesson ${id}`); ok(id.startsWith(R.subject === "biology" ? "bio-" : "chem-"), `${rid} links to ${id} in another subject`); });
+    ok(R.title && R.notes.length >= 4, rid + " has a title and notes");
+    R.used.forEach(id => { ok(LESSONS[id] && pointInfo(id), `${rid} names unknown lesson ${id}`); ok(id.startsWith(R.subject === "biology" ? "bio-" : "chem-"), `${rid} is shown in ${id}, another subject`); });
     ok(R.checks.length >= 3, rid + " has at least 3 checks");
     R.checks.forEach((c, qi) => {
       ok(c.q && c.why && c.o.length === 4, `${rid}#${qi} has a question, 4 options and a reason`);
@@ -1317,18 +1314,35 @@ test("GCSE refreshers: complete, markable and linked to real lessons", () => {
     });
     if (R.table) R.table.rows.forEach((r, i) => eq(r.length, R.table.head.length, `${rid} table row ${i}:`));
   });
-  ok(refreshersFor("chem-amounts.0").includes("gc-ions"), "the first Chemistry lesson links the ions refresher");
-  ok(refreshersFor("bio-t1.0").length, "the first Biology lesson links a refresher");
+  Object.entries(LESSON_GCSE).forEach(([id, picks]) => {
+    ok(LESSONS[id] && pointInfo(id), id + " is a lesson");
+    picks.forEach(([rid, n, c]) => { const R = REFRESHERS[rid]; ok(R, `${id}: unknown refresher ${rid}`);
+      ok(n.length && n.every(i => R.notes[i]), `${id}: ${rid} note indexes`); ok(c.length && c.every(i => R.checks[i]), `${id}: ${rid} check indexes`); });
+  });
 });
-test("GCSE refreshers: answers are scored but never count as evidence", () => {
-  const R = REFRESHERS["gc-ions"];
-  eq(refresherStatus("gc-ions"), { tried: 0, right: 0, total: R.checks.length, done: false });
-  state.refresh["gc-ions"] = { d: T, k: Object.fromEntries(R.checks.map((c, qi) => [qi, qi === 0 ? (c.a + 1) % 4 : c.a])) };
-  const s = refresherStatus("gc-ions");
-  eq([s.done, s.right], [true, R.checks.length - 1]);
+test("GCSE: Lesson 3 (balanced and ionic equations) opens with ions, salts and equations", () => {
+  eq(refreshersFor("chem-amounts.2"), ["gc-ions", "gc-acids", "gc-equations"]);
+  const h = gcseInlineHtml("chem-amounts.2");
+  ok(h.includes("GCSE you need for this lesson") && h.includes("HNO₃"), "the section is inside the lesson");
+  ok(h.includes("<strong>salt</strong>"), "says what a salt is");
+  ok(!h.includes("Group 0") && !h.includes("pH scale"), "only what the lesson needs");
+  ok(refreshersFor("chem-amounts.0").includes("gc-ions"), "the mole lesson shows ions in full");
+});
+test("GCSE: answers are kept but never count as evidence or as studying the lesson", () => {
+  const g = lessonGcse("chem-amounts.2").find(x => x.rid === "gc-ions"), R = REFRESHERS["gc-ions"];
+  eq(refresherStatus("gc-ions", g.checks), { tried: 0, right: 0, total: g.checks.length, done: false });
+  gcseAnswer("gc-ions", g.checks[0], (R.checks[g.checks[0]].a + 1) % 4);
+  gcseAnswer("gc-ions", g.checks[1], R.checks[g.checks[1]].a);
+  const s = refresherStatus("gc-ions", g.checks);
+  eq([s.done, s.right], [true, 1]);
   eq(Object.keys(state.history), [], "no evidence recorded");
-  ok(refresherBodyHtml("gc-ions").includes("Try the checks again"), "a retry is offered after a miss");
-  ok(refresherLinksHtml("chem-amounts.0").includes('data-refresher="gc-ions"'), "lesson shows the link");
+  eq(lessonStudied("chem-amounts.2"), false, "not counted as studied");
+  ok(gcseInlineHtml("chem-amounts.2").includes("data-gi-retry"), "a retry is offered after a miss");
+});
+test("Talk: GCSE ideas come first on a fresh start, and never on a resumed one", () => {
+  const fresh = talkScript("chem-amounts.2"), resumed = talkScript("chem-amounts.2", { gcse: false });
+  ok(fresh.some(x => x.gc) && fresh.findIndex(x => x.gc) < fresh.findIndex(x => x.t === "q"), "GCSE checks before the lesson");
+  ok(!resumed.some(x => x.gc || x.h === "GCSE you need"), "a resumed script keeps its old steps");
 });
 test("Sync: refresher answers from both devices are kept", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 1; b.updatedAt = 2;

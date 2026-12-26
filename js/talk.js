@@ -89,10 +89,11 @@ function numberFromSpeech(alts) {
 const saidCommand = (alts, words) => alts.some(a => words.some(w => new RegExp(`\\b${w}\\b`, "i").test(a)));
 
 /* ---------- The script: what is said, in order ---------- */
-function talkScript(id) {
+function talkScript(id, { gcse = true } = {}) {
   const L = LESSONS[id], T = TEACH[id], steps = [];
   const say = (x, h) => steps.push({ t: "say", x, h });
   say(`${L.title}.${T ? ` By the end you'll be able to ${T.goal}` : ""}`, "Start");
+  if (gcse && typeof gcseTalkSteps === "function") steps.push(...gcseTalkSteps(id));
   if (T) {
     T.parts.forEach((part, pi) => {
       say(`Part ${pi + 1}: ${part.h}.`, part.h);
@@ -129,8 +130,9 @@ function reviewScript(ids) {
 /* ---------- Running it ---------- */
 function startTalk({ id = null, review = null } = {}) {
   talkStopAudio();
-  const steps = review ? reviewScript(review) : talkScript(id);
   const saved = !review ? (state.talkPos?.[id] || 0) : 0;
+  // A lesson already part-way through keeps the script it started with, so your saved place still matches.
+  const steps = review ? reviewScript(review) : talkScript(id, { gcse: !(saved > 0) });
   talk = { id, review, steps, i: saved > 0 && saved < steps.length - 1 ? saved : 0, paused: false, token: 0, heard: "", answered: 0, t0: Date.now(), resumed: saved > 0 && saved < steps.length - 1 };
   adaptBegin("lesson");
   talk.tick = setInterval(() => {   // listening counts as study time, not as idle time
@@ -221,6 +223,7 @@ async function answerMcq(k) {
   const st = talk.steps[talk.i], it = st.item, ok = k === it.correct, my = ++talk.token;
   talk.waiting = null; talk.picked = k; renderTalkStep();
   if (st.id && !st.teach) { recordAnswer(st.id, ok ? 1 : 0, 1, "mcq"); talk.answered++; save(); }
+  if (st.gc) gcseAnswer(st.gc[0], st.gc[1], k);
   await talkSay(`${ok ? "Yes, that's right." : `Not this time. It's ${"ABCD"[it.correct]}: ${it.options[it.correct]}.`} ${it.why}`);
   if (talk && talk.token === my && !talk.paused) talkNext();
 }

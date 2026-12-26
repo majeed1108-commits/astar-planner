@@ -92,9 +92,6 @@ function focusSteps() {
   const doneToday = focusLessonIds().filter(id => lessonDoneOn(id) === t);
   const next = nextFocusLesson(), pace = focusPace(t);
   if (next && doneToday.length < f.perDay) {
-    const gc = refreshersFor(next).filter(rid => !refresherStatus(rid).done);
-    if (gc.length) steps.push({ k: "gcse", key: gc[0], done: false, label: `GCSE basics first: ${REFRESHERS[gc[0]].title}`,
-      why: "A few minutes on the GCSE idea today's lesson builds on, so the lesson makes sense first time." });
     steps.push({ k: "lesson", key: next, done: false, label: `${sub.name} lesson ${pace.done + 1} of ${pace.total}: ${LESSONS[next].title}`,
       why: `${hasTeach(next) ? "Taught step by step, then" : "Read the notes, then"} the exam-style questions with the mark scheme. Use "Talk me through it" to do it by voice, on a walk if you like.` });
   } else if (doneToday.length) steps.push({ k: "lesson", done: true, label: `Today's lesson done: ${LESSONS[doneToday[0]].title}`, why: "" });

@@ -121,7 +121,6 @@ function initToday() {
     const k = b.dataset.today, subj = b.dataset.todaySubject || scope();
     if (k === "dates") return showTab("plan");
     if (k === "paper") return openMockView();
-    if (k === "gcse") return openRefresher(b.dataset.todayKey);
     if (k === "lesson") { const fk = focusPlan()?.subject; if (fk && fk !== scope()) setScope(fk); openLesson(b.dataset.todayKey); return; }
     if (k === "timedpt") { if (subj && subj !== scope()) setScope(subj); return startQuiz({ mode: "timed", items: [{ type: "slot", pointId: b.dataset.todayKey, mode: "timed", timed: true }], subjectKey: subj }); }
     if (k === "booster") return startQuiz({ mode: "due", items: reviewItems(boosterIds()), subjectKey: scope() });

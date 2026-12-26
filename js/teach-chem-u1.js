@@ -189,7 +189,7 @@ window.TEACH = Object.assign(window.TEACH || {}, {
   "goal": "write correct formulae from ion charges, name salts from the acid they came from, balance equations with state symbols, and write ionic equations that leave out spectator ions and never split a solid.",
   "know": [
    "Metals form positive ions; non-metals form negative ions (GCSE).",
-   "The GCSE refresher on ions and formulae, if any of the ions below are new."
+   "The GCSE section at the top of this lesson, if any of the ions below are new."
   ],
   "parts": [
    {

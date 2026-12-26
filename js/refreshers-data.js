@@ -4,6 +4,7 @@
    and ends with quick multiple-choice checks marked on the spot.
    Refreshers are not specification points: they never change mastery, predictions or the plan.
    AI-written for this app from the International GCSE content; not reviewed by a teacher.
+   Shown inside each lesson that uses it (js/refreshers.js), never as a separate thing to learn.
    Format: { subject, title, why, notes: [...], table?: { head: [...], rows: [[...]] },
              used: [lesson ids], checks: [{ q, o: [4 options], a: index of the right one, why }] } */
 const REFRESHERS = {
@@ -136,7 +137,8 @@ const REFRESHERS = {
       "acid + metal → salt + hydrogen; acid + metal oxide or hydroxide → salt + water; acid + metal carbonate → salt + water + carbon dioxide; acid + ammonia → ammonium salt.",
       "The salt's name comes from the acid: hydrochloric acid makes chlorides, sulfuric acid makes sulfates, nitric acid makes nitrates.",
       "**Strong** acids (HCl, H₂SO₄, HNO₃) fully ionise in water; **weak** acids (such as ethanoic acid) only partly ionise. Strong is not the same as concentrated.",
-      "Indicators: litmus is red in acid and blue in alkali; phenolphthalein is colourless in acid and pink in alkali; methyl orange is red in acid and yellow in alkali."
+      "Indicators: litmus is red in acid and blue in alkali; phenolphthalein is colourless in acid and pink in alkali; methyl orange is red in acid and yellow in alkali.",
+      "A **salt** is what you get when the hydrogen of an acid is replaced by a metal (or ammonium). Take the H off HNO₃ and put potassium in its place: KNO₃, potassium nitrate. The metal comes from the base or alkali; the ending comes from the acid."
     ],
     used: ["chem-amounts.4", "chem-groups.1", "chem-groups.5", "chem-p1.2", "chem-acids.0", "chem-acids.1"],
     checks: [
@@ -520,4 +522,18 @@ const REFRESHERS = {
       { q: "You change the temperature and measure the rate of an enzyme reaction. Which goes on the x-axis?", o: ["Rate", "Temperature", "Time", "Either"], a: 1, why: "Temperature is the independent variable (the one you change), so it goes on the x-axis." }
     ]
   }
+};
+
+/* Which parts of a refresher a lesson shows, where the lesson needs only some of it.
+   { lessonId: [[refresherId, [note indexes, in the order shown], [check indexes]], ...] }
+   A lesson not listed here shows each refresher that names it in "used", in full.
+   Indexes point into the refresher's notes and checks, so add new notes and checks at the end. */
+const LESSON_GCSE = {
+  // Balanced and ionic equations: the teaching already builds formulae from ions and names salts,
+  // so this keeps to what it takes for granted. The salt note answers "what makes it a salt?".
+  "chem-amounts.2": [
+    ["gc-ions", [0, 1, 2], [0, 2]],
+    ["gc-acids", [1, 7, 3], [0, 1]],
+    ["gc-equations", [0, 1, 3, 4, 5, 6], [0, 1, 2]]
+  ]
 };
