@@ -11,7 +11,9 @@ let feed = null;
 
 function feedPoints(n) {
   const due = dueIds().filter(id => LESSONS[id] && inScope(id)).sort((a, b) => overdueDays(b) - overdueDays(a)).slice(0, Math.ceil(n / 2));
-  const ranked = rankedPoints({ onlyWithLessons: true, subjectKey: scope() }).filter(p => p.priority > 0 && !due.includes(p.id) && !(feed?.used || []).includes(p.id));
+  let ranked = rankedPoints({ onlyWithLessons: true, subjectKey: scope() }).filter(p => p.priority > 0 && !due.includes(p.id) && !(feed?.used || []).includes(p.id));
+  // Once you've finished some lessons, the swipe feed sticks to them, so it doesn't quiz you on topics you haven't reached.
+  if (ranked.some(p => lessonStudied(p.id))) ranked = ranked.filter(p => lessonStudied(p.id));
   return due.concat(weightedPick(ranked.slice(0, 60), n - due.length).map(p => p.id));
 }
 

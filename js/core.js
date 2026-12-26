@@ -381,6 +381,18 @@ function balancedInterval(id, today, interval) {
   }
   return best;
 }
+/* A lesson you've really studied (v6.23.2): its teaching finished, or all of its exam questions
+   answered from the lesson (on screen or by voice). A single answer elsewhere (a practice quiz, a
+   swipe card, a starter or a mock) doesn't count, so reviews, recall and quizzes never ask about a
+   lesson you haven't reached. */
+function lessonStudied(id) {
+  const L = LESSONS[id];
+  if (!L) return false;
+  if (state.teach?.[id]?.done) return true;
+  if (typeof lessonResult === "function" && lessonResult(id)) return true;
+  const asked = new Set((state.history[id] || []).filter(e => e.s === "lesson" && e.q !== undefined).map(e => e.q));
+  return L.questions.length > 0 && asked.size >= L.questions.length;
+}
 const isDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();
 const overdueDays = (id) => isDue(id) ? daysBetween(state.srs[id].due, todayStr()) : 0;
 

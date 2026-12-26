@@ -73,11 +73,10 @@ function todaySteps() {
 // Your strongest points with a multiple-choice question (a likely win), else the
 // first starter points. Avoids the points already in today's main set.
 function todayWarmIds(k, avoid = new Set(), n = 2) {
-  const known = Object.keys(state.history).filter(id => hasMcq(id) && !avoid.has(id) && pointInfo(id)?.subjectKey === k && state.history[id].some(e => e.p >= 67))
+  // Only lessons you've finished: a warm-up never asks about something you haven't studied.
+  const known = Object.keys(state.history).filter(id => hasMcq(id) && !avoid.has(id) && lessonStudied(id) && pointInfo(id)?.subjectKey === k && state.history[id].some(e => e.p >= 67))
     .sort((a, b) => pointMastery(b).m - pointMastery(a).m);
-  const out = known.slice(0, n);
-  for (const id of starterPoints(k, n + 2)) if (out.length < n && !avoid.has(id) && !out.includes(id)) out.push(id);
-  return out;
+  return known.slice(0, n);
 }
 // Proof that memory is working: things you got right again on a later day.
 function memoryProof() {

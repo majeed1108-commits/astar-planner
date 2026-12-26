@@ -298,7 +298,8 @@ function recentMistakes(days = 2) {
     .filter(([id, h]) => LESSONS[id] && pointInfo(id) && h.some(e => e.d >= since && e.d < todayStr() && e.p < 65))
     .map(([id]) => id);
 }
-const dueIds = () => allPoints().filter(p => LESSONS[p.id] && isDue(p.id) && urgency(p.unit.code) > 0).map(p => p.id);
+// Reviews come only from lessons you've studied (core.js lessonStudied).
+const dueIds = () => allPoints().filter(p => LESSONS[p.id] && isDue(p.id) && urgency(p.unit.code) > 0 && lessonStudied(p.id)).map(p => p.id);
 
 /* ---------- Today's recommended actions ----------
    Each action: { key, icon, title, detail, minutes, run: {...} }. `run` says

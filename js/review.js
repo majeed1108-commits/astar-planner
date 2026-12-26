@@ -18,7 +18,8 @@
      once you've covered both, on their own spaced schedule.
    - On track: one line on what you reviewed today and what comes back
      next, and an early, plain warning if reviews are piling up.
-   Only points you have already studied are ever reviewed.
+   Only lessons you have really studied are ever reviewed (core.js lessonStudied):
+   a single answer from a practice quiz, swipe card or starter doesn't count.
    ======================================================================= */
 const REVIEW = {
   minutesPer: 2,       // a recall review takes about 2 minutes (a blank or a short written answer)
@@ -33,7 +34,7 @@ const reviewBudget = () => Math.max(5, Math.round(studyMinutes() * REVIEW.share 
 const lastAnswer = (id) => { const h = state.history[id]; return h?.length ? h[h.length - 1] : null; };
 // Points you've studied: they have a memory model and a lesson to review from.
 function coveredIds(subjectKey = null) {
-  return Object.keys(state.srs).filter(id => state.srs[id]?.last && LESSONS[id] && pointInfo(id) && (!subjectKey || pointInfo(id).subjectKey === subjectKey));
+  return Object.keys(state.srs).filter(id => state.srs[id]?.last && lessonStudied(id) && pointInfo(id) && (!subjectKey || pointInfo(id).subjectKey === subjectKey));
 }
 // green: still solid; amber: due for review, or last answer shaky; red: needs a look.
 function pointSolid(id) {
@@ -44,7 +45,7 @@ function pointSolid(id) {
   return "green";
 }
 function topicMemory(topic) {
-  const ids = topic.points.map((_, i) => `${topic.id}.${i}`).filter(id => state.srs[id]?.last && LESSONS[id]);
+  const ids = topic.points.map((_, i) => `${topic.id}.${i}`).filter(id => state.srs[id]?.last && lessonStudied(id));
   if (!ids.length) return null;
   const n = { green: 0, amber: 0, red: 0 };
   ids.forEach(id => n[pointSolid(id)]++);
@@ -82,7 +83,7 @@ function reviewPlan() {
 // Reviews done today: points answered today that were already in review before today.
 function reviewedToday(subjectKey = null) {
   const t = todayStr();
-  return Object.entries(state.srs).filter(([id, s]) => s.last === t && s.prev?.last && s.prev.last < t && pointInfo(id) && (!subjectKey || pointInfo(id).subjectKey === subjectKey)).length;
+  return Object.entries(state.srs).filter(([id, s]) => s.last === t && s.prev?.last && s.prev.last < t && lessonStudied(id) && pointInfo(id) && (!subjectKey || pointInfo(id).subjectKey === subjectKey)).length;
 }
 // "Cardiac cycle, Enzymes + 2 more": the areas a set of points comes from, most at risk first.
 function areaNames(ids, n = REVIEW.areaNames) {
@@ -98,20 +99,20 @@ function reviewItems(ids) {
 }
 // One topic, on demand: its covered points, least likely remembered first.
 function topicReviewIds(topicId, n = 8) {
-  const ids = topicPoints(topicId).map(p => p.id).filter(id => state.srs[id]?.last && LESSONS[id]);
+  const ids = topicPoints(topicId).map(p => p.id).filter(id => state.srs[id]?.last && lessonStudied(id));
   return ids.sort((a, b) => (retrievability(a) ?? 0) - (retrievability(b) ?? 0)).slice(0, n);
 }
 // Same-day booster: clear misses from earlier today, an hour or more ago.
 function boosterIds(subjectKey = null) {
   const t = todayStr(), now = Date.now();
-  return Object.entries(state.srs).filter(([id, s]) => s.missAt && s.last === t && now - s.missAt >= REVIEW.boostAfterMin * 60000 && LESSONS[id] && pointInfo(id)
+  return Object.entries(state.srs).filter(([id, s]) => s.missAt && s.last === t && now - s.missAt >= REVIEW.boostAfterMin * 60000 && lessonStudied(id) && pointInfo(id)
     && (!subjectKey || pointInfo(id).subjectKey === subjectKey)).map(([id]) => id);
 }
 // Reviews booked for each of the next n days (today's due count as day 0).
 function reviewForecast(days = 7) {
   const t = todayStr(), out = Array.from({ length: days }, (_, i) => ({ d: addDays(t, i + 1), n: 0 }));
   for (const [id, s] of Object.entries(state.srs)) {
-    if (!s?.due || !s.last || !LESSONS[id] || !pointInfo(id)) continue;
+    if (!s?.due || !s.last || !lessonStudied(id) || !pointInfo(id)) continue;
     const k = daysBetween(t, s.due) - 1;
     if (k >= 0 && k < days) out[k].n++;
   }
@@ -190,7 +191,7 @@ const mixKey = (m) => m[0] + "|" + m[1];
 const mixById = (key) => MIXUPS.find(m => mixKey(m) === key);
 // Pairs you've studied both halves of, in the units you sit.
 function activeMixups(subjectKey = null) {
-  return MIXUPS.filter(([a, b]) => [a, b].every(id => state.srs[id]?.last && LESSONS[id] && pointInfo(id))
+  return MIXUPS.filter(([a, b]) => [a, b].every(id => state.srs[id]?.last && lessonStudied(id) && pointInfo(id))
     && (!subjectKey || pointInfo(a).subjectKey === subjectKey || pointInfo(b).subjectKey === subjectKey));
 }
 // Never drilled first (newest pairs), then the most overdue.
@@ -222,7 +223,7 @@ function startMixup(key) {
 function topicSummaryHtml(topicId) {
   const pts = topicPoints(topicId).filter(p => LESSONS[p.id]);
   return pts.map(p => {
-    const L = LESSONS[p.id], T = typeof TEACH !== "undefined" ? TEACH[p.id] : null, studied = !!state.srs[p.id]?.last;
+    const L = LESSONS[p.id], T = typeof TEACH !== "undefined" ? TEACH[p.id] : null, studied = lessonStudied(p.id);
     const keys = (T?.sum?.length ? T.sum : L.notes.slice(0, 3)).map(x => typeof x === "string" ? x : String(x));
     return `<section class="sum-point ${studied ? "" : "not-yet"}"><h4>${escapeHtml(L.title)}${studied ? "" : ` <span class="pill">Not studied yet</span>`}</h4>
       <ul>${keys.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>

@@ -38,11 +38,10 @@ function weightedIndex(ws) {
   return ws.length - 1;
 }
 
-// A point you've studied: a finished lesson or full lesson, any answer, or your own confidence rating.
-// A topic quiz asks only about these, so it never tests lessons you haven't reached yet.
-function studiedPoint(id) {
-  return !!((state.history[id] || []).length || state.ratings[id] || state.teach?.[id]?.done || (LESSONS[id] && typeof lessonResult === "function" && lessonResult(id)));
-}
+// A point you've studied: a lesson you've finished (core.js lessonStudied). Quizzes ask only about
+// these, so they never test lessons you haven't reached yet. (A single answer or a rating used to
+// count, so one practice question on an unstarted topic put it into recall.)
+const studiedPoint = (id) => lessonStudied(id);
 
 function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId = null, fromId = null, length = 10, pointIds = null, kind = null }) {
   let points;
@@ -54,7 +53,7 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     return points.map(p => ({ type: "slot", pointId: p.id, mode: "focus", kind }));
   }
   if (kind) {
-    const ranked = rankedPoints({ subjectKey, unitCode, onlyWithLessons: true }).filter(p => hasKind(p.id));
+    const ranked = rankedPoints({ subjectKey, unitCode, onlyWithLessons: true }).filter(p => hasKind(p.id) && studiedPoint(p.id));
     return weightedPick(ranked.slice(0, Math.max(length * 3, 30)), length).map(p => ({ type: "slot", pointId: p.id, mode: "focus", kind }));
   }
   if (mode === "due") {
@@ -67,7 +66,7 @@ function buildQuiz({ mode = "smart", subjectKey = null, unitCode = null, topicId
     points = recentMistakes(7).map(pointInfo).filter(p => (!subjectKey || p.subjectKey === subjectKey) && (!unitCode || p.unit.code === unitCode)).slice(0, length);
   } else {
     let ranked = rankedPoints({ subjectKey, unitCode, topicId, onlyWithLessons: true });
-    if (topicId) ranked = ranked.filter(p => p.id === fromId || studiedPoint(p.id));
+    ranked = ranked.filter(p => p.id === fromId || studiedPoint(p.id));
     if (mode === "mcq") ranked = ranked.filter(p => hasMcq(p.id));
     if (!topicId) ranked = ranked.slice(0, Math.max(length * 3, 30));
     if (mode === "timed") ranked = ranked.filter(p => LESSONS[p.id].questions.some(q => q.marks >= 3)).concat(ranked);
@@ -159,7 +158,7 @@ function startQuiz(options) {
   const items = options.items || buildQuiz(options);
   showTab("practice"); showView($("tab-practice"), "quiz");
   if (!items.length) {
-    const why = options.mode === "due" ? "No reviews are due right now." : options.mode === "mistakes" ? "No recent mistakes to redo. Nice." : options.topicId ? "You haven't studied any lessons in this topic yet. Finish a lesson first, then quiz yourself on it." : "No questions match. Try another subject or unit.";
+    const why = options.mode === "due" ? "No reviews are due right now." : options.mode === "mistakes" ? "No recent mistakes to redo. Nice." : options.topicId ? "You haven't studied any lessons in this topic yet. Finish a lesson first, then quiz yourself on it." : "Quizzes only ask about lessons you've finished, and none match yet. Finish a lesson in Learn first, then come back.";
     $("quiz-area").innerHTML = `<div class="card empty"><p>${why}</p><button class="btn primary" data-again="1">Start a smart quiz</button></div>`;
     return;
   }

@@ -168,7 +168,7 @@ function initFocus() {
     }
     if (a === "low") {
       // A short, easy session: 5 recall questions on lessons you've done, best known first, by voice.
-      const k = focusPlan().subject, ids = focusLessonIds(k).filter(id => state.history[id]?.length)
+      const k = focusPlan().subject, ids = focusLessonIds(k).filter(id => lessonStudied(id))
         .sort((x, y) => pointMastery(y).m - pointMastery(x).m).slice(0, 5);
       if (!ids.length) return toast("Nothing to review yet. On a low-energy day, just listen: open today's lesson and press Talk me through it.");
       return startTalk({ review: ids });

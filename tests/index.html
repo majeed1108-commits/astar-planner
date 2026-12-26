@@ -299,7 +299,9 @@ test("a weak point starts easier than a well-known one", () => {
 test("focused quizzes use only the chosen points or question type", () => {
   const items = buildQuiz({ pointIds: ["bio-t1.0", "bio-t1.1"], length: 4 });
   ok(items.length === 4 && items.every(i => ["bio-t1.0", "bio-t1.1"].includes(i.pointId)), "wrong points");
+  const savedTeach = state.teach; state.teach = Object.fromEntries(Object.keys(LESSONS).map(id => [id, { done: true }]));
   const calc = buildQuiz({ kind: "calc", length: 5 }).map(it => resolveSlot(it, 0));
+  state.teach = savedTeach;
   ok(calc.length === 5 && calc.every(it => qKindOf(LESSONS[it.pointId].questions[it.qi]) === "calc"), "not all calculations");
 });
 
@@ -411,14 +413,16 @@ test("extra multiple choice: valid, weighted by exam frequency, and served in ro
   ok(seen.size >= 3, "questions rotate");
   eq(buildQuiz({ mode: "smart", subjectKey: "chemistry", topicId: "chem-acids", length: 5 }).length, 0, "a topic quiz never asks about lessons not yet studied");
   topicPoints("chem-acids").forEach(p => state.history[p.id] = [{ d: todayStr(), p: 50, s: "quiz" }]);
+  eq(buildQuiz({ mode: "smart", subjectKey: "chemistry", topicId: "chem-acids", length: 5 }).length, 0, "one practice answer doesn't make a lesson studied");
+  topicPoints("chem-acids").forEach(p => { delete state.history[p.id]; (state.teach ||= {})[p.id] = { done: true }; });
   const quiz = buildQuiz({ mode: "mcq", subjectKey: "chemistry", topicId: "chem-acids", length: 12 });
   eq(quiz.length, 12, "a topic quiz goes round the points again");
-  topicPoints("chem-acids").forEach(p => delete state.history[p.id]);
-  state.history["chem-acids.0"] = [{ d: todayStr(), p: 50, s: "quiz" }];
+  topicPoints("chem-acids").forEach(p => delete state.teach[p.id]);
+  state.teach["chem-acids.0"] = { done: true };
   const one = buildQuiz({ mode: "smart", subjectKey: "chemistry", topicId: "chem-acids", fromId: "chem-acids.2", length: 5 });
   eq(one.length, 5, "a topic quiz on two studied lessons still has 5 questions");
   ok(one.every(x => ["chem-acids.0", "chem-acids.2"].includes(x.pointId)), "a topic quiz uses only studied lessons and the one you came from");
-  delete state.history["chem-acids.0"];
+  delete state.teach["chem-acids.0"];
   eq(new Set(quiz.map(q => q.q)).size, 12, "without repeating a question");
 });
 test("interleaving avoids two of the same topic in a row when it can", () => {
@@ -1334,8 +1338,10 @@ test("Sync: refresher answers from both devices are kept", () => {
 
 /* ---------- Review (v6.22) ---------- */
 if (typeof plural === "undefined") window.plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-function withSrs(srs, fn) { const a = state.srs, b = state.history, c = state.goals; state.srs = srs; state.history = {}; state.goals = { ...c, minutes: 120 };
-  try { fn(); } finally { state.srs = a; state.history = b; state.goals = c; } }
+// Every point given a schedule here counts as a finished lesson (teaching done).
+function withSrs(srs, fn) { const a = state.srs, b = state.history, c = state.goals, d = state.teach; state.srs = srs; state.history = {}; state.goals = { ...c, minutes: 120 };
+  state.teach = new Proxy({}, { get: (o, k) => typeof k === "string" && (k in state.srs) && !(k in o) ? { done: true } : o[k] });
+  try { fn(); } finally { state.srs = a; state.history = b; state.goals = c; state.teach = d; } }
 test("Review: often-examined points are kept at higher recall than rarely examined ones", () => {
   const hi = Object.keys(EXAM_FREQ.weights).find(id => EXAM_FREQ.weights[id] >= 1.5), lo = Object.keys(EXAM_FREQ.weights).find(id => EXAM_FREQ.weights[id] <= 0.8);
   ok(weightedTarget(hi) > SRS.target && weightedTarget(lo) < SRS.target, `${weightedTarget(hi)} / ${weightedTarget(lo)}`);
@@ -1388,6 +1394,20 @@ test("Review: a mix-up pair opens once both are studied, then follows its own sc
     eq(mixupItems(k).map(x => x.pointId), [m[0], m[1], m[0], m[1]]);
   });
   state.mix = saved;
+});
+test("Review: a lesson counts as studied only when finished, never from one practice answer", () => {
+  const id = "chem-groups.0", saved = { h: state.history[id], t: state.teach?.[id], s: state.srs[id] };
+  state.history[id] = [{ d: T, p: 0, s: "mcq" }]; state.srs[id] = { S: 1, D: 6, last: T, due: T, reps: 0, missAt: Date.now() - 2 * 3600000 };
+  ok(!lessonStudied(id), "one mcq answer counted as studied");
+  ok(!dueIds().includes(id) && !coveredIds().includes(id) && !boosterIds().includes(id), "an unstudied lesson came up for review");
+  ok(!coveredTopics("chemistry").some(t => t.topic.id === "chem-groups"), "the topic shows on the memory card");
+  state.history[id] = LESSONS[id].questions.map((q, qi) => ({ d: T, p: 100, s: "lesson", q: qi }));
+  ok(lessonStudied(id), "all lesson questions answered (by voice) should count");
+  state.history[id] = [{ d: T, p: 0, s: "mcq" }]; (state.teach ||= {})[id] = { done: true };
+  ok(lessonStudied(id) && dueIds().includes(id), "finished teaching should count");
+  if (saved.h) state.history[id] = saved.h; else delete state.history[id];
+  if (saved.t) state.teach[id] = saved.t; else delete state.teach[id];
+  if (saved.s) state.srs[id] = saved.s; else delete state.srs[id];
 });
 test("Sync: mix-up schedules merge like review schedules", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
