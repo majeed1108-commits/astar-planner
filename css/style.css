@@ -1791,3 +1791,13 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .astar-exam h5 { margin: 12px 0 2px; font-size: 15px; font-weight: 700; }
 .astar-exam li { margin: 4px 0; }
 .later-qs > summary { min-height: 32px; cursor: pointer; }
+
+/* ---------- Starred lessons (v6.36) ---------- */
+.lesson-head-side { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.star-btn.icon-btn { display: inline-flex; align-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.star-btn[aria-pressed="true"] svg, .ls-star svg { fill: var(--gold); stroke: var(--gold-strong); }
+.ls-star { margin-right: 5px; vertical-align: -2px; }
+.star-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.star-row { display: flex; align-items: center; gap: 4px; padding-right: 6px; }
+.star-row .ls-item { flex: 1; min-width: 0; }
+.star-unit { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }

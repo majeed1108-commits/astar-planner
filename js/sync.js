@@ -87,6 +87,8 @@ function mergeValue(n, o, path) {
     const ln = n.last || "", lo = o.last || "";
     return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;
   }
+  // A star: the latest tap on that lesson wins, so an unstarred lesson stays unstarred.
+  if (path[0] === "stars" && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
   if (Array.isArray(n) && Array.isArray(o)) {
     const keyed = SYNC_KEYED[path.join(".")];
     if (keyed) return keyedArrays(n, o, keyed);

@@ -78,6 +78,7 @@ function freshState() {
     updatedAt: 0,     // when this device last saved a change (ms), for sync
     refresh: {},      // GCSE refreshers (js/refreshers.js): { refresherId: { d: last answered, k: { question: option picked } } }
     mix: {},          // mix-up pairs drilled (js/review.js): { "idA|idB": { S, D, interval, reps, last, due } }
+    stars: {},        // lessons starred to come back to (js/learn.js): { pointId: { on, at: ms it was starred or unstarred } }
     teach: {}         // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
   };
 }
