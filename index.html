@@ -75,6 +75,7 @@
     <div class="page-head"><h2 id="h-learn">Learn</h2>
       <div class="seg" role="tablist" aria-label="Learn views">
         <button role="tab" data-view="lessons" aria-selected="true">Lessons</button>
+        <button role="tab" data-view="starred" aria-selected="false">Starred<span id="starred-count"></span></button>
         <button role="tab" data-view="map" aria-selected="false">Topic map</button>
       </div>
     </div>
@@ -98,6 +99,7 @@
       </div>
       <article class="card lesson" id="lesson"></article>
     </div>
+    <div data-pane="starred" class="hidden" id="starred"></div>
     <div data-pane="map" class="hidden">
       <div class="card">
         <div class="row spread">

@@ -1263,6 +1263,24 @@ test("Sync: review schedules keep the most recent review", () => {
   b.srs.p = { S: 9, D: 4, interval: 9, reps: 3, due: "2026-12-15", last: "2026-12-06" };
   eq(syncMerge(a, b).srs.p.last, "2026-12-06");
 });
+test("Stars: older saved data gains an empty list and keeps its progress", () => {
+  const old = freshState(); delete old.stars; old.scores["bio-t1.0#0"] = 2;
+  const s = migrate(JSON.parse(JSON.stringify(old)));
+  eq(s.stars, {}); eq(s.scores, old.scores);
+});
+test("Stars: starred lessons are listed newest first, and unstarring removes them", () => {
+  const saved = state.stars, [x, y] = lessonIds();
+  state.stars = { [x]: { on: true, at: 1 }, [y]: { on: true, at: 2 } };
+  eq(starredIds(), [y, x]); state.stars[y] = { on: false, at: 3 }; eq(starredIds(), [x]);
+  state.stars = saved;
+});
+test("Sync: the latest tap on each star wins, whichever device saved last", () => {
+  const a = freshState(), b = freshState();
+  a.updatedAt = 1; b.updatedAt = 9;
+  a.stars = { p: { on: false, at: 5 }, q: { on: true, at: 1 } }; b.stars = { p: { on: true, at: 2 }, r: { on: true, at: 3 } };
+  const want = { p: { on: false, at: 5 }, q: { on: true, at: 1 }, r: { on: true, at: 3 } };
+  eq(stableStringify(syncMerge(a, b).stars), stableStringify(want)); eq(stableStringify(syncMerge(b, a).stars), stableStringify(want));
+});
 test("Sync: a point keeps at most 20 answers after merging", () => {
   const a = freshState(), b = freshState();
   a.history.p = Array.from({ length: 15 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, p: i }));

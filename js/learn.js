@@ -16,7 +16,42 @@ function lessonResult(id) {
   return { got, max, pct: Math.round(got / max * 100) };
 }
 
+/* ---------- Starred lessons ----------
+   Star a hard lesson, move on, and come back to it from Learn > Starred.
+   Unstarring keeps a record (on: false) so the change reaches your other devices. */
+const isStarred = (id) => !!state.stars?.[id]?.on;
+const starredIds = () => lessonIds().filter(isStarred).sort((a, b) => state.stars[b].at - state.stars[a].at);   // newest first
+function starButtonHtml(id, withText = false) {
+  const on = isStarred(id);
+  return `<button type="button" class="star-btn ${withText ? "btn" : "icon-btn"}" data-star="${id}" aria-pressed="${on}" aria-label="Star this lesson: ${escapeHtml(LESSONS[id].title)}">${icon("star")}${withText ? `<span class="star-text">${on ? "Starred" : "Star to come back to"}</span>` : ""}</button>`;
+}
+function toggleStar(id) {
+  (state.stars ||= {})[id] = { on: !isStarred(id), at: Date.now() };
+  save();
+  // Buttons change in place: redrawing would close open boxes, and in the list a mis-tap can be tapped back.
+  document.querySelectorAll(`[data-star="${id}"]`).forEach(b => {
+    b.setAttribute("aria-pressed", isStarred(id));
+    const t = b.querySelector(".star-text");
+    if (t) t.textContent = isStarred(id) ? "Starred" : "Star to come back to";
+  });
+  renderStarCount();
+}
+function renderStarCount() {
+  const n = starredIds().filter(inScope).length;
+  $("starred-count").textContent = n ? ` (${n})` : "";
+}
+function renderStarred() {
+  const all = starredIds(), ids = all.filter(inScope), others = all.length - ids.length;
+  renderStarCount();
+  $("starred").innerHTML = `<div class="card"><h3>Starred lessons</h3>
+    <p class="muted">${ids.length ? "The ones you marked to come back to, newest first. Tap the star again once a lesson makes sense." : "Nothing starred yet. When a lesson is hard, tap its star and move on. It will be waiting here."}</p>
+    ${ids.length ? `<ul class="ls-list">${ids.map(id => { const s = lessonStatus(id); return `<li class="star-row">
+      <button type="button" class="ls-item" data-open-lesson="${id}"><span class="ls-title"><span class="star-unit">${escapeHtml(pointInfo(id).unit.code)}</span>${escapeHtml(LESSONS[id].title)}</span><span class="ls-status ${s.cls}">${s.text}</span></button>${starButtonHtml(id)}</li>`; }).join("")}</ul>` : ""}
+    ${others ? `<p class="muted small">${plural(others, "more starred lesson")} in your other subjects. Switch subject at the top to see ${others === 1 ? "it" : "them"}.</p>` : ""}</div>`;
+}
+
 function renderLessonSelect() {
+  renderStarred();
   const groups = {};
   lessonIds().forEach(id => {
     const p = pointInfo(id);
@@ -68,7 +103,7 @@ function renderLesson() {
   $("lesson").innerHTML = `
     <div class="lesson-head">
       <div><p class="eyebrow">${escapeHtml(p.unit.code)} · ${escapeHtml(p.topic.title)}</p><h3 class="lesson-title">${escapeHtml(L.title)}</h3></div>
-      <span class="mastery-pill ${masteryClass(pm.m, pm.known)}" data-tip="${pm.known ? `Mastery ${pct(pm.m)}% from ${plural(pm.n, "answer")}` : "No evidence yet"}">${pm.known ? pct(pm.m) + "%" : "New"}</span>
+      <div class="lesson-head-side">${starButtonHtml(id)}<span class="mastery-pill ${masteryClass(pm.m, pm.known)}" data-tip="${pm.known ? `Mastery ${pct(pm.m)}% from ${plural(pm.n, "answer")}` : "No evidence yet"}">${pm.known ? pct(pm.m) + "%" : "New"}</span></div>
     </div>
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}${L.spec ? ` <span class="spec-ref">· ${/^\d/.test(L.spec) ? `specification statement${/[,–-]/.test(L.spec) ? "s" : ""} ${escapeHtml(L.spec)}` : escapeHtml(L.spec)}</span>` : ""}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
@@ -94,7 +129,8 @@ function renderLesson() {
       <textarea id="tutor-q" placeholder="For example: why does the curve shift right?">${escapeHtml(tutorChat.q || "")}</textarea>
       <div class="row"><button class="btn" id="tutor-ask" ${tutorChat.busy ? "disabled" : ""}>${tutorChat.busy ? "Thinking…" : "Ask"}</button></div>
       ${tutorChat.a ? `<div class="tutor-answer" role="status">${escapeHtml(tutorChat.a).replace(/\n/g, "<br>")}</div><p class="muted">AI answers can be wrong. Check them against the notes above.</p>` : ""}
-      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`}`;
+      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`}
+    <div class="row star-foot">${starButtonHtml(id, true)}<span class="muted small">Found it hard? Star it and move on.</span></div>`;
   const ids = scopedLessonIds(), i = ids.indexOf(id);
   $("lesson-prev").disabled = i <= 0; $("lesson-next").disabled = i >= ids.length - 1;
 }
@@ -173,7 +209,7 @@ function lessonSheetList() {
       <ul class="ls-list">${ids.map(id => {
         const s = lessonStatus(id), cur = id === state.lesson;
         return `<li><button type="button" class="ls-item${cur ? " current" : ""}" data-pick="${id}"${cur ? ' aria-current="true"' : ""}>
-          <span class="ls-title">${escapeHtml(LESSONS[id].title)}${hasTeach(id) ? `<span class="ls-teach">${state.teach?.[id]?.done ? "Learnt" : "Full lesson"}</span>` : ""}</span><span class="ls-status ${s.cls}">${s.text}</span></button></li>`;
+          <span class="ls-title">${isStarred(id) ? `<span class="ls-star">${icon("star", 15)}<span class="sr-only">Starred: </span></span>` : ""}${escapeHtml(LESSONS[id].title)}${hasTeach(id) ? `<span class="ls-teach">${state.teach?.[id]?.done ? "Learnt" : "Full lesson"}</span>` : ""}</span><span class="ls-status ${s.cls}">${s.text}</span></button></li>`;
       }).join("")}</ul>`).join("")}
   </section>`).join("");
 }
@@ -234,6 +270,11 @@ function closeLessonSheet(fromHistory = false) {
 function initLearn() {
   initTeach();
   $("lesson").addEventListener("toggle", gcseToggle, true);   // toggle doesn't bubble
+  $("tab-learn").addEventListener("click", (e) => {
+    const star = e.target.closest("[data-star]"), open = e.target.closest("[data-open-lesson]");
+    if (star) { toggleStar(star.dataset.star); if (star.closest("#lesson")) renderStarred(); }
+    else if (open) { openLesson(open.dataset.openLesson); window.scrollTo(0, 0); }
+  });
   $("lesson-pick").addEventListener("click", openLessonSheet);
   $("lesson-select").addEventListener("change", (e) => openLesson(e.target.value));
   $("lesson-prev").addEventListener("click", () => { const ids = scopedLessonIds(), i = ids.indexOf(state.lesson); if (i > 0) openLesson(ids[i - 1]); });
