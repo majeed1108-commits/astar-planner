@@ -131,6 +131,7 @@ function reviewScript(ids) {
 
 /* ---------- Running it ---------- */
 function startTalk({ id = null, review = null } = {}) {
+  if (talk) return;
   talkStopAudio();
   const saved = !review ? (state.talkPos?.[id] || 0) : 0;
   // A lesson already part-way through keeps the script it started with, so your saved place still matches.
@@ -141,10 +142,13 @@ function startTalk({ id = null, review = null } = {}) {
     if (talk && !talk.paused && currentSession) { const now = Date.now(); currentSession.active += Math.min(now - currentSession.last, 60000); currentSession.last = now; }
   }, 20000);
   renderTalkShell();
+  document.body.classList.add("talk-open");
+  if (typeof overlayOpened === "function") overlayOpened("talk");   // the browser's Back button stops it too
+  $("talk").querySelector("[data-talk=pause]").focus({ preventScroll: true });   // Space pauses
   runTalk();
 }
 function savePos() { if (talk && talk.id) { (state.talkPos ||= {})[talk.id] = talk.i; save(); } }
-function endTalk() {
+function endTalk(fromHistory = false) {
   if (!talk) return;
   clearInterval(talk.tick); talkStopAudio();
   const min = Math.round((Date.now() - talk.t0) / 60000), k = talk.id ? pointInfo(talk.id).subjectKey : focusPlan()?.subject;
@@ -156,6 +160,8 @@ function endTalk() {
   }
   save();
   talk = null; $("talk")?.remove();
+  document.body.classList.remove("talk-open");
+  if (!fromHistory && typeof overlayClosed === "function") overlayClosed("talk");
   if (typeof renderLesson === "function" && currentTab === "learn") { renderLesson(); renderLessonSelect(); }
   if (typeof refreshToday === "function") refreshToday();
 }
@@ -266,7 +272,7 @@ function renderTalkShell() {
   $("talk")?.remove();
   const el = document.createElement("div");
   el.id = "talk"; el.className = "talk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Talk me through it");
-  el.innerHTML = `<div class="talk-top"><span class="talk-title"></span><button class="btn" data-talk="stop">Stop</button></div>
+  el.innerHTML = `<div class="talk-top"><span class="talk-title"></span><button class="btn talk-stop" data-talk="stop">Stop</button></div>
     <div class="progress"><span class="talk-bar"></span></div>
     <div class="talk-body" aria-live="polite"></div>
     <div class="talk-controls"><button class="btn" data-talk="back" aria-label="Back one step">Back</button><button class="btn" data-talk="pause">Pause</button><button class="btn" data-talk="repeat">Repeat</button><button class="btn primary" data-talk="next">Next</button></div>
@@ -325,5 +331,13 @@ function initTalk() {
     const b = e.target.closest("[data-talk-start]"); if (!b) return;
     startTalk({ id: b.dataset.talkStart });
   });
+  document.addEventListener("keydown", (e) => {
+    if (!talk) return;
+    if (e.key === "Escape") { e.preventDefault(); return endTalk(); }
+    if (e.key !== "Tab") return;   // keep Tab inside the panel while it covers the page
+    const f = [...$("talk").querySelectorAll("button:not([disabled]), input")], at = f.indexOf(document.activeElement);
+    if (at < 0 || (e.shiftKey ? at === 0 : at === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  });
+  addEventListener("pagehide", () => { if (talk) { savePos(); talkStopAudio(); } });   // some browsers keep speaking after a reload
   document.addEventListener("visibilitychange", () => { if (talk && document.visibilityState === "hidden") savePos(); });
 }

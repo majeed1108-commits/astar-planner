@@ -1517,6 +1517,19 @@ test("Talk: chemistry is spoken in words, and spoken answers are understood", ()
   eq(pickFromSpeech(["magnesium chloride"], ["magnesium fluoride", "magnesium chloride"]), 1);
   eq(numberFromSpeech(["two marks"]), 2); eq(numberFromSpeech(["0.5"]), 0.5);
 });
+test("Talk: the panel covers the screen with Stop in view, and Stop ends it", () => {
+  const saved = JSON.stringify(state);
+  window.currentTab = "coach"; initTalk();   // main.js, which normally does both, isn't loaded here
+  startTalk({ id: "chem-amounts.2" });
+  const el = document.getElementById("talk"), stop = el.querySelector("[data-talk=stop]");
+  eq(el.className, "talk"); ok(document.body.classList.contains("talk-open"), "page behind is locked");
+  stop.click();
+  ok(!talk && !document.getElementById("talk") && !document.body.classList.contains("talk-open"), "Stop closes it");
+  startTalk({ id: "chem-amounts.2" });
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok(!talk && !document.getElementById("talk"), "Esc closes it");
+  Object.assign(state, JSON.parse(saved));
+});
 test("Talk: every lesson builds a script ending in its exam questions", () => {
   ["chem-amounts.2", "chem-amounts.5", "bio-t1.0"].forEach(id => {
     const st = talkScript(id);

@@ -1801,3 +1801,17 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .star-row { display: flex; align-items: center; gap: 4px; padding-right: 6px; }
 .star-row .ls-item { flex: 1; min-width: 0; }
 .star-unit { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+/* Talk me through it: covers the screen, so Stop and Pause are always in view (v6.37) */
+body.talk-open { overflow: hidden; }
+.talk { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  padding: calc(12px + env(safe-area-inset-top)) max(16px, calc((100vw - 760px) / 2)) calc(12px + env(safe-area-inset-bottom)); }
+.talk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.talk-title { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.talk-stop { flex: none; min-width: 96px; min-height: 48px; font-weight: 700; color: var(--danger); border: 2px solid var(--danger); }
+.talk > .progress { flex: none; }
+.talk-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 2px; }
+.talk-line { font-size: 21px; line-height: 1.55; }
+.talk-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.talk-controls .btn { min-height: 52px; padding-inline: 6px; }
+.talk-nosr { margin: 8px 0 0; text-align: center; }
