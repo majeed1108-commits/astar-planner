@@ -115,26 +115,101 @@ const secureCount = (k) => focusLessonIds(k).filter(pointSecure).length;
    Before v6.39 the only clock was the method log (adapt.js), which adds time when a question is
    answered and drops a session with no answers, so reading a lesson, a long think between
    questions or a voice lesson was mostly lost.
-   v6.39 uses the established method of activity time trackers (WakaTime's "heartbeats" with a
-   keystroke timeout): every tap, key, scroll or touch is a heartbeat, and the time between two
-   heartbeats counts if it's no longer than the timeout (15 minutes, WakaTime's default). As in
-   web analytics engagement time, nothing counts while the app is hidden (another app, a locked
-   screen), and a longer gap isn't counted at all. Talk me through it sends a heartbeat every
-   15 seconds while it plays.
-   state.timeLog = { [day]: { s: seconds, L: { [lessonId]: seconds in that lesson } } } */
-const HEART = { timeout: 15 * 60000, talkEvery: 15000 };
-let lastBeat = null, unsavedBeats = 0;
+   v6.39 used WakaTime's method: every tap, key, scroll or touch is a heartbeat, and the gap
+   between two heartbeats counted in full if it was 15 minutes or less. That counts walking away
+   with the screen on (up to 15 minutes each time) and drops a long read or a long stretch of
+   working on paper completely.
+   v6.39.2 joins two established methods:
+   - Activity heartbeats (WakaTime): a gap of up to 2 minutes between taps, keys or scrolls is
+     active study and counts in full.
+   - A reading allowance: a longer gap counts up to the time it takes to read the words on
+     screen carefully (100 words a minute, a slow study pace), at least 2 and at most 10 minutes.
+   - Idle detection with keep or discard (Toggl, Clockify, Harvest; RescueTime asks the same
+     about time away): the rest of a gap of up to an hour, with the app open or put away, isn't
+     counted unless you say on return that you were studying, for example working on paper.
+     Ignore the question and it isn't counted.
+   - A voice lesson counts while it is speaking, even with the screen locked.
+   state.timeLog = { [day]: { s: seconds, L: { [lessonId]: seconds }, kept: seconds you confirmed,
+                              off: seconds offered and not counted } } */
+const HEART = { active: 2 * 60000, readMin: 2 * 60000, readMax: 10 * 60000, wpm: 100, askMax: 60 * 60000, talkEvery: 15000 };
+let lastBeat = null, unsavedBeats = 0, idleAsk = null, hiddenAt = null;
+const talkSpeaking = () => typeof talk !== "undefined" && talk && !talk.paused;
+const onStudyScreen = () => talkSpeaking() || currentTab === "learn" || currentTab === "practice" || currentTab === "arabic";
+function studyId() { return talkSpeaking() && talk.id ? talk.id : currentTab === "learn" ? state.lesson : null; }
+function addStudy(sec, id, kind) {
+  if (!(sec > 0)) return;
+  const d = (state.timeLog ||= {})[todayStr()] ||= { s: 0, L: {} }, r = (x) => Math.round(x * 10) / 10;
+  d.s = r(d.s + sec);
+  if (id) d.L[id] = r((d.L[id] || 0) + sec);
+  if (kind) d[kind] = r((d[kind] || 0) + sec);
+  if (++unsavedBeats >= 10) { unsavedBeats = 0; save(); }
+}
+// Words visible on screen now: what a long, still gap could have been spent reading.
+function screenWords() {
+  if (typeof document === "undefined" || !document.body) return 0;
+  const vh = window.innerHeight || 800, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n = 0, node;
+  while ((node = w.nextNode())) {
+    const el = node.parentElement; if (!el || !node.nodeValue.trim()) continue;
+    const r = el.getBoundingClientRect(); if (!r.height || r.bottom < 0 || r.top > vh) continue;
+    n += node.nodeValue.trim().split(/\s+/).length;
+  }
+  return n;
+}
+function readAllowance(words = screenWords()) { return clamp(words / HEART.wpm * 60000, HEART.readMin, HEART.readMax); }
+// Credit a gap of `gap` ms: active in full, a long one up to the reading allowance, and offer the rest.
+function creditGap(gap, id, words) {
+  if (!(gap > 0)) return;
+  if (gap <= HEART.active) return addStudy(gap / 1000, id);
+  const read = Math.min(gap, readAllowance(words));
+  addStudy(read / 1000, id);
+  const rest = gap - read;
+  if (rest >= 60000 && gap <= HEART.askMax && onStudyScreen()) offerIdle(rest, gap, id);
+  else if (rest > 0) noteOff(rest);
+}
+function noteOff(ms) { const d = (state.timeLog ||= {})[todayStr()] ||= { s: 0, L: {} }; d.off = Math.round(((d.off || 0) + ms / 1000) * 10) / 10; }
 function heartbeat(now = Date.now()) {
-  if (document.visibilityState !== "visible") { lastBeat = null; return; }
-  if (lastBeat !== null && now - lastBeat > 0 && now - lastBeat <= HEART.timeout) {
-    const sec = (now - lastBeat) / 1000, d = (state.timeLog ||= {})[todayStr()] ||= { s: 0, L: {} };
-    d.s = Math.round((d.s + sec) * 10) / 10;
-    const playing = typeof talk !== "undefined" && talk && !talk.paused;
-    const id = playing && talk.id ? talk.id : currentTab === "learn" ? state.lesson : null;
-    if (id) d.L[id] = Math.round(((d.L[id] || 0) + sec) * 10) / 10;
-    if (++unsavedBeats >= 10) { unsavedBeats = 0; save(); }
+  const visible = document.visibilityState === "visible";
+  // Hidden, a voice lesson counts only while the phone is really still speaking it.
+  if (!visible && !(talkSpeaking() && typeof speechSynthesis !== "undefined" && speechSynthesis.speaking)) { lastBeat = null; return; }
+  if (lastBeat !== null && now - lastBeat > 0) {
+    const gap = now - lastBeat;
+    if (talkSpeaking() && gap <= 2 * HEART.talkEvery) addStudy(gap / 1000, studyId());
+    else creditGap(gap, studyId());
   }
   lastBeat = now;
+}
+// Leaving the app: the time since the last tap was probably spent reading what's on screen.
+function heartbeatHide(now = Date.now()) {
+  if (talkSpeaking()) return heartbeat(now);
+  if (lastBeat !== null && now - lastBeat > 0) {
+    const gap = now - lastBeat;
+    addStudy((gap <= HEART.active ? gap : Math.min(gap, readAllowance())) / 1000, studyId());
+  }
+  lastBeat = null; hiddenAt = { t: now, id: studyId(), study: onStudyScreen() }; save();
+}
+// Coming back: time away from a lesson can be kept if you were studying off screen.
+function heartbeatShow(now = Date.now()) {
+  const h = hiddenAt; hiddenAt = null; lastBeat = now;
+  if (h && h.study && now - h.t >= 5 * 60000 && now - h.t <= HEART.askMax) offerIdle(now - h.t, now - h.t, h.id, true);
+}
+function offerIdle(rest, gap, id, away = false) {
+  if (idleAsk) noteOff(idleAsk.rest);
+  idleAsk = { rest, gap, id, day: todayStr() };
+  if (typeof document === "undefined" || !document.body) return;
+  let bar = document.getElementById("idle-ask");
+  if (!bar) { bar = document.createElement("div"); bar.id = "idle-ask"; bar.className = "idle-ask"; bar.setAttribute("role", "status"); document.body.appendChild(bar); }
+  const mins = Math.round(rest / 60000), what = away ? `You were away for ${Math.round(gap / 60000)} minutes.` : `No taps for ${Math.round(gap / 60000)} minutes; reading time is already counted.`;
+  bar.innerHTML = `<span>${what} Studying on paper or off screen?</span>
+    <button class="btn small-btn" data-idle="keep">Yes, add ${mins} min</button><button class="btn ghost small-btn" data-idle="drop">No</button>`;
+  bar.hidden = false;
+}
+function resolveIdle(keep) {
+  const a = idleAsk; idleAsk = null;
+  const bar = typeof document !== "undefined" && document.getElementById("idle-ask"); if (bar) bar.hidden = true;
+  if (!a) return 0;
+  if (keep && a.day === todayStr()) { addStudy(a.rest / 1000, a.id, "kept"); save(); return a.rest; }
+  noteOff(a.rest); save(); return 0;
 }
 function appMinutesOn(t = todayStr()) {
   let m = (state.adapt?.sessions || []).filter(s => s.d === t).reduce((a, s) => a + (s.min || 0), 0);
@@ -272,8 +347,11 @@ function initFocus() {
   let lastScroll = 0;
   ["pointerdown", "keydown", "input", "touchstart"].forEach(ev => document.addEventListener(ev, () => heartbeat(), { passive: true, capture: true }));
   document.addEventListener("scroll", () => { const n = Date.now(); if (n - lastScroll > 2000) { lastScroll = n; heartbeat(n); } }, { passive: true, capture: true });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { heartbeat(); lastBeat = null; save(); } else heartbeat(); });
-  setInterval(() => { if (typeof talk !== "undefined" && talk && !talk.paused) heartbeat(); }, HEART.talkEvery);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") heartbeatHide(); else heartbeatShow(); });
+  window.addEventListener("pagehide", () => { if (lastBeat !== null) heartbeatHide(); });
+  if (document.visibilityState === "visible") lastBeat = Date.now();   // reading before the first tap counts too
+  setInterval(() => { if (talkSpeaking()) heartbeat(); }, HEART.talkEvery);
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-idle]"); if (!b) return; const m = resolveIdle(b.dataset.idle === "keep"); if (m) toast(`Added ${Math.round(m / 60000)} minutes.`); if (typeof refreshToday === "function" && currentTab === "today") refreshToday(); });
   if (focusActive()) setTimeout(fixStalePlan, 0);
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-focus]"); if (!b) return;

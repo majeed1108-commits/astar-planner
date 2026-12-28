@@ -151,9 +151,8 @@ function savePos() { if (talk && talk.id) { (state.talkPos ||= {})[talk.id] = ta
 function endTalk(fromHistory = false) {
   if (!talk) return;
   clearInterval(talk.tick); talkStopAudio();
-  const min = Math.round((Date.now() - talk.t0) / 60000), k = talk.id ? pointInfo(talk.id).subjectKey : focusPlan()?.subject;
-  const s = adaptEnd();
-  if (!s && min >= 1) logStudy(todayStr(), min, "voice", k);
+  adaptEnd();
+  // The study timer (focus.js) already counts a voice lesson while it speaks, so it isn't logged twice here.
   if (talk.id && talk.i >= talk.steps.length - 1) {
     const ts = teachState(talk.id); if (TEACH[talk.id] && !ts.done) { ts.done = true; ts.doneOn = todayStr(); ts.p = TEACH[talk.id].parts.length; }
     delete state.talkPos?.[talk.id];

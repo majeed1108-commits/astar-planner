@@ -1887,3 +1887,8 @@ body.talk-open { overflow: hidden; }
 .fc-n { font-weight: 600; } .fc-d { color: var(--muted, #666); }
 .ql-skip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .ql-change { display: block; font-size: 14px; font-weight: 700; color: var(--warn); margin-top: 3px; }
+
+/* v6.39.2: after a long still gap, ask whether the time away was study (keep or discard) */
+.idle-ask { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 65; width: min(94vw, 520px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-2); font-size: 15px; }
+.idle-ask span { flex: 1 1 220px; }
+.idle-ask[hidden] { display: none; }

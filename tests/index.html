@@ -1713,13 +1713,34 @@ test("v6.39: multiple choice alone can't push a review past a week", () => {
   ok(writtenProven(id), "a right written answer on a later day lifts the cap");
   const o = JSON.parse(saved); state.history = o.h; state.srs = o.s;
 });
-test("v6.39: study time is heartbeats joined up to a 15-minute timeout (WakaTime's method)", () => {
-  const saved = JSON.stringify(state.timeLog || {}), t = todayStr(), t0 = Date.now() - 3600000; state.timeLog = {}; lastBeat = null;
-  heartbeat(t0); heartbeat(t0 + 4 * 60000); heartbeat(t0 + 14 * 60000);
-  if (document.visibilityState === "visible") eq(state.timeLog[t].s, 14 * 60, "gaps of 4 and 10 minutes both count");
-  heartbeat(t0 + 40 * 60000);
-  if (document.visibilityState === "visible") eq(state.timeLog[t].s, 14 * 60, "a 26-minute gap doesn't count");
-  state.timeLog = JSON.parse(saved); lastBeat = null;
+test("v6.39.2: study time: active taps, a reading allowance, and keep or discard for long gaps", () => {
+  if (document.visibilityState !== "visible") return;
+  const saved = JSON.stringify(state.timeLog || {}), tab = currentTab, t = todayStr(), t0 = Date.now() - 3 * 3600000, M = 60000;
+  const sec = () => state.timeLog[t]?.s || 0;
+  state.timeLog = {}; lastBeat = null; idleAsk = null; currentTab = "learn";
+  // Tapping through a quiz: every gap under 2 minutes counts in full.
+  heartbeat(t0); heartbeat(t0 + 1 * M); heartbeat(t0 + 2.5 * M);
+  eq(sec(), 2.5 * 60, "active gaps count in full");
+  // Reading 300 words without touching for 3 minutes: covered by the reading allowance (3 min at 100 wpm).
+  eq(Math.round(readAllowance(300) / M), 3, "300 words allow 3 minutes");
+  eq(Math.round(readAllowance(10) / M), 2, "at least 2 minutes");
+  eq(Math.round(readAllowance(5000) / M), 10, "at most 10 minutes");
+  state.timeLog = {}; creditGap(3 * M, "x", 300); eq(sec(), 180, "a 3-minute read of 300 words counts in full");
+  ok(!idleAsk, "nothing to ask");
+  // Walking away for 14 minutes with 150 words on screen: 2 minutes count, 12 are offered, not added.
+  state.timeLog = {}; creditGap(14 * M, "x", 150);
+  eq(sec(), 120, "only the reading allowance counts by itself");
+  ok(idleAsk && Math.round(idleAsk.rest / M) === 12, "the other 12 minutes are offered");
+  resolveIdle(false); eq(sec(), 120, "saying no adds nothing"); eq(state.timeLog[t].off, 720, "and it's noted as not counted");
+  // Working on paper for 25 minutes: 2 count, and saying yes adds the other 23.
+  state.timeLog = {}; creditGap(25 * M, "x", 100); resolveIdle(true);
+  eq(sec(), 25 * 60, "confirmed paper work counts in full"); eq(state.timeLog[t].kept, 23 * 60, "and is marked as confirmed");
+  // A two-hour gap: the reading allowance only, nothing offered.
+  state.timeLog = {}; idleAsk = null; creditGap(120 * M, "x", 100); eq(sec(), 120, "a 2-hour gap counts 2 minutes"); ok(!idleAsk, "and isn't offered");
+  // Off a study screen (Overview), a long gap isn't offered either.
+  currentTab = "home"; state.timeLog = {}; creditGap(20 * M, null, 100); ok(!idleAsk, "not offered outside study screens");
+  state.timeLog = JSON.parse(saved); lastBeat = null; idleAsk = null; currentTab = tab;
+  const bar = document.getElementById("idle-ask"); if (bar) bar.remove();
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);
