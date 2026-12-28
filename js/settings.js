@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.39.2";
+const APP_VERSION = "6.40.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;

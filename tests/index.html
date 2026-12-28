@@ -1635,6 +1635,22 @@ test("quiz lessons: the right number is accepted, the printed working agrees wit
     (y.slips || []).forEach(([v, msg]) => { const r = quizMark(y, v.toPrecision(4)); eq(r.st, "wrong", `${w} slip ${v}`); eq(r.msg, msg, `${w} slip ${v}`); });
   }));
 });
+test("quiz lessons: new questions reach a quiz already started or finished, and lead up to a missed one", () => {
+  const id = "chem-amounts.2", keep = state.qz, all = QUIZ[id].cards.map(c => c.k), old = all.filter(k => !QUIZ[id].cards.find(c => c.k === k && c.g === "build"));
+  const upto = old.slice(0, old.indexOf("ppt") + 1), ok1 = {}, f = {};
+  upto.forEach(k => { f[k] = k === "half" || k === "why-ionic" ? 0 : 1; if (f[k]) ok1[k] = 1; });
+  state.qz = { [id]: { f, ok: ok1, m: { half: 1, "why-ionic": 1 }, runs: 0 } }; delete quizRuns[id];
+  const run = quizRun(id), order = [run.cur.k, ...run.queue];
+  ok(order.indexOf("odd") < order.indexOf("half") && order.indexOf("double") < order.indexOf("half"), "the steps come before the missed question");
+  ok(order.indexOf("aq-all") < order.indexOf("why-ionic"), "splitting comes before spectators");
+  eq(new Set(order).size, order.length); eq(order.length, all.length - Object.keys(ok1).length, "nothing right is asked again");
+  const okAll = {}; old.forEach(k => { okAll[k] = 1; });
+  state.qz = { [id]: { f: { ...okAll, half: 0 }, ok: okAll, m: {}, runs: 0, done: true, doneOn: todayStr() } }; delete quizRuns[id];
+  ok(/new questions added/.test(quizButtonHtml(id)));
+  quizRestart(id, true); const again = quizRun(id);
+  eq([again.cur.k, ...again.queue].length, all.length - old.length + 1, "the new ones and the missed one");
+  state.qz = keep; delete quizRuns[id];
+});
 test("quiz lessons: typed numbers are read however they are written", () => {
   [["1.5 x 10^23", 1.5e23], ["1.5×10²³ atoms", 1.5e23], ["1.5e23", 1.5e23], ["3.81 × 10⁻⁴ mol", 3.81e-4], ["60 000", 60000], ["60,000", 60000], ["0,25", .25], ["2.65 g", 2.65], ["45.8%", 45.8], ["n = 0.025 mol", .025], [".25", .25], ["12.1 g dm⁻³", 12.1], ["12.1 g dm-3", 12.1]].forEach(([t, v]) => ok(quizNear(quizNumber(t)?.v, v, 1e-9), t));
   ["", "abc", "2.65/106", "2.65 ÷ 106", "3 x 4"].forEach(t => eq(quizNumber(t), null, t));

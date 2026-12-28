@@ -1,7 +1,7 @@
 /* -----------------------------------------------------------------------
    LEARN BY QUIZ (v6.38): a whole lesson as questions, one at a time.
    Content: QUIZ[pointId] = { mins, goal, cards } in js/quiz-chem-u1.js.
-   A card: { k key, t type, g stage (gcse | new | why | mix | explain | exam),
+   A card: { k key, t type, g stage (gcse | new | why | build | mix | explain | exam),
    y why it works, e why it earns marks, r real questions that use the skill ["2025-06|5"], n how many number
    sets it has, mk(i) → the question using set i }.
    Types (what mk returns, besides in: teaching line, eg: a worked example shown before a new method, also: another accepted way):
@@ -19,7 +19,7 @@ const quizOpen = {};   // pointId -> true while the quiz is showing
 const quizRuns = {};   // pointId -> the queue and the card on screen
 const QUIZ_SITTING = 8;   // offer a stopping point after this many cleared in one visit, about 10 minutes
 const QUIZ_BACK = 3;   // a missed card returns after this many others
-const QUIZ_STAGES = { gcse: "GCSE basics", new: "New idea", mix: "Tell them apart", why: "Why it works", explain: "Explain it", exam: "Full exam question" };
+const QUIZ_STAGES = { gcse: "GCSE basics", new: "New idea", mix: "Tell them apart", why: "Why it works", build: "Build it up", explain: "Explain it", exam: "Full exam question" };
 
 const hasQuiz = (id) => typeof QUIZ !== "undefined" && Object.hasOwn(QUIZ, id);
 const quizIsOpen = (id) => !!quizOpen[id] && hasQuiz(id);
@@ -72,7 +72,9 @@ function quizRun(id) {
   // Skipped ones wait until the end.
   const isSkipped = (k) => !!rec.sk?.[k], fresh = left.filter(k => !(k in rec.f) && !isSkipped(k)), missed = left.filter(k => k in rec.f && !isSkipped(k));
   const queue = fresh.slice();
-  missed.forEach((k, i) => queue.splice(Math.min(queue.length, (i + 1) * QUIZ_BACK), 0, k));
+  // A missed one waits for any new questions that build up to it.
+  const at = (k) => QUIZ[id].cards.findIndex(c => c.k === k);
+  missed.forEach((k, i) => queue.splice(Math.min(queue.length, Math.max((i + 1) * QUIZ_BACK, queue.findLastIndex(q => fresh.includes(q) && at(q) < at(k)) + 1)), 0, k));
   queue.push(...left.filter(isSkipped));
   const r = quizRuns[id] = { runs: rec.runs, queue, cur: null };
   quizNext(id);
@@ -156,7 +158,7 @@ function quizFinish(id) {
 // Start again with new numbers: everything, or only what was missed on the first try.
 function quizRestart(id, missedOnly) {
   const old = quizRec(id), ok = {}, f = {};
-  if (missedOnly) for (const c of QUIZ[id].cards) if (old.f[c.k] !== 0) ok[c.k] = 1;
+  if (missedOnly) for (const c of QUIZ[id].cards) if (old.ok[c.k] && old.f[c.k] !== 0) ok[c.k] = 1;
   state.qz[id] = { f, ok, m: {}, runs: old.runs + 1, done: false, doneOn: old.doneOn };
   delete quizRuns[id];
   save();
@@ -174,7 +176,8 @@ function quizButtonHtml(id) {
   const rec = state.qz?.[id], n = QUIZ[id].cards.length, ok = Object.keys(rec?.ok || {}).length;
   if (quizIsOpen(id)) return `<button type="button" class="btn ql-back" data-ql-open="0">Back to the lesson</button>`;
   const hard = quizToRetry(id).length;
-  const note = rec?.done ? hard ? `Check the ${hard === 1 ? "one" : hard} you found hard, now a night has passed.` : "Finished. Go again whenever you like." : ok ? `${ok} of ${n} done. Carry on where you left off.` : `${n} questions, starting from GCSE basics. Stop any time: your place is saved.`;
+  const added = rec?.done ? n - ok : 0; // questions added since it was finished
+  const note = added && !hard ? `${added} new question${added === 1 ? "" : "s"} added since you finished.` : rec?.done ? hard ? `Check the ${hard === 1 ? "one" : hard} you found hard, now a night has passed.` : "Finished. Go again whenever you like." : ok ? `${ok} of ${n} done. Carry on where you left off.` : `${n} questions, starting from GCSE basics. Stop any time: your place is saved.`;
   return `<button type="button" class="ql-start" data-ql-open="1"><span><strong>Learn by quiz</strong><small>${note}</small></span><span class="ql-go" aria-hidden="true">›</span></button>`;
 }
 const quizRefs = (c) => c.r.map(r => { const [s, q] = r.split("|"), [y, m] = s.split("-"); return `${{ "01": "Jan", "06": "Jun", 10: "Oct" }[m]} ${y} Q${q}`; }).join(", ");
