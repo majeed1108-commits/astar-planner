@@ -69,9 +69,11 @@ function quizRun(id) {
   if (run && run.runs === rec.runs && (run.cur || run.queue.length || rec.done)) return run;
   const left = QUIZ[id].cards.map(c => c.k).filter(k => !rec.ok[k]);
   // Coming back later: carry on with the next new question, with missed ones mixed in soon.
-  const fresh = left.filter(k => !(k in rec.f)), missed = left.filter(k => k in rec.f);
+  // Skipped ones wait until the end.
+  const isSkipped = (k) => !!rec.sk?.[k], fresh = left.filter(k => !(k in rec.f) && !isSkipped(k)), missed = left.filter(k => k in rec.f && !isSkipped(k));
   const queue = fresh.slice();
   missed.forEach((k, i) => queue.splice(Math.min(queue.length, (i + 1) * QUIZ_BACK), 0, k));
+  queue.push(...left.filter(isSkipped));
   const r = quizRuns[id] = { runs: rec.runs, queue, cur: null };
   quizNext(id);
   return r;
@@ -91,6 +93,16 @@ function quizNext(id) {
   const c = quizCard(id, k), x = c.mk((rec.m[k] || 0) + rec.runs);
   run.cur = { k, c, x, main: { ...quizPart(x, c.t), y: c.y }, sub: null, missed: false, solved: false };
 }
+// Skip for now: the card goes to the back and still has to be done to finish the quiz.
+// Returns false when nothing else is left, so there's nothing to move on to.
+function quizSkip(id) {
+  const run = quizRuns[id], rec = quizRec(id), k = run.cur.k;
+  (rec.sk ||= {})[k] = 1;
+  run.queue.push(k); save();
+  const more = run.queue.length > 1;
+  quizNext(id);
+  return more;
+}
 // The part being answered: the question itself, or the "now do it right" part of a mistake card.
 const quizActive = (cur) => cur.sub || cur.main;
 function quizMiss(cur) { cur.missed = true; }
@@ -105,6 +117,7 @@ function quizSolve(id) {
     rec.m[cur.k] = (rec.m[cur.k] || 0) + 1;
     run.queue.splice(Math.min(QUIZ_BACK, run.queue.length), 0, cur.k);
   } else rec.ok[cur.k] = 1;
+  if (rec.sk) rec.sk[cur.k] = 0;
   save();
 }
 // Exam question: the marks you ticked. Skills you dropped come back before the question does.
@@ -198,7 +211,7 @@ function quizPartHtml(p) {
     ${p.good ? quizFeedback(true, "How to tell them apart", quizText(x.sum)) : ""}`;
   if (t === "w") return `${inn}${q}<p class="ql-ask">${p.good ? "" : "Choose every one that's right. There may be more than one."}</p><div class="mcq-options">${p.order.map(i => {
       const [text, right, why] = x.items[i], on = !!p.on[i];
-      return `<button type="button" class="mcq-opt ql-multi ${p.good ? (right ? "right" : "dim") : on ? "picked" : ""}" data-ql-tick="${i}" aria-pressed="${on}" ${p.good ? "disabled" : ""}><span class="mcq-letter" aria-hidden="true">${p.good ? (right ? "✓" : "✗") : on ? "✓" : ""}</span><span>${quizText(text)}${p.good || p.tries > 1 ? `<small class="ql-why">${quizText(why)}</small>` : ""}</span></button>`; }).join("")}</div>
+      return `<button type="button" class="mcq-opt ql-multi ${p.good ? (right ? "right" : "dim") : on ? "picked" : ""}" data-ql-tick="${i}" aria-pressed="${on}" ${p.good ? "disabled" : ""}><span class="mcq-letter" aria-hidden="true">${p.good ? (right ? "✓" : "✗") : on ? "✓" : ""}</span><span>${quizText(text)}${!p.good && p.tries > 1 && p.judged && !!p.judged[i] !== !!right ? `<small class="ql-change">Change this one</small>` : ""}${p.good || p.tries > 1 ? `<small class="ql-why">${quizText(why)}</small>` : ""}</span></button>`; }).join("")}</div>
     ${p.good ? quizFeedback(true, "Correct.", quizText(x.sum)) : `<button type="button" class="btn primary" data-ql-check>Check</button>${p.msg ? quizFeedback(false, "Not quite.", quizText(p.msg)) : ""}`}`;
   return "";
 }
@@ -234,13 +247,13 @@ function quizLessonHtml(id) {
   const also = c.t !== "e" && cur.solved && (cur.sub?.x.also || cur.x.also);
   return `<div class="teach ql">${cleared || run.queue.length < cards.length - 1 ? "" : `<div class="t-goal"><strong>By the end you can</strong> ${teachText(QUIZ[id].goal)}</div>`}
     ${bar}
-    <section class="ql-card" aria-labelledby="ql-h"><p class="ql-stage" id="ql-h" tabindex="-1"><span class="t-lvl" data-stage="${c.g}">${QUIZ_STAGES[c.g]}</span> Question ${cards.indexOf(c) + 1}${back ? `<span class="ql-again-tag">Back again</span>` : ""}</p>
+    <section class="ql-card" aria-labelledby="ql-h"><p class="ql-stage" id="ql-h" tabindex="-1"><span class="t-lvl" data-stage="${c.g}">${QUIZ_STAGES[c.g]}</span> Question ${cards.indexOf(c) + 1}${rec.sk?.[cur.k] ? `<span class="ql-again-tag">You skipped this earlier</span>` : back ? `<span class="ql-again-tag">Back again</span>` : ""}</p>
       ${body}
       ${cur.solved ? `${c.y ? `<div class="box t-key ql-y"><strong>Why it works</strong><div>${quizText(c.y)}</div></div>` : ""}${also ? `<p class="ql-also"><strong>Another way:</strong> ${quizText(also)}</p>` : ""}
         <p class="ql-exam"><strong>Why it matters:</strong> ${quizText(c.e)}${c.r.length ? ` <span class="muted small">Same skill: ${quizRefs(c)}</span>` : ""}</p>
         ${cur.missed && c.t !== "e" ? `<p class="muted ql-soon">You'll see this one again shortly${c.n > 1 ? ", with different numbers or examples" : ""}.</p>` : ""}
         <div class="t-next"><button type="button" class="btn primary" data-ql-next>${run.queue.length ? "Next question" : "Finish"}</button></div>
-        ${cur.rest ? `<div class="ql-rest"><span>That's ${run.sat} done. Good place to stop: your place is saved.</span><button type="button" class="btn small" data-ql-open="0">Stop here</button></div>` : ""}` : ""}
+        ${cur.rest ? `<div class="ql-rest"><span>That's ${run.sat} done. Good place to stop: your place is saved.</span><button type="button" class="btn small" data-ql-open="0">Stop here</button></div>` : ""}` : `<div class="ql-skip"><button type="button" class="btn" data-ql-skip>${run.queue.length ? "Skip for now" : "Leave it for another time"}</button><span class="muted small">${run.queue.length ? "It comes back at the end of the quiz." : "This is the last one. Your place is saved."}</span></div>`}
     </section>${note}</div>`;
 }
 
@@ -258,8 +271,8 @@ function quizCheck(id) {
   } else if (p.t === "w") {
     const right = x.items.filter((it, i) => !!it[1] === !!p.on[i]).length;
     if (right === x.items.length) return quizSolve(id);
-    p.tries++; quizMiss(cur);
-    p.msg = p.tries > 1 ? "The reasons are now under each one. Fix your choices and check again." : `You've judged ${right} of the ${x.items.length} correctly. Change your choices and check again.`;
+    p.tries++; quizMiss(cur); p.judged = { ...p.on };
+    p.msg = p.tries > 1 ? "The ones to change are marked, and the reason is under each one. Change them and check again." : `You've judged ${right} of the ${x.items.length} correctly. Change your choices and check again.`;
   }
 }
 function quizPick(id, d) {
@@ -290,7 +303,7 @@ function initQuizLesson() {
   };
   const top = () => { renderLesson(); const h = root.querySelector("#ql-h, [data-ql-end]"); h?.focus({ preventScroll: true }); (root.querySelector(".ql") || root).scrollIntoView({ block: "start" }); };
   root.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-ql-open],[data-ql-opt],[data-ql-line],[data-ql-cat],[data-ql-tick],[data-ql-check],[data-ql-show],[data-ql-ms],[data-ql-marks],[data-ql-next],[data-ql-again],[data-ql-practice]");
+    const t = e.target.closest("[data-ql-open],[data-ql-opt],[data-ql-line],[data-ql-cat],[data-ql-tick],[data-ql-check],[data-ql-show],[data-ql-ms],[data-ql-marks],[data-ql-next],[data-ql-skip],[data-ql-again],[data-ql-practice]");
     const id = state.lesson;
     if (!t || t.disabled || !hasQuiz(id)) return;
     const d = t.dataset;
@@ -306,6 +319,10 @@ function initQuizLesson() {
     if (!cur) return;
     if (d.qlNext !== undefined) { if (cur.solved) quizNext(id); return top(); }
     if (cur.solved) return;
+    if (d.qlSkip !== undefined) {
+      if (quizSkip(id)) return top();
+      quizOpen[id] = false; renderLesson(); root.scrollIntoView({ block: "start" }); return;
+    }
     if (d.qlTick !== undefined) { const p = cur.main; p.on[d.qlTick] = !p.on[d.qlTick]; return redraw(`[data-ql-tick="${d.qlTick}"]`); }
     if (d.qlShow !== undefined) { quizActive(cur).show = true; quizMiss(cur); return redraw("[data-ql-num]"); }
     if (d.qlMs !== undefined) { cur.main.show = true; return redraw("[data-ql-had]"); }

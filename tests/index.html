@@ -1662,6 +1662,20 @@ test("quiz lessons: a missed question comes back with other numbers until it's r
   quizRestart(id, true); eq(QUIZ[id].cards.filter(c => !state.qz[id].ok[c.k]).length, QUIZ[id].cards.filter(c => ["n", "m", "e"].includes(c.t)).length, "only the missed ones");
   renderLessonSelect = sel; delete quizRuns[id]; const back = JSON.parse(saved); Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, back);
 });
+test("quiz lessons: any question can be skipped, waits at the end, and still has to be done", () => {
+  const saved = JSON.stringify(state);
+  Object.keys(QUIZ).forEach(id => {
+    delete quizRuns[id]; state.qz = {};
+    const n = QUIZ[id].cards.length, seen = [];
+    for (let i = 0; i < n; i++) { const cur = quizRun(id).cur; seen.push(cur.k); ok(quizLessonHtml(id).includes("data-ql-skip"), `${id} ${cur.k} shows the button`); quizSkip(id); }
+    eq(seen, QUIZ[id].cards.map(c => c.k), id + ": moved on past every question");
+    eq(quizRun(id).cur.k, seen[0], "skipped ones come round again"); ok(!state.qz[id].done, "not finished by skipping");
+    state.qz[id].sk = { [seen[1]]: 1 }; delete quizRuns[id]; quizRun(id);
+    eq(quizRuns[id].queue.at(-1), seen[1], "still at the end after a reload"); delete quizRuns[id];
+  });
+  const back = JSON.parse(saved); Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, back);
+});
+
 test("quiz lessons: restarting a quiz wins over the finished copy on another device", () => {
   const a = { f: {}, ok: {}, m: {}, runs: 1 }, b = { f: { x: 1 }, ok: { x: 1 }, m: {}, runs: 0, done: true };
   eq(mergeValue(b, a, ["qz", "p"]), a); eq(mergeValue(a, b, ["qz", "p"]), a);

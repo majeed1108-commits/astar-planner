@@ -131,7 +131,7 @@ function renderLesson() {
       <div class="row"><button class="btn" id="tutor-ask" ${tutorChat.busy ? "disabled" : ""}>${tutorChat.busy ? "Thinking…" : "Ask"}</button></div>
       ${tutorChat.a ? `<div class="tutor-answer" role="status">${escapeHtml(tutorChat.a).replace(/\n/g, "<br>")}</div><p class="muted">AI answers can be wrong. Check them against the notes above.</p>` : ""}
       ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`}`}
-    <div class="row star-foot">${starButtonHtml(id, true)}<span class="muted small">Found it hard? Star it and move on.</span></div>`;
+    ${quizIsOpen(id) ? "" : `<div class="row star-foot">${starButtonHtml(id, true)}<span class="muted small">Found it hard? Star it and move on.</span></div>`}`;
   const ids = scopedLessonIds(), i = ids.indexOf(id);
   $("lesson-prev").disabled = i <= 0; $("lesson-next").disabled = i >= ids.length - 1;
 }

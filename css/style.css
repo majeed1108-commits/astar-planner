@@ -1885,3 +1885,5 @@ body.talk-open { overflow: hidden; }
 .fc-bar { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 36px; border-radius: 6px; background: var(--surface-2, rgba(0,0,0,.05)); overflow: hidden; }
 .fc-bar > span { display: block; width: 100%; background: var(--accent, #4f46e5); border-radius: 6px 6px 0 0; }
 .fc-n { font-weight: 600; } .fc-d { color: var(--muted, #666); }
+.ql-skip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ql-change { display: block; font-size: 14px; font-weight: 700; color: var(--warn); margin-top: 3px; }
