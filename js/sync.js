@@ -89,6 +89,8 @@ function mergeValue(n, o, path) {
   }
   // A star: the latest tap on that lesson wins, so an unstarred lesson stays unstarred.
   if (path[0] === "stars" && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
+  // A quiz started again: that run replaces the finished one on your other devices.
+  if (path[0] === "qz" && path.length === 2 && isObj(n) && isObj(o) && (n.runs || 0) !== (o.runs || 0)) return (o.runs || 0) > (n.runs || 0) ? o : n;
   if (Array.isArray(n) && Array.isArray(o)) {
     const keyed = SYNC_KEYED[path.join(".")];
     if (keyed) return keyedArrays(n, o, keyed);

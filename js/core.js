@@ -79,7 +79,8 @@ function freshState() {
     refresh: {},      // GCSE refreshers (js/refreshers.js): { refresherId: { d: last answered, k: { question: option picked } } }
     mix: {},          // mix-up pairs drilled (js/review.js): { "idA|idB": { S, D, interval, reps, last, due } }
     stars: {},        // lessons starred to come back to (js/learn.js): { pointId: { on, at: ms it was starred or unstarred } }
-    teach: {}         // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
+    teach: {},        // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
+    qz: {}            // Learn by quiz (js/quiz-lesson.js): { pointId: { f: first tries, ok: cleared, m: misses, runs, done, doneOn, score } }
   };
 }
 let state = freshState();

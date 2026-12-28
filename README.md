@@ -1,10 +1,11 @@
-# A* Coach (version 6.37)
+# A* Coach (version 6.38)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Learn by quiz (v6.38, `js/quiz-lesson.js`, `js/quiz-chem-u1.js`):** Chemistry Unit 1 lessons 1 to 5 have a **Learn by quiz** button at the top. It teaches the whole lesson as questions, one at a time: GCSE basics, new ideas, why each one works, spot the mistake, tell similar questions apart, explain it in your own words, then full exam questions. Wrong answers get a reason for that exact slip, and a missed question comes back with different numbers until it's right. Every question lists the real papers that test the same skill, and other methods the mark schemes accept are shown as correct. The normal lesson is unchanged underneath.
 - **Talk me through it can always be stopped (v6.37, `js/talk.js`):** it now fills the screen, with **Stop** always in view at the top and Back, Pause, Repeat and Next at the bottom. Esc and the browser's Back button stop it too. Your place in the lesson is kept.
 - **Star hard lessons (v6.36, `js/learn.js`):** tap the star at the top or bottom of any lesson to mark it for later, then find everything you've starred under **Learn > Starred**. Stars also show in the lesson picker and sync between devices. Tap again to unstar.
 - **Taught and tested at the level of the real paper (v6.26 to v6.35, `js/astar.js`, `js/astar-chem-*.js`, `js/astar-bio-*.js`, `js/teach-chem-*.js`, `js/teach-bio-*.js`):** every Chemistry lesson (28, 20, 5, 19, 22 and 4 in Units 1 to 6) and every Biology lesson (23, 24, 5, 22, 23 and 4) now teaches step by step (checked against Pearson's 2018 specification) and shows **What the real paper asks**: how the point comes up, what wins the marks and what loses them, from the recent WCH11 to WCH16 and WBI11 to WBI16 papers and mark schemes (2024 and 2025). Each has at least two original **A\* questions** with a mark scheme and worked solution. They feed quizzes, mocks and the daily timed question, but a lesson counts as finished without them, so nothing you've finished is undone. Titration calculations moved from Unit 1 to Unit 2, where Pearson examines them. Written for this app and not reviewed by a teacher.
@@ -104,6 +105,7 @@ Optional. Settings → Sync between devices keeps the same progress on every dev
 | `js/feed.js` | Swipe feed |
 | `js/home.js` | Overview, subject spaces and the subject switcher |
 | `js/teach.js`, `js/teach-maths-p1.js`, `js/teach-bio-u1.js` | Teaching lessons ("Learn it"): the renderer, the P1 Algebra and functions lessons and the Biology Unit 1 lessons (`TEACH`) |
+| `js/quiz-lesson.js`, `js/quiz-chem-u1.js` | Learn by quiz: the engine and the Chemistry Unit 1 questions (`QUIZ`) |
 | `js/coach.js`, `js/learn.js`, `js/practice.js`, `js/insights.js`, `js/plan.js`, `js/settings.js` | One file per tab |
 | `js/ui.js`, `js/main.js` | Shared pieces (icons, charts), navigation and start-up |
 | `sw.js` | Offline support. Change `VERSION` whenever you change any file. |

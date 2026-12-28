@@ -76,6 +76,8 @@
 <script src="../js/astar-bio-prac.js"></script>
 <script src="../js/astar.js"></script>
 <script src="../js/paper-map.js"></script>
+<script src="../js/quiz-chem-u1.js"></script>
+<script src="../js/quiz-lesson.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/engine.js"></script>
@@ -1605,6 +1607,63 @@ test("A* level: titration questions are never asked in Unit 1 quizzes or mocks",
     buildQuiz({ pointIds: ["chem-amounts.4"], length: 5 }).filter(x => x.type === "written" || x.qi !== undefined).forEach(x => ok(!LESSONS[x.pointId].questions[x.qi]?.later || x.type === "mcq", "quiz asked a later question"));
     buildMock("WCH11").items.filter(x => x.t === "q").forEach(x => ok(!mockQ(x).later, "mock asked a later question"));
   }
+});
+/* ---------- Learn by quiz (js/quiz-lesson.js) ---------- */
+const eachQuiz = (fn) => Object.entries(QUIZ).forEach(([id, Q]) => Q.cards.forEach(c => { for (let i = 0; i < c.n; i++) fn(id, c, c.mk(i), `${id} ${c.k} set ${i}`, Q); }));
+test("quiz lessons: every question is complete and points to real WCH11 questions", () => {
+  eachQuiz((id, c, x, w, Q) => {
+    ok(LESSONS[id] && x.q && c.e && QUIZ_STAGES[c.g], w); ok(c.t === "e" || c.y, w + ": why it works");
+    c.r.forEach(r => { const [s, q] = r.split("|"); ok(Object.keys(PAPER_MAP).some(k => k.startsWith("chem-") && PAPER_MAP[k].some(p => p[0] === "WCH11" && p[1] === s && p[2] === q)), `${w}: ${r} is not a real WCH11 question`); });
+    [[c.t, x], ...(x.then ? [[x.then.t, x.then]] : [])].forEach(([t, y]) => {
+      if (t === "m") { eq(y.o.length, 4, w); eq(new Set(y.o.map(o => o[0])).size, 4, w); ok(y.o.every(o => o[1]), w); }
+      if (t === "n") ok(Number.isFinite(y.v) && y.work.length && y.hint, w);
+      if (t === "f") ok(y.bad >= -1 && y.bad < y.lines.length && y.why && (y.bad < 0 || y.then), w);
+      if (t === "t") { ok(y.sum && y.items.every(r => y.cats[r[1]] && r[2]), w); y.cats.forEach((_, ci) => ok(y.items.some(r => r[1] === ci), `${w}: category ${ci} is used`)); }
+      if (t === "w") ok(y.sum && y.items.some(r => r[1]) && y.items.some(r => !r[1]) && y.items.every(r => r[2]), w);
+      if (t === "e") { eq(y.ms.length, y.marks, w); y.ms.forEach(m => ok(Q.cards.find(k => k.k === m[1])?.t !== "e" && Q.cards.some(k => k.k === m[1]), `${w}: ${m[1]}`)); }
+    });
+    ok(!/undefined|NaN(?!O)|\[object/.test(JSON.stringify(x)), w);
+  });
+  Object.values(QUIZ).forEach(Q => eq(new Set(Q.cards.map(c => c.k)).size, Q.cards.length));
+});
+test("quiz lessons: the right number is accepted, the printed working agrees with it, and each slip is caught", () => {
+  eachQuiz((id, c, x, w) => [x, x.then].filter(y => y && y.v !== undefined).forEach(y => {
+    eq(quizMark(y, y.v.toPrecision(6)).st, "right", w);
+    if (!y.tol) eq(quizMark(y, y.v.toPrecision(3)).st, "right", w + " to 3 s.f.");
+    (y.slips || []).forEach(([v, msg]) => { const r = quizMark(y, v.toPrecision(4)); eq(r.st, "wrong", `${w} slip ${v}`); eq(r.msg, msg, `${w} slip ${v}`); });
+  }));
+});
+test("quiz lessons: typed numbers are read however they are written", () => {
+  [["1.5 x 10^23", 1.5e23], ["1.5×10²³ atoms", 1.5e23], ["1.5e23", 1.5e23], ["3.81 × 10⁻⁴ mol", 3.81e-4], ["60 000", 60000], ["60,000", 60000], ["0,25", .25], ["2.65 g", 2.65], ["45.8%", 45.8], ["n = 0.025 mol", .025], [".25", .25], ["12.1 g dm⁻³", 12.1], ["12.1 g dm-3", 12.1]].forEach(([t, v]) => ok(quizNear(quizNumber(t)?.v, v, 1e-9), t));
+  ["", "abc", "2.65/106", "2.65 ÷ 106", "3 x 4"].forEach(t => eq(quizNumber(t), null, t));
+  eq(quizMark({ v: .0270098 }, "0.03").st, "coarse"); eq(quizMark({ v: .0270098 }, "0.027").st, "right");
+});
+test("quiz lessons: a missed question comes back with other numbers until it's right, then the lesson is learnt", () => {
+  const saved = JSON.stringify(state), id = "chem-amounts.3", hist = state.history[id], sel = renderLessonSelect;
+  renderLessonSelect = () => {};
+  delete quizRuns[id]; state.qz = {}; delete state.teach[id];
+  const answer = (cur, right) => { const p = quizActive(cur), x = p.x;
+    if (p.t === "e") { x.ms.forEach((_, i) => { p.had[i] = right || i > 0; }); quizExamDone(id); }
+    else if (p.t === "m") { if (!right) quizPick(id, { qlOpt: "1" }); quizPick(id, { qlOpt: "0" }); }
+    else if (p.t === "f") { quizPick(id, { qlLine: String(x.bad) }); }
+    else if (p.t === "t") x.items.forEach((r, i) => quizPick(id, { qlCat: `${i}|${r[1]}` }));
+    else if (p.t === "w") { x.items.forEach((r, i) => { p.on[i] = !!r[1]; }); quizCheck(id); }
+    else { if (!right) { p.text = "987654321"; quizCheck(id); ok(!cur.solved); } p.text = x.v.toPrecision(4); quizCheck(id); }
+    if (!cur.solved) answer(cur, right); };
+  const seen = {}; let n = 0;
+  while (quizRun(id).cur && n++ < 200) { const cur = quizRun(id).cur, first = !seen[cur.k];
+    if (seen[cur.k] && cur.c.n > 1) ok(seen[cur.k] !== cur.x.q, cur.k + " changes when it comes back");
+    seen[cur.k] = cur.x.q; answer(cur, !(first && ["n", "m", "e"].includes(cur.c.t))); ok(cur.solved, cur.k); quizNext(id); }
+  eq(Object.keys(state.qz[id].ok).length, QUIZ[id].cards.length, "all cleared"); ok(state.qz[id].done && state.teach[id].done && state.srs[id].due);
+  ok(state.qz[id].score < 60, "score is first tries"); eq((state.history[id] || []).length - (hist?.length || 0), 2, "one record per exam question");
+  eq(quizToRetry(id).length, 0, "not on the same day"); state.qz[id].doneOn = addDays(todayStr(), -1); ok(quizToRetry(id).length > 5, "offered again the next day");
+  quizRestart(id, true); eq(QUIZ[id].cards.filter(c => !state.qz[id].ok[c.k]).length, QUIZ[id].cards.filter(c => ["n", "m", "e"].includes(c.t)).length, "only the missed ones");
+  renderLessonSelect = sel; delete quizRuns[id]; const back = JSON.parse(saved); Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, back);
+});
+test("quiz lessons: restarting a quiz wins over the finished copy on another device", () => {
+  const a = { f: {}, ok: {}, m: {}, runs: 1 }, b = { f: { x: 1 }, ok: { x: 1 }, m: {}, runs: 0, done: true };
+  eq(mergeValue(b, a, ["qz", "p"]), a); eq(mergeValue(a, b, ["qz", "p"]), a);
+  eq(Object.keys(mergeValue({ ...b, ok: { y: 1 } }, b, ["qz", "p"]).ok).length, 2, "same run: progress from both");
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

@@ -1815,3 +1815,66 @@ body.talk-open { overflow: hidden; }
 .talk-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .talk-controls .btn { min-height: 52px; padding-inline: 6px; }
 .talk-nosr { margin: 8px 0 0; text-align: center; }
+
+/* ---------- Learn by quiz (js/quiz-lesson.js) ---------- */
+.ql-start { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: 14px 0 6px; padding: 16px 18px; border: 0; border-radius: var(--r-md); background: var(--accent); color: var(--accent-ink); font: inherit; cursor: pointer; }
+.ql-start:hover { filter: brightness(1.06); }
+.ql-start > span:first-child { flex: 1; min-width: 0; }
+.ql-start strong { display: block; font-size: 19px; line-height: 1.3; }
+.ql-start small { display: block; font-size: 14px; line-height: 1.4; color: inherit; margin-top: 2px; }
+.ql-go { font-size: 30px; line-height: 1; }
+.ql-back { margin: 12px 0 0; }
+.ql { margin-top: 12px; scroll-margin-top: 80px; }
+.ql-bar { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+.ql-bar .t-progress { flex: 1; margin: 0; }
+.ql-bar > .small { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ql-card { padding: 4px 0 0; }
+.ql *, .ql .t-steps li { animation: none; }   /* every tap redraws the card, so nothing may fade in again */
+.ql-stage { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.ql-stage:focus, .ql [data-ql-msg]:focus, [data-ql-end]:focus { outline: none; }
+.t-lvl[data-stage="exam"] { background: var(--gold-soft); color: var(--gold-strong); }
+.t-lvl[data-stage="mix"] { background: var(--warn-bg); color: var(--warn); }
+.ql-again-tag { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-2); }
+.box.ql-in { margin: 0 0 14px; line-height: 1.6; }
+.ql-q { font-size: 18px; font-weight: 600; line-height: 1.55; margin: 0 0 12px; overflow-wrap: anywhere; }
+.ql-ask { font-size: 15px; color: var(--muted); }
+.ql-ask:empty { display: none; }
+.ql-label { display: block; font-weight: 600; margin: 12px 0 6px; }
+.ql .ac-row input { min-height: 48px; font-size: 18px; }
+.ql .btn.small { margin-top: 10px; }
+.ql-work { margin-top: 14px; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.ql-lines { list-style: none; counter-reset: ql; padding: 0; margin: 10px 0 12px; display: grid; gap: 8px; }
+.lesson .ql-lines { padding-left: 0; }
+.ql-line { counter-increment: ql; display: flex; gap: 12px; width: 100%; min-height: 48px; text-align: left; padding: 11px 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; line-height: 1.5; cursor: pointer; overflow-wrap: anywhere; }
+.ql-line::before { content: counter(ql); color: var(--muted); font-weight: 700; }
+.ql-line:not(:disabled):hover, .ql-cat:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); }
+.ql-line:disabled { cursor: default; }
+.ql-line.dim { opacity: .6; }
+.ql-line.wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.ql-then { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.ql-rows { display: grid; }
+.ql-row { padding: 14px 0; border-top: 1px solid var(--line); }
+.ql-row-q { font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+.ql-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.ql-cat { min-height: 44px; min-width: 56px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.ql-cat:disabled { cursor: default; opacity: .55; }
+.ql-cat.right { opacity: 1; border-color: var(--good); background: var(--good-bg); font-weight: 700; }
+.ql-cat.wrong { border-color: var(--danger); text-decoration: line-through; }
+.ql-clue { font-size: 15px; margin: 8px 0 0; }
+.ql-clue.bad { color: var(--warn); }
+.ql .mcq-opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.ql .mcq-opt.picked .mcq-letter { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ql-multi .mcq-letter { border-radius: 8px; }
+.ql .mcq-opt.dim { opacity: 1; background: var(--surface-2); }
+.ql-why { display: block; font-size: 14px; line-height: 1.45; margin-top: 3px; }
+.ql-exam, .ql-also { line-height: 1.6; margin: 14px 0 0; }
+.ql textarea { width: 100%; min-height: 130px; }
+.ql-ms { margin-top: 16px; }
+.ql .mcq-feedback { margin-top: 12px; }
+@media (max-width: 760px) { .ql-q { font-size: 17px; } }
+.box.ql-y { margin: 14px 0 0; line-height: 1.65; }
+.t-lvl[data-stage="gcse"] { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line-2); }
+.t-lvl[data-stage="why"], .t-lvl[data-stage="explain"] { background: var(--good-bg); color: var(--good); }
+.ql-eg { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2); }
+.ql-rest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--good-bg); border: 1px solid var(--good-line); font-size: 15px; }
+.ql-rest .btn.small { margin: 0; }

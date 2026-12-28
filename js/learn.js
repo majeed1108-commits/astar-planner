@@ -107,7 +107,8 @@ function renderLesson() {
     </div>
     <p class="muted">Spec point (paraphrased): ${escapeHtml(p.text)}${L.spec ? ` <span class="spec-ref">· ${/^\d/.test(L.spec) ? `specification statement${/[,–-]/.test(L.spec) ? "s" : ""} ${escapeHtml(L.spec)}` : escapeHtml(L.spec)}</span>` : ""}</p>
     ${(f => f ? `<p class="freq-note${f.high ? " high" : ""}">${escapeHtml(f.text)}</p>` : "")(examFreqNote(id))}
-    ${gcseInlineHtml(id)}
+    ${quizButtonHtml(id)}
+    ${quizIsOpen(id) ? quizLessonHtml(id) : `${gcseInlineHtml(id)}
     <div class="talk-start-row"><button class="btn primary talk-start" data-talk-start="${id}">${state.talkPos?.[id] ? "Carry on: talk me through it" : "Talk me through it"}</button><span class="muted small">Read aloud, one step at a time. Answer by voice, a tap or typing.</span></div>
     ${lessonModeTabs(id)}
     ${currentLessonMode(id) === "learn" ? teachHtml(id) : `
@@ -129,7 +130,7 @@ function renderLesson() {
       <textarea id="tutor-q" placeholder="For example: why does the curve shift right?">${escapeHtml(tutorChat.q || "")}</textarea>
       <div class="row"><button class="btn" id="tutor-ask" ${tutorChat.busy ? "disabled" : ""}>${tutorChat.busy ? "Thinking…" : "Ask"}</button></div>
       ${tutorChat.a ? `<div class="tutor-answer" role="status">${escapeHtml(tutorChat.a).replace(/\n/g, "<br>")}</div><p class="muted">AI answers can be wrong. Check them against the notes above.</p>` : ""}
-      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`}
+      ${tutorChat.err ? `<p class="form-error" role="alert">${escapeHtml(tutorChat.err)}</p>` : ""}</div>` : ""}`}`}
     <div class="row star-foot">${starButtonHtml(id, true)}<span class="muted small">Found it hard? Star it and move on.</span></div>`;
   const ids = scopedLessonIds(), i = ids.indexOf(id);
   $("lesson-prev").disabled = i <= 0; $("lesson-next").disabled = i >= ids.length - 1;
@@ -269,6 +270,7 @@ function closeLessonSheet(fromHistory = false) {
 
 function initLearn() {
   initTeach();
+  initQuizLesson();
   $("lesson").addEventListener("toggle", gcseToggle, true);   // toggle doesn't bubble
   $("tab-learn").addEventListener("click", (e) => {
     const star = e.target.closest("[data-star]"), open = e.target.closest("[data-open-lesson]");

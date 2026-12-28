@@ -1,0 +1,582 @@
+/* -----------------------------------------------------------------------
+   QUIZ LESSONS: CHEMISTRY UNIT 1, lessons 1 to 5 (v6.38). Engine and card
+   format: js/quiz-lesson.js.
+   Written after reading the WCH11 papers and mark schemes from October 2023
+   to October 2025 beside Pearson's 2018 specification. Every card teaches
+   something a real question gives marks for: e says what, r lists the real
+   questions that use the same skill (session|question). The questions are
+   original, never copied from Pearson, and not reviewed by a teacher.
+   Rules for writing cards:
+   - A mistake card uses a slip the mark schemes penalise, never a valid
+     method done differently. Some have no mistake in them, because the
+     student took another route that earns full marks.
+   - If a second method is accepted, say so (also).
+   - Numbers are worked out in code from the data, and each card that
+     calculates has at least two sets, so a missed card comes back changed.
+   - Every card carries the reason it works (Y, near the end), because the
+     aim is to understand it. Marks come from that.
+   ----------------------------------------------------------------------- */
+var QUIZ = window.QUIZ || {};
+(() => {
+const L = 6.02e23;
+const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+// A number to n significant figures, in standard form when very big or small.
+function s(x, n = 3) {
+  x *= 1 + 1e-12;   // so 2.875 shows as 2.88, not 2.87
+    const e = Math.floor(Math.log10(Math.abs(Number(x.toPrecision(n)))));
+  if (e >= 5 || e < -3) return `${(x / 10 ** e).toPrecision(n)} × 10${String(e).split("").map(c => SUP[c]).join("")}`;
+  return e >= n ? String(Math.round(Number(x.toPrecision(n)))) : x.toFixed(n - 1 - e);
+}
+const card = (t) => (k, g, e, r, sets, mk, o = {}) => ({ k, t, g, e, r, n: sets.length, mk: (i) => mk(sets[i % sets.length]), ...o });
+const M = card("m"), N = card("n"), F = card("f"), T = card("t"), W = card("w"), E = card("e");
+const ONE = [0];   // a card with a single version
+
+/* ===================== Lesson 1: the mole ===================== */
+QUIZ["chem-amounts.0"] = { mins: 30,
+ goal: "find moles from a mass, turn moles into the right kind of particle (atoms, molecules or ions), and spot the hidden mole step in density and drop questions.",
+ cards: [
+ N("g-count", "gcse", "Counting atoms correctly is one step inside most “how many atoms” questions.", ["2023-10|14"],
+  [["Ca(NO₃)₂", "calcium nitrate", 9, "1 Ca, then the bracket (1 N + 3 O = 4 atoms) twice: 1 + 8 = 9.", 8, 5],
+   ["(NH₄)₂SO₄", "ammonium sulfate", 15, "The bracket (1 N + 4 H = 5 atoms) twice is 10, then 1 S and 4 O: 15.", 14, 10],
+   ["Al₂(SO₄)₃", "aluminium sulfate", 17, "2 Al, then the bracket (1 S + 4 O = 5 atoms) three times: 2 + 15 = 17.", 15, 7]],
+  ([f, name, v, why, a, b]) => ({ in: "A small number belongs to whatever is just before it. After a bracket, it multiplies everything inside.",
+   q: `How many atoms are there altogether in one formula unit of ${name}, ${f}?`, v, hint: "a whole number", work: [why],
+   slips: [[a, "The number after a bracket multiplies every element inside it, not just the last one."], [b, "The bracket has a number after it. Multiply what's inside by that number."]] })),
+ W("g-words", "gcse", "These words are in the specification (1.1), and exam questions switch between them on purpose.", [], ONE,
+  () => ({ q: "Which of these words correctly describe Cl₂?", items: [
+   ["element", 1, "It contains only one kind of atom, so it's an element."],
+   ["molecule", 1, "Two atoms joined by a covalent bond make a molecule."],
+   ["compound", 0, "A compound needs two or more different elements."],
+   ["ion", 0, "There is no charge. Cl⁻ is the ion."]],
+   sum: "One substance can fit more than one word. Cl₂ is an element and a molecule. H₂O is a compound and a molecule." })),
+ N("g-mr", "gcse", "Working out Mr is worth a mark on its own.", ["2023-10|21(a)(i)"],
+  [["Mg(NO₃)₂", "N 14.0, O 16.0, Mg 24.3", 148.3, "24.3 + 2 × (14.0 + 3 × 16.0) = 24.3 + 124.0 = 148.3", 134.3, 86.3],
+   ["Al₂(SO₄)₃", "O 16.0, Al 27.0, S 32.1", 342.3, "2 × 27.0 + 3 × (32.1 + 4 × 16.0) = 54.0 + 288.3 = 342.3", 278.1, 150.1],
+   ["CuSO₄·5H₂O", "H 1.0, O 16.0, S 32.1, Cu 63.5", 249.6, "63.5 + 32.1 + 4 × 16.0 + 5 × 18.0 = 159.6 + 90.0 = 249.6", 177.6, 159.6]],
+  ([f, ar, v, w, a, b]) => ({ in: "Add up the Ar of every atom in the formula. The dot in a formula such as CuSO₄·5H₂O means “and”: add the water on.",
+   q: `Calculate the relative formula mass of ${f}.\n[Ar: ${ar}]`, v, tol: 3e-4, hint: "to 1 decimal place", work: [w],
+   slips: [[a, f.includes("·") ? "The 5 multiplies the whole water molecule. Add five lots of 18.0." : "The number after the bracket multiplies everything inside it."], [b, f.includes("·") ? "You've left the water out. The dot means the water is part of the formula." : "The bracket has a number after it. Multiply all of it."]] })),
+ T("terms", "new", "The specification (1.4) gives these three terms separate meanings, and expects units on only one.", [], ONE,
+  () => ({ q: "Which term fits each one best?", cats: ["relative molecular mass", "relative formula mass", "molar mass"], items: [["44.0 for CO₂", 0, "CO₂ is made of **molecules**, and there are no units."], ["58.5 for NaCl", 1, "NaCl is a **giant structure** with no molecules, so it's the mass of one formula unit."], ["18.0 g mol⁻¹ for water", 2, "The **g mol⁻¹** gives it away: the mass of one mole."], ["100.1 for CaCO₃", 1, "Another **giant** ionic structure, with no units."]],
+   sum: "The number is the same in all three. “Relative” means compared with carbon-12, so no units. Molar mass is a real mass per mole, so it's in g mol⁻¹." })),
+ M("ar-def", "new", "Definition marks need exact words. Specification 1.4 asks for this one.", [], ONE,
+  () => ({ q: "Which definition of relative atomic mass would score full marks?", o: [
+   ["The weighted mean mass of an atom of an element, compared with 1/12 of the mass of a carbon-12 atom", "Two things earn it: **weighted mean**, because isotopes come in different amounts, and **1/12 of a carbon-12 atom**, because that is the standard."],
+   ["The weighted mean mass of an atom of an element, compared with the mass of a carbon-12 atom", "Nearly. It's 1/12 of that mass. Otherwise carbon would have an Ar of 1."],
+   ["The mass of one atom, compared with 1/12 of the mass of a carbon-12 atom", "That describes one isotope. An element is usually a mixture, so you need the weighted mean."],
+   ["The number of protons and neutrons in an atom", "That's the mass number. It's always whole, and Ar often isn't: chlorine's is 35.5."]] })),
+ M("mole", "new", "This idea decides whether you multiply by the number of atoms.", ["2024-10|4"], ONE,
+  () => ({ in: "One **mole** is 6.02 × 10²³ particles. That number is the Avogadro constant, L.", q: "What is the same for 1 mol of helium, He, and 1 mol of carbon dioxide, CO₂?", o: [
+   ["The number of particles: helium atoms and CO₂ molecules", "Each has 6.02 × 10²³ particles. For helium the particles are single atoms; for CO₂ they are molecules."],
+   ["The number of atoms", "Each CO₂ molecule has 3 atoms, so 1 mol of CO₂ holds 3 mol of atoms. Helium holds 1 mol."],
+   ["The mass", "1 mol of He is 4.0 g and 1 mol of CO₂ is 44.0 g."],
+   ["The number of molecules", "Helium has no molecules. Its particles are single atoms."]] })),
+ N("moles", "new", "This is the first mark in most calculation questions.", ["2023-10|20(c)(i)", "2025-06|3"],
+  [["sodium carbonate, Na₂CO₃", 2.65, 106], ["ammonia, NH₃", 3.40, 17], ["zinc oxide, ZnO", 3.26, 81.4]],
+  ([f, m, Mr]) => ({ in: "moles = mass ÷ molar mass, or **n = m ÷ M**. Mass is in grams.", q: `Calculate the amount, in moles, in ${s(m)} g of ${f}.\n[M = ${Mr.toFixed(1)} g mol⁻¹]`, v: m / Mr, hint: "in mol",
+   work: [`n = m ÷ M = ${s(m)} ÷ ${Mr.toFixed(1)} = ${s(m / Mr)} mol`],
+   slips: [[m * Mr, "You multiplied. Mass ÷ molar mass gives moles."], [Mr / m, "That's upside down. It's mass ÷ molar mass."]] })),
+ T("which-n", "mix", "Picking the right rearrangement is where easy marks go missing.", ["2025-01|1", "2025-06|3"], ONE,
+  () => ({ q: "Same equation, three uses. Which sum answers each question?", cats: ["m ÷ M", "n × M", "m ÷ n"], items: [
+   ["How many moles are in 8.0 g of NaOH?", 0, "A mass is given and moles are asked for."],
+   ["What is the mass of 0.25 mol of CaCO₃?", 1, "Moles are given and a mass is asked for."],
+   ["0.050 mol of a gas has a mass of 3.5 g. What is its molar mass?", 2, "Mass and moles are both given, so find M."],
+   ["What mass of KCl do you weigh out to get 0.10 mol?", 1, "“What mass” is asked for, starting from moles."]],
+   sum: "Look at what you're given and what's asked for. A formula triangle and rearranging n = m ÷ M give the same answer, so use whichever you trust." })),
+ T("which-k", "mix", "These wrong options appear in the multiple choice nearly every series.", ["2025-01|2", "2025-06|16", "2024-10|3"], ONE,
+  () => ({ q: "You have 1 mol of each compound. What do you multiply by to get the moles asked for?", cats: ["× 1", "× 2", "× 3", "× 4"], items: [
+   ["molecules in H₂O", 0, "**Molecules**: H₂O is one molecule."],
+   ["atoms in H₂O", 2, "**Atoms**, all of them: 2 H + 1 O."],
+   ["hydrogen atoms in H₂O", 1, "**Hydrogen** atoms only: 2."],
+   ["ions in MgCl₂", 2, "**Ions**, all of them: 1 Mg²⁺ + 2 Cl⁻."],
+   ["chloride ions in MgCl₂", 1, "**Chloride** ions only: 2."],
+   ["ions in AlCl₃", 3, "**Ions**: 1 Al³⁺ + 3 Cl⁻."]],
+   sum: "The word after “number of” decides the multiplier. Underline it before you calculate." })),
+ N("atoms", "new", "This is a 1-mark multiple-choice question in most papers.", ["2024-06|1", "2025-01|1", "2025-10|8"],
+  [["total number of atoms", "ammonia, NH₃", 4.25, 17, 4, "Each NH₃ has 4 atoms"], ["number of oxygen atoms", "carbon dioxide, CO₂", 6.6, 44, 2, "Each CO₂ has 2 O atoms"], ["number of hydrogen atoms", "methane, CH₄", 2.4, 16, 4, "Each CH₄ has 4 H atoms"]],
+  ([what, f, m, Mr, k, why]) => ({ in: "number of particles = moles × 6.02 × 10²³", eg: "H atoms in 0.900 g of water (18.0).\n0.900 ÷ 18.0 = 0.0500 mol of H₂O\n2 H in each, so 0.100 mol of H\n0.100 × 6.02 × 10²³ = 6.02 × 10²²", q: `Calculate the ${what} in ${s(m)} g of ${f}.\n[M = ${Mr.toFixed(1)} g mol⁻¹; L = 6.02 × 10²³ mol⁻¹]`, v: m / Mr * k * L, hint: "for example 1.5 x 10^23",
+   work: [`moles = ${s(m)} ÷ ${Mr.toFixed(1)} = ${s(m / Mr)} mol of molecules`, `${why}: ${s(m / Mr)} × ${k} = ${s(m / Mr * k)} mol`, `${s(m / Mr * k)} × 6.02 × 10²³ = ${s(m / Mr * k * L)}`],
+   also: `You can multiply by L first and by ${k} second. The order makes no difference.`,
+   slips: [[m / Mr * L, `That's the number of molecules. The question asks for atoms. ${why}.`], [m / Mr * k, "That's in moles. Multiply by L to get a number of atoms."], [m * L, "You've used the mass as if it were moles. Divide by M first."]] })),
+ F("fix-atoms", "mix", "Stopping at molecules gives you exactly one of the wrong options.", ["2025-06|16", "2024-06|1"],
+  [["hydrogen atoms in 4.00 g of methane, CH₄", "M = 12.0 + 4 × 1.0 = 16.0 g mol⁻¹", "4.00 ÷ 16.0 = 0.250 mol", "H atoms", .25, 4, "0.250 mol is moles of CH₄ molecules. Each one has 4 H atoms, so there is 1.00 mol of H atoms."],
+   ["oxygen atoms in 8.01 g of sulfur trioxide, SO₃", "M = 32.1 + 3 × 16.0 = 80.1 g mol⁻¹", "8.01 ÷ 80.1 = 0.100 mol", "O atoms", .1, 3, "0.100 mol is moles of SO₃ molecules. Each one has 3 O atoms, so there is 0.300 mol of O atoms."]],
+  ([what, a, b, sym, n, k, why]) => ({ q: `A student calculates the number of ${what}.`, lines: [a, b, `number of ${sym} = ${s(n)} × 6.02 × 10²³ = ${s(n * L)}`], bad: 2, why,
+   then: { t: "n", q: `Now do it right. How many ${sym} are there?`, v: n * k * L, hint: "for example 1.5 x 10^23", work: [`${s(n)} × ${k} = ${s(n * k)} mol of ${sym}`, `${s(n * k)} × 6.02 × 10²³ = ${s(n * k * L)}`], slips: [[n * L, "That's still the number of molecules."]] } })),
+ F("fix-none", "mix", "Mark schemes accept any correct route, so learn to tell “different” from “wrong”.", ["2024-06|1"], ONE,
+  () => ({ q: "Another student finds the total number of atoms in 8.50 g of ammonia, NH₃, in a different order from you.", lines: ["M = 17.0 g mol⁻¹, so 8.50 ÷ 17.0 = 0.500 mol", `molecules = 0.500 × 6.02 × 10²³ = ${s(.5 * L)}`, `atoms = ${s(.5 * L)} × 4 = ${s(2 * L)}`], bad: -1,
+   why: "Every line is right. This student multiplied by L first and by the 4 atoms second. You can do it the other way round and score the same." })),
+ N("ions", "new", "Counting ions is tested directly. A group such as nitrate counts as one ion.", ["2025-01|2"],
+  [["7.42 g of magnesium nitrate, Mg(NO₃)₂", 7.42, 148.3, 3, "1 Mg²⁺ + 2 NO₃⁻ = 3 ions", 9], ["8.00 g of iron(III) sulfate, Fe₂(SO₄)₃", 8, 399.9, 5, "2 Fe³⁺ + 3 SO₄²⁻ = 5 ions", 17]],
+  ([f, m, Mr, k, why, at]) => ({ q: `Calculate the total number of ions in ${f}.\n[M = ${Mr} g mol⁻¹; L = 6.02 × 10²³ mol⁻¹]`, v: m / Mr * k * L, hint: "for example 1.5 x 10^23",
+   work: [`moles = ${s(m)} ÷ ${Mr} = ${s(m / Mr)} mol`, `${why} in each formula unit, so ${s(m / Mr * k)} mol of ions`, `× 6.02 × 10²³ = ${s(m / Mr * k * L)} ions`],
+   slips: [[m / Mr * at * L, "You counted atoms. Nitrate and sulfate each stay together as one ion."], [m / Mr * L, "That's the number of formula units. Each one contains several ions."]] })),
+ N("reverse", "new", "Some questions run backwards: from a number of atoms to a mass.", ["2024-01|8"],
+  [["aluminium", 27, 3.01e23], ["copper", 63.5, 1.505e23]],
+  ([el, Ar, num]) => ({ q: `A piece of ${el} contains ${s(num, el === "copper" ? 4 : 3)} atoms. Calculate its mass in grams.\n[Ar = ${Ar.toFixed(1)}; L = 6.02 × 10²³ mol⁻¹]`, v: num / L * Ar, hint: "in g",
+   work: [`moles = number ÷ L = ${s(num / L)} mol`, `mass = n × M = ${s(num / L)} × ${Ar.toFixed(1)} = ${s(num / L * Ar)} g`],
+   slips: [[num / L, "That's the moles. Turn it into a mass with n × M."], [num / L / Ar, "Mass = n × M. You divided."]] })),
+ N("drop", "new", "The word “moles” isn't in the question. Seeing that you need them is the skill.", ["2025-06|4"],
+  [["hexane, C₆H₁₄", .05, .655, 86], ["propanone, C₃H₆O", .04, .784, 58]],
+  ([f, V, d, Mr]) => ({ in: "mass = density × volume. Once you have a mass, you can find moles.", q: `One drop of ${f} has a volume of ${s(V)} cm³. Its density is ${d} g cm⁻³. How many molecules are in the drop?\n[M = ${Mr.toFixed(1)} g mol⁻¹; L = 6.02 × 10²³ mol⁻¹]`, v: V * d / Mr * L, hint: "for example 1.5 x 10^20",
+   work: [`mass = ${s(V)} × ${d} = ${s(V * d)} g`, `moles = ${s(V * d)} ÷ ${Mr.toFixed(1)} = ${s(V * d / Mr)} mol`, `molecules = ${s(V * d / Mr)} × 6.02 × 10²³ = ${s(V * d / Mr * L)}`],
+   slips: [[V / Mr * L, "You used the volume as the mass. That only works for water, where the density is 1.00 g cm⁻³."], [V / d / Mr * L, "You divided by the density. mass = density × volume."]] })),
+ W("ways", "mix", "Working marks go to any valid route.", ["2025-06|16"], ONE,
+  () => ({ q: "You need the number of hydrogen atoms in 9.00 g of water (M = 18.0 g mol⁻¹). Which routes give the right answer?", items: [
+   ["9.00 ÷ 18.0, then × 2, then × L", 1, "Moles of water, moles of H atoms, number of H atoms."],
+   ["9.00 ÷ 18.0, then × L, then × 2", 1, "The same sum in another order."],
+   ["Hydrogen is 2.0/18.0 of the mass, so 1.00 g of H. Then 1.00 ÷ 1.0, then × L", 1, "Unusual, but correct: it gives 1.00 mol of H atoms too."],
+   ["9.00 ÷ 1.0, then × L", 0, "This treats all 9.00 g as hydrogen. Most of the mass is oxygen."],
+   ["9.00 ÷ 18.0, then ÷ 2, then × L", 0, "There are more H atoms than molecules, so multiply by 2."]],
+   sum: "Three routes, one answer: 6.02 × 10²³. The first is the quickest to write clearly." })),
+ M("sf", "mix", "Mark schemes say “ignore SF except 1 SF” again and again.", ["2023-10|20(c)(i)"], ONE,
+  () => ({ q: "Your calculator shows 0.0270098 mol. The question doesn't say how many significant figures to give. Which final answer would lose a mark?", o: [
+   ["0.03 mol", "That's 1 significant figure, which mark schemes refuse. The zeros at the front don't count."],
+   ["0.027 mol", "2 significant figures is accepted here."], ["0.0270 mol", "3 significant figures is the safest choice, and it matches most data."], ["0.02701 mol", "4 significant figures is accepted when the question doesn't ask for a number."]],
+   also: "If the question does say “to 3 significant figures”, you must give exactly 3. Either way, keep the full number in your calculator until the end." })),
+ E("e-tablet", "exam", "A full question with units to change first.", ["2024-01|12"],
+  [["iron", "Fe", 14, 30, 55.8], ["zinc", "Zn", 10, 60, 65.4]],
+  ([el, sy, mg, nT, Ar]) => { const m = mg * nT / 1000; return { q: `One food supplement tablet contains ${mg}.0 mg of ${el}. Calculate the number of ${el} atoms or ions in a pack of ${nT} tablets. Give your answer to 3 significant figures.\n[Ar: ${sy} = ${Ar}; L = 6.02 × 10²³ mol⁻¹]`, marks: 3,
+   ms: [[`mass = ${mg}.0 × ${nT} = ${mg * nT} mg = ${s(m)} g`, "moles"], [`moles = ${s(m)} ÷ ${Ar} = ${s(m / Ar)} mol`, "moles"], [`number = ${s(m / Ar)} × 6.02 × 10²³ = ${s(m / Ar * L)}`, "atoms"]],
+   also: `Finding the number in one tablet first and multiplying by ${nT} at the end earns the same marks.` }; }),
+ E("e-liquid", "exam", "Four linked marks: density, moles, atoms in the formula, L.", ["2025-06|4", "2025-01|1"],
+  [["trichloromethane, CHCl₃", "chlorine", 5, 1.49, 119.5, 3], ["ethane-1,2-diol, C₂H₆O₂", "hydrogen", 4, 1.11, 62, 6]],
+  ([f, el, V, d, Mr, k]) => { const m = V * d, n = m / Mr; return { q: `The density of ${f}, is ${d} g cm⁻³. Calculate the number of ${el} atoms in ${V}.00 cm³ of this liquid.\n[M = ${Mr.toFixed(1)} g mol⁻¹; L = 6.02 × 10²³ mol⁻¹]`, marks: 4,
+   ms: [[`mass = ${V}.00 × ${d} = ${s(m)} g`, "drop"], [`moles = ${s(m)} ÷ ${Mr.toFixed(1)} = ${s(n, 4)} mol`, "moles"], [`moles of ${el} atoms = ${k} × ${s(n, 4)} = ${s(n * k)} mol`, "which-k"], [`number = ${s(n * k)} × 6.02 × 10²³ = ${s(n * k * L)}`, "atoms"]],
+   also: `Lines 3 and 4 can be done in either order.` }; })
+ ] };
+
+/* ===================== Lesson 2: empirical and molecular formulae ===================== */
+QUIZ["chem-amounts.1"] = { mins: 30,
+ goal: "turn masses, percentages, combustion results or water loss into a formula, and know when to stop at the simplest ratio and when to scale it up.",
+ cards: [
+ M("g-ratio", "gcse", "Every empirical formula question ends with this step.", ["2024-10|18(d)(iii)"], ONE,
+  () => ({ q: "What is the simplest whole-number ratio of 0.20 : 0.50?", o: [["2 : 5", "Divide both by 0.20 to get 1 : 2.5, then double to clear the half."], ["1 : 2.5", "Right so far, but not whole numbers. You can't have half an atom."], ["1 : 3", "2.5 is not close to 3. Rounding it gives the wrong formula."], ["1 : 2", "2.5 is not close to 2. Rounding it gives the wrong formula."]] })),
+ N("g-water", "gcse", "Forgetting to double is one of the commonest combustion slips.", ["2025-06|12"], [[.15], [.24], [.035]],
+  ([n]) => ({ in: "When a compound burns completely, all its hydrogen ends up in water, H₂O, and all its carbon in carbon dioxide, CO₂.", q: `Burning a compound makes ${n} mol of water. How many moles of hydrogen atoms were in the compound?`, v: 2 * n, hint: "in mol", work: [`Each H₂O holds 2 H atoms: 2 × ${n} = ${s(2 * n, 2)} mol`], slips: [[n, "That's moles of water. Each molecule has 2 H atoms."], [n / 2, "There are more H atoms than water molecules, so multiply."]] })),
+ N("g-pct", "gcse", "Percentage by mass is a multiple-choice question in its own right.", ["2025-06|5", "2024-01|6"],
+  [["nitrogen in ammonium nitrate, NH₄NO₃", 80, 14, 2, "N"], ["nitrogen in urea, CO(NH₂)₂", 60, 14, 2, "N"], ["oxygen in sodium nitrate, NaNO₃", 85, 16, 3, "O"]],
+  ([w, Mr, Ar, k, sy]) => ({ q: `Calculate the percentage by mass of ${w}.\n[Mr = ${Mr.toFixed(1)}; Ar: ${sy} = ${Ar.toFixed(1)}]`, v: k * Ar / Mr * 100, hint: "as a percentage", work: [`${k} ${sy} atoms: ${k} × ${Ar.toFixed(1)} = ${(k * Ar).toFixed(1)}`, `${(k * Ar).toFixed(1)} ÷ ${Mr.toFixed(1)} × 100 = ${s(k * Ar / Mr * 100)}%`], slips: [[Ar / Mr * 100, `There are ${k} atoms of ${sy} in the formula. Count them all.`], [k * Ar / Mr, "Multiply by 100 to make it a percentage."]] })),
+ W("emp-def", "new", "Specification 1.1: know both terms. Papers ask for each.", ["2024-10|18(a)", "2024-06|3(b)"], ONE,
+  () => ({ in: "**Empirical** formula: the simplest whole-number ratio of atoms. **Molecular** formula: the actual number of each atom in one molecule.", q: "Which of these could be an empirical formula?", items: [
+   ["CH₂", 1, "1 : 2 can't be made simpler."], ["H₂O", 1, "2 : 1 can't be made simpler. For water, the empirical and molecular formulae are the same."], ["C₂H₄", 0, "Divide by 2 to get CH₂."], ["H₂O₂", 0, "Divide by 2 to get HO."], ["C₂H₆O", 1, "The oxygen is only 1, so it can't be divided any further."]],
+   sum: "Check whether one number divides into all of them. If only 1 does, it's already empirical." })),
+ M("div-by", "new", "Using the wrong mass in the first row loses that mark.", ["2024-10|18(d)(iii)"], ONE,
+  () => ({ q: "A compound is 71.7% chlorine by mass. You take 100 g. What do you divide 71.7 by to put chlorine in your ratio?", o: [["35.5", "You're counting **atoms** in the formula, so use the Ar of one Cl atom."], ["71.0", "That's Mr of Cl₂ gas. The chlorine here is atoms inside a compound, so use 35.5."], ["17", "That's the atomic number. Moles need mass numbers, so use Ar."], ["100", "The 100 g is the whole sample. Divide each element by its own Ar."]] })),
+ M("emp", "new", "Two to four marks in most papers.", ["2025-01|24(a)(iii)", "2024-06|18(b)(i)", "2024-01|21(a)"],
+  [["52.2% carbon, 13.0% hydrogen and 34.8% oxygen", "H = 1.0, C = 12.0, O = 16.0", "C 4.35, H 13.0, O 2.175. Divide by 2.175: 2.0 : 6.0 : 1.", "C₂H₆O", [["CH₃O", "The C : H is right, but check C : O. 4.35 ÷ 2.175 is 2, not 1."], ["C₂H₃O", "H is 13.0 ÷ 1.0, not 13.0 ÷ 2.0. Use Ar, not the Mr of H₂."], ["C₄H₁₂O", "You used 32.0 for oxygen. Use 16.0, the Ar."]]],
+   ["44.9% potassium, 18.4% sulfur and 36.7% oxygen", "O = 16.0, S = 32.1, K = 39.1", "K 1.148, S 0.573, O 2.294. Divide by 0.573: 2.0 : 1 : 4.0.", "K₂SO₄", [["K₂SO₂", "You used 32.0 for oxygen. Use 16.0, the Ar."], ["KSO₂", "Check K ÷ S: 1.148 ÷ 0.573 is 2, and O ÷ S is 4."], ["K₂S₂O₄", "S is the smallest, so it is 1 in the ratio."]]]],
+  ([d, ar, w, f, wrong]) => ({ in: "Take 100 g so percentages become grams. Divide each by its Ar, then divide all the answers by the smallest.", eg: "40.0% C, 6.7% H, 53.3% O.\n40.0 ÷ 12.0 = 3.33, 6.7 ÷ 1.0 = 6.7, 53.3 ÷ 16.0 = 3.33\n÷ 3.33 gives 1 : 2 : 1, so CH₂O", q: `A compound contains ${d} by mass. What is its empirical formula?\n[Ar: ${ar}]`, o: [[f, w], ...wrong] })),
+ M("notwhole", "new", "The hardest formula questions end on a ratio like this.", ["2024-10|18(d)(iii)"],
+  [["1 : 2.67", "C₃H₈", "2.67 is 8/3, so multiply both by 3.", [["CH₃", "2.67 is too far from 3 to round."], ["C₂H₅", "Doubling gives 2 : 5.33, which still isn't whole. Try 3."], ["C₃H₇", "3 × 2.67 is 8.0, not 7."]]],
+   ["1 : 2.50", "C₂H₅", "2.50 ends in a half, so multiply both by 2.", [["CH₃", "2.50 is halfway. Never round a half."], ["CH₂", "2.50 is halfway. Never round a half."], ["C₄H₁₀", "The ratio is right but not the simplest. It could be the molecular formula."]]]],
+  ([r, f, w, wrong]) => ({ in: "Only round a number that's very close to whole, such as 2.98 or 3.02. Otherwise multiply everything up: .5 needs × 2, .33 or .67 needs × 3, .25 or .75 needs × 4.", q: `Your working gives C : H = ${r}. What is the empirical formula?`, o: [[f, w], ...wrong] })),
+ F("fix-O2", "mix", "Oxygen by subtraction, then the right Ar: two marks that go together.", ["2024-06|18(b)(i)"], ONE,
+  () => ({ q: "A compound is 26.7% carbon and 2.2% hydrogen by mass. The rest is oxygen. A student finds the empirical formula.", lines: ["O = 100 − 26.7 − 2.2 = 71.1%", "moles: C = 26.7 ÷ 12.0 = 2.23, H = 2.2 ÷ 1.0 = 2.2, O = 71.1 ÷ 32.0 = 2.22", "ratio = 1 : 1 : 1", "empirical formula = CHO"], bad: 1,
+   why: "The student divided by the Mr of O₂. The formula counts oxygen atoms, so divide by 16.0. Subtracting to find the oxygen was right.",
+   then: { t: "m", q: "Now do it right. What is the empirical formula?", o: [["CHO₂", "O = 71.1 ÷ 16.0 = 4.44, so the ratio is 1 : 1 : 2."], ["CHO", "That's the student's answer. Use 16.0 for oxygen."], ["C₂H₂O₄", "That's the right ratio but not the simplest one."], ["C₂HO₂", "C is 2.23 and H is 2.2, so they are 1 : 1."]] } })),
+ N("scale", "new", "One mark, and the mark scheme lets you carry an earlier mistake forward.", ["2025-01|24(a)(iv)"],
+  [["C₂H₅O", 45, 90, 5], ["C₂H₄O", 44, 132, 4], ["CH₂", 14, 70, 2]],
+  ([f, u, Mr, h]) => ({ in: "Molar mass ÷ mass of one empirical unit tells you how many units are in the molecule.", q: `A compound has the empirical formula ${f} and a molar mass of ${Mr}.0 g mol⁻¹. How many hydrogen atoms are in one molecule?\n[Ar: H = 1.0, C = 12.0, O = 16.0]`, v: Mr / u * h, hint: "a whole number",
+   work: [`one unit of ${f} has a mass of ${u}.0`, `${Mr}.0 ÷ ${u}.0 = ${Mr / u}, so the molecule is ${Mr / u} units`, `hydrogen atoms = ${Mr / u} × ${h} = ${Mr / u * h}`], slips: [[h, "That's the number in one empirical unit. Use the molar mass to scale it up."], [Mr / u, "That's the number of units. Multiply the H by it."]] })),
+ T("stop-or-scale", "mix", "October 2025 gave the molar mass but asked only for the empirical formula. The molecular formula was a wrong option.", ["2025-10|3", "2024-10|18(a)"], ONE,
+  () => ({ q: "Read what's being asked. Do you stop at the simplest ratio, or scale it up?", cats: ["Stop", "Scale up"], items: [
+   ["What is the **empirical** formula? The molar mass is 90.0 g mol⁻¹.", 0, "The word is **empirical**. The molar mass is there to tempt you."],
+   ["Deduce the **molecular** formula. The molar mass is 90.0 g mol⁻¹.", 1, "The word is **molecular**, and you have the molar mass you need."],
+   ["Find the formula of the oxide formed when 2.00 g of a metal reacts with oxygen.", 0, "A metal oxide is a giant structure, not molecules. Its formula is the simplest ratio."],
+   ["A hydrocarbon is 85.7% carbon and has Mr 70. Give its formula as CₓHᵧ, showing the atoms in one molecule.", 1, "“Atoms in one molecule” means molecular."]],
+   sum: "Being given a molar mass doesn't mean you have to use it. The question word decides." })),
+ T("oxygen", "mix", "One word in the question tells you whether oxygen could be hiding in the compound.", ["2025-06|12"], ONE,
+  () => ({ q: "Each substance is burned completely, and you're given the masses of CO₂ and H₂O. What do you do about oxygen?", cats: ["No oxygen in it", "Find it by subtraction", "Check the masses"], items: [
+   ["“A **hydrocarbon** burns to form…”", 0, "Hydrocarbon means carbon and hydrogen **only**."],
+   ["“A compound of **carbon, hydrogen and oxygen** burns to form…”", 1, "You're told oxygen is there. Its mass is sample − C − H."],
+   ["“An **organic compound** burns to form…”", 2, "It might or might not. Add up C and H. If they weigh less than the sample, the rest is another element, usually oxygen."]],
+   sum: "You can't get the compound's oxygen from the CO₂ and H₂O, because most of that oxygen came from the air." })),
+ F("fix-comb", "mix", "Combustion data in one question, with the doubling step hidden.", ["2025-06|12"],
+  [["1.38", "2.64", "1.62", "0.0600", "0.0900", ["0.57", "0.036"], "H = 2 × 0.0900 = 0.180 mol. Then O = 1.38 − 0.72 − 0.18 = 0.48 g = 0.030 mol. C : H : O = 0.060 : 0.180 : 0.030.", "C₂H₆O", [["C₂H₃O", "That still uses moles of water for hydrogen."], ["CH₃O", "C : O is 0.060 : 0.030, which is 2 : 1."], ["C₂H₆O₂", "O is 0.030 mol, the smallest, so it is 1."]]],
+   ["1.20", "2.64", "1.44", "0.0600", "0.0800", ["0.40", "0.025"], "H = 2 × 0.0800 = 0.160 mol. Then O = 1.20 − 0.72 − 0.16 = 0.32 g = 0.020 mol. C : H : O = 0.060 : 0.160 : 0.020.", "C₃H₈O", [["C₃H₄O", "That still uses moles of water for hydrogen."], ["C₂H₆O", "C : O is 0.060 : 0.020, which is 3 : 1."], ["C₃H₈O₃", "O is 0.020 mol, the smallest, so it is 1."]]]],
+  ([m, c, w, nc, nw, [mo, no], why, f, wrong]) => ({ q: `${m} g of a compound of C, H and O burns completely to give ${c} g of CO₂ and ${w} g of H₂O. A student finds the empirical formula.`, lines: [`C: ${c} ÷ 44.0 = ${nc} mol, which is 0.72 g`, `H: ${w} ÷ 18.0 = ${nw} mol, which is ${Number(nw).toFixed(2)} g`, `O: ${m} − 0.72 − ${Number(nw).toFixed(2)} = ${mo} g = ${no} mol`], bad: 1,
+   why: `${w} ÷ 18.0 gives moles of **water**. Each water molecule has 2 H atoms, so double it. The oxygen line is only wrong because this one is.`, then: { t: "m", q: "Now do it right. What is the empirical formula?", o: [[f, why], ...wrong] } })),
+ N("hydrate", "new", "Water of crystallisation comes from a mass lost, a percentage or a graph.", ["2024-10|17(a)(iii)"],
+  [["cobalt(II) chloride, CoCl₂·xH₂O", 4.76, 2.6, 129.9, 6, "CoCl₂"], ["iron(II) sulfate, FeSO₄·xH₂O", 5.56, 3.04, 151.9, 7, "FeSO₄"], ["barium chloride, BaCl₂·xH₂O", 6.11, 5.21, 208.3, 2, "BaCl₂"]],
+  ([f, h, a, Mr, x, an]) => ({ in: "Heating drives off the water. Find moles of the solid left and moles of water lost, then compare them.", eg: "4.99 g of CuSO₄·xH₂O leaves 3.19 g of CuSO₄ (159.6).\nwater lost = 1.80 g = 0.100 mol\nCuSO₄ = 3.19 ÷ 159.6 = 0.0200 mol\nx = 0.100 ÷ 0.0200 = 5", q: `${s(h)} g of hydrated ${f}, is heated until its mass stops changing. ${s(a)} g of solid remains. Calculate x.\n[Mr: ${an} = ${Mr}, H₂O = 18.0]`, v: x, tol: .02, hint: "a whole number",
+   work: [`water lost = ${s(h)} − ${s(a)} = ${s(h - a)} g`, `moles: ${an} = ${s(a)} ÷ ${Mr} = ${s(a / Mr)}; H₂O = ${s(h - a)} ÷ 18.0 = ${s((h - a) / 18)}`, `x = ${s((h - a) / 18)} ÷ ${s(a / Mr)} = ${x}`],
+   also: `You can also find the hydrate's molar mass: ${s(h)} ÷ ${s(a / Mr)} mol, take away ${Mr}, and divide by 18.0. Mark schemes accept both.`,
+   slips: [[h / 18 / (a / Mr), "You used the mass of the whole hydrate as the water. Subtract first."], [(h - a) / a, "That compares masses. Turn both into moles first."], [(a / Mr) / ((h - a) / 18), "Upside down. x is moles of water ÷ moles of solid."]] })),
+ N("hyd-pct", "new", "The same idea when all you're given is a percentage.", ["2025-01|7"],
+  [["calcium sulfate, CaSO₄·xH₂O", 20.9, 136.2, 2, "CaSO₄"], ["copper(II) sulfate, CuSO₄·xH₂O", 36.1, 159.6, 5, "CuSO₄"], ["sodium carbonate, Na₂CO₃·xH₂O", 62.9, 106, 10, "Na₂CO₃"]],
+  ([f, p, Mr, x, an]) => ({ q: `Hydrated ${f}, is ${p}% water by mass. Calculate x.\n[Mr: ${an} = ${Mr.toFixed(1)}, H₂O = 18.0]`, v: x, tol: .02, hint: "a whole number", work: [`in 100 g: ${p} g of water and 100 − ${p} = ${(100 - p).toFixed(1)} g of ${an}`, `moles: H₂O = ${p} ÷ 18.0 = ${s(p / 18)}; ${an} = ${(100 - p).toFixed(1)} ÷ ${Mr.toFixed(1)} = ${s((100 - p) / Mr)}`, `x = ${s(p / 18)} ÷ ${s((100 - p) / Mr)} = ${x}`], slips: [[p / 18 / (100 / Mr), `Only ${(100 - p).toFixed(1)} g of the 100 g is ${an}. Take the water off first.`], [p / 18, "That's moles of water in 100 g. Compare it with moles of the solid."]] })),
+ W("ways", "mix", "The January 2024 mark scheme gives full marks for two different methods.", ["2024-01|21(a)"], ONE,
+  () => ({ q: "A compound is 54.5% C, 9.1% H and 36.4% O, with molar mass 88.0 g mol⁻¹. Which routes lead to its molecular formula, C₄H₈O₂?", items: [
+   ["Take 100 g, find the empirical formula, C₂H₄O, then scale up by 88.0 ÷ 44.0", 1, "The usual route."],
+   ["Take 1 g instead of 100 g, then carry on in the same way", 1, "The moles are 100 times smaller, but the ratio is identical."],
+   ["Find each element's share of 88.0 g, then divide by its Ar: C is 0.545 × 88.0 ÷ 12.0 = 4", 1, "This gives the molecular formula in one go. It only works when you know the molar mass."],
+   ["Divide each percentage by the element's atomic number", 0, "Atomic numbers count protons. Moles need Ar."],
+   ["Find the ratio and round 1.5 up to 2", 0, "Never round a half. Multiply everything by 2."]],
+   sum: "The third route is quickest when the molar mass is given. If it isn't, use 100 g." })),
+ E("e-formula", "exam", "Five marks with every hard bit in one place.", ["2024-10|18(d)(iii)", "2025-01|24(a)(iii)"],
+  [["40.7% carbon and 5.1% hydrogen", 118, "54.2%", "C 3.39, H 5.1, O 3.39", "1 : 1.5 : 1", "multiply by 2: C₂H₃O₂", "118.0 ÷ 59.0 = 2, so C₄H₆O₄"], ["49.3% carbon and 6.8% hydrogen", 146, "43.9%", "C 4.11, H 6.8, O 2.74", "1.5 : 2.5 : 1", "multiply by 2: C₃H₅O₂", "146.0 ÷ 73.0 = 2, so C₆H₁₀O₄"]],
+  ([d, Mr, o, n, r, e, m]) => ({ q: `An acid contains ${d} by mass. The rest is oxygen. Its molar mass is ${Mr}.0 g mol⁻¹. Deduce the molecular formula of the acid. Show your working.\n[Ar: H = 1.0, C = 12.0, O = 16.0]`, marks: 5, ms: [[`oxygen = ${o}`, "fix-O2"], [`moles in 100 g: ${n}`, "emp"], [`divide by the smallest: C : H : O = ${r}`, "emp"], [`${e}`, "notwhole"], [m, "scale"]],
+   also: `If you took each percentage of ${Mr}.0 g and divided by Ar, you'd reach the molecular formula directly. That earns the marks too.` })),
+ E("e-hydrate", "exam", "A heating experiment, with a “why” at the end.", ["2024-10|17(a)(iii)"],
+  [["sodium sulfate, Na₂SO₄·xH₂O", 4.83, 2.13, 142.1, 10, "Na₂SO₄"], ["nickel(II) sulfate, NiSO₄·xH₂O", 5.62, 3.10, 154.8, 7, "NiSO₄"]],
+  ([f, h, a, Mr, x, an]) => ({ q: `A student heats ${s(h)} g of hydrated ${f}, until ${s(a)} g of anhydrous solid remains.\n(a) Calculate the value of x. [4]\n(b) The student had stopped heating too early. State and explain the effect on the value of x. [1]\n[Mr: ${an} = ${Mr}, H₂O = 18.0]`, marks: 5, ms: [[`mass of water = ${s(h)} − ${s(a)} = ${s(h - a)} g`, "hydrate"], [`moles of ${an} = ${s(a)} ÷ ${Mr} = ${s(a / Mr)} mol`, "hydrate"], [`moles of H₂O = ${s(h - a)} ÷ 18.0 = ${s((h - a) / 18)} mol`, "hydrate"], [`x = ${x}, given as a whole number`, "hydrate"], ["x is too small, because some water is still in the solid, so the mass lost is too low", "hydrate"]],
+   also: "In (a) you can find the molar mass of the hydrate instead, subtract, and divide by 18.0." }))
+ ] };
+
+/* ===================== Lesson 3: balanced and ionic equations ===================== */
+QUIZ["chem-amounts.2"] = { mins: 35,
+ goal: "write correct formulae, balance equations, turn a full equation into an ionic one, and describe what you'd see in words that score.",
+ cards: [
+ T("g-ions", "gcse", "Every formula and ionic equation is built from these charges.", ["2024-10|2"], ONE,
+  () => ({ q: "What is the charge on each ion?", cats: ["1+", "2+", "3+", "1−", "2−"], items: [["magnesium", 1, "Group 2 metals lose 2 electrons: Mg²⁺."], ["aluminium", 2, "Group 3 metals lose 3: Al³⁺."], ["ammonium", 0, "NH₄⁺. It's a positive ion with no metal in it."], ["nitrate", 3, "NO₃⁻"], ["hydroxide", 3, "OH⁻"], ["sulfate", 4, "SO₄²⁻"], ["carbonate", 4, "CO₃²⁻"]], sum: "Nitrate and hydroxide are 1−. Sulfate and carbonate are 2−. Those four and ammonium have to be learnt." })),
+ M("g-formula", "gcse", "If a formula is wrong, the equation can't score the balancing mark.", ["2024-06|15(b)(ii)"],
+  [["calcium nitrate", "Ca(NO₃)₂", "Ca²⁺ needs two NO₃⁻ ions to cancel its charge.", [["CaNO₃", "The charges don't cancel: 2+ and 1−."], ["Ca₂NO₃", "That gives 4+ and 1−. It's the nitrate you need two of."], ["Ca(NO₂)₂", "NO₂⁻ is nitrite. Nitrate is NO₃⁻."]]], ["ammonium sulfate", "(NH₄)₂SO₄", "SO₄²⁻ needs two NH₄⁺ ions to cancel its charge.", [["NH₄SO₄", "The charges don't cancel: 1+ and 2−."], ["NH₄(SO₄)₂", "That gives 1+ and 4−. It's the ammonium you need two of."], ["(NH₃)₂SO₄", "NH₃ is ammonia, which has no charge. Ammonium is NH₄⁺."]]], ["iron(III) hydroxide", "Fe(OH)₃", "Iron(III) means Fe³⁺, so it needs three OH⁻ ions.", [["FeOH₃", "Without the bracket, the 3 only multiplies the H."], ["Fe₃OH", "That gives 9+ and 1−. It's the hydroxide you need three of."], ["Fe(OH)₂", "That's iron(II) hydroxide, with Fe²⁺."]]]],
+  ([n, f, w, wrong]) => ({ in: "The charges in a formula must add up to zero. Use brackets when you need more than one of a group.", q: `What is the formula of ${n}?`, o: [[f, w], ...wrong] })),
+ M("g-acid", "gcse", "You're often given only the reactants and have to work out what forms.", ["2024-01|20(d)(i)"],
+  [["magnesium carbonate", "nitric acid", "magnesium nitrate, water and carbon dioxide", "acid + carbonate → salt + water + carbon dioxide, and nitric acid makes nitrates.", [["magnesium nitrate and hydrogen", "Hydrogen comes from acid + **metal**. A carbonate gives carbon dioxide and water."], ["magnesium nitrate and water", "That's acid + oxide or hydroxide. A carbonate also gives carbon dioxide."], ["magnesium sulfate, water and carbon dioxide", "Sulfates come from sulfuric acid."]]], ["zinc", "sulfuric acid", "zinc sulfate and hydrogen", "acid + metal → salt + hydrogen, and sulfuric acid makes sulfates.", [["zinc sulfate and water", "Water comes from acid + oxide or hydroxide. A metal gives hydrogen."], ["zinc sulfide and hydrogen", "Sulf**ide** is S²⁻. Sulfuric acid gives sulf**ate**, SO₄²⁻."], ["zinc sulfate, water and carbon dioxide", "There's no carbon in zinc or sulfuric acid."]]]],
+  ([a, b, r, w, wrong]) => ({ q: `What forms when ${a} reacts with dilute ${b}?`, o: [[r, w], ...wrong] })),
+ T("g-states", "gcse", "State symbols are usually worth their own mark.", ["2024-06|15(a)", "2024-01|20(d)(i)", "2025-06|20(b)(ii)"], ONE,
+  () => ({ q: "Pick the state symbol.", cats: ["(s)", "(l)", "(g)", "(aq)"], items: [["water made in a neutralisation", 1, "Water itself is a liquid."], ["dilute hydrochloric acid", 3, "Dilute means dissolved in water."], ["a white precipitate", 0, "A precipitate is a solid."], ["the gas in the bubbles", 2, "Bubbles are gas."], ["a solution of copper(II) sulfate", 3, "“Solution” means dissolved in water."]], sum: "(aq) is for something dissolved **in** water. Water on its own is (l)." })),
+ N("bal-o2", "new", "Combustion equations feed the calculation that follows them.", ["2025-06|20(b)(ii)"],
+  [["C₅H₁₂", 5, 6], ["C₆H₁₂", 6, 6], ["C₄H₈", 4, 4]],
+  ([f, c, w]) => ({ in: "Only change the big numbers in front, never a formula. For combustion, balance C, then H, then O last.", q: `Balance the complete combustion of ${f}. What number goes in front of O₂?\n${f} + __O₂ → __CO₂ + __H₂O`, v: c + w / 2, hint: "a number", work: [`C: ${c} carbon atoms, so ${c}CO₂`, `H: ${2 * w} hydrogen atoms, so ${w}H₂O`, `O: ${c} × 2 + ${w} = ${2 * c + w} oxygen atoms, so ${c + w / 2}O₂`], slips: [[2 * c + w, "That's the number of oxygen **atoms**. Each O₂ has 2."], [c, "That covers the oxygen in CO₂. Add the oxygen in the water."], [c + w, `Each CO₂ has 2 O atoms and each H₂O has 1. Count them: ${2 * c + w} atoms.`]] })),
+ W("half", "mix", "The June 2025 mark scheme uses 18.5O₂ and also allows multiples.", ["2025-06|20(b)(ii)"], ONE,
+  () => ({ q: "Which equations for the complete combustion of butane are balanced?", items: [["C₄H₁₀ + 6.5O₂ → 4CO₂ + 5H₂O", 1, "O: 13 on each side. A half in front of O₂ is allowed."], ["2C₄H₁₀ + 13O₂ → 8CO₂ + 10H₂O", 1, "The same equation doubled."], ["C₄H₁₀ + 13O₂ → 4CO₂ + 5H₂O", 0, "26 O atoms on the left, 13 on the right."], ["C₄H₁₀ + 9O₂ → 4CO₂ + 10H₂O", 0, "O balances, but there are 20 H atoms on the right and 10 on the left."]], sum: "Halves and multiples are both fine unless the question says otherwise. “Using whole numbers” rules out the first one." })),
+ N("bal-new", "new", "You'll be given reactions you've never seen. Counting atoms is enough.", ["2024-10|5"],
+  [["4NH₃ + __O₂ → 4NO + 6H₂O", 5, "O on the right: 4 + 6 = 10 atoms, so 5O₂.", 10], ["4FeS₂ + __O₂ → 2Fe₂O₃ + 8SO₂", 11, "O on the right: 6 + 16 = 22 atoms, so 11O₂.", 22], ["2H₂S + __O₂ → 2SO₂ + 2H₂O", 3, "O on the right: 4 + 2 = 6 atoms, so 3O₂.", 6]],
+  ([q, v, w, a]) => ({ q: `What number balances this equation?\n${q}`, v, hint: "a whole number", work: [w], slips: [[a, "That's oxygen atoms. Each O₂ has 2."]] })),
+ T("split", "new", "Splitting the wrong thing gives you a wrong option in the multiple choice.", ["2025-10|4(a)"], ONE,
+  () => ({ in: "In an ionic equation, only ionic compounds and strong acids that are **(aq)** split into ions.", q: "You're writing an ionic equation. Split it, or keep it whole?", cats: ["Split into ions", "Keep whole"], items: [["HCl(aq)", 0, "H⁺(aq) + Cl⁻(aq). Acids split in water."], ["NaCl(aq)", 0, "Dissolved, so Na⁺(aq) + Cl⁻(aq)."], ["NaCl(s)", 1, "The same compound, but **solid**, so its ions are locked in place."], ["BaSO₄(s)", 1, "A solid stays whole."], ["H₂O(l)", 1, "Water is made of molecules."], ["CO₂(g)", 1, "Carbon dioxide is made of molecules."], ["AgNO₃(aq)", 0, "Dissolved, so Ag⁺(aq) + NO₃⁻(aq)."]], sum: "The state symbol decides. NaCl is split when it's (aq) and kept whole when it's (s)." })),
+ M("spect", "new", "Crossing out the right ions is the step between a full and an ionic equation.", ["2025-10|4(a)"],
+  [["KOH(aq) + HNO₃(aq) → KNO₃(aq) + H₂O(l)", "K⁺ and NO₃⁻", "Both are (aq) and unchanged on each side. H⁺ and OH⁻ have joined to make water.", [["H⁺ and OH⁻", "Those two react to make water. They're what's left in the ionic equation."], ["K⁺ only", "NO₃⁻ is unchanged too."], ["There aren't any", "Split the (aq) substances and look for ions on both sides."]]], ["BaCl₂(aq) + Na₂SO₄(aq) → BaSO₄(s) + 2NaCl(aq)", "Na⁺ and Cl⁻", "Both are (aq) on each side. Ba²⁺ and SO₄²⁻ have joined to make a solid.", [["Ba²⁺ and SO₄²⁻", "Those two react to make the solid. They're what's left in the ionic equation."], ["Na⁺ only", "Cl⁻ is unchanged too."], ["Na⁺, Cl⁻ and SO₄²⁻", "SO₄²⁻ starts dissolved and ends up in the solid, so it has changed."]]]],
+  ([q, a, w, wrong]) => ({ in: "**Spectator ions** are the same before and after. Leave them out of the ionic equation.", q: `Which are the spectator ions?\n${q}`, o: [[a, w], ...wrong] })),
+ M("ppt", "new", "Precipitation is one of the three reaction types in specification 1.12.", ["2024-06|15(b)(ii)"],
+  [["iron(III) chloride solution is added to sodium hydroxide solution, and a brown precipitate forms", "Fe³⁺(aq) + 3OH⁻(aq) → Fe(OH)₃(s)", "The solid is Fe(OH)₃. Na⁺ and Cl⁻ are spectators. The charge is 0 on both sides.", [["Fe³⁺(aq) + OH⁻(aq) → Fe(OH)₃(s)", "Not balanced. You need 3 OH⁻."], ["Fe³⁺(aq) + 3OH⁻(aq) → Fe(OH)₃(aq)", "A precipitate is a solid, (s)."], ["FeCl₃(aq) + 3NaOH(aq) → Fe(OH)₃(s) + 3NaCl(aq)", "Correct as a full equation, but the question asks for the ionic one."]]], ["copper(II) sulfate solution is added to potassium hydroxide solution, and a blue precipitate forms", "Cu²⁺(aq) + 2OH⁻(aq) → Cu(OH)₂(s)", "The solid is Cu(OH)₂. K⁺ and SO₄²⁻ are spectators. The charge is 0 on both sides.", [["Cu²⁺(aq) + OH⁻(aq) → Cu(OH)₂(s)", "Not balanced. You need 2 OH⁻."], ["Cu²⁺(aq) + 2OH⁻(aq) → Cu(OH)₂(aq)", "A precipitate is a solid, (s)."], ["CuSO₄(aq) + 2KOH(aq) → Cu(OH)₂(s) + K₂SO₄(aq)", "Correct as a full equation, but the question asks for the ionic one."]]]],
+  ([q, a, w, wrong]) => ({ q: `${q[0].toUpperCase() + q.slice(1)}. Which is the ionic equation?`, o: [[a, w], ...wrong] })),
+ F("fix-solid", "mix", "October 2025 used exactly this mistake as a wrong option.", ["2025-10|4(a)"], ONE,
+  () => ({ q: "A student writes the ionic equation for solid zinc carbonate reacting with dilute sulfuric acid.", lines: ["Full: ZnCO₃(s) + H₂SO₄(aq) → ZnSO₄(aq) + CO₂(g) + H₂O(l)", "Split: Zn²⁺(s) + CO₃²⁻(s) + 2H⁺(aq) + SO₄²⁻(aq) → Zn²⁺(aq) + SO₄²⁻(aq) + CO₂(g) + H₂O(l)", "Cancel Zn²⁺ and SO₄²⁻: CO₃²⁻(s) + 2H⁺(aq) → CO₂(g) + H₂O(l)"], bad: 1,
+   why: "ZnCO₃ is a solid, so it stays whole. Zinc also changes from solid to dissolved, so it isn't a spectator.",
+   then: { t: "m", q: "Now do it right. Which is the ionic equation?", o: [["ZnCO₃(s) + 2H⁺(aq) → Zn²⁺(aq) + CO₂(g) + H₂O(l)", "The solid is whole, sulfate is the only spectator, and the charge is 2+ on both sides."], ["CO₃²⁻(aq) + 2H⁺(aq) → CO₂(g) + H₂O(l)", "Right for a **dissolved** carbonate, such as sodium carbonate solution. Zinc carbonate is solid here."], ["ZnCO₃(s) + H⁺(aq) → Zn²⁺(aq) + CO₂(g) + H₂O(l)", "Check the H atoms and the charge. You need 2H⁺."], ["ZnCO₃(s) + H₂SO₄(aq) → Zn²⁺(aq) + SO₄²⁻(aq) + CO₂(g) + H₂O(l)", "The acid is (aq), so split it too, then cancel the sulfate."]] } })),
+ T("which-carb", "mix", "Two correct equations that look alike. The state of the carbonate decides.", ["2025-10|4(a)"], ONE,
+  () => ({ q: "Each carbonate reacts with dilute acid. Which ionic equation fits?\nA: CO₃²⁻(aq) + 2H⁺(aq) → CO₂(g) + H₂O(l)\nB: MCO₃(s) + 2H⁺(aq) → M²⁺(aq) + CO₂(g) + H₂O(l), where M is the metal", cats: ["A", "B"], items: [["sodium carbonate **solution**", 0, "**Solution**: the carbonate ions are already free."], ["copper(II) carbonate **powder**", 1, "**Powder** is a solid, so it stays whole."], ["marble chips (calcium carbonate)", 1, "**Chips** are solid."], ["potassium carbonate **dissolved in water**", 0, "**Dissolved**: the carbonate ions are already free."]], sum: "Neither equation is “the” carbonate equation. Look for solution, dissolved or (aq), against solid, powder or chips." })),
+ F("fix-charge", "mix", "An ionic equation has to balance in charge as well as atoms.", ["2024-06|15(b)(ii)"],
+  [["aluminium", "copper(II) sulfate", "Al atoms become Al³⁺ and Cu²⁺ ions become Cu", "Al(s) + Cu²⁺(aq) → Al³⁺(aq) + Cu(s)", "The atoms balance but the charge doesn't: 2+ on the left, 3+ on the right. Al loses 3 electrons and Cu²⁺ gains 2, so use 2 Al and 3 Cu²⁺ (6 electrons each way).", "2Al(s) + 3Cu²⁺(aq) → 2Al³⁺(aq) + 3Cu(s)", [["3Al(s) + 2Cu²⁺(aq) → 3Al³⁺(aq) + 2Cu(s)", "4+ on the left, 9+ on the right. Swap the numbers."], ["Al(s) + Cu³⁺(aq) → Al³⁺(aq) + Cu(s)", "You can't change the ion to make it balance. Copper(II) is Cu²⁺."], ["2Al(s) + 3Cu²⁺(aq) → 2Al³⁺(aq) + 2Cu(s)", "Copper: 3 on the left, 2 on the right."]]],
+   ["magnesium", "iron(III) sulfate", "Mg atoms become Mg²⁺ and Fe³⁺ ions become Fe", "Mg(s) + Fe³⁺(aq) → Mg²⁺(aq) + Fe(s)", "The atoms balance but the charge doesn't: 3+ on the left, 2+ on the right. Mg loses 2 electrons and Fe³⁺ gains 3, so use 3 Mg and 2 Fe³⁺ (6 electrons each way).", "3Mg(s) + 2Fe³⁺(aq) → 3Mg²⁺(aq) + 2Fe(s)", [["2Mg(s) + 3Fe³⁺(aq) → 2Mg²⁺(aq) + 3Fe(s)", "9+ on the left, 4+ on the right. Swap the numbers."], ["Mg(s) + Fe²⁺(aq) → Mg²⁺(aq) + Fe(s)", "You can't change the ion to make it balance. Iron(III) is Fe³⁺."], ["3Mg(s) + 2Fe³⁺(aq) → 2Mg²⁺(aq) + 2Fe(s)", "Magnesium: 3 on the left, 2 on the right."]]]],
+  ([a, b, l1, l3, why, r, wrong]) => ({ q: `Excess ${a} is added to ${b} solution, and all the metal ions in the solution are displaced as metal. A student writes the ionic equation.`, lines: [l1, "Sulfate is a spectator, so leave it out", l3], bad: 2, why, then: { t: "m", q: "Now do it right. Which ionic equation is balanced?", o: [[r, "Atoms and charge both balance: 6+ on each side."], ...wrong] } })),
+ W("full-or-ionic", "mix", "The January 2024 mark scheme accepts the full or the ionic equation here, and multiples.", ["2024-01|20(d)(i)"], ONE,
+  () => ({ q: "“Write an equation, with state symbols, for magnesium reacting with dilute sulfuric acid.” Which answers score full marks?", items: [["Mg(s) + H₂SO₄(aq) → MgSO₄(aq) + H₂(g)", 1, "The full equation."], ["Mg(s) + 2H⁺(aq) → Mg²⁺(aq) + H₂(g)", 1, "The ionic equation. “An equation” allows either."], ["2Mg(s) + 2H₂SO₄(aq) → 2MgSO₄(aq) + 2H₂(g)", 1, "A multiple is accepted."], ["Mg(s) + H₂SO₄(l) → MgSO₄(aq) + H₂(g)", 0, "Dilute acid is (aq), so the state symbol mark goes."], ["Mg(s) + H⁺(aq) → Mg²⁺(aq) + H₂(g)", 0, "H atoms and charge don't balance."]], sum: "If the question says “**ionic** equation”, only the second one scores. If it says “simplest”, don't give a multiple." })),
+ T("obs", "new", "An observation is something you'd see, hear or feel. A deduction doesn't score.", ["2024-01|20(d)(ii)", "2024-06|15(b)(i)", "2024-06|13"], ONE,
+  () => ({ q: "The question asks for an observation. Would this score?", cats: ["Scores", "Doesn't score"], items: [["bubbles form", 0, "You can see bubbles. Fizzing and effervescence are fine too."], ["hydrogen is given off", 1, "You can't see that it's **hydrogen**. Say what you see: bubbles."], ["the magnesium disappears", 0, "You can see this. “Gets smaller” or “dissolves” also score."], ["the solution changes colour", 1, "Name the colours. The June 2024 mark scheme refuses this one."], ["the solution turns from colourless to blue", 0, "Both colours are named."], ["the mixture gets warmer", 0, "You could feel or measure it."], ["the reaction is exothermic", 1, "That's a deduction. Say it gets warmer."]], sum: "Ask yourself: could someone with no chemistry write this down by watching? If so, it's an observation." })),
+ M("no-ppt", "new", "You need to know which mixtures make a solid.", ["2024-06|12"], ONE,
+  () => ({ in: "All nitrates, and all sodium, potassium and ammonium salts, dissolve in water. Common solids to know: AgCl, AgBr, AgI, BaSO₄, PbI₂, PbSO₄, and most hydroxides and carbonates.", q: "Which pair of solutions will not form a precipitate when mixed?", o: [["magnesium chloride and potassium nitrate", "The possible products are magnesium nitrate and potassium chloride. Both dissolve."], ["silver nitrate and potassium bromide", "Silver bromide, AgBr, is a cream solid."], ["barium chloride and potassium sulfate", "Barium sulfate, BaSO₄, is a white solid."], ["lead(II) nitrate and sodium iodide", "Lead(II) iodide, PbI₂, is a yellow solid."]] })),
+ E("e-displace", "exam", "Observations plus an equation: a favourite pairing.", ["2024-06|15(b)(i)", "2024-06|15(b)(ii)"],
+  [["zinc", "Zn", "The blue solution fades to colourless"], ["magnesium", "Mg", "The blue solution fades to colourless"]],
+  ([a, sy, o1]) => ({ q: `Excess ${a} powder is stirred into copper(II) sulfate solution.\n(a) Give two observations, other than a temperature change. [2]\n(b) Write the ionic equation for the reaction. Include state symbols. [2]`, marks: 4, ms: [[`${o1} (both the start and the end described)`, "obs"], ["a red-brown (or brown, or pink-brown) solid forms", "obs"], [`${sy} + Cu²⁺ → ${sy}²⁺ + Cu`, "fix-charge"], [`${sy}(s), Cu²⁺(aq), ${sy}²⁺(aq) and Cu(s) all correct`, "g-states"]],
+   also: `“The ${a} powder disappears” is risky, because it's in excess. Stick to what must happen.` })),
+ E("e-carb", "exam", "Full equation, ionic equation and observations for one reaction.", ["2025-10|4(a)", "2024-01|20(d)(ii)", "2024-06|13"],
+  [["copper(II) carbonate, a green solid,", "nitric acid", "CuCO₃(s) + 2HNO₃(aq) → Cu(NO₃)₂(aq) + CO₂(g) + H₂O(l)", "CuCO₃(s) + 2H⁺(aq) → Cu²⁺(aq) + CO₂(g) + H₂O(l)", "the green solid disappears, or a blue solution forms"], ["magnesium carbonate, a white solid,", "hydrochloric acid", "MgCO₃(s) + 2HCl(aq) → MgCl₂(aq) + CO₂(g) + H₂O(l)", "MgCO₃(s) + 2H⁺(aq) → Mg²⁺(aq) + CO₂(g) + H₂O(l)", "the white solid disappears, or a colourless solution forms"]],
+  ([a, b, full, ionic, o]) => ({ q: `${a[0].toUpperCase() + a.slice(1)} is added to excess dilute ${b}.\n(a) Write the full equation, with state symbols. [2]\n(b) Write the ionic equation. [1]\n(c) Give two observations. [2]`, marks: 5, ms: [[`${full.replace(/\((s|l|g|aq)\)/g, "")}`, "g-acid"], ["all the state symbols are correct: (s), (aq), (aq), (g), (l)", "g-states"], [ionic, "fix-solid"], ["bubbles, fizzing or effervescence", "obs"], [o, "obs"]],
+   also: "State symbols weren't asked for in (b), but writing them is a good habit. CO₃²⁻ on its own would lose the mark, because this carbonate is a solid." }))
+ ] };
+
+/* ===================== Lesson 4: reacting masses, yield, atom economy ===================== */
+QUIZ["chem-amounts.3"] = { mins: 35,
+ goal: "go from one mass to another through moles, decide whether you need to find a limiting reactant, and keep yield and atom economy apart.",
+ cards: [
+ M("g-meaning", "gcse", "Everything in this lesson rests on what the big numbers mean.", ["2024-10|6"], ONE,
+  () => ({ in: "A balanced equation is a recipe. The big numbers in front tell you how much of each substance reacts and forms, compared with the others.", q: "2Mg + O₂ → 2MgO. What do the big numbers tell you?", o: [["2 mol of Mg reacts with 1 mol of O₂", "Big numbers count particles, and moles are a way of counting particles."], ["2 g of Mg reacts with 1 g of O₂", "They never compare masses. Atoms of different elements weigh different amounts."], ["2 mol of Mg makes 1 mol of MgO", "Look at the right-hand side: 2MgO. So 2 mol makes 2 mol."], ["You must start with 2 mol of Mg", "It's a ratio. 0.02 mol of Mg with 0.01 mol of O₂ fits just as well."]] })),
+ N("g-ratio", "gcse", "The ratio is its own mark in most multi-step answers.", ["2023-10|21(c)(i)"],
+  [["N₂ + 3H₂ → 2NH₃", "NH₃", "0.30 mol of H₂", .3, 2, 3], ["Fe₂O₃ + 3CO → 2Fe + 3CO₂", "Fe", "0.60 mol of CO", .6, 2, 3], ["4Al + 3O₂ → 2Al₂O₃", "Al₂O₃", "0.60 mol of O₂", .6, 2, 3]],
+  ([eq, want, from, n, a, b]) => ({ in: "Divide by the big number of what you **have**. Multiply by the big number of what you **want**.", q: `${eq}\nHow many moles of ${want} form from ${from}?`, v: n * a / b, hint: "in mol", work: [`${s(n, 2)} ÷ ${b} × ${a} = ${s(n * a / b, 2)} mol`], slips: [[n * b / a, "Upside down. Divide by the big number of what you have."], [n, "The ratio isn't 1 : 1. Look at the big numbers."], [n / b, `That's for 1 of the product. The equation makes ${a}.`]] })),
+ N("g-units", "gcse", "Industrial questions use kilograms and tonnes. One slip here makes the answer 1000 times out.", ["2025-06|20(b)(iii)"], [["2.50 tonnes", 2.5e6, "1 tonne = 1000 kg = 10⁶ g, so 2.50 × 10⁶ g", 2500], ["40.0 kg", 4e4, "1 kg = 1000 g, so 40 000 g", .04], ["350 mg", .35, "1 g = 1000 mg, so 350 ÷ 1000 = 0.350 g", 350000]],
+  ([q, v, w, a]) => ({ in: "1 g = 1000 mg. 1 kg = 1000 g. 1 tonne = 1000 kg = 1 000 000 g.", q: `Change ${q} into grams.`, v, hint: "in g", work: [w], slips: [[a, q.includes("tonne") ? "That's kilograms. Multiply by 1000 again." : "Wrong direction. Ask whether the number of grams should be bigger or smaller."]] })),
+ N("s1", "new", "Step 1 of 3: moles of what you know.", ["2025-10|17(c)(i)"], [["aluminium", 1.35, 27], ["iron", 2.79, 55.8]],
+  ([el, m, Ar]) => ({ in: "Every reacting-mass question has three steps: **moles, ratio, mass**. The next three questions take one step each. First, turn the mass you're given into moles: **mass ÷ molar mass**.", q: `2${el === "iron" ? "Fe" : "Al"} + 3Cl₂ → 2${el === "iron" ? "Fe" : "Al"}Cl₃\nYou have ${s(m)} g of ${el}. How many moles is that?\n[Ar = ${Ar.toFixed(1)}]`, v: m / Ar, hint: "in mol", work: [`${s(m)} ÷ ${Ar.toFixed(1)} = ${s(m / Ar)} mol`], slips: [[m / (2 * Ar), "The big 2 isn't part of the molar mass. It comes in at the ratio step."], [m * Ar, "Moles = mass ÷ molar mass."]] })),
+ N("s2", "new", "Step 2 of 3: the ratio.", ["2023-10|21(c)(i)"], [["Al", .05], ["Fe", .08]],
+  ([el, n]) => ({ in: "Next, use the big numbers to go from the substance you have to the one you want.", eg: "4Na + O₂ → 2Na₂O, with 0.40 mol of Na.\nO₂ needed = 0.40 ÷ 4 × 1 = 0.10 mol", q: `2${el} + 3Cl₂ → 2${el}Cl₃\nHow many moles of Cl₂ react with ${s(n)} mol of ${el}?`, v: n * 1.5, hint: "in mol", work: [`${s(n)} ÷ 2 × 3 = ${s(n * 1.5)} mol`], slips: [[n / 1.5, "Upside down. There's more Cl₂ than metal in the equation, so the answer must be bigger."], [n * 3, "Divide by the 2 as well."]] })),
+ N("s3", "new", "Step 3 of 3: back to mass.", ["2024-01|10"], [[.075], [.12]],
+  ([n]) => ({ in: "Last, turn moles back into a mass: **moles × molar mass**.", q: `What is the mass of ${s(n)} mol of chlorine gas, Cl₂?\n[Ar: Cl = 35.5]`, v: n * 71, hint: "in g", work: ["M of Cl₂ = 2 × 35.5 = 71.0 g mol⁻¹", `${s(n)} × 71.0 = ${s(n * 71)} g`], slips: [[n * 35.5, "Chlorine gas is Cl₂, so M is 71.0. The gas is molecules, not single atoms."]] })),
+ N("mass1", "new", "The simplest whole question of this type. Every harder one adds something to it.", ["2024-10|6"],
+  [["zinc carbonate", "ZnCO₃ → ZnO + CO₂", "zinc oxide", 6.27, 125.4, 81.4, "ZnCO₃ = 125.4, ZnO = 81.4"], ["magnesium carbonate", "MgCO₃ → MgO + CO₂", "magnesium oxide", 8.43, 84.3, 40.3, "MgCO₃ = 84.3, MgO = 40.3"]],
+  ([a, eq, p, m, A, B, d]) => ({ in: "Now put the three steps together: **mass ÷ M**, then **the ratio**, then **moles × M**. No big number in front means 1.", eg: "CaCO₃ → CaO + CO₂, starting with 5.00 g of CaCO₃.\n5.00 ÷ 100.1 = 0.0500 mol of CaCO₃\nratio 1 : 1, so 0.0500 mol of CaO\n0.0500 × 56.1 = 2.80 g of CaO", q: `${eq}\n${s(m)} g of ${a} is heated until it has all decomposed. Calculate the mass of ${p} formed.\n[Molar masses / g mol⁻¹: ${d}]`, v: m / A * B, hint: "in g", work: [`${s(m)} ÷ ${A} = ${s(m / A)} mol of ${a}`, `the ratio is 1 : 1, so ${s(m / A)} mol of ${p}`, `${s(m / A)} × ${B} = ${s(m / A * B)} g`],
+   slips: [[m / A, "That's the moles. Turn them back into grams with the molar mass of the product."], [m, "The solid gets lighter, because carbon dioxide leaves as a gas."], [m / B * A, "The molar masses are swapped. Divide by the one you start with, multiply by the one you want."]] })),
+ N("mass", "new", "All three steps in one go, as the real paper asks it.", ["2024-10|6", "2023-10|3(b)"],
+  [["Cu + 2AgNO₃ → 2Ag + Cu(NO₃)₂", "silver", "2.54 g of copper reacts with excess silver nitrate", 2.54, 63.5, 107.9, 2, "Cu = 63.5, Ag = 107.9"], ["2NaHCO₃ → Na₂CO₃ + H₂O + CO₂", "sodium carbonate", "4.20 g of sodium hydrogencarbonate is fully decomposed", 4.2, 84, 106, .5, "NaHCO₃ = 84.0, Na₂CO₃ = 106.0"], ["2Mg + CO₂ → 2MgO + C", "carbon", "4.86 g of magnesium burns in excess carbon dioxide", 4.86, 24.3, 12, .5, "Mg = 24.3, C = 12.0"]],
+  ([eq, p, q, m, A, B, r, d]) => ({ q: `${eq}\n${q}. Calculate the mass of ${p} formed.\n[Molar masses / g mol⁻¹: ${d}]`, v: m / A * r * B, hint: "in g", work: [`moles you know = ${s(m)} ÷ ${A.toFixed(1)} = ${s(m / A)} mol`, `ratio: ${s(m / A)} ${r === 2 ? "× 2" : "÷ 2"} = ${s(m / A * r)} mol of ${p}`, `mass = ${s(m / A * r)} × ${B.toFixed(1)} = ${s(m / A * r * B)} g`],
+   also: "Some people scale masses using the whole equation instead. That works if you include the big numbers. Moles are safer in long questions.", slips: [[m / A * B, "You've missed the ratio. The big numbers aren't 1 : 1."], [m / A / r * B, "The ratio is upside down."], [m * r, "You used the ratio on masses. Go through moles."]] })),
+ F("fix-mass", "mix", "“Using masses, not moles, in the ratio” loses every mark after it.", ["2024-10|6"],
+  [["4.60 g of sodium burns in excess chlorine", "2Na + Cl₂ → 2NaCl", "Na : Cl₂ is 2 : 1", "so 4.60 g of Na reacts with 2.30 g of Cl₂", "mass of NaCl = 4.60 + 2.30 = 6.90 g", 4.6, 23, 58.5, "NaCl", "Na = 23.0, NaCl = 58.5"], ["8.02 g of calcium burns in excess oxygen", "2Ca + O₂ → 2CaO", "Ca : O₂ is 2 : 1", "so 8.02 g of Ca reacts with 4.01 g of O₂", "mass of CaO = 8.02 + 4.01 = 12.03 g", 8.02, 40.1, 56.1, "CaO", "Ca = 40.1, CaO = 56.1"]],
+  ([q, eq, a, b, c, m, A, B, p, d]) => ({ q: `${q}: ${eq}. A student finds the mass of ${p}.`, lines: [a, b, c], bad: 1, why: "2 : 1 is a ratio of **moles**. The student used it on grams. Adding the masses in the last line is a fair idea (mass is conserved), but the number it uses is wrong.",
+   then: { t: "n", q: `Now do it right. What mass of ${p} forms?\n[Molar masses / g mol⁻¹: ${d}]`, v: m / A * B, hint: "in g", work: [`${s(m)} ÷ ${A.toFixed(1)} = ${s(m / A)} mol`, `the ratio to ${p} is 2 : 2, so ${s(m / A)} mol`, `${s(m / A)} × ${B.toFixed(1)} = ${s(m / A * B)} g`], slips: [[m / A * B / 2, `The ratio of metal to ${p} is 2 : 2, which is 1 : 1.`], [m * 1.5, "That's the student's answer. Turn the mass into moles first."]] } })),
+ M("lim", "new", "The reactant with fewer moles isn't always the one that runs out.", ["2025-10|17(c)(i)"],
+  [["2Al + 3Cl₂ → 2AlCl₃", "0.30 mol of Al and 0.30 mol of Cl₂", "Chlorine", "0.30 mol of Al would need 0.45 mol of Cl₂, and there's only 0.30.", [["Aluminium", "0.30 mol of Cl₂ only uses up 0.20 mol of Al, so some Al is left over."], ["Neither, because the moles are equal", "Equal moles only run out together when the ratio is 1 : 1."], ["You can't tell without the masses", "Moles and the ratio are all you need."]]], ["2Mg + O₂ → 2MgO", "0.40 mol of Mg and 0.30 mol of O₂", "Magnesium", "0.40 mol of Mg needs only 0.20 mol of O₂, and there's 0.30.", [["Oxygen, because there are fewer moles", "Fewer moles doesn't mean it runs out. Each O₂ reacts with 2 Mg."], ["Neither, they react exactly", "0.30 mol of O₂ would need 0.60 mol of Mg."], ["You can't tell without the masses", "Moles and the ratio are all you need."]]]],
+  ([eq, am, a, w, wrong]) => ({ in: "The **limiting** reactant runs out first and decides how much product you get. The other is **in excess**: some is left over.", eg: "N₂ + 3H₂ → 2NH₃, with 0.20 mol of N₂ and 0.30 mol of H₂.\n0.20 mol of N₂ would need 0.60 mol of H₂. There's only 0.30, so H₂ runs out first.", q: `${eq}\nYou mix ${am}. Which is the limiting reactant?`, o: [[a, w], ...wrong] })),
+ T("need-lim", "mix", "Two questions can look the same and need different first steps.", ["2025-10|17(c)(i)", "2024-01|10", "2024-01|20(e)(iii)"], ONE,
+  () => ({ q: "Do you need to work out which reactant runs out?", cats: ["No, use the one amount", "Yes, compare two"], items: [["5.0 g of magnesium is added to **excess** acid.", 0, "**Excess** acid means the magnesium runs out first."], ["5.6 g of iron is heated with 3.2 g of sulfur.", 1, "**Two** amounts and no mention of excess."], ["10.0 g of calcium carbonate is heated until it fully decomposes.", 0, "There's only one reactant."], ["2.0 g of copper(II) oxide is added to 25.0 cm³ of 1.00 mol dm⁻³ acid.", 1, "**Two** amounts: a mass, and a volume with a concentration."], ["Excess sodium sulfate is added to 50 cm³ of 0.100 mol dm⁻³ barium chloride.", 0, "**Excess** sodium sulfate means the barium chloride runs out first."]], sum: "Look for “excess” or a single amount: go straight to the ratio. Two amounts with nothing said about excess: find the limiting reactant." })),
+ W("ways-lim", "mix", "You need to show it clearly. Which method you use is up to you.", ["2025-10|17(c)(i)"], ONE,
+  () => ({ q: "2Al + 3Cl₂ → 2AlCl₃, with 0.30 mol of each reactant. Which of these correctly show that aluminium is in excess?", items: [["0.30 ÷ 2 = 0.15 for Al and 0.30 ÷ 3 = 0.10 for Cl₂. Chlorine is smaller, so it runs out first.", 1, "Divide by the big numbers and compare."], ["0.30 mol of Al needs 0.45 mol of Cl₂. There's only 0.30.", 1, "Start from Al and see whether there's enough Cl₂."], ["0.30 mol of Cl₂ needs 0.20 mol of Al. There's 0.30.", 1, "Start from Cl₂ and see whether there's Al left over."], ["Al has the smaller molar mass, so it's in excess.", 0, "Molar mass doesn't decide it. Moles and the ratio do."], ["0.30 = 0.30, so there's enough of both.", 0, "This ignores the 2 : 3 ratio."]], sum: "Pick one method and finish with a sentence: “so aluminium is in excess”. That sentence is often a mark." })),
+ N("yield", "new", "Two or three marks, in almost every series.", ["2025-06|22(c)", "2024-01|20(e)(v)", "2025-10|17(c)(ii)"],
+  [["4.60 g of ethanol (M = 46.0) is oxidised and makes 4.20 g of ethanoic acid (M = 60.0)", 4.6, 46, 4.2, 60], ["3.70 g of butan-1-ol (M = 74.0) makes 4.79 g of 1-bromobutane (M = 136.9)", 3.7, 74, 4.79, 136.9]],
+  ([q, m, A, p, B]) => ({ in: "percentage yield = actual amount ÷ maximum amount × 100. “Amount” can be mass or moles, as long as both are the same.", eg: "2.00 g of A (M = 50.0) could make B (M = 100.0), 1 : 1. You collect 3.00 g.\n2.00 ÷ 50.0 = 0.0400 mol, so at most 0.0400 × 100.0 = 4.00 g of B\n3.00 ÷ 4.00 × 100 = 75.0%", q: `${q}. The mole ratio is 1 : 1. Calculate the percentage yield.`, v: p / (m / A * B) * 100, hint: "as a percentage", work: [`moles of reactant = ${s(m)} ÷ ${A.toFixed(1)} = ${s(m / A)} mol, so at most ${s(m / A)} mol of product`, `maximum mass = ${s(m / A)} × ${B.toFixed(1)} = ${s(m / A * B)} g`, `yield = ${s(p)} ÷ ${s(m / A * B)} × 100 = ${s(p / (m / A * B) * 100)}%`],
+   also: `Or compare moles: ${s(p)} ÷ ${B.toFixed(1)} = ${s(p / B)} mol made, and ${s(p / B)} ÷ ${s(m / A)} × 100. Mark schemes print both methods.`, slips: [[p / m * 100, "That compares the mass of product with the mass of **reactant**. Find the maximum mass of product first."], [(m / A * B) / p * 100, "Upside down. A yield can't be over 100%."]] })),
+ F("fix-hyd", "mix", "The mark scheme won't accept a yield over 100%, so treat it as an alarm.", ["2024-01|20(e)(v)"],
+  [["1.59 g of copper(II) oxide", "CuO", 1.59, 79.5, "CuSO₄·5H₂O", "CuSO₄", 159.6, 249.6, 4, "3.19", "125"], ["0.806 g of magnesium oxide", "MgO", .806, 40.3, "MgSO₄·7H₂O", "MgSO₄", 120.4, 246.4, 3.7, "2.41", "154"]],
+  ([q, r, m, A, h, an, Ma, Mh, p, mx, y]) => ({ q: `${q} reacts with excess sulfuric acid. ${s(p)} g of ${h} crystals are collected. The ratio is 1 : 1. A student calculates the yield.`, lines: [`moles of ${r} = ${s(m)} ÷ ${A} = 0.0200 mol`, `maximum mass of crystals = 0.0200 × ${Ma} = ${mx} g`, `yield = ${s(p)} ÷ ${mx} × 100 = ${y}%`], bad: 1, why: `${Ma} is the molar mass of ${an} without its water. The crystals are ${h}, so use ${Mh}. An answer over 100% was the clue.`,
+   then: { t: "n", q: "Now do it right. What is the percentage yield?", v: p / (.02 * Mh) * 100, hint: "as a percentage", work: [`maximum mass = 0.0200 × ${Mh} = ${s(.02 * Mh)} g`, `${s(p)} ÷ ${s(.02 * Mh)} × 100 = ${s(p / (.02 * Mh) * 100)}%`], slips: [[p / (.02 * Ma) * 100, "That still leaves the water out."]] } })),
+ T("yield-dir", "mix", "The same percentage is multiplied in one question and divided in another.", ["2024-10|15(c)"], ONE,
+  () => ({ q: "The yield is 80%. Do you multiply by 0.80 or divide by 0.80?", cats: ["× 0.80", "÷ 0.80"], items: [["The maximum is 12.0 g. How much will you **actually get**?", 0, "You get **less** than the maximum."], ["You collected 12.0 g. What was the **maximum**?", 1, "The maximum is **more** than you got."], ["You **need to make** 12.0 g. How much reactant must you **start with**?", 1, "You'll lose some, so start with **more**."], ["You start with enough for 0.50 mol of product. How many moles **form**?", 0, "**Less** forms than the maximum."]], sum: "Ask whether the answer should be bigger or smaller. Going forwards to what you get: multiply. Going back to what you need: divide." })),
+ N("yield-back", "new", "October 2024 asked it this way round, with the “× yield” answer as a trap.", ["2024-10|15(c)"],
+  [["propene (M = 42.0)", "propan-1-ol (M = 60.0)", 2.1, 42, 60, 62.5], ["ethene (M = 28.0)", "ethanol (M = 46.0)", 1.4, 28, 46, 80]],
+  ([p, r, m, B, A, y]) => ({ in: "Some product is always lost, so you have to plan for more than you need. Divide the amount you need by the yield (as a decimal).", eg: "You need 0.30 mol and the yield is 60%.\nPlan for 0.30 ÷ 0.60 = 0.50 mol.\nCheck: 60% of 0.50 is 0.30.", q: `You need to make ${s(m)} g of ${p} from ${r}. The ratio is 1 : 1 and the yield is ${y}%. What mass of the alcohol do you need?`, v: m / B / (y / 100) * A, hint: "in g", work: [`product needed = ${s(m)} ÷ ${B.toFixed(1)} = ${s(m / B)} mol`, `at ${y}% yield you must start with ${s(m / B)} ÷ ${y / 100} = ${s(m / B / (y / 100))} mol`, `mass = ${s(m / B / (y / 100))} × ${A.toFixed(1)} = ${s(m / B / (y / 100) * A)} g`],
+   also: "You can divide by the yield at any point: on the product mass, on the moles, or on the final mass.", slips: [[m / B * (y / 100) * A, "You multiplied by the yield. You lose some along the way, so you have to start with more, not less."], [m / B * A, "That would be right for a 100% yield. Allow for the loss."]] })),
+ N("ae", "new", "Usually one mark in Section A, with the forgotten big number as a wrong option.", ["2025-01|8", "2025-10|4(b)", "2023-10|21(a)(ii)"],
+  [["iron", "Fe₂O₃ + 3CO → 2Fe + 3CO₂", "Fe = 55.8, CO₂ = 44.0", 111.6, 132, "2 × 55.8 = 111.6", "3 × 44.0 = 132.0", 55.8 / 99.8 * 100], ["titanium", "TiCl₄ + 2Mg → Ti + 2MgCl₂", "Ti = 47.9, MgCl₂ = 95.3", 47.9, 190.6, "47.9", "2 × 95.3 = 190.6", 47.9 / 143.2 * 100]],
+  ([p, eq, d, a, b, wa, wb, sl]) => ({ in: "atom economy = molar mass of the product you want ÷ total molar mass of all the products × 100. Include the big numbers.", eg: "2A → 2B + C, where B is wanted (B = 30.0, C = 40.0).\n2 × 30.0 = 60.0 wanted, and 60.0 + 40.0 = 100.0 in total\n60.0 ÷ 100.0 × 100 = 60.0%", q: `${eq}\nCalculate the atom economy for making ${p}.\n[Molar masses / g mol⁻¹: ${d}]`, v: a / (a + b) * 100, hint: "as a percentage", work: [`wanted: ${wa}`, `everything else: ${wb}`, `${a} ÷ (${a} + ${b.toFixed(1)}) × 100 = ${s(a / (a + b) * 100)}%`],
+   also: "You can divide by the total mass of the reactants instead. It's the same number, because mass is conserved.", slips: [[sl, "You've left out the big numbers. Multiply each molar mass by the number in front of it."], [a / b * 100, "Divide by **all** the products, including the one you want."]] })),
+ M("yield-ae", "mix", "Yield is about the experiment. Atom economy is about the equation.", ["2024-06|5(b)"], ONE,
+  () => ({ q: "C₂H₄ + H₂O → C₂H₅OH. In one factory the yield is 95%. What is the atom economy?", o: [["100%", "There's only one product, so every atom ends up in it. Atom economy comes from the equation and doesn't change with the yield."], ["95%", "That's the yield. It tells you how much was made compared with the maximum."], ["5%", "That's the part that wasn't made. It has nothing to do with atom economy."], ["You can't tell without the masses used", "Yield needs masses. Atom economy only needs the equation."]] })),
+ E("e-ore", "exam", "Impure start, tonnes and a yield: the full chain.", ["2025-06|20(b)(iii)", "2024-10|15(c)"],
+  [["zinc sulfide", "ZnS", "zinc oxide", "ZnO", 5, 60, 97.5, 81.4, 85], ["lead(II) sulfide", "PbS", "lead(II) oxide", "PbO", 8, 75, 239.3, 223.2, 90]],
+  ([a, fa, b, fb, t, pu, A, B, y]) => { const m = t * 1e6 * pu / 100, n = m / A, mx = n * B; return { q: `An ore contains ${pu}.0% ${a} by mass. It is roasted in excess air.\n2${fa} + 3O₂ → 2${fb} + 2SO₂\nCalculate the mass of ${b}, in tonnes, made from ${t}.00 tonnes of the ore if the yield is ${y}.0%. Give your answer to 3 significant figures.\n[M / g mol⁻¹: ${fa} = ${A}, ${fb} = ${B}]`, marks: 5, ms: [[`mass of ${fa} = ${pu / 100} × ${t}.00 = ${s(m / 1e6)} tonnes = ${s(m)} g`, "g-units"], [`moles of ${fa} = ${s(m)} ÷ ${A} = ${s(n)} mol`, "s1"], [`moles of ${fb} = ${s(n)} mol, because 2 : 2 is 1 : 1`, "s2"], [`maximum mass = ${s(n)} × ${B} = ${s(mx)} g`, "s3"], [`actual mass = ${y / 100} × ${s(mx)} = ${s(mx * y / 100)} g = ${s(mx * y / 1e8)} tonnes`, "yield-dir"]],
+   also: "You can stay in tonnes all the way (tonnes ÷ M gives “megamoles”), and you can apply the purity and the yield at any stage. Every correct order scores." }; }),
+ E("e-salt", "exam", "Limiting reactant, then the yield of a hydrated salt.", ["2025-10|17(c)(i)", "2025-10|17(c)(ii)"],
+  [["nickel(II) oxide", "NiO", 2.24, 74.7, 40, 1, "NiSO₄·6H₂O", 262.8, 6.3], ["zinc oxide", "ZnO", 2.44, 81.4, 50, .8, "ZnSO₄·7H₂O", 287.5, 6.9]],
+  ([a, fa, m, A, V, c, h, H, p]) => { const n = m / A, na = V * c / 1000; return { q: `${s(m)} g of ${a} is warmed with ${V}.0 cm³ of ${c.toFixed(2)} mol dm⁻³ sulfuric acid. They react in a 1 : 1 ratio. ${s(p)} g of ${h} crystals are obtained.\n(a) Show which reactant is in excess. [3]\n(b) Calculate the percentage yield of the crystals. [2]\n[M / g mol⁻¹: ${fa} = ${A}, ${h} = ${H}]`, marks: 5, ms: [[`moles of ${fa} = ${s(m)} ÷ ${A} = ${s(n)} mol`, "s1"], [`moles of H₂SO₄ = ${c.toFixed(2)} × ${V}.0 ÷ 1000 = ${s(na)} mol`, "need-lim"], ["the ratio is 1 : 1, so the sulfuric acid is in excess (this must be stated)", "ways-lim"], [`maximum mass = ${s(n)} × ${H} = ${s(n * H)} g`, "fix-hyd"], [`yield = ${s(p)} ÷ ${s(n * H)} × 100 = ${s(p / (n * H) * 100)}%`, "yield"]],
+   also: "In (b) you can compare moles of crystals with moles of oxide instead." }; })
+ ] };
+
+/* ===================== Lesson 5: concentration and ppm ===================== */
+QUIZ["chem-amounts.4"] = { mins: 30,
+ goal: "calculate concentrations in mol dm⁻³ and g dm⁻³, work out what to weigh for a solution, count ions in solution, and use parts per million.",
+ cards: [
+ N("g-cm3", "gcse", "Nearly every solution question needs this first.", ["2024-10|17(b)"], [[25], [150], [40]],
+  ([V]) => ({ in: "1 dm³ = 1000 cm³. A dm³ is the same as a litre.", q: `Change ${V} cm³ into dm³.`, v: V / 1000, hint: "in dm³", work: [`${V} ÷ 1000 = ${V / 1000} dm³`], slips: [[V * 1000, "A dm³ is bigger than a cm³, so the number must get smaller."], [V / 100, "There are 1000 cm³ in a dm³, not 100."]] })),
+ N("g-m3", "gcse", "Room and air questions give cubic metres, but molar volumes are in dm³.", ["2025-10|15(d)(i)"], [[.0024], [.015], [60]],
+  ([V]) => ({ in: "1 m³ = 1000 dm³.", q: `Change ${V} m³ into dm³.`, v: V * 1000, hint: "in dm³", work: [`${V} × 1000 = ${V === 60 ? "60 000" : s(V * 1000, 2)} dm³`], slips: [[V / 1000, "A m³ is bigger than a dm³, so the number must get larger."]] })),
+ M("g-soln", "gcse", "Mixing these up changes the volume you divide by.", ["2025-10|6"], ONE,
+  () => ({ q: "Salt is dissolved in water to make salt water. Concentration is the amount of salt in each dm³ of what?", o: [["the solution (the salt water you end up with)", "That's why instructions say “make up to 250 cm³”: water is added until the whole solution has that volume."], ["the solvent (the water you added)", "Close, but the final volume isn't exactly the volume of water you poured in."], ["the solute (the salt)", "The solute is what's dissolved."], ["the beaker or flask it's in", "The container can be bigger than the solution. What counts is how much solution there is."]] })),
+ N("conc", "new", "The basic equation, tested directly in Section A.", ["2025-10|6"], [[.05, 200, "glucose"], [.012, 150, "potassium iodide"], [.03, 400, "sodium chloride"]],
+  ([n, V, w]) => ({ in: "concentration (mol dm⁻³) = moles ÷ volume in **dm³**", eg: "0.0100 mol in 50 cm³.\n50 ÷ 1000 = 0.050 dm³\n0.0100 ÷ 0.050 = 0.200 mol dm⁻³", q: `${n} mol of ${w} is dissolved to make ${V} cm³ of solution. What is its concentration in mol dm⁻³?`, v: n / (V / 1000), hint: "in mol dm⁻³", work: [`volume = ${V} ÷ 1000 = ${V / 1000} dm³`, `${n} ÷ ${V / 1000} = ${s(n / (V / 1000))} mol dm⁻³`],
+   also: "Dividing by the volume in cm³ and then multiplying by 1000 gives the same answer.", slips: [[n / V, "That's moles per cm³. Change the volume to dm³."], [n * V / 1000, "You multiplied. That finds moles, not concentration."]] })),
+ N("cv", "new", "This is how a solution enters any longer calculation.", ["2024-01|20(e)(i)", "2025-01|5"], [[25, .2, "sulfuric acid"], [40, .15, "sodium hydroxide"], [12.5, .4, "hydrochloric acid"]],
+  ([V, c, w]) => ({ q: `How many moles of ${w} are in ${s(V)} cm³ of a ${s(c)} mol dm⁻³ solution?`, v: V * c / 1000, hint: "in mol", work: [`${s(c)} × ${s(V)} ÷ 1000 = ${s(V * c / 1000)} mol`], slips: [[V * c, "The volume is still in cm³. Divide by 1000."], [c / (V / 1000), "moles = concentration × volume."]] })),
+ T("which-c", "mix", "One equation, three uses.", ["2025-01|5", "2024-01|7"], ONE,
+  () => ({ q: "Which sum do you need? (V is in dm³.)", cats: ["n ÷ V", "c × V", "n ÷ c"], items: [["How strong is a solution with 0.20 mol in 500 cm³?", 0, "Moles and a volume are given. You want c."], ["How many moles are in 25 cm³ of 0.10 mol dm⁻³ acid?", 1, "c and V are given. You want moles."], ["What volume of 0.50 mol dm⁻³ acid contains 0.010 mol?", 2, "n and c are given. You want V."], ["What mass of solid makes 250 cm³ of a 0.10 mol dm⁻³ solution? (first step)", 1, "Find the moles you need first, then × M."]], sum: "List what you're given, then what you want. The first step is nearly always about moles." })),
+ N("gdm", "new", "October 2025 asked for g dm⁻³ and offered the mol dm⁻³ answer as a trap.", ["2025-10|6"], [["potassium nitrate, KNO₃", .03, 250, 101.1], ["sodium hydroxide, NaOH", .05, 400, 40], ["sodium carbonate, Na₂CO₃", .02, 250, 106]],
+  ([f, n, V, Mr]) => ({ in: "To go from mol dm⁻³ to g dm⁻³, multiply by M. To go back, divide by M.", eg: "0.200 mol dm⁻³ sodium chloride (58.5).\n0.200 × 58.5 = 11.7 g dm⁻³", q: `${n.toFixed(2)}00 mol of ${f}, is dissolved to make ${V} cm³ of solution. Calculate the concentration in **g dm⁻³**.\n[M = ${Mr.toFixed(1)} g mol⁻¹]`, v: n / (V / 1000) * Mr, hint: "in g dm⁻³", work: [`${n.toFixed(4)} ÷ ${V / 1000} = ${s(n / (V / 1000))} mol dm⁻³`, `${s(n / (V / 1000))} × ${Mr.toFixed(1)} = ${s(n / (V / 1000) * Mr)} g dm⁻³`],
+   also: `Or find the mass first: ${n.toFixed(4)} × ${Mr.toFixed(1)} = ${s(n * Mr)} g, then ÷ ${V / 1000} dm³.`, slips: [[n / (V / 1000), "That's in mol dm⁻³. Multiply by M to get grams."], [n * Mr, `That's the mass in ${V} cm³. The question wants the mass in each dm³.`], [n / (V / 1000) / Mr, "Multiply by M to go from moles to grams."]] })),
+ N("weigh", "new", "Weighing out a hydrated solid: the water counts.", ["2024-10|17(b)", "2024-01|7"], [["sodium carbonate, Na₂CO₃·10H₂O", .05, 250, 286, 106], ["iron(II) sulfate, FeSO₄·7H₂O", .12, 200, 277.9, 151.9]],
+  ([f, c, V, Mr, an]) => ({ q: `What mass of ${f}, do you need to make ${V} cm³ of a ${s(c)} mol dm⁻³ solution?\n[M: hydrated = ${Mr.toFixed(1)}, anhydrous = ${an.toFixed(1)} g mol⁻¹]`, v: c * V / 1000 * Mr, hint: "in g", work: [`moles needed = ${s(c)} × ${V / 1000} = ${s(c * V / 1000)} mol`, `mass = ${s(c * V / 1000)} × ${Mr.toFixed(1)} = ${s(c * V / 1000 * Mr)} g`], slips: [[c * Mr, `That's enough for 1 dm³. You're only making ${V} cm³.`], [c * V / 1000 * an, "You're weighing the hydrated solid, so its water is part of the mass. Use the bigger molar mass."]] })),
+ W("ways", "mix", "The October 2024 mark scheme prints two of these methods side by side.", ["2024-10|17(b)"], ONE,
+  () => ({ q: "You need to make 250 cm³ of 0.150 mol dm⁻³ solution from a solid with M = 166 g mol⁻¹. Which routes give the right mass?", items: [["0.150 × 0.250 = 0.0375 mol, then × 166", 1, "Scale down to the volume first."], ["0.150 × 166 = 24.9 g for 1 dm³, then ÷ 4", 1, "Scale down at the end. 250 cm³ is a quarter of 1 dm³."], ["24.9 g dm⁻³ × 0.250 dm³", 1, "The same thing, written as a concentration in g dm⁻³."], ["0.150 × 250 × 166", 0, "The volume is still in cm³, so this is 1000 times too big."], ["0.150 × 166 = 24.9 g", 0, "That's the mass for 1 dm³. It hasn't been scaled down."]], sum: "All three right routes give 6.23 g. Use the one you'd never forget to finish." })),
+ N("ion-c", "new", "One formula unit can release several ions.", ["2025-01|5", "2023-10|13"], [["chloride", "iron(III) chloride, FeCl₃", .15, 3], ["potassium", "potassium sulfate, K₂SO₄", .2, 2], ["nitrate", "magnesium nitrate, Mg(NO₃)₂", .045, 2]],
+  ([ion, f, c, k]) => ({ q: `What is the concentration of ${ion} ions in a ${s(c)} mol dm⁻³ solution of ${f}?`, v: c * k, hint: "in mol dm⁻³", work: [`each formula unit gives ${k} ${ion} ions: ${k} × ${s(c)} = ${s(c * k)} mol dm⁻³`], slips: [[c, `Each formula unit gives ${k} ${ion} ions, not 1.`], [c / k, "There are more of these ions than formula units, so multiply."]] })),
+ T("sample", "mix", "Taking a smaller sample changes some quantities and not others.", ["2025-01|5"], ONE,
+  () => ({ q: "You pour 25 cm³ out of 250 cm³ of MgCl₂ solution. How does the 25 cm³ compare with the 250 cm³?", cats: ["The same", "10 times smaller"], items: [["concentration in mol dm⁻³", 0, "It's how much is in **each dm³**, so it doesn't depend on how much you pour."], ["moles of MgCl₂", 1, "There's less solution, so fewer **moles**."], ["concentration of Cl⁻ ions", 0, "Still a **concentration**, so it doesn't change."], ["number of Cl⁻ ions", 1, "A **number** of ions depends on how much solution you have."], ["concentration in g dm⁻³", 0, "Still a **concentration**, in different units."]], sum: "Concentration: no volume needed for “ions per formula unit” questions. Moles, mass or number: use the volume." })),
+ F("fix-unit", "mix", "A volume left in cm³ makes the answer 1000 times out.", ["2025-10|6"], [["5.85 g of sodium chloride (M = 58.5)", 5.85, 58.5, 500], ["2.00 g of sodium hydroxide (M = 40.0)", 2, 40, 250]],
+  ([q, m, Mr, V]) => ({ q: `${q} is dissolved to make ${V} cm³ of solution. A student finds the concentration in mol dm⁻³.`, lines: [`moles = ${s(m)} ÷ ${Mr.toFixed(1)} = ${s(m / Mr)} mol`, `concentration = ${s(m / Mr)} ÷ ${V} = ${s(m / Mr / V)} mol dm⁻³`], bad: 1, why: `The volume is in cm³. The unit mol **dm⁻³** needs dm³, so divide by ${V / 1000}.`, then: { t: "n", q: "Now do it right. What is the concentration?", v: m / Mr / (V / 1000), hint: "in mol dm⁻³", work: [`${s(m / Mr)} ÷ ${V / 1000} = ${s(m / Mr / (V / 1000))} mol dm⁻³`], slips: [[m / Mr / V, "That's the student's answer."], [m / (V / 1000), "That's in g dm⁻³. Use moles, not grams."]] } })),
+ F("fix-ions", "mix", "The compound's moles are right. The last step is the one that gets forgotten.", ["2025-01|2", "2025-01|5"], [["chloride ions", "20.0 cm³ of 0.300 mol dm⁻³ MgCl₂", 20, .3, 2, "MgCl₂"], ["sulfate ions", "50.0 cm³ of 0.0400 mol dm⁻³ Al₂(SO₄)₃", 50, .04, 3, "Al₂(SO₄)₃"]],
+  ([ion, q, V, c, k, f]) => ({ q: `A student finds the moles of ${ion} in ${q}.`, lines: [`volume = ${s(V)} ÷ 1000 = ${s(V / 1000)} dm³`, `moles of ${f} = ${s(c)} × ${s(V / 1000)} = ${s(c * V / 1000)} mol`, `so moles of ${ion} = ${s(c * V / 1000)} mol`], bad: 2, why: `Each ${f} gives ${k} ${ion}, so multiply by ${k}.`, then: { t: "n", q: `Now do it right. How many moles of ${ion}?`, v: c * V / 1000 * k, hint: "in mol", work: [`${s(c * V / 1000)} × ${k} = ${s(c * V / 1000 * k)} mol`], slips: [[c * V / 1000, `That's moles of ${f}.`]] } })),
+ M("ppm-idea", "new", "Specification 1.4: parts per million, including gases in the atmosphere.", ["2025-10|15(d)(i)"], ONE,
+  () => ({ in: "Per cent means out of a hundred. **Parts per million (ppm)** means out of a million, 10⁶.", q: "Air contains 35 ppm of carbon monoxide by volume. What does that mean?", o: [["35 dm³ of carbon monoxide in every 1 000 000 dm³ of air", "Any volume unit works, as long as both are the same."], ["35 dm³ of carbon monoxide in every 100 dm³ of air", "That would be 35 per cent."], ["35 g of carbon monoxide in every 1 000 000 dm³ of air", "Both parts have to be measured the same way. By volume means volume and volume."], ["35 mol of carbon monoxide in every dm³ of air", "ppm is a fraction, with no units. It isn't a concentration in mol dm⁻³."]] })),
+ N("ppm-pct", "new", "One mark, and it has been asked in both directions.", ["2024-01|13", "2023-10|12(a)"], [["250 ppm", "a percentage", .025, "250 ÷ 10⁶ × 100 = 0.0250%", 2.5e-4, 2.5e6], ["2.40%", "ppm", 24000, "2.40 ÷ 100 × 10⁶ = 24 000 ppm", 2.4e-4, .024], ["5.00 ppm", "a percentage", 5e-4, "5.00 ÷ 10⁶ × 100 = 5.00 × 10⁻⁴%", 5e-6, 5e4]],
+  ([a, b, v, w, x, y]) => ({ in: "1% = 10 000 ppm.", q: `Write ${a} as ${b}.`, v, hint: b === "ppm" ? "in ppm" : "as a percentage", work: [w], also: b === "ppm" ? "Multiplying by 10 000 in one step is fine." : "Dividing by 10 000 in one step is fine.", slips: [[x, b === "ppm" ? "You divided. There are more parts in a million than in a hundred, so the number gets bigger." : "That's the fraction. Multiply by 100 to make it a percentage."], [y, b === "ppm" ? "That's the fraction. Multiply it by 10⁶." : "You multiplied. A few parts in a million is a tiny percentage."]] })),
+ N("ppm-mass", "new", "For solutions, ppm is by mass.", ["2025-01|6", "2023-10|12(b)"], [["2.00 kg", 2000, 45], ["500 g", 500, 12]],
+  ([q, m, p]) => ({ q: `A solution contains ${p} ppm of a solute by mass. What mass of solute, in grams, is in ${q} of the solution?`, v: p / 1e6 * m, hint: "in g", work: [`${q === "500 g" ? "" : `${q} = 2000 g. `}${p} ÷ 10⁶ × ${m} = ${s(p / 1e6 * m, 2)} g`], slips: [[p * m / 1e3, "ppm is out of a million, not a thousand."], ...(q === "500 g" ? [] : [[p / 1e6 * 2, "Your answer is in kg. The question asks for grams."]])] })),
+ F("fix-ppm", "mix", "A shortcut that looks wrong at first, but isn't.", ["2025-01|6"], ONE,
+  () => ({ q: "A solution contains 80 ppm of a solute by mass. A student finds the mass of solute in 0.250 kg of it.", lines: ["1 ppm by mass is 1 mg in every kg, so 80 ppm is 80 mg per kg", "80 × 0.250 = 20 mg", "20 mg = 0.020 g"], bad: -1, why: "Every line is right. There are a million milligrams in a kilogram, so ppm by mass is the same as mg per kg. You can use this, or 80 ÷ 10⁶ × 250 g. Both give 0.020 g." })),
+ N("gas-num", "new", "The last two marks of an air pollution question.", ["2025-10|15(d)(i)"], [["carbon monoxide", .036], ["ozone", .6], ["methane", 1.2]],
+  ([g, V]) => ({ in: "At room conditions, 1 mol of **any** gas fills 24.0 dm³. The question gives you this number. moles = volume in dm³ ÷ 24.0", q: `How many molecules are in ${s(V)} dm³ of ${g}?\n[Molar volume = 24.0 dm³ mol⁻¹; L = 6.02 × 10²³ mol⁻¹]`, v: V / 24 * L, hint: "for example 1.5 x 10^20", work: [`${s(V)} ÷ 24.0 = ${s(V / 24)} mol`, `${s(V / 24)} × 6.02 × 10²³ = ${s(V / 24 * L)} molecules`], slips: [[V * L, "You used the volume as if it were moles. Divide by 24.0 first."], [V * 24 * L, "Divide by 24.0. This volume is much less than 1 mol fills."], [V / 24, "That's moles. Multiply by L to get molecules."]] })),
+ E("e-air", "exam", "Three or four linked marks: ppm, volume, moles, molecules.", ["2025-10|15(d)(i)"], [["sulfur dioxide", .5, 48], ["nitrogen dioxide", 2.5, 72]],
+  ([g, p, V]) => { const v = p / 1e6 * V * 1000, n = v / 24; return { q: `The safe limit for ${g} in a workshop is ${p.toFixed(2)} ppm by volume. The workshop has a volume of ${V}.0 m³. Calculate the maximum number of ${g} molecules allowed in the workshop.\n[Molar volume = 24.0 dm³ mol⁻¹; L = 6.02 × 10²³ mol⁻¹]`, marks: 4, ms: [[`volume of ${g} = ${p.toFixed(2)} ÷ 10⁶ × ${V}.0 = ${s(v / 1000)} m³`, "ppm-pct"], [`= ${s(v)} dm³`, "g-m3"], [`moles = ${s(v)} ÷ 24.0 = ${s(n)} mol`, "gas-num"], [`molecules = ${s(n)} × 6.02 × 10²³ = ${s(n * L)}`, "gas-num"]],
+   also: "Changing the room to dm³ at the start, or finding the moles of all the air and then taking the ppm of it, both score full marks." }; }),
+ E("e-soln", "exam", "Making a solution, then the ions in it.", ["2024-10|17(b)", "2025-01|5", "2025-01|2"], [["magnesium chloride, MgCl₂·6H₂O", "MgCl₂·6H₂O", 203.3, 250, .06, 2, 10], ["iron(III) chloride, FeCl₃·6H₂O", "FeCl₃·6H₂O", 270.3, 200, .05, 3, 20]],
+  ([f, h, Mr, V, c, k, a]) => { const n = c * V / 1000, ni = c * k * a / 1000; return { q: `Hydrated ${f}, is used to make ${V} cm³ of a ${s(c)} mol dm⁻³ solution.\n(a) Calculate the mass of ${h} needed. [2]\n(b) Calculate the concentration of chloride ions, in g dm⁻³. [2]\n(c) Calculate the number of chloride ions in ${a}.0 cm³ of the solution. [2]\n[M / g mol⁻¹: ${h} = ${Mr}, Cl = 35.5; L = 6.02 × 10²³ mol⁻¹]`, marks: 6, ms: [[`moles = ${s(c)} × ${V / 1000} = ${s(n)} mol`, "cv"], [`mass = ${s(n)} × ${Mr} = ${s(n * Mr)} g`, "weigh"], [`chloride = ${k} × ${s(c)} = ${s(c * k)} mol dm⁻³`, "ion-c"], [`${s(c * k)} × 35.5 = ${s(c * k * 35.5)} g dm⁻³`, "gdm"], [`moles of Cl⁻ in ${a}.0 cm³ = ${s(c * k)} × ${a}.0 ÷ 1000 = ${s(ni)} mol`, "fix-ions"], [`number = ${s(ni)} × 6.02 × 10²³ = ${s(ni * L)}`, "fix-ions"]],
+   also: "The volume in (a) doesn't matter for (b), because a concentration is the same in any amount of the solution." }; })
+ ] };
+
+/* ===================== Understanding: why it works =====================
+   Extra cards that ask for the reason, placed after the card they build on. */
+const put = (id, after, ...cards) => { const a = QUIZ[id].cards; a.splice(a.findIndex(c => c.k === after) + 1, 0, ...cards); };
+const why = (k, e, q, o, r = []) => M(k, "why", e, r, ONE, () => ({ q, o }));
+const X = (k, e, sets, mk) => E(k, "explain", e, [], sets, mk);
+
+put("chem-amounts.0", "mole",
+ why("why-mole", "This is the reason the whole topic exists. Get it and the calculations stop being rules to memorise.", "Why do chemists count in moles instead of just comparing grams?", [
+  ["Particles react in whole-number ratios, and equal masses of different substances hold different numbers of particles", "One carbon atom joins with two oxygen atoms, whatever they weigh. To get the right numbers you have to count, and moles are how you count things too small to see."],
+  ["A mole is a more accurate unit of mass than a gram", "A mole isn't a mass at all. It's a number of particles, like a dozen but far bigger."],
+  ["Every substance has the same mass per mole", "The opposite is true. 1 mol of helium is 4.0 g and 1 mol of CO₂ is 44.0 g. It's the **number** that's the same."],
+  ["Grams can't be used for gases", "You can weigh a gas. The problem is that its mass alone doesn't tell you how many particles there are."]]),
+ why("why-mass", "Seeing this makes n = m ÷ M obvious instead of something to remember.", "12.0 g of carbon and 24.3 g of magnesium contain the same number of atoms. Why?", [
+  ["Each magnesium atom is about twice as heavy as each carbon atom, so the same number of them weighs about twice as much", "Think of 100 table tennis balls and 100 golf balls: same number, different mass. Dividing a mass by “mass per mole” undoes that difference and leaves you with the count."],
+  ["Magnesium atoms are packed twice as closely together", "Packing changes the density, not how many atoms are in a given mass."],
+  ["They would have the same number of atoms at any mass", "No. 12.0 g of magnesium has only about half as many atoms as 12.0 g of carbon."],
+  ["Both contain 6 protons", "Magnesium has 12 protons. The number of protons tells you which element it is."]]));
+put("chem-amounts.0", "sf", X("x-moles", "Explaining it without a formula shows you understand it.", [["methane, CH₄", "oxygen, O₂", 8, 16, 32, "twice"], ["water, H₂O", "glucose, C₆H₁₂O₆", 9, 18, 180, "ten times"]],
+ ([a, b, m, A, B, k]) => ({ q: `You have ${m.toFixed(1)} g of ${a}, and ${m.toFixed(1)} g of ${b}. Which contains more molecules? Explain why, in your own words.\n[M / g mol⁻¹: ${A}.0 and ${B}.0]`, marks: 3, ms: [[`${a.split(",")[0]} has more molecules`, "why-mass"], [`each ${a.split(",")[0]} molecule is lighter (${A}.0 compared with ${B}.0)`, "why-mass"], [`so the same mass holds ${k} as many moles (${s(m / A)} mol compared with ${s(m / B)} mol), and more moles means more molecules`, "moles"]] })));
+
+put("chem-amounts.1", "div-by",
+ why("why-div", "If you know why you divide, you'll never divide by the wrong number.", "Why do you divide each element's mass by its Ar when finding a formula?", [
+  ["A formula counts atoms, and heavier atoms use up more of the mass each", "Dividing by Ar turns “how much does it weigh” into “how many are there”. Only then can you compare the elements fairly."],
+  ["To turn percentages into grams", "Taking 100 g of the compound does that. Dividing by Ar comes after."],
+  ["To make the numbers add up to 100", "They don't add up to 100 afterwards, and they don't need to. Only the ratio matters."],
+  ["Because lighter elements react faster", "Speed has nothing to do with the formula. It's only about how many atoms are joined together."]]));
+put("chem-amounts.1", "hydrate",
+ why("why-heat", "“Heat to constant mass” comes up in practical questions, and you have to say why.", "Why do you heat, weigh and heat again until the mass stops changing?", [
+  ["To be sure all the water has gone", "If the mass is still dropping, water is still leaving. Two equal masses in a row mean there's none left to lose."],
+  ["To make the solid melt", "You want the water to leave and the solid to stay as it is."],
+  ["To make the balance more accurate", "Repeat weighing here checks that the **change** has finished, not the balance."],
+  ["To let the solid take in water from the air", "That's what you're trying to avoid. It would make the solid look too heavy."]], ["2024-10|17(a)(iii)"]));
+put("chem-amounts.1", "ways", X("x-formula", "Masses and numbers of atoms are different things. This checks you can say why.", [["50% sulfur and 50% oxygen", "SO", "a sulfur atom is about twice as heavy as an oxygen atom (32.1 and 16.0)", "equal masses hold twice as many oxygen atoms as sulfur atoms", "SO₂", "S = 32.1, O = 16.0"], ["80% copper and 20% sulfur", "Cu₄S", "a copper atom is about twice as heavy as a sulfur atom (63.5 and 32.1)", "4 times the mass is only 2 times as many copper atoms", "Cu₂S", "Cu = 63.5, S = 32.1"]],
+ ([c, wrong, a, b, f, d]) => ({ q: `A compound is ${c} by mass. A student says its formula must be ${wrong}. Explain what the student has got wrong, and give the right formula.\n[Ar: ${d}]`, marks: 3, ms: [["the percentages compare masses, but a formula compares numbers of atoms", "why-div"], [`${a}, so ${b}`, "why-div"], [`the formula is ${f}`, "emp"]] })));
+
+put("chem-amounts.2", "bal-o2",
+ why("why-bal", "It explains the one rule of balancing: big numbers only.", "Why can you never balance an equation by changing a small number, such as turning H₂O into H₂O₂?", [
+  ["It would be a different substance", "H₂O is water. H₂O₂ is hydrogen peroxide. The big numbers say **how many**; the small ones say **what it is**, and that's fixed by nature."],
+  ["It would change the state symbol", "The state isn't the problem. The formula no longer describes what's really made."],
+  ["Small numbers can only be 1, 2 or 3", "They can be larger, as in C₆H₁₂O₆."],
+  ["The equation would have too many atoms", "It might even balance. It would just describe a reaction that doesn't happen."]]));
+put("chem-amounts.2", "spect",
+ why("why-ionic", "Once you can picture this, ionic equations stop being a trick.", "Sodium chloride solution is mixed with silver nitrate solution. Why do Na⁺ and NO₃⁻ get left out of the ionic equation?", [
+  ["They're floating separately in the water before and after, so nothing has happened to them", "In solution, ions aren't in pairs: all four kinds drift about on their own. Ag⁺ and Cl⁻ meet and lock together as a solid. The other two carry on as before."],
+  ["They evaporate during the reaction", "They stay in the solution the whole time."],
+  ["They cancel because their charges are opposite", "Opposite charges aren't the reason. Ag⁺ and Cl⁻ are opposite too, and they stay in the equation."],
+  ["They join up to make solid sodium nitrate", "Sodium nitrate dissolves in water, so its ions stay separate."]]));
+put("chem-amounts.2", "no-ppt", X("x-ionic", "The best test of whether you can picture what's happening in the beaker.", [["HCl(aq) reacting with NaOH(aq), and HNO₃(aq) reacting with KOH(aq),", "acids and alkalis are already split into separate ions in water", "Na⁺, K⁺, Cl⁻ and NO₃⁻ stay dissolved and unchanged", "the only thing that happens in both is H⁺ + OH⁻ → H₂O"], ["AgNO₃(aq) reacting with NaCl(aq), and AgNO₃(aq) reacting with KCl(aq),", "dissolved salts are already split into separate ions in water", "Na⁺, K⁺ and NO₃⁻ stay dissolved and unchanged", "the only thing that happens in both is Ag⁺ + Cl⁻ → AgCl, a solid"]],
+ ([q, a, b, c]) => ({ q: `${q} have exactly the same ionic equation. Explain why.`, marks: 3, ms: [[a, "split"], [b, "why-ionic"], [c, "why-ionic"]] })));
+
+put("chem-amounts.3", "g-meaning",
+ why("why-route", "This one idea sits behind every reacting-mass question.", "To go from grams of one substance to grams of another, why do you have to go through moles?", [
+  ["The equation compares numbers of particles, and particles of different substances have different masses", "It's like a recipe: “2 slices of bread to 1 slice of cheese” tells you how many, not what they weigh. Turn grams into a count, use the recipe, then turn the count back into grams."],
+  ["Because mass isn't conserved in a reaction", "Mass **is** conserved. The total mass before and after is the same."],
+  ["Because grams are too small a unit for reactions", "Grams are fine. The problem is that the big numbers don't compare grams."],
+  ["Because the answer has to be in moles", "The answer is often in grams. Moles are the bridge in the middle."]]));
+put("chem-amounts.3", "yield",
+ why("why-loss", "“Suggest why the yield is less than 100%” is a common short question.", "A student works carefully and still gets a yield of 78%. Which reason makes sense?", [
+  ["Some of the product was left behind when it was filtered or moved to another container", "Other good reasons: the reaction didn't finish, or some reactant turned into something else. The equation gives the most you **could** get. Real experiments lose some."],
+  ["Some atoms were destroyed in the reaction", "Atoms are never destroyed. The missing 22% is somewhere else: in the filter paper, in the solution, or not yet reacted."],
+  ["The atom economy was 78%", "Atom economy comes from the equation and says nothing about what's lost in an experiment."],
+  ["The product was still wet when it was weighed", "Water adds mass, so that would make the yield look too **high**."]]));
+put("chem-amounts.3", "yield-ae", X("x-excess", "Explaining what the limiting reactant does shows you understand it.", [["0.20 mol of magnesium burns in plenty of oxygen. 2Mg + O₂ → 2MgO", "oxygen", "magnesium", "0.20 mol of Mg can only make 0.20 mol of MgO"], ["0.10 mol of calcium carbonate reacts with plenty of acid. CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂", "acid", "calcium carbonate", "0.10 mol of CaCO₃ can only make 0.10 mol of CO₂"]],
+ ([q, ex, lim, fix]) => ({ q: `${q}\nA student says adding even more ${ex} would make more product. Explain why it wouldn't.`, marks: 3, ms: [[`${lim} is the limiting reactant: it runs out first`, "lim"], [`${fix}, whatever else is there`, "g-ratio"], [`the extra ${ex} has nothing left to react with, so it's just left over`, "lim"]] })));
+
+put("chem-amounts.4", "conc",
+ why("why-dilute", "Knowing what changes and what doesn't is most of this topic.", "You have 100 cm³ of a 0.40 mol dm⁻³ solution. You add water until there's 200 cm³. What happens, and why?", [
+  ["The concentration halves to 0.20 mol dm⁻³, because the same moles are spread through twice the volume", "Water adds no solute, so the **moles** can't change. They just have more room. It's the same squash with more water in the glass."],
+  ["The concentration stays at 0.40 mol dm⁻³, because no solute was removed", "The moles stay the same, but there's now less of it in each cm³. That's what concentration measures."],
+  ["The moles halve, because the solution is weaker", "Nothing was taken out, so the moles are the same as before."],
+  ["The concentration doubles, because the volume doubled", "More volume for the same moles means a weaker solution, not a stronger one."]]));
+put("chem-amounts.4", "weigh",
+ why("why-hydrate", "It tells you which molar mass to use without having to remember a rule.", "Why do you need a bigger mass of Na₂CO₃·10H₂O than of Na₂CO₃ to make the same solution?", [
+  ["Part of every gram of the hydrated solid is water, so each gram holds fewer moles of Na₂CO₃", "You need the same **number** of Na₂CO₃ units either way. In the hydrated solid each one carries ten water molecules with it, and the balance weighs those too."],
+  ["The hydrated solid doesn't dissolve as well", "It all dissolves. The difference is in what you're weighing."],
+  ["The water in the solid makes the solution weaker, so you add extra", "The solution is made up to a fixed volume, so that water makes no difference to the concentration."],
+  ["Hydrated solids have a smaller molar mass", "They have a larger one: 286.0 compared with 106.0."]]));
+put("chem-amounts.4", "fix-ppm", X("x-ions", "Being able to say why is what stops you forgetting the × 2.", [["magnesium chloride, MgCl₂", "sodium chloride, NaCl", "chloride", "each MgCl₂ gives 2 Cl⁻ ions when it dissolves, but each NaCl gives only 1", "0.20 mol dm⁻³ compared with 0.10 mol dm⁻³"], ["aluminium sulfate, Al₂(SO₄)₃", "sodium sulfate, Na₂SO₄", "sulfate", "each Al₂(SO₄)₃ gives 3 SO₄²⁻ ions when it dissolves, but each Na₂SO₄ gives only 1", "0.30 mol dm⁻³ compared with 0.10 mol dm⁻³"]],
+ ([a, b, ion, w, n]) => ({ q: `Two solutions are both 0.10 mol dm⁻³. One is ${a}, and the other is ${b}. Which has the higher concentration of ${ion} ions? Explain why.`, marks: 3, ms: [[`the ${a.split(",")[0]} solution`, "ion-c"], [w, "ion-c"], [`both have the same moles of compound in each dm³, so the ${ion} ions are ${n}`, "ion-c"]] })));
+
+/* Why each step works: shown after the answer, and when you're stuck. */
+const Y = {
+"chem-amounts.0": {
+ "g-count": "The bracket is a package. Ca(NO₃)₂ means one calcium ion with **two whole nitrate groups**, so everything inside the package comes twice.",
+ "g-words": "Each word answers a different question. Element or compound: how many **kinds** of atom? Atom, molecule or ion: how are the atoms **arranged**?",
+ "g-mr": "Mr is just the mass of all the atoms in the formula added up, on a scale where a carbon-12 atom is exactly 12.",
+ "terms": "Sodium chloride is a huge lattice of ions, so there's no such thing as one molecule of it. That's why it gets “formula mass” instead.",
+ "ar-def": "Real chlorine is a mixture of ³⁵Cl and ³⁷Cl. There's about three times as much of the lighter one, so the average sits nearer 35. That pull towards the commoner isotope is what “weighted” means.",
+ "mole": "A mole is a number, like a dozen. A dozen eggs and a dozen cars are both 12 things, and nobody expects them to weigh the same or have the same number of parts.",
+ "why-mole": "Atoms combine by number, but a balance only measures mass. Moles are the link between what you can weigh and what's really reacting.",
+ "moles": "M tells you what one mole weighs. Dividing your mass by it asks “how many moles' worth do I have?”, just like dividing money by the price of one item.",
+ "why-mass": "The number in the periodic table does double duty: it's the mass of one atom compared with others, and the grams you need for one mole.",
+ "which-n": "It's one fact seen three ways: mass = moles × mass of one mole. The units check it for you: g ÷ (g per mol) leaves mol.",
+ "which-k": "A mole of boxes with 3 things in each contains 3 moles of things. You're only asking how many of the chosen thing are inside each formula.",
+ "atoms": "You can only weigh a huge crowd, so go in steps: mass tells you moles of molecules, the formula tells you atoms in each one, and L turns moles into an actual number.",
+ "fix-atoms": "Moles always belong to a particle. Write “mol **of CH₄**” next to your number and you'll see at once that it isn't yet mol of H.",
+ "fix-none": "Multiplying can be done in any order, so “molecules × 4” and “moles × 4” end at the same place.",
+ "ions": "When a salt is made, whole groups such as NO₃⁻ stay bonded together and act as one charged particle. So you count groups, not the atoms inside them.",
+ "reverse": "Run the chain backwards: number → moles → mass. Dividing by L asks “how many lots of 6.02 × 10²³ is this?”",
+ "drop": "Density is the mass packed into each cm³. Volume × density gives you the mass, and once you have a mass you're back on familiar ground.",
+ "ways": "Every correct route does the same three jobs: get to moles, allow for 2 H in each molecule, multiply by L. The order is up to you.",
+ "sf": "Significant figures show how precisely you know a number. The data had 3 figures, so rounding to 1 throws away information you really had." },
+"chem-amounts.1": {
+ "g-ratio": "Atoms are whole things that join together, so a formula can only have whole numbers. Multiplying both sides by the same amount keeps the ratio the same.",
+ "g-water": "Hydrogen atoms aren't lost in burning, they're only rearranged. Every pair of them ends up in one water molecule.",
+ "g-pct": "Percentage by mass asks what share of the formula's total mass belongs to one element, so you need all of that element's atoms.",
+ "emp-def": "Percentages and masses only tell you the ratio of the atoms. C₂H₄ and C₄H₈ have identical percentages, so an analysis alone can only give you CH₂.",
+ "div-by": "Inside a compound there are no Cl₂ molecules, only chlorine atoms bonded to something else. You're counting those atoms, so you use the mass of one atom.",
+ "why-div": "Mass alone misleads you. Hydrogen may be a small share of the mass and still be most of the atoms, because each one is so light.",
+ "emp": "100 g is just a handy amount: it makes 52.2% into 52.2 g. Dividing by the smallest sets that element to 1, so you can see the others compared with it.",
+ "notwhole": "2.5 atoms to every 1 really means 5 to every 2. The decimal is a sign that you haven't scaled up far enough, not a number to round.",
+ "fix-O2": "Dividing by 32 counts **pairs** of oxygen atoms, so you get half as many as there are. O₂ only matters when you mean oxygen gas.",
+ "scale": "The molecule is built from whole copies of the empirical unit. Dividing the masses tells you how many copies fit.",
+ "stop-or-scale": "Empirical is the simplest ratio and molecular is the real molecule. The molar mass is the extra fact that gets you from one to the other.",
+ "oxygen": "All the carbon and hydrogen in the products came from the compound, but the oxygen came from two places: the compound and the air. That's why oxygen has to be found by what's missing.",
+ "fix-comb": "Follow the atoms. The compound's hydrogen is now inside the water, 2 atoms in every molecule, so moles of H is always twice the moles of water.",
+ "hydrate": "x is a count: how many water molecules sit in the crystal with each formula unit. Counts come from moles, so turn both masses into moles and compare.",
+ "why-heat": "Any water left behind would be counted as solid, which spoils both masses at once.",
+ "hyd-pct": "A percentage is the same for any sized sample, so pretend you have 100 g. Then it's the same question as before.",
+ "ways": "The formula depends only on the ratio of atoms. Any method that turns masses into numbers of atoms will find it." },
+"chem-amounts.2": {
+ "g-ions": "Atoms lose or gain electrons until their outer shell is full. Magnesium has 2 outer electrons to lose, so it ends up 2+.",
+ "g-formula": "A compound has no overall charge. So you keep adding ions until the positives and negatives cancel exactly.",
+ "g-acid": "The acid gives away its H⁺. With a carbonate, 2H⁺ + CO₃²⁻ breaks up into water and carbon dioxide. What's left, the metal ion and the acid's negative ion, is the salt.",
+ "g-states": "(l) means a pure liquid. (aq) means particles spread out among water molecules. That difference decides whether ions are free to move and react.",
+ "bal-o2": "Atoms aren't made or destroyed, so both sides must match. Oxygen goes last because O₂ is an element: changing its number doesn't disturb anything you've already fixed.",
+ "why-bal": "A formula is a fact about a substance. An equation is a count of how many of each you need.",
+ "half": "An equation is a ratio. 1 to 6.5 and 2 to 13 say the same thing, just as half a mole of O₂ is a perfectly real amount.",
+ "bal-new": "You don't need to know the chemistry. Atoms going in must equal atoms coming out, so the side you can count tells you the missing number.",
+ "split": "Dissolving pulls the ions apart, so they really are separate in the water. In a solid they're locked together, and in H₂O and CO₂ there are no ions at all. You write what's really there.",
+ "spect": "An equation should show what changes. Ions that are the same before and after haven't taken part.",
+ "why-ionic": "Picture four kinds of ion drifting in water. A reaction only happens when two of them join into something that doesn't come apart again: a solid, water or a gas.",
+ "ppt": "Two ions that attract each other strongly enough to beat the pull of the water lock together and drop out as a solid.",
+ "fix-solid": "In a solid carbonate the ions aren't free. The acid's H⁺ has to attack the solid itself, so the whole solid is one of the reactants.",
+ "which-carb": "The same reaction happens to CO₃²⁻ in both. The only difference is whether it starts out free in water or locked in a solid.",
+ "fix-charge": "Charge is carried by electrons, and electrons can't vanish. Every electron one metal loses has to be gained by the other, so the total charge can't change.",
+ "full-or-ionic": "They describe the same reaction. The full one lists every substance; the ionic one shows only what changes.",
+ "obs": "“Hydrogen” is a conclusion you reach afterwards, from a test or from knowing the reaction. Your eyes only see bubbles.",
+ "no-ppt": "Mixing gives the ions a chance to swap partners. If every possible pair is soluble, they all stay floating and nothing happens." },
+"chem-amounts.3": {
+ "g-meaning": "2Mg + O₂ is a picture of particles: two atoms meet one molecule. A mole is just a bigger count, so the same numbers work for moles.",
+ "why-route": "Mass → moles → ratio → moles → mass. The ratio step is the only place where you move from one substance to another.",
+ "g-ratio": "It's scaling a recipe. If 3 eggs make 2 cakes, dividing by 3 tells you what one egg makes, and multiplying by 2 gives the cakes.",
+ "g-units": "M is in grams per mole, so the mass has to be in grams for the units to cancel.",
+ "s1": "You're counting the aluminium. M is for one mole of Al, so the big 2 has no place here: it tells you about the reaction, not about your sample.",
+ "s2": "This is the step where you change substance. Compare the big numbers: 3 Cl₂ for every 2 metal atoms means one and a half times as many.",
+ "s3": "Now you know how many, and you want the weight, so multiply by what one mole weighs. Chlorine gas goes about in pairs, so one mole of it is 71.0 g.",
+ "mass1": "The zinc or magnesium atoms are all still there afterwards. Same number of units, each one lighter because it has lost a CO₂.",
+ "mass": "Three small questions in a row: how many have I got, how many does that make, and what do they weigh?",
+ "fix-mass": "“2 to 1” means two atoms for each molecule. A Cl₂ molecule weighs about three times as much as a sodium atom, so the masses can't also be 2 to 1.",
+ "need-lim": "The reaction stops when one reactant runs out. If you're told one is in excess, you already know which that is. If not, you have to find out.",
+ "lim": "With 10 slices of bread and 8 slices of cheese, you can only make 5 sandwiches at 2 slices of bread each. Bread runs out first even though there was more of it.",
+ "ways-lim": "Each valid method asks the same question: is there enough of one to use up all of the other?",
+ "yield": "The equation tells you the most you could possibly make. Yield says what share of that you really got, so both numbers must be for the **product**.",
+ "why-loss": "Nothing disappears. The missing product is on the filter paper, still dissolved, or was never made.",
+ "fix-hyd": "The crystals on the balance include their water. If your maximum leaves it out, you're comparing wet crystals with dry powder, and the answer comes out over 100%.",
+ "yield-dir": "80% means you get 8 for every 10 you could have had. To end up with 8, you had to plan for 10.",
+ "yield-back": "Plan for the loss before you start. Dividing by 0.80 answers “what number, after losing 20%, leaves me with what I need?”",
+ "ae": "It asks how much of the mass you put in ends up as something useful. The rest is waste, however well the experiment goes.",
+ "yield-ae": "Yield: how well did it go? Atom economy: how wasteful is the reaction, even if it goes perfectly?" },
+"chem-amounts.4": {
+ "g-cm3": "A dm³ is a cube 10 cm along each side: 10 × 10 × 10 = 1000 cm³.",
+ "g-m3": "A cubic metre is a cube 10 dm along each side: 10 × 10 × 10 = 1000 dm³.",
+ "g-soln": "The dissolved particles are spread through the whole mixture, so that's the volume that matters.",
+ "conc": "Concentration tells you how crowded the particles are: how many moles you'd find in one full dm³, even if you only have a small beaker.",
+ "why-dilute": "Moles is how much there is. Concentration is how spread out it is. Adding water changes the second and not the first.",
+ "cv": "If each dm³ holds 0.200 mol, a fraction of a dm³ holds that fraction of 0.200 mol.",
+ "which-c": "All three come from one sentence: moles = how crowded × how much space. Rearrange it for whichever one is missing.",
+ "gdm": "It's the same crowd, described by weight instead of by number. Each mole weighs M grams, so multiply by M.",
+ "weigh": "Work out how many moles have to be in the flask, then ask what that many weighs in the form you're actually putting on the balance.",
+ "why-hydrate": "The same idea as in yield: use the molar mass of what's really on the balance.",
+ "ways": "Each right route allows for two things: the strength you want, and how much of it you're making.",
+ "ion-c": "When FeCl₃ dissolves it falls apart: one Fe³⁺ and three Cl⁻, all moving separately. So there are three times as many Cl⁻ as there were FeCl₃.",
+ "sample": "A sip of squash tastes just as strong as the whole glass, but there's less squash in it.",
+ "fix-unit": "0.100 mol in half a dm³ must be 0.200 in a whole one. Asking “what would a full dm³ hold?” is a quick check on any answer.",
+ "fix-ions": "Your sum counted the formula units you dissolved. The question asks for one kind of ion, so go back to the formula and count how many of them each unit releases.",
+ "ppm-idea": "For tiny amounts, percentages are awkward: 35 ppm is 0.0035%. Counting in a million gives you easy numbers.",
+ "ppm-pct": "There are 10 000 hundreds in a million. So one part in every hundred is the same as 10 000 parts in every million.",
+ "ppm-mass": "ppm is a fraction, so multiply it by the total. Whatever unit you use for the total is the unit you get back.",
+ "fix-ppm": "A kilogram is a million milligrams, so “mg in each kg” really is parts per million.",
+ "gas-num": "Gas particles are so far apart that their own size hardly matters. That's why a mole of any gas takes up the same space at the same temperature and pressure." }
+};
+Object.entries(Y).forEach(([id, ys]) => QUIZ[id].cards.forEach(c => { if (ys[c.k]) c.y = ys[c.k]; }));
+})();
