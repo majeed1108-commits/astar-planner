@@ -201,14 +201,16 @@ test("memory model: a good first review sets stability from FSRS defaults, then 
 test("memory model: an easy first review waits 3 days; a second success uses the model's longer gap", () => {
   updateSrs("bio-t1.2", 100); eq(state.srs["bio-t1.2"].interval, 3);
   state.srs["bio-t1.3"] = { S: 10, D: 5, interval: 10, last: ago(9), due: T, reps: 2 };
-  updateSrs("bio-t1.3", 80); ok(state.srs["bio-t1.3"].interval > 10, "gap " + state.srs["bio-t1.3"].interval);
+  const wp = writtenProven; writtenProven = () => true;   // proven in writing (v6.39 cap off)
+  updateSrs("bio-t1.3", 80); writtenProven = wp; ok(state.srs["bio-t1.3"].interval > 10, "gap " + state.srs["bio-t1.3"].interval);
 });
 test("memory model: reviews are spread to the quietest nearby day", () => {
   const saved = state.srs; state.srs = {};
+  const wp = writtenProven; writtenProven = () => true;   // proven in writing (v6.39 cap off)
   const want = Math.round(intervalFor(nextMemory({ S: 40, D: 5 }, 3, 40).S, weightedTarget("bio-t1.0")));
   for (let i = 0; i < 6; i++) state.srs["x" + i] = { due: addDays(T, want) };
   state.srs["bio-t1.0"] = { S: 40, D: 5, interval: 40, last: ago(40), due: T, reps: 3 };
-  updateSrs("bio-t1.0", 80);
+  updateSrs("bio-t1.0", 80); writtenProven = wp;
   const got = state.srs["bio-t1.0"].interval;
   ok(got !== want && Math.abs(got - want) <= Math.max(1, Math.round(want * 0.05)), `want ${want}, got ${got}`);
   state.srs = saved;
@@ -1664,6 +1666,46 @@ test("quiz lessons: restarting a quiz wins over the finished copy on another dev
   const a = { f: {}, ok: {}, m: {}, runs: 1 }, b = { f: { x: 1 }, ok: { x: 1 }, m: {}, runs: 0, done: true };
   eq(mergeValue(b, a, ["qz", "p"]), a); eq(mergeValue(a, b, ["qz", "p"]), a);
   eq(Object.keys(mergeValue({ ...b, ok: { y: 1 } }, b, ["qz", "p"]).ok).length, 2, "same run: progress from both");
+});
+test("v6.39: a lesson is learnt after its teaching plus one written answer, not multiple choice alone", () => {
+  const saved = JSON.stringify({ h: state.history, t: state.teach, s: state.scores }), id = "chem-amounts.4";
+  state.teach = { ...(state.teach || {}), [id]: { p: 4, done: true, doneOn: "2026-12-20" } };
+  state.history[id] = [{ d: "2026-12-20", p: 100, s: "mcq" }];
+  ok(!lessonLearnt(id), "teaching + multiple choice is not enough");
+  state.history[id].push({ d: "2026-12-21", p: 50, s: "lesson", q: 0 });
+  ok(lessonLearnt(id) && lessonDoneOn(id) === "2026-12-21", "one written answer completes it");
+  const o = JSON.parse(saved); state.history = o.h; state.teach = o.t; state.scores = o.s;
+});
+test("v6.39: a lesson under 40% is fixed first, and a 4th right MCQ in a day is replaced", () => {
+  const saved = JSON.stringify({ h: state.history, t: state.teach }), id = "chem-amounts.3", t = todayStr();
+  state.teach = { ...(state.teach || {}), [id]: { p: 4, done: true, doneOn: "2026-12-27" } };
+  state.history[id] = [0, 0, 0, 0, 0].map(p => ({ d: "2026-12-27", p, s: "lesson", q: 0 }));
+  ok(fixFirstLesson(t) !== id, "strict self-marks alone don't trigger a re-teach");
+  state.history[id] = [0, 100, 0, 0, 0, 0, 0, 0].map(p => ({ d: "2026-12-27", p, s: "feed" }));
+  ok(fixFirstLesson(t) !== id, "skimmed (teaching ticked, no real written answer): a normal lesson, not a re-teach");
+  state.history[id].push({ d: "2026-12-27", p: 50, s: "lesson", q: 0 }, { d: "2026-12-27", p: 0, s: "feed" });
+  eq(fixFirstLesson(t), id);
+  ok(todaySteps().some(x => x.k === "fix" && x.key === id) || !focusActive(), "fix step on Today");
+  state.history[id] = [{ d: t, p: 100, s: "mcq" }];
+  ok(mcqEnoughToday(id), "one right pick today, then a written question");
+  const o = JSON.parse(saved); state.history = o.h; state.teach = o.t;
+});
+test("v6.39: multiple choice alone can't push a review past a week", () => {
+  const saved = JSON.stringify({ h: state.history, s: state.srs }), id = "chem-amounts.5";
+  state.history[id] = [{ d: "2026-12-01", p: 100, s: "mcq" }]; delete state.srs[id];
+  for (let i = 0; i < 6; i++) { state.history[id].push({ d: todayStr(), p: 100, s: "mcq" }); updateSrs(id, 100); state.srs[id].last = addDays(todayStr(), -20); state.srs[id].prev = null; }
+  ok(state.srs[id].interval <= 7, "capped at 7 days without a written answer");
+  state.history[id].push({ d: "2026-12-05", p: 100, s: "lesson", q: 0 });
+  ok(writtenProven(id), "a right written answer on a later day lifts the cap");
+  const o = JSON.parse(saved); state.history = o.h; state.srs = o.s;
+});
+test("v6.39: study time is heartbeats joined up to a 15-minute timeout (WakaTime's method)", () => {
+  const saved = JSON.stringify(state.timeLog || {}), t = todayStr(), t0 = Date.now() - 3600000; state.timeLog = {}; lastBeat = null;
+  heartbeat(t0); heartbeat(t0 + 4 * 60000); heartbeat(t0 + 14 * 60000);
+  if (document.visibilityState === "visible") eq(state.timeLog[t].s, 14 * 60, "gaps of 4 and 10 minutes both count");
+  heartbeat(t0 + 40 * 60000);
+  if (document.visibilityState === "visible") eq(state.timeLog[t].s, 14 * 60, "a 26-minute gap doesn't count");
+  state.timeLog = JSON.parse(saved); lastBeat = null;
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

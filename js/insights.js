@@ -21,6 +21,9 @@ function unitLessonCount(code) {
   return `${ids.filter(lessonResult).length} of ${ids.length} lessons done.`;
 }
 function predictionCard(s) {
+  // v6.39: no grade or A* chance until most of a unit is learnt (see gradeHidden in habit.js).
+  if (subjectEarly(s.subjectKey)) return `<div class="card"><p class="eyebrow">${escapeHtml(s.name)} · predicted grade</p>
+    <div class="grade-row"><span class="grade grade-none" aria-hidden="true">?</span><span>Not yet</span></div>${estimateBlock(s.subjectKey)}</div>`;
   const a2Gap = 90 - s.a2, overallGap = 80 - s.overall, rule = board().subjects[s.subjectKey].aStar;
   const advice = s.noEvidence ? "" : s.grade === "A*" ? "On course for A*. Keep the A2 papers at 90%+." :
     overallGap > 0 ? `About ${Math.ceil(overallGap)} more UMS points on average for an A, and an A2 average of 90% for A*.` :

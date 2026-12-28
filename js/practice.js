@@ -126,6 +126,14 @@ function quizShift(results) {
 }
 function resolveSlot(it, shift, used = []) {
   const qs = LESSONS[it.pointId].questions, { level, why } = pointLevel(it.pointId, shift);
+  // v6.39: one written question that shows you understand a lesson (Today's list): the first core
+  // question you haven't answered, else the one you scored lowest on.
+  if (it.written) {
+    const core = typeof coreQuestions === "function" ? coreQuestions(it.pointId).map(o => o.qi) : qs.map((_, i) => i);
+    const fresh1 = core.find(i => state.scores[it.pointId + "#" + i] === undefined);
+    const qi = fresh1 ?? core.slice().sort((a, b) => state.scores[it.pointId + "#" + a] / qs[a].marks - state.scores[it.pointId + "#" + b] / qs[b].marks)[0] ?? 0;
+    return { type: "exam", pointId: it.pointId, qi, level, why };
+  }
   // Questions already asked on this point in this quiz are skipped while others remain.
   const fresh = (i) => used.length >= qs.length || !used.includes(i) ? 1 : 0;
   // Questions that belong to a later unit are never asked here.
@@ -148,7 +156,7 @@ function resolveSlot(it, shift, used = []) {
     if (r < cs) {
       const cards = makeCards(it.pointId);
       if (cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why };
-    } else if (r < cs + ms && hasMcq(it.pointId)) return { ...mcqItem(it.pointId), level, why };
+    } else if (r < cs + ms && hasMcq(it.pointId) && !(typeof mcqEnoughToday === "function" && mcqEnoughToday(it.pointId))) return { ...mcqItem(it.pointId), level, why };
   }
   let qi = open[weightedIndex(open.map(i => difficultyWeight(qs[i].marks, level) * (fresh(i) || 0.001)))];
   // Timed: an A* question you haven't tried, or else the A* or longest question you did longest ago.

@@ -46,7 +46,7 @@ function subjectCard(k) {
   return `<article class="subject-card sc-${k}">
     <header class="sc-head">
       <div><p class="eyebrow">${escapeHtml(sub.code)} · Edexcel IAL</p><h3>${escapeHtml(sub.name)}</h3></div>
-      ${subjectEarly(k) ? ring(subjectAnswers(k) / ESTIMATE_AT, `<span>${subjectAnswers(k)}</span>`, `of ${ESTIMATE_AT}`, { size: 72, stroke: 7 }) : ring(x.r / 100, `<span>${x.r}</span>`, "ready", { size: 72, stroke: 7 })}
+      ${subjectEarly(k) ? (e => ring(e.n / e.of, `<span>${e.n}</span>`, `of ${e.of}`, { size: 72, stroke: 7 }))(estimateProgress(k)) : ring(x.r / 100, `<span>${x.r}</span>`, "ready", { size: 72, stroke: 7 })}
     </header>
     <div class="sc-split">
       <div class="sc-block predicted">

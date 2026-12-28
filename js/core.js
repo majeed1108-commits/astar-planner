@@ -304,7 +304,8 @@ function sumActivity(fromDay, toDay = todayStr()) {
    the model's longer gaps take over, and each gap is nudged by a day or so
    to the quietest nearby day, so no day piles up with reviews. */
 const FSRS_W = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
-const SRS = { target: 0.9, examTarget: 0.95, examWindow: 21, maxInterval: 365 };
+// unprovenMax (v6.39): the longest gap before a written answer on the point has been right on a later day.
+const SRS = { unprovenMax: 7, target: 0.9, examTarget: 0.95, examWindow: 21, maxInterval: 365 };
 const gradeFromPct = (p) => p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1;   // easy, good, hard, again
 const recallAt = (t, S) => Math.pow(1 + Math.max(0, t) / (9 * Math.max(S, 0.1)), -1);
 const intervalFor = (S, r) => 9 * S * (1 / r - 1);
@@ -333,6 +334,11 @@ function retrievability(id, day = todayStr()) {
   if (!mem || !s.last) return null;
   return recallAt(daysBetween(s.last, day), mem.S);
 }
+const WRITTEN_SOURCES = ["lesson", "quiz", "timed", "review", "mock"];
+function writtenProven(id) {
+  const h = state.history[id] || [], first = h.map(e => e.d).sort()[0];
+  return h.some(e => e.q !== undefined && WRITTEN_SOURCES.includes(e.s) && e.p >= 67 && e.d > first);
+}
 function updateSrs(id, p) {
   const today = todayStr();
   let s = state.srs[id] || { reps: 0 };
@@ -354,6 +360,10 @@ function updateSrs(id, p) {
   // before the model's longer gaps take over.
   if (!(s.reps > 0)) interval = Math.min(interval, g === 4 ? 3 : 1);
   interval = Math.min(interval, SRS.maxInterval);
+  // v6.39: recognising the answer isn't proof it will be there in the exam. Until a written or
+  // worked answer on this point has been right on a later day than it was first met, the gap
+  // stays at a week or less, however many multiple-choice answers were right.
+  if (!writtenProven(id)) interval = Math.min(interval, SRS.unprovenMax);
   // Spread the load: move the review by up to about 5% to the quietest nearby day.
   interval = balancedInterval(id, today, interval);
   // Always one more review before the exam, if there's room for it.

@@ -121,7 +121,13 @@ function initToday() {
     const k = b.dataset.today, subj = b.dataset.todaySubject || scope();
     if (k === "dates") return showTab("plan");
     if (k === "paper") return openMockView();
-    if (k === "lesson") { const fk = focusPlan()?.subject; if (fk && fk !== scope()) setScope(fk); openLesson(b.dataset.todayKey); return; }
+    if (k === "lesson" || k === "fix") {
+      const fk = focusPlan()?.subject, id = b.dataset.todayKey; if (fk && fk !== scope()) setScope(fk);
+      if (typeof hasQuiz === "function" && hasQuiz(id) && typeof quizOpen !== "undefined") quizOpen[id] = true;
+      else if (hasTeach(id)) lessonMode[id] = "learn";
+      openLesson(id); return;
+    }
+    if (k === "written") { const fk = focusPlan()?.subject; if (fk && fk !== scope()) setScope(fk); return startQuiz({ mode: "smart", items: [{ type: "slot", pointId: b.dataset.todayKey, written: true }], subjectKey: fk }); }
     if (k === "timedpt") { if (subj && subj !== scope()) setScope(subj); return startQuiz({ mode: "timed", items: [{ type: "slot", pointId: b.dataset.todayKey, mode: "timed", timed: true }], subjectKey: subj }); }
     if (k === "booster") return startQuiz({ mode: "due", items: reviewItems(boosterIds()), subjectKey: scope() });
     if (k === "mixup") return startMixup(b.dataset.todayKey);

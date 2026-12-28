@@ -12,14 +12,15 @@ function readinessChange(days = 7) {
 
 // Early days: how close the first honest estimate is, instead of a 0 and a U.
 function earlyHero(keys) {
-  const n = keys.reduce((t, k) => t + Math.min(ESTIMATE_AT, subjectAnswers(k)), 0), of = keys.length * ESTIMATE_AT, left = of - n;
+  const es = keys.map(estimateProgress), lessons = es.some(e => e.unit === "lessons");
+  const n = es.reduce((t, e) => t + Math.min(e.of, e.n), 0), of = es.reduce((t, e) => t + e.of, 0), left = of - n;
   return `<div class="card hero">
     <div class="hero-score">
       ${ring(n / of, `<span>${n}</span>`, `of ${of}`, { size: 132, stroke: 11, cls: "big" })}
       <div>
         <p class="eyebrow">Your first estimate</p>
-        <h3 class="hero-title">${left === 1 ? "One answer to go" : `${left} answers to go`}</h3>
-        <p class="muted">After ${ESTIMATE_AT} answers${keys.length > 1 ? " in a subject" : ""}, the coach can give a first predicted grade with an honest range. Until then, every answer is already shaping your plan and your reviews.</p>
+        <h3 class="hero-title">${lessons ? `${n} lesson${n === 1 ? "" : "s"} learnt` : left === 1 ? "One answer to go" : `${left} answers to go`}</h3>
+        <p class="muted">${lessons ? "A predicted grade waits until most of a unit is learnt, so it shows what you know, not what you haven't reached yet. Until then, count lessons learnt: that's the progress that matters now." : `After ${ESTIMATE_AT} answers${keys.length > 1 ? " in a subject" : ""}, the coach can give a first predicted grade with an honest range. Until then, every answer is already shaping your plan and your reviews.`}</p>
       </div>
     </div>
     <div class="grade-cards${keys.length === 1 ? " single" : ""}">${keys.map(k => `<div class="grade-card early-card"><span class="eyebrow">${escapeHtml(board().subjects[k].name)}</span>${estimateBlock(k, "on-hero")}</div>`).join("")}</div>

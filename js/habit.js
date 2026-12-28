@@ -41,11 +41,36 @@ function subjectAnswers(k) {
   for (const [id, h] of Object.entries(state.history)) if (pointInfo(id)?.subjectKey === k) n += h.length;
   return n;
 }
-const subjectEarly = (k) => subjectAnswers(k) < ESTIMATE_AT && !state.papers.some(p => unitByCode(p.unit)?.subjectKey === k) && !Object.keys(state.results).some(c => unitByCode(c)?.subjectKey === k);
+const subjectHasPapers = (k) => state.papers.some(p => unitByCode(p.unit)?.subjectKey === k) || Object.keys(state.results).some(c => unitByCode(c)?.subjectKey === k);
+// v6.39: a predicted grade after 2 of 98 lessons says nothing about ability (it showed U and
+// "Chance of A*: 0%"). It stays hidden until most of a unit (GRADE_AFTER of its lessons) is
+// learnt, or a paper or result is logged; lessons learnt are shown instead.
+const GRADE_AFTER = 0.75;
+function gradeUnitProgress(k) {
+  let best = null;
+  allUnits().filter(u => u.subjectKey === k).forEach(u => {
+    const ids = unitPoints(u.code).map(p => p.id).filter(id => LESSONS[id]);
+    if (!ids.length) return;
+    const n = ids.filter(id => typeof lessonLearnt === "function" ? lessonLearnt(id) : !!lessonResult(id)).length, of = Math.ceil(ids.length * GRADE_AFTER);
+    if (!best || n / of > best.n / best.of) best = { code: u.code, n: Math.min(n, of), of, total: ids.length };
+  });
+  return best || { code: "", n: 0, of: 1, total: 0 };
+}
+const gradeHidden = (k) => !subjectHasPapers(k) && (() => { const g = gradeUnitProgress(k); return g.n < g.of; })();
+const subjectEarly = (k) => !subjectHasPapers(k) && (subjectAnswers(k) < ESTIMATE_AT || gradeHidden(k));
+// What the early ring and bar count: answers at first, then lessons learnt in the furthest unit.
+function estimateProgress(k) {
+  if (subjectAnswers(k) < ESTIMATE_AT) return { n: subjectAnswers(k), of: ESTIMATE_AT, unit: "answers", label: "Answers towards a first predicted grade" };
+  const g = gradeUnitProgress(k);
+  return { n: g.n, of: g.of, unit: "lessons", code: g.code, total: g.total, label: `Lessons learnt towards a first predicted grade (${g.code})` };
+}
 function estimateBlock(k, cls = "") {
-  const n = subjectAnswers(k), left = ESTIMATE_AT - n;
-  return `<div class="estimate ${cls}"><div class="progress" role="progressbar" aria-label="Answers towards a first predicted grade" aria-valuemin="0" aria-valuemax="${ESTIMATE_AT}" aria-valuenow="${n}"><span style="width:${n / ESTIMATE_AT * 100}%"></span></div>
-    <span>${n ? `${plural(left, "more answer")} to your first estimate` : `Your first estimate comes after ${ESTIMATE_AT} answers`}</span></div>`;
+  const e = estimateProgress(k), left = e.of - e.n;
+  const text = e.unit === "answers"
+    ? (e.n ? `${plural(left, "more answer")} to your first estimate` : `Your first estimate comes after ${ESTIMATE_AT} answers`)
+    : `${e.n} ${e.code} lessons learnt. A predicted grade appears after ${e.of} of its ${e.total}, so it reflects what you've studied, not what you haven't reached yet.`;
+  return `<div class="estimate ${cls}"><div class="progress" role="progressbar" aria-label="${escapeHtml(e.label)}" aria-valuemin="0" aria-valuemax="${e.of}" aria-valuenow="${e.n}"><span style="width:${e.n / e.of * 100}%"></span></div>
+    <span>${text}</span></div>`;
 }
 function lastStudyDayBefore(day) {
   return Object.keys(state.activity).filter(d => d < day && activeDay(state.activity[d])).sort().pop() || null;

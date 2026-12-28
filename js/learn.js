@@ -149,7 +149,7 @@ function lessonMcqHtml(id) {
       return `<button class="mcq-opt ${cls}" data-lmcq="${i}" ${picked !== undefined ? "disabled" : ""}><span class="mcq-letter">${"ABCD"[i]}</span><span>${escapeHtml(o)}</span></button>`;
     }).join("")}</div>
     ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status"><strong>${picked === it.correct ? "Correct." : `Not quite. The answer is ${"ABCD"[it.correct]}.`}</strong><p>${escapeHtml(it.why)}</p></div>
-    ${it.of > 1 ? `<div class="row"><button class="btn" data-lmcq-next>Try another (${it.of} on this point)</button></div>` : ""}`}</div>`;
+    ${typeof mcqEnoughToday === "function" && mcqEnoughToday(id) ? `<p class="muted small">You picked the right answer. Now explain it: try a written question below, which shows you understand it.</p>` : it.of > 1 ? `<div class="row"><button class="btn" data-lmcq-next>Try another (${it.of} on this point)</button></div>` : ""}`}</div>`;
 }
 
 function openLesson(id) {
@@ -173,8 +173,10 @@ function scoreLessonQuestion(qid, m) {
   }
   else {
     // Changed your mind: correct the evidence you gave earlier today rather than adding more.
-    const e = (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi && x.d === todayStr());
-    if (e) e.p = Math.round(m / q.marks * 100);
+    const e = (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi && x.d === todayStr())
+      // v6.39: a re-mark on a later day also corrects the answer it re-marks, flagged with the day it changed.
+      || (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi);
+    if (e) { e.p = Math.round(m / q.marks * 100); if (e.d !== todayStr()) e.rm = todayStr(); }
   }
   if (!wasComplete && lessonResult(id)) {
     logActivity({ lessons: 1 });
