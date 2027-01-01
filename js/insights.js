@@ -21,7 +21,7 @@ function unitLessonCount(code) {
   return `${ids.filter(lessonResult).length} of ${ids.length} lessons done.`;
 }
 function marksAwayHtml(away) {
-  return `${away.length ? `<div class="away"><h4>Marks away</h4><ul class="list">${away.map(x => `<li><div class="grow-1"><strong>${x.code}: ${x.away ? `${plural(x.away, "mark")} from ${x.target === "A*" ? "A*" : "an A"}` : `at ${x.target === "A*" ? "A*" : "an A"}`}</strong> <span class="muted">about ${x.have} of ${x.max} now, ${x.need} needed on a typical paper (grade ${gradeOf(x.avg)} now)</span>
+  return `${away.length ? `<div class="away"><h4>Marks away</h4><ul class="list">${away.map(x => `<li><div class="grow-1"><strong>${x.code}: ${x.thin ? `too soon to say` : x.away ? `${plural(x.away, "mark")} from ${x.target === "A*" ? "A*" : "an A"}` : `at ${x.target === "A*" ? "A*" : "an A"}`}</strong> <span class="muted">${x.thin ? `only ${plural(x.seen, "real exam mark")} so far, and ${x.need} of ${x.max} are needed for ${x.target === "A*" ? "A*" : "an A"}. Sit ${plural(Math.ceil(x.max / 2) - x.seen, "more mark")} to see how far off you are.` : `about ${x.have} of ${x.max} now, ${x.need} needed on a typical paper (grade ${gradeOf(x.avg)} now)`}</span>
       ${x.topics.length ? `<br><span class="muted">Lost in: ${x.topics.map(t => escapeHtml(t.title) + (t.n >= 1 ? ` (${Math.round(t.n)})` : "")).join(", ")}</span>` : ""}</div></li>`).join("")}</ul>
       <p class="muted small">From Pearson's own boundaries. Pearson sets an A* boundary for A2 units only, so AS units aim for an A.</p></div>` : ""}`;
 }

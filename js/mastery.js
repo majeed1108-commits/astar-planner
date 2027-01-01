@@ -28,7 +28,7 @@ const isWritten = (e) => (e.q !== undefined || e.s === "real") && WRITTEN_SOURCE
 const underTime = (e) => e.s === "timed" || e.s === "mock" || (e.s === "real" && e.ti);
 function evidenceQuestion(id, e) {
   if (e.s === "real" || e.q === undefined) return { difficulty: 4, type: "real paper" };
-  const m = questionMeta(id, e.q); return m ? { difficulty: m.difficulty, type: m.type } : { difficulty: 0, type: "unknown" };
+  const m = questionRecord(id, e.q); return m ? { difficulty: m.difficulty, type: m.type } : { difficulty: 0, type: "unknown" };
 }
 function proofs(id) {
   return unaided(id).filter(e => isWritten(e) && e.un && !e.u && counted(e) >= PROOF.pct).map(e => ({ ...evidenceQuestion(id, e), d: e.d, timed: underTime(e) })).filter(p => p.difficulty >= PROOF.difficulty);
@@ -72,7 +72,7 @@ function likelyRange(k, n) {
   const z = 1.645, p = k / n, c = (p + z * z / (2 * n)) / (1 + z * z / n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n);
   return [Math.max(0, c - h), Math.min(1, c + h)];
 }
-const NEED = { content: 5, application: 5, technique: 15, retention: 5 };
+const NEED = { content: 5, application: 5, technique: 30, retention: 5 };
 function readinessReport(subjectKey) {
   const pts = allPoints().filter(p => p.subjectKey === subjectKey && sittingUnits().includes(p.unit.code)), ids = pts.map(p => p.id);
   const lv = ids.map(masteryLevel), seen = lv.filter(x => x.level !== null).length, ok = lv.filter(x => x.level >= 2).length;
@@ -89,7 +89,7 @@ function readinessReport(subjectKey) {
   const tries = Object.entries(state.tries || {}).filter(([k, t]) => t.got !== undefined && !t.h && t.max && pointInfo(k.split("#")[0])?.subjectKey === subjectKey && !isNoAnswer(t.a)), max = tries.reduce((n, [, t]) => n + t.max, 0);
   const lostTo = tries.reduce((n, [k]) => { const x = state.lost?.[k], m = x && mistakeKind(x); return n + (m && MISTAKES[m].cause !== "know" ? x.n : 0); }, 0);
   const timedN = ids.reduce((n, id) => n + unaided(id).filter(underTime).length, 0);
-  out.push(ind({ key: "technique", name: "Exam technique", ready: max >= NEED.technique, value: max >= NEED.technique ? 1 - lostTo / max : null, show: `${lostTo} of ${plural(max, "written mark")} lost to wording, reading or slips`,
+  out.push(ind({ key: "technique", name: "Exam technique", ready: max >= NEED.technique, value: max >= NEED.technique ? 1 - lostTo / max : null, range: max >= NEED.technique ? likelyRange(max - lostTo, max) : null, show: `${lostTo} of ${plural(max, "written mark")} lost to wording, reading or slips`,
     evidence: `${plural(tries.length, "written answer")}, ${plural(timedN, "timed answer")}.`, doubt: timedN ? "Kinds of mistake are best guesses." : "None of it was timed, so it says nothing yet about pace.", change: max >= NEED.technique ? "A timed section of a real paper." : `Written answers worth ${plural(NEED.technique - max, "more mark")}.` }));
   const later = ids.map(id => { const u = unaided(id), f = u[0]?.d, e = f && u.filter(x => daysBetween(f, x.d) >= 7).pop(); return e ? counted(e) >= PROOF.pct : null; }).filter(x => x !== null), rok = later.filter(Boolean).length, rr = likelyRange(rok, later.length);
   out.push(ind({ key: "retention", name: "Retention", ready: later.length >= NEED.retention, value: later.length >= NEED.retention ? rok / later.length : null, range: later.length >= NEED.retention ? rr : null, show: `${rok} of ${plural(later.length, "point")} still right a week or more later`,

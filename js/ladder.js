@@ -85,7 +85,7 @@ function nextRung(t = todayStr()) {
 }
 function ladderStep(t = todayStr()) {
   if (state.ladderSit) return { k: "real", key: "sit", done: false, label: "Finish your real exam questions", why: "You started these. Carry on where you left off." };
-  const o = placeOpen() ? null : outcomeDue(t); if (o) return o;
+  const o = outcomeDue(t); if (o) return o;
   const l = ladder(), did = Object.values(l.s).some(s => s.d === t) ? "Timed section done" : Object.values(l.q).some(q => q.one && q.d === t) ? "Real exam question done" : "";
   if (did) return { k: "real", done: true, label: did, why: "" };
   const r = nextRung(t); if (!r) return null;
@@ -176,7 +176,7 @@ function outcomeDue(t = todayStr()) {
   for (const k of focusSubjects()) {
     const o = state.outcome?.[k];
     if (o?.off || (o?.later && o.later > t)) continue;
-    if (!o?.start) { if (daysBetween(focusPlan().start || t, t) > 14 || !pickPair(k)) continue;
+    if (!o?.start) { const day = daysBetween(focusPlan().start || t, t); if (day > 14 || (day < 3 && placeOpen()) || !pickPair(k)) continue;   // the placement check first, but it never blocks a section for good
       return { k: "real", key: "outcome:" + k, done: false, label: `Your starting point: 15 marks of a real ${board().subjects[k].name} paper`, why: "Optional, about 20 minutes. You're not expected to do well yet. In week 4 you sit another like it, and that shows whether this is working." }; }
     if (!o.end && daysBetween(o.at, t) >= LADDER.weeks * 7) return { k: "real", key: "outcome:" + k, done: false, label: `Week 4 check: a real ${board().subjects[k].name} section`, why: "A different section, about as hard as your first. Then both marks side by side." };
   }

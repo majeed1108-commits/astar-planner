@@ -1,7 +1,7 @@
 /* =======================================================================
    QUESTION BANK (v7): one description for every question.
 
-   questionMeta(pointId, qi) gives the same fields for any question in the app:
+   questionRecord(pointId, qi) gives the same fields for any question in the app:
      { id, subject, board, specRef, topic, subtopic, difficulty 1-6, type, marks,
        seconds, ao, markScheme, modelAnswer, misconceptions, source, tagged }
 
@@ -59,7 +59,7 @@ function inferDifficulty(q) {
   return q.marks === 1 || k === "recall" ? 1 : 2;
 }
 const AO_OF = { recall: "AO1", describe: "AO1", explain: "AO2", compare: "AO2", calc: "AO2", equation: "AO2", method: "AO2", proof: "AO2", sketch: "AO2", data: "AO3", evaluate: "AO3", practical: "AO3" };
-function questionMeta(id, qi) {
+function questionRecord(id, qi) {
   const L = LESSONS[id], q = L?.questions[qi], p = pointInfo(id); if (!q || !p) return null;
   const s = SEED[`${id}#${qi}`], version = typeof qi === "string" && qi.startsWith("v.");
   const inferred = inferDifficulty(q);
@@ -72,9 +72,9 @@ function questionMeta(id, qi) {
 function chooseQuestion(id, { challenge = false, avoid = null } = {}) {
   const qs = LESSONS[id]?.questions; if (!qs) return null;
   const lv = masteryLevel(id).level ?? 0, want = challenge ? 5 : clamp(lv + 2, 2, 5);
-  const open = qs.map((_, i) => i).filter(i => !qs[i].later && i !== avoid && (!challenge || questionMeta(id, i).difficulty >= 5));
+  const open = qs.map((_, i) => i).filter(i => !qs[i].later && i !== avoid && (!challenge || questionRecord(id, i).difficulty >= 5));
   const fresh = open.filter(i => unseenQuestion(id, i));
   if (!fresh.length && !challenge) { const v = newVariant(id); if (v) return v; }
   const c = routeFor(id), fit = (i) => c && ROUTE_FITS[c]?.(qs[i]) ? -0.5 : 0;   // leans towards what was last getting in the way
-  return (fresh.length ? fresh : open).sort((a, b) => Math.abs(questionMeta(id, a).difficulty - want) + fit(a) - Math.abs(questionMeta(id, b).difficulty - want) - fit(b) || a - b)[0] ?? null;
+  return (fresh.length ? fresh : open).sort((a, b) => Math.abs(questionRecord(id, a).difficulty - want) + fit(a) - Math.abs(questionRecord(id, b).difficulty - want) - fit(b) || a - b)[0] ?? null;
 }

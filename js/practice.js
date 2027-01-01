@@ -553,15 +553,17 @@ function savePaper() {
   logReadiness(); save();
   finishPendingAction(x => x.key.includes("paper:"));
   const ums = Math.round(paperUms(state.papers[state.papers.length - 1]));
-  toast(`Saved: ${Math.round(score / max * 100)}% raw, about ${ums}% UMS (grade ${gradeOf(ums)}).`);
+  toast(`Saved: ${Math.round(score / max * 100)}% raw, ${shortPaper(state.papers[state.papers.length - 1]) ? "from a short section, so no grade yet." : `about ${ums}% UMS (grade ${gradeOf(ums)}).`}`);
   if (typeof paperSaved === "function") paperSaved($("pp-unit").value, session);
   ["pp-session", "pp-score", "pp-a", "pp-star"].forEach(id => $(id).value = "");
   renderPaperTopics(); renderPaperLog();
   return true;
 }
 
+// Too few marks to call a grade: under half the unit's real paper.
+const shortPaper = (p) => p.max < (marksFor(p.unit, "A")?.max || p.max) / 2;
 function renderPaperLog() {
-  if (!state.papers.length) { $("pp-log").innerHTML = '<p class="muted">No papers logged yet. Your first one gives you a predicted grade.</p>'; return; }
+  if (!state.papers.length) { $("pp-log").innerHTML = '<p class="muted">No papers logged yet. Your first full one shows how many marks you are from an A.</p>'; return; }
   const titleOf = Object.fromEntries(allUnits().flatMap(u => u.topics.map(t => [t.id, t.title])));
   const byUnit = {};
   state.papers.forEach((p, i) => (byUnit[p.unit] ||= []).push({ ...p, i }));
@@ -569,9 +571,9 @@ function renderPaperLog() {
     const papers = byUnit[unit];
     const avg = Math.round(mean(papers.map(paperUms)));
     return `<h4>${unit} <span class="muted">average ${avg}% UMS</span></h4><ul class="list">` + papers.map(p => {
-      const ums = Math.round(paperUms(p)), g = gradeOf(ums);
+      const ums = Math.round(paperUms(p)), g = gradeOf(ums), part = shortPaper(p);
       const tm = Object.entries(p.topicMarks || {});
-      return `<li><div class="grow-1">${gradeBadge(g)} <strong>${escapeHtml(p.session)}</strong> <span class="muted">${p.score}/${p.max} raw · ${ums}% UMS${p.aBoundary || !boundsFor(p.unit, p.session)?.typical ? "" : " (typical boundaries)"}${p.date ? " · " + niceDate(p.date) : ""}</span>` +
+      return `<li><div class="grow-1">${part ? "" : gradeBadge(g) + " "}<strong>${escapeHtml(p.session)}</strong> <span class="muted">${p.score}/${p.max}${part ? " · a short section, so no grade" : ` raw · ${ums}% UMS`}${part || p.aBoundary || !boundsFor(p.unit, p.session)?.typical ? "" : " (typical boundaries)"}${p.date ? " · " + niceDate(p.date) : ""}</span>` +
         (tm.length ? `<br><span class="muted">${tm.map(([id, m]) => `${escapeHtml(titleOf[id] || id)} ${m.got}/${m.of}`).join(" · ")}</span>`
           : p.weakTopics?.length ? `<br><span class="muted">Lost marks on: ${p.weakTopics.map(id => escapeHtml(titleOf[id] || id)).join(", ")}</span>` : "") +
         `</div><button class="chip-btn" data-del="${p.i}" aria-label="Remove ${escapeHtml(p.session)} ${unit}">Remove</button></li>`;

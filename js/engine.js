@@ -206,7 +206,8 @@ function marksAway(subjectKey) {
     papers.forEach(p => { Object.entries(p.topicMarks || {}).forEach(([id, m]) => { lost[id] = (lost[id] || 0) + (m.of - m.got); }); (p.weakTopics || []).forEach(id => { lost[id] ??= 0.5; }); });
     const topics = Object.entries(lost).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
       .map(([id, n]) => ({ id, n, title: u.topics.find(t => t.id === id)?.title || id }));
-    return { code: u.code, target, ums, avg, have, need: need.raw, max: need.max, away: Math.max(0, need.raw - have), topics, papers: papers.length };
+    return { code: u.code, target, ums, avg, have, need: need.raw, max: need.max, away: Math.max(0, need.raw - have), topics, papers: papers.length,
+      seen: papers.reduce((n, p) => n + p.max, 0), thin: papers.reduce((n, p) => n + p.max, 0) < need.max / 2 };
   }).filter(Boolean);
 }
 

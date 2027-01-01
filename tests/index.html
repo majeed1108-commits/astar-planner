@@ -178,6 +178,7 @@
 <script src="../js/arabic-story.js"></script>
 <script src="../js/sync.js"></script>
 <script src="../js/tutor.js"></script>
+<script src="../js/insights.js"></script>
 <script src="../js/attempts.js"></script>
 <script src="../js/mistakes.js"></script>
 <script src="../js/question-bank.js"></script>
@@ -2306,12 +2307,12 @@ test("v7 dates: many units on one day asks for real dates", () => {
 
 test("v7 questions: every seed question has the full record, and the sums are right", () => {
   const ids = Object.keys(SEED); ok(ids.length >= 20 && ids.length <= 40); const F = ["subject", "board", "specRef", "topic", "subtopic", "difficulty", "marks", "seconds", "ao", "markScheme", "modelAnswer", "misconceptions"];
-  for (const qid of ids) { const [id, qi] = qid.split("#"), m = questionMeta(id, Number(qi)); ok(m, qid); F.forEach(f => ok(Array.isArray(m[f]) ? m[f].length : m[f], qid + " " + f)); eq([m.source, m.tagged], ["generated", "seed"]);
+  for (const qid of ids) { const [id, qi] = qid.split("#"), m = questionRecord(id, Number(qi)); ok(m, qid); F.forEach(f => ok(Array.isArray(m[f]) ? m[f].length : m[f], qid + " " + f)); eq([m.source, m.tagged], ["generated", "seed"]);
     const calc = SEED[qid][3]; if (calc) { const v = calc(), nums = m.markScheme.flatMap(numbersIn); ok(nums.some(n => Math.abs(n - v) <= 0.006 * v), `${qid}: ${v}`); } }
   eq([...new Set(ids.map(i => SEED[i][0]))].sort(), [1, 2, 3, 4, 5, 6]);
 });
 test("v7 questions: the choice follows mastery", () => {
-  const a = questionMeta(M0, chooseQuestion(M0)).difficulty; state.history[M0] = [40, 30, 10].map((n, i) => ({ d: ago(n), p: 100, s: "quiz", q: i ? 2 : 3, un: 1 })); ok(questionMeta(M0, chooseQuestion(M0, { challenge: true })).difficulty >= 5); ok(a <= 3, a);
+  const a = questionRecord(M0, chooseQuestion(M0)).difficulty; state.history[M0] = [40, 30, 10].map((n, i) => ({ d: ago(n), p: 100, s: "quiz", q: i ? 2 : 3, un: 1 })); ok(questionRecord(M0, chooseQuestion(M0, { challenge: true })).difficulty >= 5); ok(a <= 3, a);
 });
 test("v7 tutor: real data in, and no pretend replies", () => {
   attempt(M0, 2, "0.02 mol", 1); const c = tutorContext(M0, "correct"); eq([c.mastery.level, c.mistakes.length, c.point.id], [0, 1, M0]); eq(Object.keys(TUTOR_MODES).length, 6); for (const m of Object.keys(TUTOR_MODES)) ok(tutorModeHtml(M0, m).length > 40, m);
@@ -2339,6 +2340,14 @@ test("v7 history: trimming never loses a proof or the first date", () => {
 });
 test("v7 secrets: no key in any file the app ships", () => { ok(!/sk-ant-[a-z0-9]{8,}/i.test([...document.scripts].map(s => s.textContent).join("")) && TUTOR_BACKEND.url === null); });
 
+test("v7 starting point: an unfinished placement check delays it by days, never for good, and week 4 always comes", () => {
+  chemPlan(); delete state.place; state.focusPlan.start = T; eq(outcomeDue(T), null); state.focusPlan.start = ago(5); ok(placeOpen() && /^Your starting point/.test(outcomeDue(T).label));
+  state.outcome = { chemistry: { unit: "WCH11", at: ago(28), start: "x", a: {}, b: {} } }; ok(/^Week 4 check/.test(outcomeDue(T).label)); state.outcome.chemistry.at = ago(27); eq(outcomeDue(T), null);
+});
+test("v7 papers: one short section never turns into a grade", () => {
+  state.papers = [asPaper({ unit: "WCH11", session: "June 2024 (section)", score: 14, max: 15, topicMarks: {}, date: T, section: true })]; const h = marksAwayHtml(marksAway("chemistry")); ok(/too soon to say/.test(h) && !/grade [A-E]/.test(h), h);
+  state.papers.push(asPaper({ unit: "WCH11", session: "June 2025", score: 55, max: 80, topicMarks: {}, date: T })); ok(/from an A/.test(marksAwayHtml(marksAway("chemistry"))));
+});
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);
 document.getElementById("results").innerHTML = results.map(([n, e]) =>
