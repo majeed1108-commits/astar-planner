@@ -33,7 +33,7 @@ const G = (label, cap, o) => {
   (o.s || []).forEach(([f, p, q, cls = "shade", g = () => 0]) => { const up = [], lo = []; for (let i = 0; i <= 80; i++) { const x = p + (q - p) * i / 80; up.push(X0(x) + "," + Y0(f(x))); lo.unshift(X0(x) + "," + Y0(g(x))); } s += `<path class="${cls}" d="M${up.concat(lo).join(" L")} Z"/>`; });
   if (!o.noax) { const yA = Y0(ax), xA = X0(ay);
     s += ln(m - 8, yA, w - 10, yA, "ax") + `<path class="ax" d="M${w - 10},${yA} l-7,-4 M${w - 10},${yA} l-7,4"/>` + ln(xA, h - m + 8, xA, 10, "ax") + `<path class="ax" d="M${xA},10 l-4,7 M${xA},10 l4,7"/>`;
-    s += tx(w - 12, yA + 17, o.xl || "x", "i") + tx(xA + 9, 20, o.yl || "y", "i", "start"); }
+    s += tx(w - 6, yA + 17, o.xl || "x", "i", "end") + tx(xA + 9, 20, o.yl || "y", "i", "start"); }
   (o.l || []).forEach(([x1, y1, x2, y2, cls = "asy"]) => { s += ln(X0(x1), Y0(y1), X0(x2), Y0(y2), cls); });
   (o.c || []).forEach(([f, cls = "c1", p = a, q = b]) => run(f, p, q).forEach((g) => { s += zig(g, cls); }));
   (o.tx || []).forEach(([x, t]) => { s += ln(X0(x), Y0(ax) - 3, X0(x), Y0(ax) + 3, "ax") + tx(X0(x), Y0(ax) + 18, t, "m"); });
