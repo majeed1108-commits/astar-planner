@@ -1,10 +1,11 @@
-# A* Coach (version 6.46.1)
+# A* Coach (version 6.47.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Learn by quiz for all of Chemistry Unit 4 (v6.47, `js/quiz-chem-u4a.js`, `js/quiz-chem-u4b.js`):** all 19 Unit 4 lessons (rates, entropy, equilibrium constants, acids, carbonyl compounds, NMR and chromatography) can now be learnt entirely by answering questions. Original questions, every number worked out in code. Written by AI and not reviewed by a teacher.
 - **Learn by quiz for all of Chemistry Unit 2 (v6.46, `js/quiz-chem-u2a.js`, `u2b`, `u2c`):** all 20 Unit 2 lessons (energetics, intermolecular forces, redox and the groups, rates and equilibrium, halogenoalkanes, alcohols and spectra) can now be learnt entirely by answering questions. Original questions, every number worked out in code. Written by AI and not reviewed by a teacher.
 - **New questions for every Biology and Chemistry lesson (v6.45):** all 199 lessons now have at least 4 new versions to use at reviews (before, 74 did), written for this app or made with new numbers, graphs and data. Written versions all come up before one returns, and a version with the same wording as a recent one is skipped. Files: `js/variants-chem1.js`, `js/variants-chem2.js`, `js/variants-bio1.js`, `js/variants-bio2.js`. Not reviewed by a teacher.
 - **Learn by quiz for all of Chemistry Unit 1 (v6.44, `js/quiz-kit.js`, `js/quiz-chem-u1b.js`, `js/quiz-chem-u1c.js`):** the other 23 Unit 1 lessons (gas volumes, atomic structure, bonding, alkanes and alkenes) can now be learnt entirely by answering questions, in the same order as lessons 1 to 5: GCSE basics, new ideas, why it works, spot the mistake, tell them apart, explain it, full exam questions. Original questions, every number worked out in code. Written by AI and not reviewed by a teacher.
