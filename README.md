@@ -1,10 +1,11 @@
-# A* Coach (version 6.58.0)
+# A* Coach (version 6.59.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Original full papers for Unit 2 of Chemistry and Biology (v6.59, `js/orig-wch12.js`, `js/orig-wbi12.js`):** 80 marks each. Chemistry has Sections A, B and C like WCH12, with a linked-reasoning question out of 6; Biology has eight questions that build up, with a 6-mark question marked in levels. Original questions and data, every calculation reworked separately, AI-written, not reviewed by a teacher.
 - **Original full paper for Biology Unit 1 (v6.58, `js/orig-wbi11.js`):** 80 marks over eight linked questions that get longer and harder, as in WBI11, with data tables, graphs, a family tree and two 6-mark questions marked in levels. Original questions and invented data, AI-written, not reviewed by a teacher.
 - **Step-by-step teaching for Maths P3 and P4 (v6.57)**: all 32 lessons now teach from the basics with graphs, common mistakes, worked examples at three levels, a "your turn" A* question and checks that mark themselves. AI-written, every answer recomputed by computer, not reviewed by a teacher.
 - **Original full papers (v6.56, `js/orig-kit.js`, `js/orig-wch11.js`):** Practice, then **Mock exams**, now has a complete original paper for Chemistry Unit 1: 80 marks in 1 h 30 min, a 20-mark multiple-choice Section A, then linked questions numbered like 19(b)(ii), with graphs to plot, a mechanism to draw and an examiner-style mark scheme saying what to allow, ignore or reject. It prints as a question paper with answer space and graph paper. Modelled on the structure of real WCH11 papers; no question, context, data or diagram is taken from them. AI-written, every calculation reworked separately, not reviewed by a teacher.

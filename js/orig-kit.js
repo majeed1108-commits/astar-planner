@@ -8,7 +8,7 @@
 
    Load after js/variants.js. Papers are in js/orig-<unit>.js:
      paper("wch11-1", "WCH11", 1, [question, ...])
-     question = { lead, svg?, table?, parts: [...] }   lead: shown above every part
+     question = { lead, svg?, table?, sec?, parts: [...] }   lead: shown above every part; sec: "C" from the question that opens Section C
      mc(no, pointId, q, [A, B, C, D], right 0-3, why, extra)
      wr(no, pointId, q, [mark-scheme point, ...], extra)        one mark a point
    no: "" for a question with no parts, or "a", "b.ii" for (a), (b)(ii).
@@ -30,18 +30,20 @@ const mc = (no, id, q, options, right, why, x = {}) => ({ t: "mcq", no, id, q: g
 const NUM = ["", "one", "two", "three", "four", "five", "six"];
 const wr = (no, id, q, ms, x = {}) => ({ t: "q", no, id, q: gap(q), ms, ...x, m: x.m || ms.length,
   ...(x.m && x.m < ms.length && !x.levels ? { guide: [`Any ${NUM[x.m]} of these points, 1 mark each.`, ...(x.guide || [])] } : {}) });
+const MOCK_SECTIONS = ["WCH11", "WCH12", "WCH14", "WCH15"];   // papers that open with a multiple-choice Section A
 const label = (n, no) => n + (no ? no.split(".").map(s => `(${s})`).join("") : "");
 function paper(pid, unit, n, qs) {
-  const items = [];
+  const items = [], hasA = MOCK_SECTIONS.includes(unit); let sec = "";
   qs.forEach((Q, qn) => {
     const ctx = {};
     Q.n = qn + 1;
+    Q.sec = sec = Q.sec || (!hasA ? "" : Q.parts.every(p => p.t === "mcq") ? "A" : sec === "A" || !sec ? "B" : sec);
     Q.marks = Q.parts.reduce((s, p) => s + p.m, 0);
     Q.parts.forEach(p => {
       const key = `p.${pid}.${Q.n}${p.no.replace(/\./g, "")}`, letter = p.no.split(".")[0];
       if (p.ctx) ctx[letter] = p;
       const head = { lead: Q.lead || "", leadSvg: Q.svg, leadTable: Q.table, ctx: ctx[letter]?.ctx || "", ctxSvg: ctx[letter]?.ctxSvg, ctxTable: ctx[letter]?.ctxTable };
-      const item = { t: p.t, id: p.id, no: label(Q.n, p.no), m: p.m };
+      const item = { t: p.t, id: p.id, no: label(Q.n, p.no), m: p.m, ...(Q.sec ? { sec: Q.sec } : {}) };
       if (p.t === "mcq") { item.pm = key; ORIG.mcq[key] = { ...p, head }; }
       else {
         item.qi = key;
@@ -118,7 +120,7 @@ function origPrintBody(mk, scheme) {
   const grid = () => { let g = ""; for (let i = 0; i <= 100; i++) g += `<line x1="${i * 4}" y1="0" x2="${i * 4}" y2="280" stroke="#999" stroke-width="${i % 10 ? 0.15 : 0.6}"/>`; for (let i = 0; i <= 70; i++) g += `<line x1="0" y1="${i * 4}" x2="400" y2="${i * 4}" stroke="#999" stroke-width="${i % 10 ? 0.15 : 0.6}"/>`; return `<svg class="pr-grid" viewBox="0 0 400 280" aria-hidden="true">${g}</svg>`; };
   let sec = "";
   return P.qs.map(Q => {
-    const isMc = Q.parts.every(p => p.t === "mcq"), s = mk.sectionA ? (isMc ? "A" : "B") : "", head = s && s !== sec ? `<h2>Section ${s}</h2>${s === "A" && !scheme ? "<p>Choose one answer, A to D, for each question. Aim to spend no more than 20 minutes on this section.</p>" : ""}` : "";
+    const s = Q.sec, head = s && s !== sec ? `<h2>Section ${s}</h2>${s === "A" && !scheme ? "<p>Choose one answer, A to D, for each question. Aim to spend no more than 20 minutes on this section.</p>" : ""}` : "";
     sec = s;
     let letter = null;
     const parts = Q.parts.map((p, i) => {

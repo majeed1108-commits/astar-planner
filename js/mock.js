@@ -484,7 +484,7 @@ function mockNavHtml(mk, marking) {
     return `<button class="mock-chip ${it.no?.length > 2 ? "wide" : ""} ${cls} ${i === mk.cur ? "cur" : ""}" data-mock-go="${i}" aria-label="${label}" ${i === mk.cur ? 'aria-current="step"' : ""}>${mockNo(it, i)}</button>`;
   };
   const firstB = mk.sectionA ? mk.items.findIndex(it => it.t !== "mcq") : -1;
-  const chips = mk.items.map((it, i) => (mk.sectionA && i === 0 ? `<span class="mock-sec">A</span>` : "") + (i === firstB && firstB > 0 ? `<span class="mock-sec">B</span>` : "") + chip(it, i)).join("");
+  const chips = mk.paper ? mk.items.map((it, i) => (it.sec && it.sec !== mk.items[i - 1]?.sec ? `<span class="mock-sec">${it.sec}</span>` : "") + chip(it, i)).join("") : mk.items.map((it, i) => (mk.sectionA && i === 0 ? `<span class="mock-sec">A</span>` : "") + (i === firstB && firstB > 0 ? `<span class="mock-sec">B</span>` : "") + chip(it, i)).join("");
   const legend = marking ? `<span><i class="mk full"></i>Full marks</span><span><i class="mk part"></i>Some</span><span><i class="mk zero"></i>None</span><span><i class="mk todo"></i>To mark</span>`
     : `<span><i class="mk ans"></i>Answered</span><span><i class="mk flag"></i>Flagged</span>`;
   return `<nav class="mock-nav" aria-label="Questions"><div class="mock-chips">${chips}</div><div class="mock-legend" aria-hidden="true">${legend}</div></nav>`;
