@@ -28,7 +28,7 @@ const ORIG_KIT = (() => {
 const gap = (q) => q.replace(/ {3}/g, "\u2003");   // the space between constants in a data line
 const mc = (no, id, q, options, right, why, x = {}) => ({ t: "mcq", no, id, q: gap(q), options, right, why, m: 1, ...x });
 // More points than marks, and no levels: any of them score, as in the Biology mark schemes.
-const NUM = ["", "one", "two", "three", "four", "five", "six"];
+const NUM = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const wr = (no, id, q, ms, x = {}) => ({ t: "q", no, id, q: gap(q), ms, ...x, m: x.m || ms.length,
   ...(x.m && x.m < ms.length && !x.levels ? { guide: [`Any ${NUM[x.m]} of these points, 1 mark each.`, ...(x.guide || [])] } : {}) });
 const MOCK_SECTIONS = ["WCH11", "WCH12", "WCH14", "WCH15"];   // papers that open with a multiple-choice Section A
