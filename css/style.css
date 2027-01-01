@@ -1641,7 +1641,7 @@ body:has(#mock-pill) #toasts { bottom: calc(92px + env(safe-area-inset-bottom));
 .t-fig .shade { fill: var(--accent); opacity: .14; stroke: none; }
 .t-fig .shade2 { fill: var(--s2); opacity: .16; stroke: none; }
 .t-fig .pt { fill: var(--ink); }
-.t-fig .pt1 { fill: var(--accent); } .t-fig .pt2 { fill: var(--s2); }
+.t-fig .pt1 { fill: var(--accent); } .t-fig .pt2 { fill: var(--s2); } .t-fig .pt3 { fill: var(--s3); } .t-fig .a3 { fill: var(--s3); font-weight: 650; }
 .t-fig .open { fill: var(--surface-2); stroke: var(--ink); stroke-width: 1.6; }
 .t-fig text { fill: var(--ink); font: 14px var(--font); paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; stroke-linejoin: round; }
 .t-fig text.m { fill: var(--muted); font-size: 13px; }
