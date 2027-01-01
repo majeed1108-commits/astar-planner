@@ -1,4 +1,4 @@
-# A* Coach (version 6.46.0)
+# A* Coach (version 6.46.1)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 

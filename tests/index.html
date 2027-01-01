@@ -1742,6 +1742,13 @@ test("quiz lessons: every question is complete and points to real WCH11 question
   });
   Object.values(QUIZ).forEach(Q => eq(new Set(Q.cards.map(c => c.k)).size, Q.cards.length));
 });
+test("offline files (v6.46.1): sw.js is valid code and lists every script the app loads", () => {
+  if (location.protocol === "file:") return;   // pages opened from disk can't read other files
+  const read = (f) => { const q = new XMLHttpRequest(); q.open("GET", f, false); q.send(); return q.responseText; };
+  const sw = read("../sw.js"), page = read("../index.html");
+  new Function(sw);   // throws on a syntax error, without running it
+  [...page.matchAll(/<script src="(js\/[^"]+)"/g)].forEach(m => ok(sw.includes(`"./${m[1]}"`), `${m[1]} is in sw.js`));
+});
 test("quiz lessons (v6.44): every lesson in the units listed has one, ending in a full exam question", () => {
   const units = ["chem-amounts", "chem-atomic", "chem-bonding", "chem-alkanes", "chem-alkenes", "chem-energetics1", "chem-imf", "chem-groups", "chem-kin-eq1", "chem-halo-alc"];
   Object.keys(LESSONS).filter(id => units.includes(id.split(".")[0])).forEach(id => { ok(hasQuiz(id), id); ok(hasQuiz(id) && QUIZ[id].goal && QUIZ[id].cards.length >= 10 && QUIZ[id].cards.at(-1).g === "exam", id); });
