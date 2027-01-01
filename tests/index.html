@@ -93,6 +93,11 @@
 <script src="../js/quiz-bio-t3.js"></script>
 <script src="../js/quiz-bio-t4.js"></script>
 <script src="../js/quiz-bio-p1.js"></script>
+<script src="../js/quiz-bio-t5.js"></script>
+<script src="../js/quiz-bio-t6.js"></script>
+<script src="../js/quiz-bio-t7.js"></script>
+<script src="../js/quiz-bio-t8.js"></script>
+<script src="../js/quiz-bio-p2.js"></script>
 <script src="../js/quiz-lesson.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
@@ -1775,7 +1780,8 @@ test("offline files (v6.46.1): sw.js is valid code and lists every script the ap
 test("quiz lessons (v6.44): every lesson in the units listed has one, ending in a full exam question", () => {
   const units = ["chem-amounts", "chem-atomic", "chem-bonding", "chem-alkanes", "chem-alkenes", "chem-energetics1", "chem-imf", "chem-groups", "chem-kin-eq1", "chem-halo-alc", "chem-kinetics2", "chem-entropy", "chem-equilibria", "chem-acids", "chem-carbonyls",
     "chem-redox2", "chem-tm", "chem-arenes", "chem-nitrogen", "chem-synthesis", "chem-p1", "chem-p2",
-    "bio-t1", "bio-t2", "bio-t3", "bio-t4", "bio-p1"];
+    "bio-t1", "bio-t2", "bio-t3", "bio-t4", "bio-p1",
+    "bio-t5", "bio-t6", "bio-t7", "bio-t8", "bio-p2"];
   Object.keys(LESSONS).filter(id => units.includes(id.split(".")[0])).forEach(id => { ok(hasQuiz(id), id); ok(hasQuiz(id) && QUIZ[id].goal && QUIZ[id].cards.length >= 10 && QUIZ[id].cards.at(-1).g === "exam", id); });
   eachQuiz((id, c, x, w) => ok(!/\d\.\d{7}/.test(JSON.stringify(x, (k, v) => typeof v === "number" ? undefined : v)) || c.k === "sf", w + ": a long decimal on screen"));
 });
