@@ -364,7 +364,7 @@
 
   add("bio-t5.8", [
     { q: "Describe how you would investigate the effect of temperature on the time taken for brine shrimp eggs to hatch (core practical 12).", marks: 6, n: [4],
-      ms: ["at least five temperatures (e.g. 15–35 °C) in thermostatically controlled water baths / incubators", "same mass / number of eggs in each container", "same volume and concentration of salt water", "same light, oxygenation / aeration, and pH", "count hatched larvae at regular intervals / record time for 50% to hatch", "repeat at each temperature (at least three) and calculate means", "calculate rate as 1 ÷ time and Q10", "ethics / safety: dispose of shrimp humanely, take care with electrical equipment and water"] }
+      ms: ["at least five temperatures (e.g. 15–35 °C) in thermostatically controlled water baths / incubators", "same mass / number of eggs in each container", "same volume and concentration of salt water", "same light, oxygenation / aeration, and pH", "count hatched larvae at regular intervals / record time for 50% to hatch", "repeat at each temperature (at least three) and calculate means", "calculate rate as 1 ÷ time and Q₁₀", "ethics / safety: dispose of shrimp humanely, take care with electrical equipment and water"] }
   ]);
 
   add("bio-t5.9", [
@@ -375,9 +375,9 @@
   /* ===================== Unit 4, Topic 6 ===================== */
   add("bio-t6.0", [
     { q: "The table shows a bacterial culture. Name the phase between 0 and 1 hour, calculate the growth rate constant k between 2 and 4 hours, and use it to find the mean generation time in minutes.", marks: 4, n: [4, 7],
-      table: { cap: "Growth of a bacterial culture", head: ["Time / h", "0", "1", "2", "3", "4", "5", "6"], rows: [["log10 N", "3.0", "3.0", "3.6", "4.2", "4.8", "5.2", "5.3"]] },
+      table: { cap: "Growth of a bacterial culture", head: ["Time / h", "0", "1", "2", "3", "4", "5", "6"], rows: [["log₁₀ N", "3.0", "3.0", "3.6", "4.2", "4.8", "5.2", "5.3"]] },
       ms: ["lag phase", "k = (4.8 − 3.6) ÷ (0.301 × 2)", "k = 2.0 h⁻¹ (1.99)", "generation time = 1 ÷ k = 0.50 h = 30 minutes"], ans: "k ≈ 2.0 h⁻¹; generation time 30 min",
-      worked: ["0 to 1 h: no increase, so it is the lag phase (cells are making enzymes).", "k = (log10 N − log10 N0) ÷ (0.301 × t) = (4.8 − 3.6) ÷ (0.301 × 2) = 1.2 ÷ 0.602 = 1.99 h⁻¹.", "k is generations per hour, so one generation takes 1 ÷ 1.99 = 0.50 h = 30 minutes."] },
+      worked: ["0 to 1 h: no increase, so it is the lag phase (cells are making enzymes).", "k = (log₁₀ N − log₁₀ N₀) ÷ (0.301 × t) = (4.8 − 3.6) ÷ (0.301 × 2) = 1.2 ÷ 0.602 = 1.99 h⁻¹.", "k is generations per hour, so one generation takes 1 ÷ 1.99 = 0.50 h = 30 minutes."] },
     { q: "Describe how serial dilution and plating are used to find the number of living bacteria in a culture.", marks: 6, n: [1, 2, 0],
       ms: ["aseptic technique throughout (flame, disinfected bench, sterile pipettes)", "transfer 1 cm³ of culture into 9 cm³ sterile water and mix: a 10⁻¹ dilution", "repeat to make a series (10⁻², 10⁻³ …), using a new sterile pipette each time", "spread a known volume (e.g. 0.1 cm³) of each dilution on nutrient agar", "incubate at 25 °C for a set time, lids taped not sealed", "count colonies on a plate with 30–300 separate colonies", "each colony grew from one living cell; multiply by the dilution factor and divide by the volume plated"] }
   ], [

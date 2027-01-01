@@ -1,10 +1,11 @@
-# A* Coach (version 6.68.0)
+# A* Coach (version 6.69.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Biology and Chemistry checked from start to finish (v6.69).** Every lesson, question, mark scheme, quiz card and original paper in both subjects was read through, and about 40 mistakes and unclear wordings were corrected without changing any question's place or marks. A right answer in your own words ("Hb lets go of more O2") now counts towards mastery; where the app can't match a mark to your words it counts half and comes back soon. Bold and italic words no longer show as asterisks, and a mock's results page fits a phone when you open a question with a wide table. Checked by AI, not by a teacher.
 - **Step-by-step teaching for the Physics practical papers (v6.68)**: 11 lessons on planning, measuring, uncertainties, graphs, log graphs, evaluating and all 16 core practicals. Every Physics lesson now has full teaching. AI-written, every calculation recomputed by computer, not reviewed by a teacher.
 - **Step-by-step teaching for Physics Unit 5 (v6.67)**: 21 lessons on heat and gases, nuclear decay, oscillations, gravitational fields and astrophysics, with diagrams, graphs, corrected mistakes, worked examples up to A* and checks that mark themselves. AI-written, every calculation recomputed by computer, not reviewed by a teacher.
 **New in 6.66: original practical papers for Unit 6.** Chemistry WCH16 and Biology WBI16 each have a full 50-mark paper, with tests for ions, titrations, graphs, a statistical test and a planning question. Every Biology and Chemistry unit now has an original paper.

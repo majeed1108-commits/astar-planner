@@ -237,7 +237,7 @@ const REFRESHERS = {
       "Halide ions: add dilute nitric acid, then silver nitrate solution. Cl⁻ gives a white precipitate, Br⁻ cream, I⁻ yellow.",
       "Sulfate ions: add dilute hydrochloric acid, then barium chloride solution: a white precipitate of barium sulfate.",
       "Carbonate ions: add dilute acid. It fizzes and the gas turns limewater milky.",
-      "Titration: measure a fixed volume with a pipette into a conical flask, add indicator, add solution from the burette while swirling, then drop by drop near the end point. Read the bottom of the meniscus at eye level, and repeat until results are concordant (within 0.10 cm³)."
+      "Titration: measure a fixed volume with a pipette into a conical flask, add indicator, add solution from the burette while swirling, then drop by drop near the end point. Read the bottom of the meniscus at eye level, and repeat until results are concordant (within 0.20 cm³)."
     ],
     used: ["chem-groups.2", "chem-groups.4", "chem-groups.5", "chem-p1.0", "chem-p1.1", "chem-p1.2"],
     checks: [
@@ -262,7 +262,7 @@ const REFRESHERS = {
     ],
     used: ["bio-t1.0", "bio-t1.1", "bio-t1.2", "bio-t2.3", "bio-t2.4"],
     checks: [
-      { q: "What is a covalent bond?", o: ["An attraction between two ions", "A shared pair of electrons between two atoms", "A weak force between molecules", "A transfer of electrons from a metal"], a: 1, why: "Covalent bonds hold the atoms of a molecule together by sharing electrons. Ionic bonding is the transfer of electrons." },
+      { q: "What is a covalent bond?", o: ["An attraction between two ions", "A shared pair of electrons between two atoms", "A weak force between molecules", "A transfer of electrons from a metal"], a: 1, why: "Covalent bonds hold the atoms of a molecule together by sharing electrons. Ionic bonding is the attraction between ions, which form when electrons are transferred." },
       { q: "A solution has pH 3. It is:", o: ["strongly alkaline", "neutral", "acidic", "weakly alkaline"], a: 2, why: "Below 7 is acidic: there are more H⁺ ions than in pure water." },
       { q: "What is the formula of glucose?", o: ["C₆H₁₂O₆", "C₁₂H₂₂O₁₁", "CH₂O", "C₆H₆O₆"], a: 0, why: "Glucose is C₆H₁₂O₆. C₁₂H₂₂O₁₁ is a disaccharide such as sucrose or maltose." }
     ]
@@ -498,7 +498,7 @@ const REFRESHERS = {
     used: ["bio-t3.9", "bio-t4.7", "bio-t4.8", "bio-t4.9", "bio-t5.9", "bio-t6.8"],
     checks: [
       { q: "What defines organisms as the same species?", o: ["They look alike", "They can interbreed to produce fertile offspring", "They live in the same habitat", "They have the same number of cells"], a: 1, why: "A horse and a donkey can breed, but the mule is infertile, so they are different species." },
-      { q: "Which is an example of continuous variation?", o: ["Blood group", "Height", "Eye colour", "Sex"], a: 1, why: "Height takes any value in a range. The others fall into separate categories." },
+      { q: "Which is an example of continuous variation?", o: ["Blood group", "Height", "Rhesus blood type", "Sex"], a: 1, why: "Height takes any value in a range. The others fall into separate categories." },
       { q: "In natural selection, what causes the original variation?", o: ["The environment changing", "Mutations in DNA", "Organisms trying to adapt", "Competition"], a: 1, why: "Mutations create new alleles. The environment then selects which ones are passed on; organisms don't change on purpose." }
     ]
   },

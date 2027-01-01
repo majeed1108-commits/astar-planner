@@ -245,7 +245,7 @@ function msLegend(q) {
 // A question's text, plus its data table when it has one (q.table = { cap, head: [], rows: [[]] }).
 function questionHtml(q) {
   const t = q.table;
-  return escapeHtml(q.q).replace(/\n/g, "<br>") + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "") + (q.svg ? `<span class="qfig">${q.svg}</span>` : "");
+  return teachText(q.q).replace(/\n/g, "<br>") + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "") + (q.svg ? `<span class="qfig">${q.svg}</span>` : "");
 }
 // The same as plain text, for the AI tutor.
 function questionText(q) {
@@ -254,16 +254,16 @@ function questionText(q) {
 }
 
 // Examiner's notes (q.guide): what else is allowed, and what doesn't count.
-const guideHtml = (q) => q.guide?.length ? `<div class="ms-guide"><strong>Additional guidance</strong><ul>${q.guide.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : "";
+const guideHtml = (q) => q.guide?.length ? `<div class="ms-guide"><strong>Additional guidance</strong><ul>${q.guide.map(x => `<li>${teachText(x)}</li>`).join("")}</ul></div>` : "";
 // Final answer and full worked solution, shown with the mark scheme.
 function solutionHtml(q) {
   const more = guideHtml(q) + (q.figA ? `<p class="muted small">A full-mark diagram:</p><span class="qfig">${q.figA}</span>` : "");
   if (!q.ans && !q.worked) return more;
   return `${more}${q.ans ? `<p class="ms-answer"><strong>Answer:</strong> ${escapeHtml(q.ans)}</p>` : ""}
-    ${q.worked ? `<details class="worked"><summary>Full worked solution</summary><ol>${q.worked.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol></details>` : ""}`;
+    ${q.worked ? `<details class="worked"><summary>Full worked solution</summary><ol>${q.worked.map(s => `<li>${teachText(s)}</li>`).join("")}</ol></details>` : ""}`;
 }
 
 // A worked example inside a lesson: the question, then each step.
 function workedExampleHtml(ex) {
-  return `<div class="box example"><strong>Worked example</strong><p>${escapeHtml(ex.q)}</p><ol>${ex.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol></div>`;
+  return `<div class="box example"><strong>Worked example</strong><p>${escapeHtml(ex.q)}</p><ol>${ex.steps.map(s => `<li>${teachText(s)}</li>`).join("")}</ol></div>`;
 }

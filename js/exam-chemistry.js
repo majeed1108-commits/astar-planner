@@ -560,7 +560,7 @@
 
   add("chem-tm.3", [
     { q: "Write equations for the reactions of [Co(H₂O)₆]²⁺ with (a) concentrated hydrochloric acid and (b) excess ethane-1,2-diamine. Give the colour change for (a) and explain the change in coordination number.", marks: 4, n: [6, 3],
-      ms: ["(a) [Co(H₂O)₆]²⁺ + 4Cl⁻ ⇌ [CoCl₄]²⁻ + 6H₂O", "pink to blue; coordination number 6 to 4 because Cl⁻ ligands are larger than water", "(b) [Co(H₂O)₆]²⁺ + 3en → [Co(en)3]²⁺ + 6H₂O", "coordination number stays 6: each en is bidentate"] }
+      ms: ["(a) [Co(H₂O)₆]²⁺ + 4Cl⁻ ⇌ [CoCl₄]²⁻ + 6H₂O", "pink to blue; coordination number 6 to 4 because Cl⁻ ligands are larger than water", "(b) [Co(H₂O)₆]²⁺ + 3en → [Co(en)₃]²⁺ + 6H₂O", "coordination number stays 6: each en is bidentate"] }
   ]);
 
   add("chem-tm.4", [

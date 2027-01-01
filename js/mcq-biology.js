@@ -168,7 +168,7 @@ const MCQ_BIO = {
     "The Calvin cycle enzymes, including RuBisCO, are in the stroma. Thylakoid membranes (stacked into grana) are where the light-dependent reactions happen."],
   "bio-t5.1": ["What are the products of photolysis of water in the light-dependent reactions?",
     ["Glucose and oxygen", "Protons, electrons and oxygen", "ATP and reduced NADP", "Carbon dioxide and water"], 1,
-    "2H₂O → 4H+ + 4e− + O₂. The electrons replace those lost by chlorophyll. ATP and reduced NADP are products of the light-dependent reactions overall, not of photolysis itself."],
+    "2H₂O → 4H⁺ + 4e⁻ + O₂. The electrons replace those lost by chlorophyll. ATP and reduced NADP are products of the light-dependent reactions overall, not of photolysis itself."],
   "bio-t5.2": ["If the light is switched off, what happens to the concentrations of GP and RuBP in the Calvin cycle?",
     ["GP rises and RuBP falls", "GP falls and RuBP rises", "Both rise", "Both fall"], 0,
     "Without ATP and reduced NADP, GP cannot be reduced to GALP, so GP builds up. RuBP is still used to fix CO₂ but cannot be regenerated, so it falls."],

@@ -256,12 +256,12 @@ const LESSONS = {
     title: "Haemoglobin and oxygen transport",
     notes: [
       "Haemoglobin is a globular protein with quaternary structure: four polypeptide chains, each with a haem group containing an iron(II) ion. Each haem binds one oxygen molecule, so one haemoglobin carries up to four O₂.",
-      "In the lungs the partial pressure of oxygen (pO2) is high, so haemoglobin loads oxygen and becomes almost fully saturated. In respiring tissues pO₂ is low, so oxyhaemoglobin unloads (dissociates) oxygen.",
+      "In the lungs the partial pressure of oxygen (pO₂) is high, so haemoglobin loads oxygen and becomes almost fully saturated. In respiring tissues pO₂ is low, so oxyhaemoglobin unloads (dissociates) oxygen.",
       "The oxygen dissociation curve is S-shaped (sigmoid). Binding the first O₂ changes the shape of the molecule, making it easier for the next ones to bind (cooperative binding). So a small fall in pO₂ on the steep part of the curve releases a lot of oxygen.",
       "The Bohr effect: a higher partial pressure of CO₂ (as in actively respiring tissue) lowers the affinity of haemoglobin for oxygen. The curve shifts to the right, so more oxygen is unloaded where it is needed.",
       "Fetal haemoglobin has a higher affinity for oxygen than adult haemoglobin, so its curve is to the left. At the low pO₂ in the placenta, oxygen moves from the mother's haemoglobin to the fetus's."
     ],
-    terms: ["haemoglobin", "haem", "partial pressure (pO2)", "saturation", "dissociation curve", "Bohr effect", "fetal haemoglobin", "affinity"],
+    terms: ["haemoglobin", "haem", "partial pressure (pO₂)", "saturation", "dissociation curve", "Bohr effect", "fetal haemoglobin", "affinity"],
     examiner: ["high partial pressure of oxygen in the lungs so haemoglobin loads oxygen", "carbon dioxide lowers the affinity of haemoglobin for oxygen", "curve shifts to the right", "more oxygen released to respiring tissues", "fetal haemoglobin has a higher affinity for oxygen"],
     mistake: "Saying the Bohr effect makes haemoglobin 'take up more oxygen'. More CO₂ lowers affinity, so more oxygen is released.",
     questions: [
@@ -645,17 +645,17 @@ Object.assign(LESSONS, {
     notes: [
       "A locus is the position of a gene on a chromosome. Genes at loci on the same chromosome are linked: they tend to be inherited together, because they do not assort independently in meiosis. Crossing over in prophase I can separate them, producing recombinant offspring, so the expected ratios change.",
       "Sex is determined by sex chromosomes: XX female, XY male. The Y chromosome is small and carries few genes.",
-      "Sex-linked genes are on the X chromosome with no matching allele on the Y. Write genotypes as X^H X^h, X^h Y and so on.",
+      "Sex-linked genes are on the X chromosome with no matching allele on the Y. Write genotypes as Xᴴ Xʰ, Xʰ Y and so on.",
       "Males have only one X, so a single recessive X-linked allele is expressed. This is why conditions like haemophilia and red-green colour blindness are more common in males.",
-      "A carrier female (X^H X^h) has a 50% chance of passing the recessive allele to each child. Fathers pass their X to all daughters and never to sons.",
+      "A carrier female (Xᴴ Xʰ) has a 50% chance of passing the recessive allele to each child. Fathers pass their X to all daughters and never to sons.",
       "Sex linkage is part of Unit 1 (with monohybrid inheritance). It is kept here as a recap, because sex-linked genes are a special case of linkage: they are all linked on the X chromosome."
     ],
     terms: ["linkage", "sex chromosomes", "sex linkage", "X-linked", "carrier", "haemophilia", "locus", "linked genes", "recombinant"],
     examiner: ["gene on X chromosome", "no corresponding allele on Y", "males have only one X so recessive allele expressed", "genotypes written with X and Y"],
-    mistake: "Writing sex-linked genotypes like Hh. You must show the X and Y, e.g. X^H Y.",
+    mistake: "Writing sex-linked genotypes like Hh. You must show the X and Y, e.g. Xᴴ Y.",
     questions: [
-      { q: "A carrier woman (X^H X^h) and an unaffected man (X^H Y) have a child. What is the probability that the child is a son with haemophilia?", marks: 3,
-        ms: ["gametes X^H, X^h and X^H, Y", "offspring X^H X^H, X^H X^h, X^H Y, X^h Y", "probability = 0.25 / 1 in 4"] },
+      { q: "A carrier woman (Xᴴ Xʰ) and an unaffected man (Xᴴ Y) have a child. What is the probability that the child is a son with haemophilia?", marks: 3,
+        ms: ["gametes Xᴴ, Xʰ and Xᴴ, Y", "offspring Xᴴ Xᴴ, Xᴴ Xʰ, Xᴴ Y, Xʰ Y", "probability = 0.25 / 1 in 4"] },
       { q: "Explain why haemophilia is more common in males than females.", marks: 2,
         ms: ["gene is on the X chromosome; males have only one X / no allele on Y", "so one recessive allele is expressed; females need two recessive alleles"] }
     ]
@@ -824,7 +824,7 @@ Object.assign(LESSONS, {
   "bio-t4.3": {
     title: "Core practical 8: tensile strength of plant fibres",
     notes: [
-      "Tensile strength is the maximum force (or mass) a fibre can hold before it breaks.",
+      "Tensile strength is the maximum force a fibre can hold before it breaks, usually given for each unit of cross-sectional area (N mm⁻²) so that thick and thin fibres can be compared.",
       "Extract fibres by soaking stems (retting) so soft tissue rots away, leaving sclerenchyma and xylem fibres.",
       "Method: clamp one end of a fibre and hang masses from the other, adding equal masses one at a time until it snaps. Record the mass at which it breaks.",
       "Control: length of fibre, diameter or cross-sectional area, how the fibre is attached, plant species and age. Repeat with several fibres to get a mean.",
@@ -842,7 +842,7 @@ Object.assign(LESSONS, {
   "bio-t4.4": {
     title: "Mineral ions and plant growth",
     notes: [
-      "Nitrate ions: needed to make amino acids, proteins and nucleic acids (DNA, ATP). Deficiency: stunted growth and yellow older leaves.",
+      "Nitrate ions: needed to make amino acids, proteins and nucleic acids (DNA and RNA), and ATP. Deficiency: stunted growth and yellow older leaves.",
       "Magnesium ions: needed to make chlorophyll. Deficiency: chlorosis (yellowing between leaf veins).",
       "Calcium ions: needed to make calcium pectate in the middle lamella, holding cells together. Deficiency: poor growth, damaged growing points.",
       "Plants also need water for photosynthesis, turgor and transport.",
@@ -1124,7 +1124,7 @@ Object.assign(LESSONS, {
     notes: [
       "Light energy is absorbed by chlorophyll in photosystems in the thylakoid membranes. It excites electrons, which leave the chlorophyll.",
       "The electrons pass along a chain of electron carriers. Energy released is used to pump protons (H⁺) into the thylakoid space. Protons flow back through ATP synthase, making ATP from ADP and Pi. This is photophosphorylation.",
-      "Photolysis: light energy splits water: 2H₂O → 4H+ + 4e− + O₂. The electrons replace those lost by chlorophyll. Oxygen is released as a by-product.",
+      "Photolysis: light energy splits water: 2H₂O → 4H⁺ + 4e⁻ + O₂. The electrons replace those lost by chlorophyll. Oxygen is released as a by-product.",
       "The protons and electrons reduce NADP to reduced NADP.",
       "Products for the Calvin cycle: ATP and reduced NADP. Waste: oxygen.",
       "Non-cyclic photophosphorylation makes ATP, reduced NADP and oxygen. Cyclic photophosphorylation uses only photosystem I and makes ATP only."
@@ -1265,14 +1265,14 @@ Object.assign(LESSONS, {
       "Timing (phenology) changes: earlier flowering, earlier egg laying. This can cause mismatches, e.g. chicks hatching after the peak in their caterpillar food.",
       "Changes in rainfall patterns affect plant growth and water availability.",
       "Core practical 12: investigate the effect of temperature on development, e.g. hatching time of brine shrimp eggs or germination of seeds, at a range of temperatures in water baths or incubators.",
-      "Temperature coefficient: Q10 = rate at (T + 10 °C) ÷ rate at T. A Q10 of about 2 suggests an enzyme-controlled process."
+      "Temperature coefficient: Q₁₀ = rate at (T + 10 °C) ÷ rate at T. A Q₁₀ of about 2 suggests an enzyme-controlled process."
     ],
-    terms: ["distribution", "phenology", "ectotherm", "Q10", "temperature coefficient", "extinction"],
-    examiner: ["temperature affects enzyme activity", "change in range / distribution", "timing mismatch", "Q10 = rate at T + 10 ÷ rate at T"],
+    terms: ["distribution", "phenology", "ectotherm", "Q₁₀", "temperature coefficient", "extinction"],
+    examiner: ["temperature affects enzyme activity", "change in range / distribution", "timing mismatch", "Q₁₀ = rate at T + 10 ÷ rate at T"],
     mistake: "Claiming all organisms will die because it is warmer. Effects vary: some species gain range, others lose it.",
     questions: [
-      { q: "Brine shrimp eggs took 40 hours to hatch at 20 °C and 22 hours at 30 °C. Calculate Q10 using rate = 1 ÷ time.", marks: 2,
-        ms: ["rates: 1/40 = 0.025 and 1/22 = 0.045 per hour", "Q10 = 0.045 ÷ 0.025 = 1.8"] },
+      { q: "Brine shrimp eggs took 40 hours to hatch at 20 °C and 22 hours at 30 °C. Calculate Q₁₀ using rate = 1 ÷ time.", marks: 2,
+        ms: ["rates: 1/40 = 0.025 and 1/22 = 0.045 per hour", "Q₁₀ = 0.045 ÷ 0.025 = 1.8"] },
       { q: "Suggest how an increase in global temperature could reduce a bird population that feeds its chicks on caterpillars.", marks: 2,
         ms: ["caterpillars may emerge earlier because development rate increases with temperature", "chicks hatch after peak food availability / mismatch, so fewer survive"] }
     ]
@@ -1345,8 +1345,8 @@ Object.assign(LESSONS, {
       "Total count: count all cells using a haemocytometer under a microscope, or estimate using turbidity (cloudiness) with a colorimeter. This includes dead cells.",
       "Growth curve: lag phase (adapting, making enzymes), log/exponential phase (rapid division), stationary phase (birth rate = death rate, nutrients run low, waste builds up), death/decline phase.",
       "Ways to measure growth: viable counts after dilution plating; a total cell count with a haemocytometer; turbidity (cloudiness) with a colorimeter; or dry mass (filter and dry the cells, then weigh). Each has limits: turbidity and haemocytometer counts include dead cells; dry mass needs large samples and kills them.",
-      "Core practical 13: follow the growth of a microorganism (e.g. yeast or a safe bacterium) in liquid culture over time, measuring turbidity or making counts at regular intervals. Plot log10 of the population against time: exponential growth gives a straight line.",
-      "Growth rate constant: k = (log10 N − log10 N0) ÷ (0.301 × t), where N0 is the starting population, N the population after time t, and 0.301 is log10 2. k is the number of generations per unit time."
+      "Core practical 13: follow the growth of a microorganism (e.g. yeast or a safe bacterium) in liquid culture over time, measuring turbidity or making counts at regular intervals. Plot log₁₀ of the population against time: exponential growth gives a straight line.",
+      "Growth rate constant: k = (log₁₀ N − log₁₀ N₀) ÷ (0.301 × t), where N₀ is the starting population, N the population after time t, and 0.301 is log₁₀ 2. k is the number of generations per unit time."
     ],
     terms: ["aseptic technique", "serial dilution", "viable count", "total count", "haemocytometer", "turbidity", "lag / log / stationary / death phase", "dry mass", "growth rate constant"],
     examiner: ["each colony from one bacterium", "multiply by dilution factor", "lag phase: enzymes being made", "stationary: nutrients limited / toxins accumulate"],
@@ -1356,8 +1356,8 @@ Object.assign(LESSONS, {
         ms: ["46 ÷ 0.1 = 460 per cm³ of diluted sample", "460 × 10⁵ = 4.6 × 10⁷ per cm³"] },
       { q: "Explain the shape of the bacterial growth curve during the lag and stationary phases.", marks: 3,
         ms: ["lag: bacteria adapting / making enzymes / little division", "stationary: nutrients used up / toxic waste accumulates", "so rate of division equals rate of death"] },
-      { q: "A culture contained 2.0 × 10³ cells cm⁻³. After 2.5 hours of exponential growth it contained 6.4 × 10⁴ cells cm⁻³. Calculate the growth rate constant, k, using k = (log10 N − log10 N0) ÷ (0.301 × t).", marks: 2,
-        ms: ["log10 6.4 × 10⁴ = 4.806 and log10 2.0 × 10³ = 3.301, difference 1.505", "k = 1.505 ÷ (0.301 × 2.5) = 2.0 per hour"] }
+      { q: "A culture contained 2.0 × 10³ cells cm⁻³. After 2.5 hours of exponential growth it contained 6.4 × 10⁴ cells cm⁻³. Calculate the growth rate constant, k, using k = (log₁₀ N − log₁₀ N₀) ÷ (0.301 × t).", marks: 2,
+        ms: ["log₁₀ 6.4 × 10⁴ = 4.806 and log₁₀ 2.0 × 10³ = 3.301, difference 1.505", "k = 1.505 ÷ (0.301 × 2.5) = 2.0 per hour"] }
     ]
   },
   "bio-t6.1": {
@@ -1641,7 +1641,7 @@ Object.assign(LESSONS, {
       "An ECG shows electrical activity: P wave (atrial depolarisation), QRS complex (ventricular depolarisation), T wave (ventricular repolarisation). Heart rate = 60 ÷ time for one beat in seconds."
     ],
     terms: ["myogenic", "SAN", "AVN", "bundle of His", "Purkyne fibres", "cardiovascular centre", "sympathetic", "parasympathetic", "ECG", "P wave", "QRS", "T wave"],
-    examiner: ["SAN initiates wave of excitation", "non-conducting tissue between atria and ventricles", "AVN delay allows atria to empty", "Purkyne fibres, ventricles contract from base / apex upwards"],
+    examiner: ["SAN initiates wave of excitation", "non-conducting tissue between atria and ventricles", "AVN delay allows atria to empty", "Purkyne fibres, ventricles contract from the apex upwards"],
     mistake: "Saying the brain starts each heartbeat. The SAN does; the brain only changes the rate.",
     questions: [
       { q: "Explain how the heartbeat is coordinated so that the ventricles contract after the atria.", marks: 4,
@@ -1820,7 +1820,7 @@ Object.assign(LESSONS, {
   "bio-t8.3": {
     title: "Plant responses: phytochrome and auxins",
     notes: [
-      "Phytochrome is a plant pigment with two forms: Pr absorbs red light (660 nm) and changes to Pfr; Pfr absorbs far-red light (730 nm) and changes back to Pr. Pfr slowly converts to Pr in the dark.",
+      "Phytochrome is a plant pigment with two forms, Pr and Pfr (also written PR and PFR): Pr absorbs red light (660 nm) and changes to Pfr; Pfr absorbs far-red light (730 nm) and changes back to Pr. Pfr slowly converts to Pr in the dark.",
       "Pfr is the active form. It affects transcription of genes, controlling germination, flowering (photoperiodism) and stem growth.",
       "Auxins such as IAA are made in shoot tips and diffuse down the shoot. They increase cell elongation in shoots by loosening cell walls (acidifying them).",
       "Phototropism: light on one side causes auxin to move to the shaded side. Cells there elongate more, so the shoot bends towards the light.",

@@ -54,8 +54,15 @@ const squashEq = (s) => plainText(s).replace(/<?[-=]+>|→|⇌|⟶|<=>/g, ">").r
 const STOP_WORDS = new Set("the and that this with from into than then them they their there these those which when where what will would could should have has had been being because therefore also only each both other such more less most very same about between under over after before during while does doing done make makes made give gives given uses used using can cannot not are was were its for but any all one two three four five six some many much award allow accept marks mark point answer example correct correctly either reference idea stated states state shown show".split(" "));
 // Word roots: "diffuses", "diffusion" and "diffusing" count as the same term.
 const wordRoot = (w) => w.length <= 5 ? w.replace(/s$/, "") : w.slice(0, Math.max(5, Math.ceil(w.length * 0.62)));
+/* The same thing under another name, so an answer in everyday words still counts: short forms (CO2, Hb) and
+   plain phrases ("lets go of more O2", "holds on less tightly"). Used on the answer and the mark scheme alike. */
+const SAME_NAMES = [[/\bcarbon dioxide\b|\bco2\b/g, "carbondioxide"], [/\boxygen gas\b|\bo2\b/g, "oxygen"], [/\bh2o\b/g, "water"],
+  [/\b(?:oxy)?hemoglobin\b|\bhb\b/g, "haemoglobin"], [/sulph/g, "sulf"],
+  [/\b(?:lets?|letting) go(?: of)?\b|\b(?:gives?|giving) up\b|\bdrops? off\b/g, "unloads releases"],
+  [/\b(?:holds?|holding) on(?: to)?\b|\b(?:holds?|binds?|sticks?)(?= (?:\S+ ){0,3}(?:less|more) (?:tightly|strongly|easily|well)\b)/g, "$& affinity"]];
+const sameNames = (plain) => SAME_NAMES.reduce((t, [a, b]) => t.replace(a, b), plain);
 function termsIn(s) {
-  return [...new Set(plainText(s).replace(/\([^)]*\)/g, " ").split(/[^\p{L}\p{N}+δα-ω]+/u).filter(w => w.length >= 4 && !/^\d/.test(w) && !STOP_WORDS.has(w)).map(wordRoot))];
+  return [...new Set(sameNames(plainText(s)).replace(/\([^)]*\)/g, " ").split(/[^\p{L}\p{N}+δα-ω]+/u).filter(w => w.length >= 4 && !/^\d/.test(w) && !STOP_WORDS.has(w)).map(wordRoot))];
 }
 const hasTerm = (root, roots) => roots.some(r => r === root || (root.length >= 5 && r.length >= 5 && (r.startsWith(root.slice(0, 5)) || root.startsWith(r.slice(0, 5)))));
 /* How well one mark-scheme point shows up in an answer: { there, missing }. Both false means the
@@ -88,7 +95,7 @@ function pointFound(ms, answer) {
 const UP_WORD = /^(?:increas|ris(?:e|es|ing|en)$|rose$|high(?:er|est)?$|more$|greater|gain|faster$|stronger$|larger$|bigger$|longer$|thicker$|rais|speeds?$)/, DOWN_WORD = /^(?:decreas|fall(?:s|ing|en)?$|fell$|low(?:er|est|ers|ered|ering)?$|less$|fewer$|reduc|drop|lose|loses$|lost$|slower$|weaker$|smaller$|shorter$|thinner$|declin)/;
 function directionsIn(text) {
   const out = {};
-  for (const clause of plainText(text).split(/[.;,\n/]|\b(?:so|because|and|which|therefore|but|while|whereas)\b/)) {
+  for (const clause of sameNames(plainText(text)).split(/[.;,\n/]|\b(?:so|because|and|which|therefore|but|while|whereas)\b/)) {
     const ws = clause.split(/[^\p{L}\p{N}+δ]+/u).filter(Boolean), dir = ws.map((w, i) => (UP_WORD.test(w) ? 1 : DOWN_WORD.test(w) ? -1 : 0) * (/^(?:not|no|never|doesnt|dont|isnt|cannot|without)$/.test(ws[i - 1] || "") ? NaN : 1));
     if (dir.some(Number.isNaN)) continue;
     ws.forEach((w, i) => {
@@ -156,6 +163,12 @@ function creditMarks(key, list) {
   b.cl = {}; b.flags = null;
   list.forEach(i => creditOne(b, i));
 }
+/* Is the answer about this question at all? Two ideas from the mark scheme that the question doesn't mention, or
+   three in all. Then a mark the app can't match is "can't tell" (your own words may be right), not "not there". */
+function onTopic(q, text) {
+  const words = termsIn(text), asked = termsIn(q.q), hits = [...new Set(q.ms.flatMap(termsIn))].filter(r => hasTerm(r, words));
+  return hits.length >= 3 || hits.filter(r => !hasTerm(r, asked)).length >= 2;
+}
 /* Marks to look at again. right: the final answer checked by the app was right (true), wrong (false) or unknown (null). */
 function markFlags(q, text, claimed, evidence = {}, right = null) {
   const out = [], finals = q.ms.map((m, i) => [pointFound(m, text), i]);
@@ -171,7 +184,7 @@ function markFlags(q, text, claimed, evidence = {}, right = null) {
       return;
     }
     if (has && f.rev) out.push({ i, t: "o" });
-    else if (has && f.missing && right !== true) out.push({ i, t: "g" });
+    else if (has && f.missing && right !== true) out.push({ i, t: onTopic(q, text) ? "m" : "g" });
     else if (!has && f.there) out.push({ i, t: "h" });
   });
   if (!byLevels(q) && q.ms.length > q.marks && claimed.length >= q.marks) return out.filter(f => f.t !== "h");
@@ -183,6 +196,7 @@ function boxFlags(b) {
 }
 const FLAG_TEXT = {
   g: "Looks generous: the app can't find this in your answer.",
+  m: "The app can't match this to your words. If an examiner would accept them, keep the mark: it counts as half until you show it again.",
   o: "Check the direction: your answer seems to say the opposite, such as rises where the mark scheme says falls.",
   h: "Looks harsh: this seems to be in your answer.",
   p: "On paper: the app can't check this one. Is it really written there, clearly enough for an examiner?"
@@ -232,8 +246,9 @@ function saveMarkBox(key) {
   pickedMarks(b).forEach(i => { ev[i] = b.cl[i] === "paper" ? "on paper" : b.cl[i].slice().sort((p, r) => p - r).map(k => ws[k]).join(" "); });
   // Marks still against the check (kept, or saved without deciding) are your call, but not proof.
   // u 1: words the check can't find, or the wrong way round. u 2: working on paper, which it can't see. Only 1
-  // lowers what counts towards mastery: c is the percentage the check does support.
-  const left = markFlags(b.q, b.text, pickedMarks(b), Object.fromEntries(pickedMarks(b).map(i => [i, b.cl[i]])), b.right ?? null).filter(f => f.t !== "h"), bad = left.filter(f => f.t !== "p").length;
+  // lowers what counts towards mastery: c is the percentage the check does support, with half for a mark it can't
+  // tell about (right idea, other words), so the lesson comes back soon without your answer counting as nothing.
+  const left = markFlags(b.q, b.text, pickedMarks(b), Object.fromEntries(pickedMarks(b).map(i => [i, b.cl[i]])), b.right ?? null).filter(f => f.t !== "h"), bad = left.reduce((n, f) => n + (f.t === "p" ? 0 : f.t === "m" ? 0.5 : 1), 0);
   const u = bad ? 1 : left.length && (got - left.length) / b.q.marks < 0.67 ? 2 : 0, c = bad ? Math.round(Math.max(0, got - bad) / b.q.marks * 100) : undefined;
   const t = b.tryKey && state.tries?.[b.tryKey];
   if (t) { Object.assign(t, { got, max: b.q.marks, ev }); if (u) t.u = u; else delete t.u; }

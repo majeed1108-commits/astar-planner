@@ -243,7 +243,7 @@ const MCQ_CHEM = {
     "Ligands split the d orbitals. Electrons absorb a frequency where ΔE = hf and are promoted; the light not absorbed is seen. Full or empty d sub-shells (Zn²⁺, Sc³⁺) give colourless ions."],
   "chem-tm.3": ["Why is the replacement of six water ligands by three ethane-1,2-diamine (en) ligands favoured?",
     ["The number of particles increases, so entropy increases (the chelate effect)", "The bonds formed are much weaker", "The coordination number falls", "The reaction is strongly endothermic"], 0,
-    "[M(H₂O)₆] + 3en → [M(en)3] + 6H₂O: four particles become seven, so entropy increases. The enthalpy change is small because similar bonds are broken and made."],
+    "[M(H₂O)₆] + 3en → [M(en)₃] + 6H₂O: four particles become seven, so entropy increases. The enthalpy change is small because similar bonds are broken and made."],
   "chem-tm.4": ["A few drops of NaOH(aq) are added to a solution containing Fe²⁺(aq). What is seen?",
     ["Orange-brown precipitate", "Green precipitate that turns brown on standing in air", "Blue precipitate", "Grey-green precipitate that dissolves in excess"], 1,
     "Fe(OH)₂ is a green precipitate that is oxidised in air to brown Fe(OH)₃. Orange-brown is Fe³⁺; blue is Cu²⁺; the amphoteric grey-green precipitate is Cr³⁺."],

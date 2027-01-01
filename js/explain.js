@@ -60,7 +60,7 @@ function explainHtml(id, qi, got, missed = null) {
     <h4>${got === 0 ? "How to get these marks" : `Why you got ${got} of ${q.marks}`}</h4>
     <p class="explain-label">${e.allMissed ? "What full marks needed" : "The marks you missed"}</p>${listHtml(e.missedPoints)}
     <p class="explain-label">${e.worked ? "How to work it out" : "The key idea"}</p>
-    ${e.ideas.map(i => `<p>${escapeHtml(i.text)}${i.from ? ` <span class="muted">(from “${escapeHtml(LESSONS[i.from].title)}”)</span>` : ""}</p>`).join("")}
+    ${e.ideas.map(i => `<p>${teachText(i.text)}${i.from ? ` <span class="muted">(from “${escapeHtml(LESSONS[i.from].title)}”)</span>` : ""}</p>`).join("")}
     ${e.mistake ? `<p class="explain-label">Common mistake</p><p>${escapeHtml(e.mistake)}</p>` : ""}
     <p class="explain-label">${escapeHtml(e.kindInfo.label)} questions</p><p>${escapeHtml(e.kindInfo.tip)}</p>
   </div>`;
