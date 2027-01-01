@@ -110,6 +110,10 @@
 <script src="../js/week.js"></script>
 <script src="../js/ladder.js"></script>
 <script src="../js/variants.js"></script>
+<script src="../js/variants-chem1.js"></script>
+<script src="../js/variants-chem2.js"></script>
+<script src="../js/variants-bio1.js"></script>
+<script src="../js/variants-bio2.js"></script>
 <script src="../js/talk.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
@@ -1525,11 +1529,16 @@ test("v6.43: the outcome test picks two different sessions of like size, and the
 test("v6.43: every new version has one line per mark, no broken numbers, and answers its own check", () => {
   for (const [id, list] of Object.entries(VARIANTS)) { ok(LESSONS[id], id); for (const g of list) for (let s = 0; s < Math.min(g.n, 4); s++) {
     const q = variantQuestion(id, `v.${g.k}.${s}`); if (!q) continue;
-    ok(!/NaN|undefined|Infinity/.test(JSON.stringify(q)), g.k); eq(q.ms.length, q.marks, g.k);
+    ok(!/NaN(?!O)|undefined|Infinity/.test(JSON.stringify(q)), g.k); eq(q.ms.length, q.marks, g.k);
     if (q.check) eq(checkAnswer(String(Number(q.check.v[0].toPrecision(5))), q.check).status, "right", g.k);
     eq(markFlags(q, q.ms.join("\n"), q.ms.map((_, i) => i), {}).length, 0, g.k + " full marks for its own mark scheme");
   } }
 });
+test("v6.45: every Biology and Chemistry lesson has at least 4, and written ones all come up before one returns", () => sandbox(() => {
+  for (const id in LESSONS) if (/^(bio|chem)-/.test(id)) ok((VARIANTS[id] || []).reduce((n, g) => n + g.n, 0) >= 4, id);
+  const id = "bio-t8.12", seen = new Set();
+  for (let i = 0; i < VARIANTS[id][0].n; i++) { const q = newVariant(id); ok(q && !seen.has(q), "not asked yet: " + q); seen.add(q); state.history[id] = [...(state.history[id] || []), { d: ago(5), p: 100, s: "review", q }]; }
+}));
 test("v6.43: a review asks something new, and only that can push it beyond 3 weeks", () => sandbox(() => {
   const id = "chem-amounts.0", q = pickUnseen(id); ok(q !== null && unseenQuestion(id, q));
   LESSONS[id].questions.forEach((_, i) => state.history[id] = [...(state.history[id] || []), { d: T, p: 100, s: "quiz", q: i }]);

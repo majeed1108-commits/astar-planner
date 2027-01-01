@@ -17,6 +17,7 @@
    always gives the same question, so old answers can be shown again later.
    ======================================================================= */
 const VARIANTS = {};   // { pointId: [{ k, n: how many different versions, mk(rng) }] }
+const VK = {};         // the helpers below, for the other js/variants-*.js files
 function rngFrom(seed) { let t = (seed + 1) * 0x6D2B79F5 | 0; return () => { t = t + 0x6D2B79F5 | 0; let r = Math.imul(t ^ t >>> 15, 1 | t); r = r + Math.imul(r ^ r >>> 7, 61 | r) ^ r; return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
 (() => {
 const SUPS = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
@@ -35,7 +36,7 @@ const fix = (x, d) => Number(x).toFixed(d);
 const ans = (v, hint, tol = 0.012) => ({ check: { v: [v], tol: Math.abs(v) < 1 ? tol * Math.abs(v) : tol, hint } });
 const add = (ids, k, n, mk) => [].concat(ids).forEach(id => (VARIANTS[id] ||= []).push({ k, n, mk }));
 // Questions in words: a list of situations, one per version.
-const ctx = (id, k, list) => add(id, k, list.length, (r, seed) => { const [q, ms] = list[seed % list.length]; return { q, ms, marks: ms.length }; });
+const ctx = (id, k, list) => add(id, k, list.length, (r, seed) => { const [q, ms, more] = list[seed % list.length]; return { q, ms, marks: ms.length, ...more }; });
 
 /* ---------- Graphs ---------- */
 function plot({ x, y, w = 320, h = 210, lines = [], notes = [], title }) {
@@ -377,6 +378,7 @@ ctx("bio-t8.8", "gm", [
 ctx("bio-t1.6", "clot", [
   ["A person takes a drug that stops platelets sticking together.\nExplain how this lowers their risk of a heart attack, and give one risk of taking it.", ["fewer platelets stick to a damaged artery wall, so less thromboplastin is released", "so less prothrombin is converted to thrombin, and less fibrinogen to fibrin", "so a clot is less likely to form and block a coronary artery", "the risk is heavy bleeding after an injury"]],
   ["High blood pressure damages the lining of an artery.\nDescribe how this can lead to an atheroma.", ["damage to the endothelium starts an inflammatory response", "white blood cells move into the artery wall and take up cholesterol", "a fatty deposit (atheroma) builds up, with calcium salts and fibres, forming a plaque", "the lumen narrows, which raises the blood pressure further (positive feedback)"]]]);
+Object.assign(VK, { SUPS, sup, subs, sf, minus, signed, pick, num, fix, ans, add, ctx, plot, curve });
 })();
 
 /* ---------- Asking them ---------- */
@@ -400,12 +402,15 @@ function attachVariants() {
 function newVariant(id) {
   const list = VARIANTS[id]; if (!list?.length) return null;
   const used = (state.history[id] || []).filter(e => isVariant(e.q)).map(e => e.q);
+  // Two numbers can make the same question, so what was asked lately is compared word for word too.
+  const wording = (q) => q.q + JSON.stringify(q.table || "") + (q.svg || ""), asked = new Set(used.filter(k => !unseenQuestion(id, k)).map(k => variantQuestion(id, k)).filter(Boolean).map(wording));
   // The kind used least recently comes first.
   const order = list.slice().sort((a, b) => used.findLastIndex(u => u.startsWith(`v.${a.k}.`)) - used.findLastIndex(u => u.startsWith(`v.${b.k}.`)) || Math.random() - 0.5);
-  for (const g of order) for (let i = 0; i < 12; i++) {
-    const seed = g.n <= 12 ? (i + used.length) % g.n : Math.floor(Math.random() * 9999), key = `v.${g.k}.${seed}`;
-    if (i >= g.n || !unseenQuestion(id, key)) continue;
-    if (variantQuestion(id, key)) return key;
+  // Up to 60 versions are worked through in turn, so none comes back before all are used; bigger sets pick at random.
+  for (const g of order) for (let i = 0; i < (g.n <= 60 ? g.n : 12); i++) {
+    const seed = g.n <= 60 ? (i + used.length) % g.n : Math.floor(Math.random() * 9999), key = `v.${g.k}.${seed}`;
+    if (!unseenQuestion(id, key)) continue;
+    const q = variantQuestion(id, key); if (q && !asked.has(wording(q))) return key;
   }
   return null;
 }

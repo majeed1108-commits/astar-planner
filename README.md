@@ -1,10 +1,11 @@
-# A* Coach (version 6.44.0)
+# A* Coach (version 6.45.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **New questions for every Biology and Chemistry lesson (v6.45):** all 199 lessons now have at least 4 new versions to use at reviews (before, 74 did), written for this app or made with new numbers, graphs and data. Written versions all come up before one returns, and a version with the same wording as a recent one is skipped. Files: `js/variants-chem1.js`, `js/variants-chem2.js`, `js/variants-bio1.js`, `js/variants-bio2.js`. Not reviewed by a teacher.
 - **Learn by quiz for all of Chemistry Unit 1 (v6.44, `js/quiz-kit.js`, `js/quiz-chem-u1b.js`, `js/quiz-chem-u1c.js`):** the other 23 Unit 1 lessons (gas volumes, atomic structure, bonding, alkanes and alkenes) can now be learnt entirely by answering questions, in the same order as lessons 1 to 5: GCSE basics, new ideas, why it works, spot the mistake, tell them apart, explain it, full exam questions. Original questions, every number worked out in code. Written by AI and not reviewed by a teacher.
 - **Fixes (v6.43.1):** full papers now decide a unit's predicted grade, and points never asked about in the app no longer pull it down; quizzes still work when everything you've learnt is mastered; marks kept against the marking check don't count towards mastery; answers with the science the wrong way round are questioned.
 - **Ten changes for retention and grades (v6.43):**
@@ -13,7 +14,7 @@ Live app: https://majeed1108-commits.github.io/astar-planner/
   3. **Your own plan and placement check** (`js/setup.js`): subjects, units, exam series and time first, then an optional 15-minute check. Two right answers on a point skip its lesson and check it again a week later. A plan already in use is left exactly as it is.
   4. **Three sizes of day** (`js/week.js`): 5 minutes, 20 minutes or a full lesson, with the exam pace always on screen. The reminder link (`#go`) opens one question.
   5. **A weekly target in place of the streak:** 5 study days a week unless you change it. Monday starts fresh, missed lessons spread over the time left, and an unrealistic date is said plainly, with choices.
-  6. **New questions at each review** (`js/variants.js`): 75 question makers for Biology and Chemistry, covering calculations with new numbers, graphs, diagrams, data tables and new situations. Only a right answer to an unseen question moves a review beyond 3 weeks. Not reviewed by a teacher.
+  6. **New questions at each review** (`js/variants.js`): sets of new versions for Biology and Chemistry, covering calculations with new numbers, graphs, diagrams, data tables and new situations. Only a right answer to an unseen question moves a review beyond 3 weeks. Not reviewed by a teacher.
   7. **Mixing from the start:** mix-up drills are on the daily list, reviews mix topics once each point has been right on two days, and some questions ask which idea they need before you answer.
   8. **Grades from real papers only** (`js/boundaries.js`): Pearson's own boundaries for 32 units (June 2022 to June 2026), marks away from A or A* for each unit, and no subject grade until half its units have real exam marks.
   9. **Before and after:** once a week, something you got wrong comes back as a new question and both answers are shown side by side.
@@ -113,7 +114,7 @@ Optional. Settings → Sync between devices keeps the same progress on every dev
 | `js/mcq-biology.js`, `js/mcq-chemistry.js` | One multiple-choice question per lesson (`MCQ`) |
 | `js/mcq-biology-more.js`, `js/mcq-chemistry-more.js`, `js/mcq-physics-more.js`, `js/mcq-maths-more.js` | 2 to 4 more multiple-choice questions per lesson (`MCQ_MORE`) |
 | `js/habit.js` | Motivation loop: starter check, when a grade may be shown, rewards, comeback, first week, late-night rules |
-| `js/marking.js`, `js/variants.js` | First answer first and the marking check; new versions of questions |
+| `js/marking.js`, `js/variants.js`, `js/variants-*.js` | First answer first and the marking check; new versions of questions |
 | `js/setup.js`, `js/week.js`, `js/ladder.js` | Own plan and placement check; day sizes, weekly target, before and after; real questions and the outcome test |
 | `js/boundaries.js` | Pearson grade boundaries |
 | `js/revision.js` | Multiple choice, confidence, timing, memory boxes, interleaving, skills, trajectory, milestones and calendar reminders |
