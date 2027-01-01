@@ -1,48 +1,100 @@
 /* =======================================================================
-   SWIPE FEED: quick bites, one per screen.
-   Most cards are recall-first: the question shows, you think, tap to
-   reveal, then mark yourself. Each mark is recorded as evidence. The rest
-   are quick facts, exam traps and mark-scheme phrases from the lessons.
-   The Readiness Engine picks the points (due and weak first), and a
-   session is capped at about 5 minutes or 15 cards, then suggests a break.
+   SWIPE FEED (v6.42): endless recall, one question per screen.
+
+   It feels like a social feed but each part is there for memory, not minutes:
+   - Every card is a question. The next card doesn't exist until you've answered
+     this one, so there's nothing to scroll past. (Facts to read were removed:
+     retrieval is what builds memory, and being made to respond to each post
+     improved recall over free scrolling in a small 2024 study.)
+   - A missed card comes back after FEED.gap others. One recall after a long gap
+     is worth several straight away (Pyc and Rawson).
+   - Topics are mixed: one card from each point before a second from any.
+   - It goes on only while there's something worth recalling. A card you got
+     right today isn't asked again today, and a point gives at most
+     FEED.perPoint cards, because more of the same on one day adds little.
+   - Every FEED.stop answers or FEED.minutes minutes there's a stopping point,
+     and carrying on is a choice. After 11 pm it only offers to finish.
+   A missed card's second go is logged but isn't evidence: getting it right two
+   minutes after seeing the answer doesn't show it will be there tomorrow.
    ======================================================================= */
-const FEED = { cards: 15, more: 8, minutes: 5, recallShare: 0.7, maxFact: 260 };
+const FEED = { stop: 15, minutes: 5, gap: 6, minGap: 2, perPoint: 4, maxReturns: 2 };
 let feed = null;
 
-function feedPoints(n) {
-  const due = dueIds().filter(id => LESSONS[id] && inScope(id)).sort((a, b) => overdueDays(b) - overdueDays(a)).slice(0, Math.ceil(n / 2));
-  let ranked = rankedPoints({ onlyWithLessons: true, subjectKey: scope() }).filter(p => p.priority > 0 && !due.includes(p.id) && !(feed?.used || []).includes(p.id));
-  // Once you've finished some lessons, the swipe feed sticks to them, so it doesn't quiz you on topics you haven't reached.
-  if (ranked.some(p => lessonStudied(p.id))) ranked = ranked.filter(p => lessonStudied(p.id));
-  return due.concat(weightedPick(ranked.slice(0, 60), n - due.length).map(p => p.id));
-}
-
-function feedCard(id, wantRecall) {
-  const L = LESSONS[id], level = adaptModel().difficulty.level;
-  if (wantRecall) {
-    const cards = makeCards(id);
-    const short = L.questions.map((q, qi) => ({ q, qi })).filter(x => x.q.marks <= 3 && !x.q.table && !x.q.later);
-    const preferCard = cards.length && (!short.length || Math.random() < (level === "build" ? 0.65 : level === "stretch" ? 0.3 : 0.5));
-    if (preferCard) { const c = cards[Math.floor(Math.random() * cards.length)]; return { kind: "blank", id, front: c.front, back: c.back, full: c.full }; }
-    if (short.length) { const x = short[Math.floor(Math.random() * short.length)]; return { kind: "question", id, qi: x.qi, q: x.q.q, marks: x.q.marks, ms: x.q.ms }; }
+// Cards answered today, from the study log: { card key: { n: goes today, ok: right at least once } }.
+function feedToday(events = state.events || []) {
+  const t = todayStr(), out = {};
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (dateStr(new Date(e.at)) < t) break;
+    if (e.k !== "ans" || !e.ck) continue;
+    const x = out[e.ck] ||= { n: 0, ok: false }; x.n++; x.ok ||= e.got === e.max;
   }
-  const r = Math.random();
-  const facts = L.notes.filter(n => n.length <= FEED.maxFact);
-  if (r < 0.5 && facts.length) return { kind: "fact", id, text: facts[Math.floor(Math.random() * facts.length)] };
-  if (r < 0.8 && L.mistake) return { kind: "trap", id, text: L.mistake };
-  return { kind: "phrases", id, items: L.examiner.slice(0, 4) };
+  return out;
+}
+// Points to ask about, due ones first. Lessons you haven't finished are left out once you've finished any.
+function feedPoints() {
+  const due = dueIds().filter(id => inScope(id)).sort((a, b) => overdueDays(b) - overdueDays(a));
+  let ranked = rankedPoints({ onlyWithLessons: true, subjectKey: scope() }).filter(p => p.priority > 0 && !due.includes(p.id));
+  const studied = ranked.filter(p => lessonStudied(p.id)), fresh = !due.length && !studied.length;
+  if (!fresh) ranked = studied;
+  ranked = ranked.slice(0, 60);
+  return { ids: due.concat(weightedPick(ranked, ranked.length).map(p => p.id)), fresh };
+}
+// Every recall card a point has: key words from its notes, and its short exam questions.
+function feedCards(id) {
+  const L = LESSONS[id];
+  return [
+    ...makeCards(id).map(c => ({ kind: "blank", id, key: `${id}|t:${c.back.toLowerCase()}`, front: c.front, back: c.back })),
+    ...L.questions.map((q, qi) => ({ q, qi })).filter(x => x.q.marks <= 3 && !x.q.table && !x.q.later)
+      .map(({ q, qi }) => ({ kind: "question", id, key: `${id}|q:${qi}`, qi, q: q.q, marks: q.marks, ms: q.ms }))
+  ];
+}
+// The order to ask in: a round of one card per point, then a second round, and so on.
+function buildFeed() {
+  const { ids, fresh } = feedPoints(), today = feedToday(), level = adaptModel().difficulty.level;
+  const share = level === "build" ? 0.65 : level === "stretch" ? 0.3 : 0.5;   // key-word cards against exam questions
+  const byPoint = ids.map(id => {
+    const all = feedCards(id), used = all.filter(c => c.key in today).length;
+    // Not the ones you've got right today, or missed as many times as a session allows.
+    const left = all.filter(c => !today[c.key]?.ok && !(today[c.key]?.n > FEED.maxReturns)).map(c => ({ ...c, again: c.key in today }));
+    const pile = { blank: weightedPick(left.filter(c => c.kind === "blank").map(c => ({ c, priority: 1 })), 99), question: weightedPick(left.filter(c => c.kind === "question").map(c => ({ c, priority: 1 })), 99) };
+    const out = [], n = Math.min(left.length, Math.max(0, FEED.perPoint - used));
+    while (out.length < n) {
+      const want = Math.random() < share ? "blank" : "question", k = pile[want].length ? want : want === "blank" ? "question" : "blank";
+      out.push(pile[k].shift().c);
+    }
+    return out;
+  });
+  const pool = [];
+  for (let r = 0; r < FEED.perPoint; r++) for (const cards of byPoint) if (cards[r]) pool.push(cards[r]);
+  return fresh ? pool.slice(0, FEED.stop) : pool;
+}
+// What comes next: a missed card that has waited long enough, then something new, then any missed
+// card that has had at least a short gap. null when nothing is left that's worth asking today.
+function feedNext(f) {
+  const waited = (b) => f.n - b.at;
+  let i = f.back.findIndex(b => waited(b) >= FEED.gap);
+  if (i < 0 && f.pool.length) return f.pool.shift();
+  if (i < 0) i = f.back.findIndex(b => waited(b) >= FEED.minGap);
+  return i < 0 ? null : { ...f.back.splice(i, 1)[0].c, again: true };
+}
+const feedAtStop = (f, now = Date.now()) => f.sinceStop >= FEED.stop || (f.sinceStop > 0 && now - f.stopT0 >= FEED.minutes * 60000);
+// One answer: a first go is evidence; a repeat on the same day is only logged.
+function feedRecord(f, c, got, max) {
+  f.n++; f.sinceStop++;
+  const extra = c.kind === "question" ? { q: c.qi } : { c: 1 };
+  if (c.again) logEvent("ans", { id: c.id, s: "feed", got, max, q: extra.q, w: "feed", rt: 1, ck: c.key });
+  else recordAnswer(c.id, got, max, "feed", extra, { w: "feed", ck: c.key });
+  f.answers.push({ id: c.id, key: c.key, got, max, again: !!c.again });
+  const returns = c.returns || 0;
+  if (got < max && returns < FEED.maxReturns) f.back.push({ c: { ...c, returns: returns + 1, answered: false }, at: f.n });
 }
 
-function buildFeed(n) {
-  const ids = feedPoints(n);
-  return ids.map((id, i) => feedCard(id, i === 0 || Math.random() < FEED.recallShare));
-}
-
-const FEED_KIND = { blank: "Recall", question: "Exam question", fact: "Quick fact", trap: "Exam trap", phrases: "Mark-scheme phrases" };
+const FEED_KIND = { blank: "Recall", question: "Exam question" };
 
 function feedCardHtml(c, i) {
   const p = pointInfo(c.id), L = LESSONS[c.id];
-  const head = `<p class="feed-kind k-${c.kind}">${FEED_KIND[c.kind]}</p><p class="feed-topic">${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>`;
+  const head = `<p class="feed-kind k-${c.kind}">${FEED_KIND[c.kind]}${c.again ? " · back again" : ""}</p><p class="feed-topic">${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>`;
   let body = "";
   if (c.kind === "blank") body = `<p class="feed-q">${escapeHtml(c.front)}</p>
     <div class="feed-answer" hidden><p class="feed-a"><strong>${escapeHtml(c.back)}</strong></p></div>
@@ -54,15 +106,12 @@ function feedCardHtml(c, i) {
       <div class="feed-answer" hidden><p class="eyebrow">Mark scheme</p><ul class="feed-ms">${c.ms.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul></div>
       ${feedMarkHtml(c, opts)}`;
   }
-  else if (c.kind === "fact") body = `<p class="feed-text">${escapeHtml(c.text)}</p>`;
-  else if (c.kind === "trap") body = `<p class="feed-text">${escapeHtml(c.text)}</p>`;
-  else if (c.kind === "phrases") body = `<p class="feed-text small">Phrases that earn marks:</p><ul class="feed-phrases">${c.items.map(x => `<li>“${escapeHtml(x)}”</li>`).join("")}</ul>`;
-  const recall = c.kind === "blank" || c.kind === "question";
   return `<section class="feed-card k-${c.kind}" data-i="${i}" aria-label="Card ${i + 1}: ${FEED_KIND[c.kind]}">
     <div class="feed-inner">${head}${body}
-      ${recall ? `<button class="btn primary feed-reveal" data-reveal="${i}">Show answer</button>` : `<button class="link feed-open" data-open-lesson="${c.id}">Open the lesson</button>`}
+      <p class="muted feed-try">Say or write your answer first.</p>
+      <button class="btn primary feed-reveal" data-reveal="${i}">Show answer</button>
+      <button class="link feed-open" data-open-lesson="${c.id}" hidden>Open the lesson</button>
     </div>
-    ${i === 0 ? `<p class="feed-hint" aria-hidden="true">${icon("swipe", 18)} Swipe up for the next card</p>` : ""}
   </section>`;
 }
 function feedMarkHtml(c, opts) {
@@ -70,74 +119,83 @@ function feedMarkHtml(c, opts) {
     `<button class="btn ${k === 0 ? "good" : ""}" data-fgot="${got}" data-fmax="${max}">${label}</button>`).join("")}</div></div>`;
 }
 
-function feedEndHtml() {
-  const answered = feed.answers.length, got = feed.answers.reduce((s, a) => s + a.got, 0), max = feed.answers.reduce((s, a) => s + a.max, 0);
-  const mins = Math.max(1, Math.round((Date.now() - feed.t0) / 60000));
-  const after = readiness(), change = after - feed.readinessBefore;
-  return `<section class="feed-card k-end" data-end="1" aria-label="Session summary">
+// A stopping point, or the end when nothing useful is left.
+function feedEndHtml(over) {
+  const first = feed.answers.filter(a => !a.again), right = first.filter(a => a.got === a.max).length;
+  const fixed = new Set(feed.answers.filter(a => a.again && a.got === a.max).map(a => a.key)).size;
+  const mins = Math.max(1, Math.round((Date.now() - feed.t0) / 60000)), late = lateNight();
+  const line = over ? "That's everything worth recalling today. Going over the same cards again now adds little; recalling them on another day is what makes them last."
+    : late ? "It's late, and sleep is when today's learning gets stored. Stop here."
+    : feed.stops > 1 ? "You've done plenty of quick recall. A* marks come from written answers, so one written question is now worth more than more cards."
+    : "A good place to stop. What you missed comes back on another day.";
+  return `<section class="feed-card k-end" data-end="1" aria-label="${over ? "All done" : "Stopping point"}">
     <div class="feed-inner center">
-      <p class="feed-kind k-end">${icon("check", 16)} Nice session</p>
-      <h2 class="feed-end-title">${answered ? `${answered} answered in ${mins} min` : `${feed.items.length} cards in ${mins} min`}</h2>
-      ${answered ? `<p class="feed-text">${max ? Math.round(got / max * 100) : 0}% of marks. A* readiness ${feed.readinessBefore} → ${after}${change > 0 ? " ↑" : ""}.</p>` : ""}
-      <p class="muted">Short sessions with breaks stick better than one long scroll. Come back later for another round.</p>
-      <div class="row tight center"><button class="btn primary" data-feed-done="1">Done</button><button class="btn" data-feed-more="1">${FEED.more} more cards</button></div>
+      <p class="feed-kind k-end">${icon("check", 16)} ${over ? "All done for today" : "Done for now"}</p>
+      <h2 class="feed-end-title">${plural(feed.answers.length, "answer")} in ${mins} min</h2>
+      <p class="feed-text">${first.length ? `${right} of ${first.length} right first time.` : ""}${fixed ? ` ${fixed} you missed, then got.` : ""}</p>
+      <p class="muted">${line}</p>
+      <div class="row tight center"><button class="btn primary" data-feed-done="1">Done</button>${over || late ? "" : `<button class="btn" data-feed-more="1">Keep going</button>`}</div>
     </div>
   </section>`;
 }
 
 function openFeed() {
   closeFeed(true);
-  const items = buildFeed(FEED.cards);
-  if (!items.length) { toast("Nothing to swipe yet. Open a lesson first."); return; }
-  feed = { items, used: items.map(c => c.id), answers: [], t0: Date.now(), readinessBefore: readiness(), i: 0, nudged: false, returnFocus: document.activeElement };
+  const pool = buildFeed();
+  if (!pool.length) { toast(Object.keys(feedToday()).length ? "You've recalled everything worth doing today. More tomorrow." : "Nothing to swipe yet. Open a lesson first."); return; }
+  const now = Date.now();
+  feed = { pool, back: [], items: [], answers: [], n: 0, sinceStop: 0, stops: 0, t0: now, stopT0: now, i: 0, returnFocus: document.activeElement };
   adaptBegin("feed");
   const el = document.createElement("div");
   el.id = "feed"; el.className = "feed"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Swipe to learn");
-  el.innerHTML = `<div class="feed-top"><div class="feed-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="1"><span></span></div>
+  el.innerHTML = `<div class="feed-top"><div class="feed-progress" role="progressbar" aria-label="Answers until the next stopping point" aria-valuemin="0" aria-valuemax="${FEED.stop}" aria-valuenow="0"><span></span></div>
       <button class="feed-close" data-feed-done="1" aria-label="Close the feed">✕</button></div>
-    <div class="feed-nudge" hidden role="status"><span>${FEED.minutes} minutes done. A good moment to stop.</span><button class="btn" data-feed-finish="1">Finish</button></div>
-    <div class="feed-track" tabindex="-1">${items.map(feedCardHtml).join("")}${feedEndHtml()}</div>`;
+    <div class="feed-track" tabindex="-1"></div>`;
   document.body.appendChild(el);
   document.body.classList.add("feed-open");
   if (typeof overlayOpened === "function") overlayOpened("feed");
-  observeFeed();
+  feed.observer = new IntersectionObserver((entries) => entries.forEach(x => {
+    if (!x.isIntersecting) return;
+    x.target.classList.add("seen");
+    if (!x.target.dataset.end) feed.i = Number(x.target.dataset.i);
+  }), { root: el.querySelector(".feed-track"), threshold: 0.6 });
+  feedAdvance();
   el.addEventListener("click", feedClick);
   document.addEventListener("keydown", feedKey);
-  (el.querySelector(".feed-card .feed-reveal") || el.querySelector(".feed-track")).focus({ preventScroll: true });
+  (el.querySelector(".feed-reveal") || el.querySelector(".feed-track")).focus({ preventScroll: true });
 }
 
-function observeFeed() {
+// Add the next screen: a stopping point, a question, or the end.
+function feedAdvance() {
   const track = document.querySelector("#feed .feed-track");
-  feed.observer?.disconnect();
-  feed.observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("seen");
-      if (e.target.dataset.end) { feed.i = feed.items.length; updateFeedProgress(); refreshFeedEnd(); return; }
-      feed.i = Number(e.target.dataset.i); updateFeedProgress();
-      if (!feed.nudged && Date.now() - feed.t0 > FEED.minutes * 60000) { feed.nudged = true; document.querySelector("#feed .feed-nudge").hidden = false; }
-    });
-  }, { root: track, threshold: 0.6 });
-  track.querySelectorAll(".feed-card").forEach(c => feed.observer.observe(c));
+  if (!track) return null;
+  let html;
+  const stop = feedAtStop(feed) && (feed.pool.length || feed.back.length);
+  const c = stop ? null : feedNext(feed);
+  if (c) { feed.items.push(c); feed.i = feed.items.length - 1; html = feedCardHtml(c, feed.i); }
+  else { if (stop) feed.stops++; html = feedEndHtml(!stop); }
+  track.insertAdjacentHTML("beforeend", html);
+  const el = track.lastElementChild;
+  feed.observer.observe(el);
+  updateFeedProgress();
+  return el;
 }
 function updateFeedProgress() {
   const bar = document.querySelector("#feed .feed-progress");
   if (!bar) return;
-  const n = Math.min(feed.i + 1, feed.items.length);
-  bar.setAttribute("aria-valuenow", n); bar.setAttribute("aria-valuemax", feed.items.length);
-  bar.firstElementChild.style.width = (n / feed.items.length * 100) + "%";
+  const n = Math.min(feed.sinceStop, FEED.stop);
+  bar.setAttribute("aria-valuenow", n);
+  bar.firstElementChild.style.width = (n / FEED.stop * 100) + "%";
 }
-function refreshFeedEnd() {
-  const end = document.querySelector('#feed [data-end]');
-  if (!end) return;
-  const fresh = document.createElement("div"); fresh.innerHTML = feedEndHtml();
-  end.querySelector(".feed-inner").replaceWith(fresh.firstElementChild.querySelector(".feed-inner"));
+function feedScrollTo(el) {
+  el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  el?.querySelector(".feed-reveal, [data-feed-done]")?.focus({ preventScroll: true });
 }
 
 function feedCardEl(i) { return document.querySelector(`#feed .feed-card[data-i="${i}"]`); }
 function goToFeedCard(i) {
-  const el = i >= feed.items.length ? document.querySelector("#feed [data-end]") : feedCardEl(i);
-  el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  const el = feedCardEl(i) || (i >= feed.items.length ? document.querySelector("#feed .feed-track > :last-child") : null);
+  feedScrollTo(el);
 }
 function revealFeed(i) {
   const card = feedCardEl(i);
@@ -145,29 +203,25 @@ function revealFeed(i) {
   card.classList.add("revealed");
   card.querySelector(".feed-answer").hidden = false;
   card.querySelector(".feed-mark").hidden = false;
-  card.querySelector(".feed-reveal").remove();
+  card.querySelector(".feed-reveal").remove(); card.querySelector(".feed-try").remove();
   card.querySelector(".feed-mark button")?.focus({ preventScroll: true });
 }
 function markFeed(i, got, max) {
   const c = feed.items[i], card = feedCardEl(i);
   if (!c || c.answered) return;
   c.answered = true;
-  recordAnswer(c.id, got, max, "feed", c.kind === "question" ? { q: c.qi } : { c: 1 }, { w: "feed" });
-  feed.answers.push({ id: c.id, got, max });
+  feedRecord(feed, c, got, max);
   save();
   card.querySelectorAll(".feed-mark button").forEach(b => { b.disabled = true; b.classList.toggle("chosen", Number(b.dataset.fgot) === got); });
   card.classList.add(got === max ? "right" : got === 0 ? "wrong" : "part");
-  setTimeout(() => goToFeedCard(i + 1), reducedMotion() ? 0 : 450);
+  if (got < max) card.querySelector(".feed-open").hidden = false;
+  const next = feedAdvance();
+  setTimeout(() => { if (feed) feedScrollTo(next); }, reducedMotion() ? 0 : 450);
 }
 function moreFeed() {
-  const extra = buildFeed(FEED.more);
-  if (!extra.length) { toast("That's everything due for now."); return; }
-  const start = feed.items.length;
-  feed.items.push(...extra); feed.used.push(...extra.map(c => c.id));
-  const end = document.querySelector("#feed [data-end]");
-  end.insertAdjacentHTML("beforebegin", extra.map((c, k) => feedCardHtml(c, start + k)).join(""));
-  observeFeed();
-  goToFeedCard(start);
+  feed.sinceStop = 0; feed.stopT0 = Date.now();
+  document.querySelectorAll("#feed [data-end] .row").forEach(r => r.remove());
+  feedScrollTo(feedAdvance());
 }
 function closeFeed(silent = false, fromHistory = false) {
   const el = $("feed");
@@ -194,7 +248,6 @@ function feedClick(e) {
   else if (t.dataset.fgot !== undefined) markFeed(Number(t.closest(".feed-card").dataset.i), Number(t.dataset.fgot), Number(t.dataset.fmax));
   else if (t.dataset.feedDone) closeFeed();
   else if (t.dataset.feedMore) moreFeed();
-  else if (t.dataset.feedFinish) { document.querySelector("#feed .feed-nudge").hidden = true; goToFeedCard(feed.items.length); }
   else if (t.dataset.openLesson) { const id = t.dataset.openLesson; closeFeed(); openLesson(id); }
 }
 function feedKey(e) {
@@ -204,7 +257,7 @@ function feedKey(e) {
   const c = feed.items[feed.i];
   if (["ArrowDown", "PageDown", "j"].includes(e.key)) { e.preventDefault(); goToFeedCard(feed.i + 1); }
   else if (["ArrowUp", "PageUp", "k"].includes(e.key)) { e.preventDefault(); goToFeedCard(Math.max(0, feed.i - 1)); }
-  else if (e.key === " " && c && !c.answered && (c.kind === "blank" || c.kind === "question")) { e.preventDefault(); revealFeed(feed.i); }
+  else if (e.key === " " && c && !c.answered) { e.preventDefault(); revealFeed(feed.i); }
   else if (/^[1-3]$/.test(e.key)) { const b = feedCardEl(feed.i)?.querySelectorAll(".feed-mark:not([hidden]) button")[Number(e.key) - 1]; b?.click(); }
   else if (e.key === "Tab") trapFocus(e);
 }

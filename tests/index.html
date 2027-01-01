@@ -96,6 +96,7 @@
 <script src="../js/teach.js"></script>
 <script src="../js/refreshers.js"></script>
 <script src="../js/learn.js"></script>
+<script src="../js/feed.js"></script>
 <script src="../js/review.js"></script>
 <script src="../js/today.js"></script>
 <script src="../js/focus.js"></script>
@@ -1797,6 +1798,50 @@ test("study log: two devices are joined, trimmed alike, and a restore keeps newe
   eq(syncMerge(a, b).events.map(e => e.at), [1, 2, 3]); eq(syncMerge(b, a).events.map(e => e.at), [1, 2, 3]);
   b.events = Array.from({ length: LOG.max }, (_, i) => ({ at: 10 + i, k: "open", id: "x" })); eq(syncMerge(a, b).events.length, LOG.max);
   eq(logJoin(a.events, undefined).length, 2); eq(logJoin(a.events, [{ id: "x", k: "open", at: 3 }]).length, 2, "key order doesn't matter");
+});
+/* ---------- Swipe feed (v6.42) ---------- */
+const feedRun = (pool) => ({ pool, back: [], answers: [], n: 0, sinceStop: 0, stops: 0, t0: Date.now(), stopT0: Date.now() });
+const studyFor = (ids) => { state.teach = Object.fromEntries(ids.map(id => [id, { done: true, doneOn: ago(5), p: 1 }])); };
+const FEED_IDS = ["chem-amounts.0", "chem-amounts.1", "chem-amounts.2"];
+test("swipe feed: only questions, only finished lessons, topics mixed, a few per point", () => {
+  studyFor(FEED_IDS);
+  const pool = buildFeed(), count = {};
+  ok(pool.length > 3, "cards " + pool.length);
+  pool.forEach(c => { count[c.id] = (count[c.id] || 0) + 1; ok(["blank", "question"].includes(c.kind) && FEED_IDS.includes(c.id), c.key); });
+  ok(Object.values(count).every(n => n <= FEED.perPoint), JSON.stringify(count));
+  eq(new Set(pool.slice(0, 3).map(c => c.id)).size, 3, "first round covers every point");
+  eq(new Set(pool.map(c => c.key)).size, pool.length, "no card twice");
+});
+test("swipe feed: a missed card returns after the gap, and its second go isn't evidence", () => {
+  studyFor(FEED_IDS);
+  const f = feedRun(buildFeed()), miss = feedNext(f), seen = [];
+  feedRecord(f, miss, 0, miss.marks || 1);
+  let c; while ((c = feedNext(f)) && c.key !== miss.key) { seen.push(c.key); feedRecord(f, c, c.marks || 1, c.marks || 1); }
+  eq(seen.length, FEED.gap, "others in between"); ok(c.again, "marked as a repeat");
+  const before = state.history[miss.id].length, due = state.srs[miss.id].due, at = state.srs[miss.id].missAt;
+  feedRecord(f, c, c.marks || 1, c.marks || 1);
+  eq([state.history[miss.id].length, state.srs[miss.id].due, state.srs[miss.id].missAt], [before, due, at], "mastery and review unchanged");
+  const e = state.events[state.events.length - 1]; eq([e.k, e.rt, e.ck], ["ans", 1, miss.key]);
+  ok(logQuestion(e), "its text shows in the study log");
+});
+test("swipe feed: it ends, and what you got right today isn't asked again", () => {
+  studyFor(FEED_IDS);
+  const f = feedRun(buildFeed()); let c, n = 0;
+  while ((c = feedNext(f)) && n++ < 200) feedRecord(f, c, 0, c.marks || 1);
+  ok(n < 200, "always missing still ends"); ok(Object.values(f.answers.reduce((a, x) => (a[x.key] = (a[x.key] || 0) + 1, a), {})).every(k => k <= 1 + FEED.maxReturns));
+  eq(buildFeed().length, 0, "nothing left after three misses each");
+  state.events = []; const g = feedRun(buildFeed()), a = feedNext(g); feedRecord(g, a, a.marks || 1, a.marks || 1);
+  ok(!buildFeed().some(x => x.key === a.key), "right today: not again today");
+  state.events.forEach(e => e.at -= 86400000); eq(feedToday(), {}, "tomorrow it can be");
+});
+test("swipe feed: stopping points by answers or minutes", () => {
+  const f = feedRun([]); ok(!feedAtStop(f)); f.sinceStop = FEED.stop; ok(feedAtStop(f));
+  f.sinceStop = 1; ok(!feedAtStop(f)); ok(feedAtStop(f, f.stopT0 + FEED.minutes * 60000)); f.sinceStop = 0; ok(!feedAtStop(f, f.stopT0 + 9e6), "never before an answer");
+});
+test("swipe feed: later recall is compared by how it was last practised", () => {
+  const h = { a: [{ d: ago(9), p: 100, s: "feed" }, { d: ago(2), p: 0, s: "mcq" }], b: [{ d: ago(9), p: 100, s: "lesson" }, { d: ago(2), p: 100, s: "feed" }],
+    mixed: [{ d: ago(9), p: 100, s: "feed" }, { d: ago(9), p: 100, s: "mcq" }, { d: ago(1), p: 100, s: "mcq" }], soon: [{ d: ago(3), p: 100, s: "feed" }, { d: ago(1), p: 100, s: "feed" }], missed: [{ d: ago(9), p: 0, s: "feed" }, { d: ago(1), p: 100, s: "mcq" }] };
+  eq(keptLater(h), { feed: { n: 1, kept: 0 }, other: { n: 1, kept: 1 } });
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

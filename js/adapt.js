@@ -261,6 +261,7 @@ function adaptInsights() {
     out.push(`When you came back to points you knew, you still remembered ${Math.round(f.observed * 100)}% (${f.kept} of ${f.n}). The target is ${Math.round(ADAPT.targetRecall * 100)}%, ${dir}.`);
   } else out.push(`Your personal forgetting curve needs a few more reviews on later days (${f.n} of 8). Until then, standard spacing is used.`);
   if (m.bestLength) out.push(`Your most efficient sessions are ${LENGTH_BUCKETS.find(b => b.key === m.bestLength.key).label}, so quick quizzes default to ${suggestedQuizLength()} questions.`);
+  out.push(keptText());
   out.push(DIFFICULTY_TEXT[m.difficulty.level] + (m.difficulty.acc !== null ? ` (recent accuracy ${Math.round(m.difficulty.acc * 100)}%).` : ""));
   return out;
 }
@@ -271,6 +272,33 @@ function adaptTable() {
     return [meta.label, String(a.logged), String(a.n), a.raw === null ? "–" : a.raw.toFixed(2)];
   });
   return { head: ["Method", "Sessions", "Scored", "Mastery gained per 10 min"], rows };
+}
+
+/* ---------- Does swiping last? (v6.42) ----------
+   The swipe feed has to earn its place by what is still known later, not by minutes. For every gap of
+   KEPT.gap days or more on a point you last got right, was the first answer afterwards right? Split by
+   whether that last practice was swipe cards only, or didn't use them. */
+const KEPT = { gap: 5, min: 10 };
+function keptLater(history = state.history) {
+  const out = { feed: { n: 0, kept: 0 }, other: { n: 0, kept: 0 } };
+  for (const h of Object.values(history || {})) {
+    const days = [];
+    for (const e of h) { const d = days[days.length - 1]; if (d && d[0].d === e.d) d.push(e); else days.push([e]); }
+    for (let i = 1; i < days.length; i++) {
+      const a = days[i - 1], b = days[i][0], swiped = a.filter(e => e.s === "feed").length;
+      if (daysBetween(a[0].d, b.d) < KEPT.gap || !a.some(e => e.p >= 67) || (swiped && swiped < a.length)) continue;
+      const k = out[swiped ? "feed" : "other"];
+      k.n++; if (b.p >= 67) k.kept++;
+    }
+  }
+  return out;
+}
+function keptText() {
+  const { feed: f, other: o } = keptLater();
+  if (f.n < KEPT.min || o.n < KEPT.min) return `Does swiping last? Too early to say: I compare what you still know ${KEPT.gap} or more days later, and need ${KEPT.min} checks each for swipe cards (${f.n} so far) and everything else (${o.n} so far).`;
+  const a = f.kept / f.n, b = o.kept / o.n;
+  return `Still right ${KEPT.gap} or more days later: ${f.kept} of ${f.n} after swipe cards, ${o.kept} of ${o.n} after other practice.` +
+    (a < b - 0.1 ? " Swiping is lasting less well for you, so use quizzes and written questions first." : " Swiping is holding up.") + " The topics differ, so treat it as a guide.";
 }
 
 /* ---------- Cards ---------- */

@@ -10,7 +10,7 @@
      q     Learn by quiz question        { id, q: card key, v: number set, ok, first?, tr: wrong tries, a: final answer,
                                            help?, skip?, left? (closed before solving it), got?, max?, sec, el }
      fin   Learn by quiz finished        { id, score, n }      redo  started again { id, missed? }
-     ans   a marked answer               { id, s: source, w: where, got, max, q? | n?, a?, cf?, rt?, sec?, el? }
+     ans   a marked answer               { id, s: source, w: where, got, max, q? | n?, a?, cf?, rt?, ck? (swipe card key), sec?, el? }
      chk   a check inside a lesson       { id, q, ok, a?, v? }
      les   a lesson finished             { id, score?, v? }    rm  an answer re-marked { id, q, got, max }
      pq    practice quiz started         { m: type, n }        pqe practice quiz ended { n, of, got, max, sec, el }
@@ -64,6 +64,7 @@ function logQuestion(e) {
     if (e.k === "chk") { const [p, b] = e.q.split(".").map(Number); return TEACH[e.id].parts[p].b[b].q; }
     if (e.k === "gcse") return REFRESHERS[e.r].checks[e.q].q;
     if (e.q !== undefined) return LESSONS[e.id].questions[e.q].q;
+    if (e.ck) return feedCards(e.id).find(c => c.key === e.ck).front;
     if (e.n !== undefined && e.k === "ans") return mcqPool(e.id)[e.n][0];
   } catch {}
   return "";
