@@ -138,6 +138,7 @@ function startTalk({ id = null, review = null } = {}) {
   const steps = review ? reviewScript(review) : talkScript(id, { gcse: !(saved > 0) });
   talk = { id, review, steps, i: saved > 0 && saved < steps.length - 1 ? saved : 0, paused: false, token: 0, heard: "", answered: 0, t0: Date.now(), resumed: saved > 0 && saved < steps.length - 1 };
   adaptBegin("lesson");
+  logEvent("talk", { id, x: "start" }); save();
   talk.tick = setInterval(() => {   // listening counts as study time, not as idle time
     if (talk && !talk.paused && currentSession) { const now = Date.now(); currentSession.active += Math.min(now - currentSession.last, 60000); currentSession.last = now; }
   }, 20000);
@@ -154,9 +155,10 @@ function endTalk(fromHistory = false) {
   adaptEnd();
   // The study timer (focus.js) already counts a voice lesson while it speaks, so it isn't logged twice here.
   if (talk.id && talk.i >= talk.steps.length - 1) {
-    const ts = teachState(talk.id); if (TEACH[talk.id] && !ts.done) { ts.done = true; ts.doneOn = todayStr(); ts.p = TEACH[talk.id].parts.length; }
+    const ts = teachState(talk.id); if (TEACH[talk.id] && !ts.done) { ts.done = true; ts.doneOn = todayStr(); ts.p = TEACH[talk.id].parts.length; logEvent("les", { id: talk.id, v: 1 }); }
     delete state.talkPos?.[talk.id];
   }
+  logEvent("talk", { id: talk.id, x: "end", n: talk.i + 1 });
   save();
   talk = null; $("talk")?.remove();
   document.body.classList.remove("talk-open");
@@ -229,7 +231,7 @@ async function revealEx(my) {
 async function answerMcq(k) {
   const st = talk.steps[talk.i], it = st.item, ok = k === it.correct, my = ++talk.token;
   talk.waiting = null; talk.picked = k; renderTalkStep();
-  if (st.id && !st.teach) { recordAnswer(st.id, ok ? 1 : 0, 1, "mcq"); talk.answered++; save(); }
+  if (st.id && !st.teach) { recordAnswer(st.id, ok ? 1 : 0, 1, "mcq", {}, { v: 1, n: it.n, a: logText(it.options[k]) }); talk.answered++; save(); }
   if (st.gc) gcseAnswer(st.gc[0], st.gc[1], k);
   await talkSay(`${ok ? "Yes, that's right." : `Not this time. It's ${"ABCD"[it.correct]}: ${it.options[it.correct]}.`} ${it.why}`);
   if (talk && talk.token === my && !talk.paused) talkNext();
@@ -257,7 +259,7 @@ async function markQ(m) {
   talk.waiting = null; renderTalkStep();
   const qid = st.id + "#" + st.qi;
   if (!talk.review && state.lesson === st.id) scoreLessonQuestion(qid, m);
-  else { recordAnswer(st.id, m, q.marks, talk.review ? "review" : "lesson", { q: st.qi }); save(); }
+  else { recordAnswer(st.id, m, q.marks, talk.review ? "review" : "lesson", { q: st.qi }, { v: 1, a: logText(talk.heard) }); save(); }
   talk.answered++;
   await talkSay(m === q.marks ? "Full marks. Good." : m ? `${m} out of ${q.marks}. The missing point is the one to say next time.` : "That's fine. Now you know what the examiner wants for that one.");
   if (talk && talk.token === my && !talk.paused) talkNext();

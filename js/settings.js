@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.40.0";
+const APP_VERSION = "6.41.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -19,7 +19,7 @@ function backupNotice() {
 
 function downloadBackup() {
   state.lastBackup = todayStr(); save();
-  const blob = new Blob([JSON.stringify({ app: "astar-coach", version: APP_VERSION, exported: new Date().toISOString(), data: state }, null, 1)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ app: "astar-coach", version: APP_VERSION, exported: new Date().toISOString(), studyLog: logReadable(), data: state }, null, 1)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `astar-coach-backup-${todayStr()}.json`;
@@ -149,7 +149,9 @@ function applyTheme() {
 
 function restoreData(data, reason) {
   takeSnapshot("before " + reason, true);
+  const log = logJoin(state.events, data.events);
   state = migrate(data);
+  state.events = log;
   syncNewEpoch();   // this copy replaces the one on your other devices
   save();
   toast("Restored. Reloading…");

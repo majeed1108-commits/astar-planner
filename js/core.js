@@ -80,6 +80,7 @@ function freshState() {
     mix: {},          // mix-up pairs drilled (js/review.js): { "idA|idB": { S, D, interval, reps, last, due } }
     stars: {},        // lessons starred to come back to (js/learn.js): { pointId: { on, at: ms it was starred or unstarred } }
     teach: {},        // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
+    events: [],       // the study log (js/activity-log.js): one entry per answer, skip, quiz or lesson, with its time and how it went
     qz: {}            // Learn by quiz (js/quiz-lesson.js): { pointId: { f: first tries, ok: cleared, m: misses, runs, done, doneOn, score } }
   };
 }
@@ -155,7 +156,10 @@ function snapshots() { try { return JSON.parse(localStorage.getItem(SNAPSHOT_KEY
 function takeSnapshot(reason = "daily", force = false) {
   const list = snapshots();
   if (!force && list.some(s => s.date === todayStr() && s.reason === "daily")) return;
-  list.unshift({ date: todayStr(), time: new Date().toISOString(), reason, data: JSON.stringify(state) });
+  // The study log can be large, so only the latest forced snapshot carries a copy. Restoring one without it keeps the log you have.
+  const { events, ...rest } = state;
+  if (force) for (const s of list) { try { const d = JSON.parse(s.data); if (d.events) { delete d.events; s.data = JSON.stringify(d); } } catch {} }
+  list.unshift({ date: todayStr(), time: new Date().toISOString(), reason, data: JSON.stringify(force ? state : rest) });
   try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(list.slice(0, 5))); } catch { /* storage full: skip */ }
 }
 
@@ -232,7 +236,8 @@ function ratingFromPct(p) { return p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1; 
 /* ---------- Recording evidence ----------
    Every marked answer is stored against its point. This is what the
    Readiness Engine uses, rather than ticks or self-ratings alone. */
-function recordAnswer(id, got, max, source, extra = {}) {
+// how: what the study log keeps about this answer (js/activity-log.js); null when the caller logs it itself.
+function recordAnswer(id, got, max, source, extra = {}, how = {}) {
   const p = Math.round(got / max * 100), info = pointInfo(id);
   const pm = typeof pointMastery === "function" ? pointMastery(id) : null, before = pm?.known ? pm.m : 0;
   const h = state.history[id] ||= [];
@@ -245,6 +250,7 @@ function recordAnswer(id, got, max, source, extra = {}) {
   const target = ratingFromPct(p), old = state.ratings[id];
   state.ratings[id] = old ? clamp(old + Math.sign(target - old), 1, 4) : target;
   logActivity({ questions: 1, marks: got, max, subjectKey: info?.subjectKey });
+  if (how && typeof logEvent === "function") logEvent("ans", { id, s: source, got, max, q: extra.q, cf: extra.cf, ...how });
 }
 
 /* ---------- Activity: streaks, goals, statistics ---------- */

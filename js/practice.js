@@ -179,7 +179,8 @@ function startQuiz(options) {
   }
   adaptBegin(quizMethod(options.pointIds || options.kind ? "mistakes" : options.mode));
   quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null, mixup: options.mixup || null,
-    starter: options.starter || null, dayWasActive: activeDay(state.activity[todayStr()]) };
+    starter: options.starter || null, dayWasActive: activeDay(state.activity[todayStr()]), planned: items.length, t: logStart() };
+  logEvent("pq", { m: options.mode || "smart", n: items.length });
   $("quiz-setup").classList.add("collapsed");
   renderQuizItem();
   $("quiz-area").scrollIntoView?.({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
@@ -242,7 +243,7 @@ function renderQuizItem() {
     quiz.items[quiz.i] = resolveSlot(quiz.items[quiz.i], quizShift(quiz.results), used);
   }
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
-  if (!quiz.shownAt) quiz.shownAt = Date.now();
+  if (!quiz.shownAt) { quiz.shownAt = Date.now(); quiz.qt = logStart(); }
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
     <div class="quiz-meta"><p class="eyebrow">${it.warm ? "Warm-up · " : it.retry ? "Second try · " : it.review ? "Review · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
     <span class="row tight">${questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
@@ -304,14 +305,16 @@ function answerQuiz(got, max) {
   const extra = it.type === "exam" ? { q: it.qi } : {};
   if (quiz.cf) extra.cf = quiz.cf;
   if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
+  const how = { w: "practice", n: it.type === "mcq" ? it.n : null, a: logText(it.type === "mcq" ? it.options[quiz.mcqPick] : quiz.draft), rt: it.retry ? 1 : null, ...logTook(quiz.qt) };
   // A second try later in the same session is practice, not evidence: tomorrow's review is the real test.
   if (it.retry) {
+    logEvent("ans", { id: it.pointId, s: it.type, got, max, ...extra, t: null, ...how }); save();
     (quiz.retries ||= []).push({ pointId: it.pointId, ok: got / max >= 0.65 });
     if (it.type === "mcq") { renderQuizItem(); return; }
     if (it.type === "exam" && got < max) { quiz.explain = { got, missed: null }; renderQuizItem(); return; }
     return nextQuizItem();
   }
-  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : it.review ? "review" : "quiz", extra);
+  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : it.review ? "review" : "quiz", extra, how);
   // A clear miss comes back once, a few questions later, as a different recall question.
   if (got / max < 0.5 && !it.warm && !it.timed && !quiz.starter && !(quiz.retried ||= new Set()).has(it.pointId)) {
     quiz.retried.add(it.pointId);
@@ -341,6 +344,7 @@ function nextQuizItem() {
 function renderQuizSummary() {
   stopTimer();
   adaptEnd();
+  logEvent("pqe", { n: quiz.results.length, of: quiz.stopped ? quiz.planned : quiz.results.length, ...logTook(quiz.t) }); save();
   $("quiz-setup").classList.remove("collapsed");
   if (!quiz.results.length) { quiz = null; $("quiz-area").innerHTML = ""; return; }
   const got = quiz.results.reduce((s, r) => s + r.got, 0), max = quiz.results.reduce((s, r) => s + r.max, 0);
@@ -431,7 +435,7 @@ function initQuiz() {
     }
     if (t.id === "quiz-reveal") { quiz.shown = true; stopTimer(); renderQuizItem(); }
     else if (t.id === "quiz-next") nextQuizItem();
-    else if (t.id === "quiz-stop") { stopTimer(); quiz.items = quiz.items.slice(0, quiz.i); renderQuizItem(); }
+    else if (t.id === "quiz-stop") { stopTimer(); quiz.stopped = quiz.i < quiz.items.length; quiz.items = quiz.items.slice(0, quiz.i); renderQuizItem(); }
     else if (t.dataset.qm !== undefined) { const it = quiz.items[quiz.i]; answerQuiz(Number(t.dataset.qm), LESSONS[it.pointId].questions[it.qi].marks); }
     else if (t.dataset.card !== undefined) answerQuiz(Number(t.dataset.card), 1);
   });
@@ -477,6 +481,7 @@ function savePaper() {
     } else if (row.querySelector(".tm-flag").checked) weakTopics.push(id);
   }
   state.papers.push({ unit: $("pp-unit").value, session, score, max, aBoundary: a, topicMarks, weakTopics, date: $("pp-date").value || todayStr() });
+  logEvent("paper", { u: $("pp-unit").value, s: session, got: score, max, on: $("pp-date").value || todayStr() });
   logActivity({ papers: 1, subjectKey: allUnits().find(u => u.code === $("pp-unit").value).subjectKey });
   logReadiness(); save();
   finishPendingAction(x => x.key.includes("paper:"));

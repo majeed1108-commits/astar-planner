@@ -153,6 +153,7 @@ function lessonMcqHtml(id) {
 }
 
 function openLesson(id) {
+  if (id !== state.lesson) logPause(quizRuns[state.lesson]?.cur?.t);
   state.lesson = id; save();
   if (tutorChat.id !== id) tutorChat = { id, q: "", a: "", err: "", busy: false };
   showTab("learn");
@@ -169,7 +170,7 @@ function scoreLessonQuestion(qid, m) {
   state.scores[qid] = m;
   if (old === undefined) {
     if (currentSession?.m !== "lesson") adaptBegin("lesson", Math.max(learnShownAt, Date.now() - 30 * 60000));
-    recordAnswer(id, m, q.marks, "lesson", { q: qi });
+    recordAnswer(id, m, q.marks, "lesson", { q: qi }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
   }
   else {
     // Changed your mind: correct the evidence you gave earlier today rather than adding more.
@@ -177,6 +178,7 @@ function scoreLessonQuestion(qid, m) {
       // v6.39: a re-mark on a later day also corrects the answer it re-marks, flagged with the day it changed.
       || (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi);
     if (e) { e.p = Math.round(m / q.marks * 100); if (e.d !== todayStr()) e.rm = todayStr(); }
+    logEvent("rm", { id, q: qi, got: m, max: q.marks });
   }
   if (!wasComplete && lessonResult(id)) {
     logActivity({ lessons: 1 });
@@ -302,7 +304,7 @@ function initLearn() {
     }
     if (t.dataset.lmcq !== undefined && lessonMcq && lessonMcq.picked === undefined) {
       lessonMcq.picked = Number(t.dataset.lmcq);
-      recordAnswer(lessonMcq.id, lessonMcq.picked === lessonMcq.item.correct ? 1 : 0, 1, "mcq");
+      recordAnswer(lessonMcq.id, lessonMcq.picked === lessonMcq.item.correct ? 1 : 0, 1, "mcq", {}, { w: "lesson", n: lessonMcq.item.n, a: logText(lessonMcq.item.options[lessonMcq.picked]) });
       save(); checkMilestones(); renderLesson();
       $("lesson").querySelector(".mcq-feedback")?.focus?.();
       return;

@@ -240,15 +240,16 @@ function teachRerender(focusSel) {
 
 // Record an answer to a check. Warm-up answers (from an earlier lesson, from memory) are
 // evidence for that lesson's point; answers inside the lesson keep only the first try.
-function teachAnswered(key, right) {
+function teachAnswered(key, right, said) {
   const { id, pi, bi, b } = teachBlockAt(key);
   if (key.startsWith("w:")) {
-    recordAnswer(id, right ? 1 : 0, 1, "recall", b.o ? { k: "mcq" } : {});
+    recordAnswer(id, right ? 1 : 0, 1, "recall", b.o ? { k: "mcq" } : {}, null);
     if (typeof checkMilestones === "function") checkMilestones();
   } else {
     const k = teachState(id).k, kk = `${pi}.${bi}`;
     if (!(kk in k)) k[kk] = right ? 1 : 0;
   }
+  logEvent("chk", { id, q: `${pi}.${bi}`, ok: right ? 1 : 0, a: logText(said), w: "lesson" });
   save();
 }
 // Finishing: plan the first spaced review (a few days at most, sooner if it was hard)
@@ -258,6 +259,7 @@ function finishTeach(id) {
   if (ts.done) return null;
   ts.done = true; ts.doneOn = todayStr();
   const score = teachScore(id);
+  logEvent("les", { id, score });
   if (!state.srs[id]?.last) updateSrs(id, Math.min(score, 80));
   logActivity({ lessons: 1, subjectKey: pointInfo(id)?.subjectKey });
   if (typeof checkMilestones === "function") checkMilestones();
@@ -312,7 +314,7 @@ function initTeach() {
       const key = d.tOpt, { b } = teachBlockAt(key), i = Number(d.i);
       if (teachChecks[key]?.picked !== undefined) return;
       teachChecks[key] = { picked: i };
-      teachAnswered(key, i === b.c);
+      teachAnswered(key, i === b.c, b.o[i]);
       return teachRerender(`[data-t-opt="${CSS.escape(key)}"] ~ .mcq-feedback, .mcq-feedback`);
     }
     if (d.tCheck) {
@@ -321,14 +323,14 @@ function initTeach() {
       const result = checkAnswer(input.value.replace(/\s*%\s*$/, ""), { v: b.v, tol: b.tol ?? 0.002 });
       const first = !teachChecks[key]?.result || teachChecks[key].result.status === "unreadable";
       teachChecks[key] = { ...(teachChecks[key] || {}), text: input.value, result };
-      if (result.status !== "unreadable" && first && !teachChecks[key].reveal) teachAnswered(key, result.status === "right");
+      if (result.status !== "unreadable" && first && !teachChecks[key].reveal) teachAnswered(key, result.status === "right", input.value);
       return teachRerender(`[data-t-input="${CSS.escape(key)}"]`);
     }
     if (d.tReveal) {
       const key = d.tReveal, input = root.querySelector(`[data-t-input="${CSS.escape(key)}"]`);
       const tried = teachChecks[key]?.result && teachChecks[key].result.status !== "unreadable";
       teachChecks[key] = { ...(teachChecks[key] || {}), text: input?.value || "", reveal: true };
-      if (!tried) teachAnswered(key, false);   // giving up counts as not knowing it yet
+      if (!tried) teachAnswered(key, false, "Showed the answer");   // giving up counts as not knowing it yet
       return teachRerender();
     }
   });

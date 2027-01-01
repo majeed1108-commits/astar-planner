@@ -1893,3 +1893,16 @@ body.talk-open { overflow: hidden; }
 .idle-ask span { flex: 1 1 220px; }
 .idle-ask[hidden] { display: none; }
 .t-lvl[data-stage="build"] { background: var(--tip-bg); color: var(--ink-2); border: 1px solid var(--tip-line); }
+
+/* ---------- Study log (v6.41) ---------- */
+.slog h4 { margin: 18px 0 4px; } .slog h4:first-child { margin-top: 0; }
+.slog-row { border-top: 1px solid var(--line); }
+.slog-row > summary, div.slog-row { display: flex; gap: 12px; align-items: baseline; padding: 12px 0; min-height: 44px; list-style: none; }
+.slog-row > summary::-webkit-details-marker { display: none; }
+.slog-row > summary::after { content: "›"; margin-left: auto; color: var(--muted); font-size: 18px; transition: transform var(--fast); }
+.slog-row[open] > summary::after { transform: rotate(90deg); }
+.slog-row > summary::before { display: none; }
+.slog-time { flex: 0 0 auto; min-width: 92px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slog-what { min-width: 0; } .slog-what small { display: block; }
+.slog-qs { margin: 0 0 12px; padding-left: 22px; } .slog-qs li { padding: 8px 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .slog-row > summary, div.slog-row { flex-wrap: wrap; gap: 0 12px; position: relative; padding-right: 20px; } .slog-what { flex: 1 1 100%; } .slog-row > summary::after { position: absolute; right: 2px; top: 10px; } }

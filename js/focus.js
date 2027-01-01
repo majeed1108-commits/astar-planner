@@ -140,6 +140,7 @@ function addStudy(sec, id, kind) {
   if (!(sec > 0)) return;
   const d = (state.timeLog ||= {})[todayStr()] ||= { s: 0, L: {} }, r = (x) => Math.round(x * 10) / 10;
   d.s = r(d.s + sec);
+  studyClock += sec;
   if (id) d.L[id] = r((d.L[id] || 0) + sec);
   if (kind) d[kind] = r((d[kind] || 0) + sec);
   if (++unsavedBeats >= 10) { unsavedBeats = 0; save(); }
@@ -222,6 +223,7 @@ function logStudy(d, min, what, k) {
   (state.studyLog ||= []).push({ d, min, what, k: k || null });
   const day = state.activity[d] ||= { questions: 0, marks: 0, max: 0, lessons: 0, papers: 0 };
   day.away = (day.away || 0) + min;
+  logEvent("away", { on: d, min, a: logText(what) });
   save();
   return min;
 }

@@ -69,6 +69,7 @@ function gcseCheckHtml(rid, qi) {
 function gcseAnswer(rid, qi, oi) {
   const rec = (state.refresh ||= {})[rid] ||= { k: {} };
   rec.k[qi] = Number(oi); rec.d = todayStr();
+  logEvent("gcse", { r: rid, q: Number(qi), ok: REFRESHERS[rid]?.checks?.[qi]?.a === Number(oi) ? 1 : 0, a: logText(REFRESHERS[rid]?.checks?.[qi]?.o?.[oi]) });
   save();
 }
 

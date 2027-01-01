@@ -42,7 +42,7 @@ const itemTime = (x) => isObj(x) ? (x.d ?? x.date ?? x.at ?? x.time ?? x.start ?
 const timeCmp = (a, b) => typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
 
 // Paths are dot-joined keys; "*" matches any one key.
-const SYNC_UNION = ["history.*", "papers", "mockLog", "adapt.sessions", "arabic.log", "arabic.ev", "arabic.chats"];
+const SYNC_UNION = ["history.*", "papers", "mockLog", "adapt.sessions", "arabic.log", "arabic.ev", "arabic.chats", "events"];
 // Lists whose items change after they're added: one item per key, the newer device's version
 // (or, for a mistake, the one practised more or marked fixed).
 const SYNC_KEYED = {
@@ -121,6 +121,7 @@ function syncMerge(local, remote) {
   let dropped = 0;
   for (const [id, h] of Object.entries(out.history || {})) if (Array.isArray(h) && h.length > 20) { dropped += h.length - 20; out.history[id] = h.slice(-20); }
   if (dropped) out.trimmed = (out.trimmed || 0) + dropped;
+  logTrim(out);   // both devices keep the same newest entries of the study log
   out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
   return keepLocal(out);
 }

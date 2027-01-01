@@ -80,6 +80,7 @@
 <script src="../js/quiz-lesson.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
+<script src="../js/activity-log.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/explain.js"></script>
 <script src="../js/adapt.js"></script>
@@ -1757,6 +1758,45 @@ test("v6.39.2: study time: active taps, a reading allowance, and keep or discard
   currentTab = "home"; state.timeLog = {}; creditGap(20 * M, null, 100); ok(!idleAsk, "not offered outside study screens");
   state.timeLog = JSON.parse(saved); lastBeat = null; idleAsk = null; currentTab = tab;
   const bar = document.getElementById("idle-ask"); if (bar) bar.remove();
+});
+/* ---------- Study log (js/activity-log.js) ---------- */
+test("study log: a quiz question keeps its time, wrong tries, help, skip and answer", () => {
+  const id = "chem-amounts.2"; delete quizRuns[id]; quizRun(id);
+  let cur = quizRuns[id].cur; const k1 = cur.k;
+  quizSkip(id);
+  let e = state.events[0]; eq([e.k, e.q, e.skip, e.ok], ["q", k1, 1, 0]); ok(e.at > 0 && e.dv, "time and device");
+  // Put a multiple-choice card on screen, miss it once, then get it right.
+  const m = QUIZ[id].cards.find(c => c.t === "m"); quizRuns[id].queue.unshift(m.k); quizNext(id); cur = quizRuns[id].cur;
+  cur.t.at -= 90000; studyClock += 40;
+  quizPick(id, { qlOpt: "1" }); quizPick(id, { qlOpt: "0" });
+  e = state.events[1]; eq([e.q, e.ok, e.first, e.sec, e.el], [m.k, 0, 1, 40, 90]); eq(e.tr, [logText(cur.x.o[1][0])]); eq(e.a, logText(cur.x.o[0][0]));
+  eq(state.events.length, 2, "one entry per question");
+  eq(logQuestion(e), cur.x.q.split("\n")[0], "the same question is found again");
+  ok(/Right after 1 wrong try/.test(logHow(e)), logHow(e));
+  // Closed after a wrong try: kept once, and the next go is timed afresh.
+  const m2 = QUIZ[id].cards.filter(c => c.t === "m")[1]; quizRuns[id].queue.unshift(m2.k); quizNext(id);
+  quizPick(id, { qlOpt: "1" }); quizLeave(id); quizLeave(id);
+  eq(state.events.length, 3); eq(state.events[2].left, 1);
+  quizPick(id, { qlOpt: "0" }); eq(state.events.length, 4, "solving it later is logged too");
+  delete quizRuns[id];
+});
+test("study log: time on other screens isn't counted", () => {
+  const t = logStart(); t.at -= 20000; studyClock += 10; logPause(t); studyClock += 500; t.off.at -= 500000; t.at -= 500000; logResume(t); studyClock += 5;
+  eq(logTook(t).sec, 15);
+});
+test("study log: answers, sittings and the plain-words copy", () => {
+  recordAnswer("bio-t1.0", 1, 1, "mcq", {}, { w: "practice", n: 0, a: "x", sec: 12 }); recordAnswer("bio-t1.1", 0, 3, "quiz", { q: 0, cf: 3 }, { w: "practice" });
+  recordAnswer("bio-t1.1", 0, 3, "quiz", { q: 0 }, null); eq(state.events.length, 2, "null isn't logged twice");
+  eq(Object.keys(state.history["bio-t1.0"][0]).sort(), ["d", "p", "s"], "history is unchanged");
+  eq(logSittings().length, 1);
+  state.events.push({ ...state.events[0], at: Date.now() + 40 * 60000 }); ok(logSittings().length === 2, "a 40 minute gap starts a new sitting");
+  const r = logReadable()[0]; eq(r.what, "Practice quiz"); eq(r.questions.length, 2); eq(r.questions[0].question, MCQ["bio-t1.0"][0]); ok(/0\/3 marks · felt sure/.test(r.questions[1].result), r.questions[1].result);
+});
+test("study log: two devices are joined, trimmed alike, and a restore keeps newer entries", () => {
+  const a = freshState(), b = freshState(); a.events = [{ at: 1, k: "open", id: "x" }, { at: 3, k: "open", id: "x" }]; b.events = [{ at: 1, k: "open", id: "x" }, { at: 2, k: "open", id: "y" }];
+  eq(syncMerge(a, b).events.map(e => e.at), [1, 2, 3]); eq(syncMerge(b, a).events.map(e => e.at), [1, 2, 3]);
+  b.events = Array.from({ length: LOG.max }, (_, i) => ({ at: 10 + i, k: "open", id: "x" })); eq(syncMerge(a, b).events.length, LOG.max);
+  eq(logJoin(a.events, undefined).length, 2); eq(logJoin(a.events, [{ id: "x", k: "open", at: 3 }]).length, 2, "key order doesn't matter");
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

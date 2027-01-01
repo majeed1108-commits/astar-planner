@@ -93,12 +93,30 @@ function quizNext(id) {
   const run = quizRuns[id], rec = quizRec(id), k = run.queue.shift();
   if (!k) { run.cur = null; quizFinish(id); return; }
   const c = quizCard(id, k), x = c.mk((rec.m[k] || 0) + rec.runs);
-  run.cur = { k, c, x, main: { ...quizPart(x, c.t), y: c.y }, sub: null, missed: false, solved: false };
+  run.cur = { k, c, x, main: { ...quizPart(x, c.t), y: c.y }, sub: null, missed: false, solved: false, v: (rec.m[k] || 0) + rec.runs, tr: [], t: logStart() };
+}
+// One entry in the study log for the question on screen.
+function quizLog(id, extra = {}) {
+  const cur = quizRuns[id]?.cur;
+  if (!cur || cur.logged) return;
+  const p = quizActive(cur), exam = cur.c.t === "e";
+  const said = exam || p.t === "n" ? p.text : p.t === "m" && p.good ? p.x.o[0][0] : "";
+  logEvent("q", { id, q: cur.k, v: cur.v, ok: cur.solved && !cur.missed ? 1 : 0, first: !(cur.k in quizRec(id).f) ? 1 : 0, tr: cur.tr, a: logText(said),
+    help: cur.help, got: exam ? cur.got : null, max: exam && cur.solved ? cur.x.ms.length : null, ...logTook(cur.t), ...extra });
+  cur.logged = true;
+}
+// Closed or left part-way through a question: keep the wrong tries, then time the next go separately.
+function quizLeave(id) {
+  const cur = quizRuns[id]?.cur;
+  if (!cur || cur.solved) return;
+  if (cur.tr.length || cur.help) { quizLog(id, { left: 1 }); save(); }
+  cur.tr = []; cur.help = null; cur.logged = false; cur.t = logStart();
 }
 // Skip for now: the card goes to the back and still has to be done to finish the quiz.
 // Returns false when nothing else is left, so there's nothing to move on to.
 function quizSkip(id) {
   const run = quizRuns[id], rec = quizRec(id), k = run.cur.k;
+  quizLog(id, { skip: 1 });
   (rec.sk ||= {})[k] = 1;
   run.queue.push(k); save();
   const more = run.queue.length > 1;
@@ -107,12 +125,13 @@ function quizSkip(id) {
 }
 // The part being answered: the question itself, or the "now do it right" part of a mistake card.
 const quizActive = (cur) => cur.sub || cur.main;
-function quizMiss(cur) { cur.missed = true; }
+function quizMiss(cur, tried) { cur.missed = true; if (tried) cur.tr.push(logText(tried)); }
 function quizSolve(id) {
   const run = quizRuns[id], cur = run.cur, rec = quizRec(id), p = quizActive(cur);
   p.good = true;
   if (cur.c.t === "f" && !cur.sub && cur.x.then) { cur.sub = { ...quizPart(cur.x.then, cur.x.then.t), y: cur.c.y }; return; }
   cur.solved = true;
+  quizLog(id);
   if (!cur.missed) { run.sat = (run.sat || 0) + 1; cur.rest = run.sat % QUIZ_SITTING === 0 && run.queue.length > 0; }
   if (!(cur.k in rec.f)) rec.f[cur.k] = cur.missed ? 0 : 1;
   if (cur.missed) {
@@ -134,7 +153,7 @@ function quizExamDone(id) {
     run.queue = again.concat(run.queue.filter(k => k !== cur.k)); run.queue.splice(Math.max(again.length, Math.min(QUIZ_BACK, run.queue.length)), 0, cur.k);
     cur.again = again.length;
   }
-  if (first && cur.c.g === "exam") recordAnswer(id, got, ms.length, "quiz");
+  if (first && cur.c.g === "exam") recordAnswer(id, got, ms.length, "quiz", {}, null);
   save();
 }
 const quizScore = (id) => { const f = Object.values(quizRec(id).f); return f.length ? Math.round(f.reduce((a, b) => a + b, 0) / f.length * 100) : 0; };
@@ -143,6 +162,7 @@ function quizFinish(id) {
   const rec = quizRec(id);
   if (rec.done) return;
   rec.done = true; rec.doneOn = todayStr(); rec.score = quizScore(id);
+  logEvent("fin", { id, score: rec.score, n: Object.keys(rec.f).length });
   if (hasTeach(id)) {
     const ts = teachState(id);
     if (!ts.done) {
@@ -158,6 +178,7 @@ function quizFinish(id) {
 // Start again with new numbers: everything, or only what was missed on the first try.
 function quizRestart(id, missedOnly) {
   const old = quizRec(id), ok = {}, f = {};
+  logEvent("redo", { id, missed: missedOnly ? 1 : 0 });
   if (missedOnly) for (const c of QUIZ[id].cards) if (old.ok[c.k] && old.f[c.k] !== 0) ok[c.k] = 1;
   state.qz[id] = { f, ok, m: {}, runs: old.runs + 1, done: false, doneOn: old.doneOn };
   delete quizRuns[id];
@@ -240,6 +261,7 @@ function quizDoneHtml(id) {
 }
 function quizLessonHtml(id) {
   const run = quizRun(id), rec = quizRec(id), cards = QUIZ[id].cards, cur = run.cur;
+  logResume(cur?.t);
   const cleared = cards.filter(c => rec.ok[c.k]).length;
   const bar = `<div class="ql-bar"><div class="t-progress" role="progressbar" aria-label="Questions right" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${cleared}"><span style="width:${cleared / cards.length * 100}%"></span></div><span class="muted small">${cleared} of ${cards.length} right</span></div>`;
   const honest = `<p class="t-honest muted">Written by AI for this app from the Pearson specification and real mark schemes, with every number calculated in code. It has not been reviewed by a teacher or by Pearson.</p>`;
@@ -270,11 +292,11 @@ function quizCheck(id) {
     if (r.st === "right") { p.one = r.one; p.msg = ""; return quizSolve(id); }
     if (r.st === "unreadable") p.msg = "Type just the final number, such as 0.25 or 1.5 x 10^23.";
     else if (r.st === "coarse") p.msg = "Your method looks right, but 1 significant figure loses the mark. Give it to 2 or 3.";
-    else { p.tries++; p.msg = r.msg; quizMiss(cur); }
+    else { p.tries++; p.msg = r.msg; quizMiss(cur, p.text); }
   } else if (p.t === "w") {
     const right = x.items.filter((it, i) => !!it[1] === !!p.on[i]).length;
     if (right === x.items.length) return quizSolve(id);
-    p.tries++; quizMiss(cur); p.judged = { ...p.on };
+    p.tries++; quizMiss(cur, "Chose " + (x.items.filter((_, i) => p.on[i]).map(it => it[0]).join(", ") || "none")); p.judged = { ...p.on };
     p.msg = p.tries > 1 ? "The ones to change are marked, and the reason is under each one. Change them and check again." : `You've judged ${right} of the ${x.items.length} correctly. Change your choices and check again.`;
   }
 }
@@ -283,15 +305,15 @@ function quizPick(id, d) {
   if (d.qlOpt !== undefined) {
     const i = Number(d.qlOpt);
     if (i === 0) return quizSolve(id);
-    p.picked.push(i); p.msg = x.o[i][1]; quizMiss(cur);
+    p.picked.push(i); p.msg = x.o[i][1]; quizMiss(cur, x.o[i][0]);
   } else if (d.qlLine !== undefined) {
     const i = Number(d.qlLine);
     if (i === x.bad) return quizSolve(id);
-    p.picked.push(i); quizMiss(cur);
+    p.picked.push(i); quizMiss(cur, i < 0 ? "There's no mistake" : `Line ${i + 1}: ${x.lines[i]}`);
     p.msg = i < 0 ? "There is a mistake. Check each line's numbers, units and what it's counting." : x.bad < 0 ? `Line ${i + 1} is right. It may not be how you'd do it, but is anything in it false?` : i > x.bad ? `Line ${i + 1} only goes wrong because of an earlier line. Look further up.` : `Line ${i + 1} is right. Check the ones after it.`;
   } else if (d.qlCat !== undefined) {
     const [i, ci] = d.qlCat.split("|").map(Number), r = p.rows[i] ||= { no: [] };
-    if (ci === x.items[i][1]) r.ok = true; else { r.no.push(ci); quizMiss(cur); }
+    if (ci === x.items[i][1]) r.ok = true; else { r.no.push(ci); quizMiss(cur, `${x.items[i][0]} → ${x.cats[ci]}`); }
     if (x.items.every((_, j) => p.rows[j]?.ok)) quizSolve(id);
   }
 }
@@ -312,7 +334,10 @@ function initQuizLesson() {
     const d = t.dataset;
     if (d.qlOpen !== undefined) {
       quizOpen[id] = d.qlOpen === "1";
-      if (quizOpen[id]) { if (quizToRetry(id).length) quizRestart(id, true); else if (quizRuns[id]) quizRuns[id].sat = 0; return top(); }
+      quizLeave(id);
+      if (quizOpen[id]) {
+        logEvent("open", { id, left: QUIZ[id].cards.filter(c => !state.qz?.[id]?.ok?.[c.k]).length }); save();
+        if (quizToRetry(id).length) quizRestart(id, true); else if (quizRuns[id]) quizRuns[id].sat = 0; return top(); }
       renderLesson(); root.scrollIntoView({ block: "start" }); root.querySelector("[data-ql-open]")?.focus({ preventScroll: true });
       return;
     }
@@ -327,7 +352,7 @@ function initQuizLesson() {
       quizOpen[id] = false; renderLesson(); root.scrollIntoView({ block: "start" }); return;
     }
     if (d.qlTick !== undefined) { const p = cur.main; p.on[d.qlTick] = !p.on[d.qlTick]; return redraw(`[data-ql-tick="${d.qlTick}"]`); }
-    if (d.qlShow !== undefined) { quizActive(cur).show = true; quizMiss(cur); return redraw("[data-ql-num]"); }
+    if (d.qlShow !== undefined) { quizActive(cur).show = true; cur.help = 1; quizMiss(cur); return redraw("[data-ql-num]"); }
     if (d.qlMs !== undefined) { cur.main.show = true; return redraw("[data-ql-had]"); }
     if (d.qlMarks !== undefined) quizExamDone(id);
     else if (d.qlCheck !== undefined) quizCheck(id);
@@ -335,6 +360,8 @@ function initQuizLesson() {
     if (d.qlCat !== undefined && !cur.solved) return redraw(`[data-ql-cat^="${d.qlCat.split("|")[0]}|"]:not(:disabled)`);
     redraw(cur.solved ? "[data-ql-next]" : "[data-ql-msg]");
   });
+  // Reloading or closing the app part-way through a question keeps its wrong tries.
+  addEventListener("pagehide", () => { for (const id of Object.keys(quizRuns)) quizLeave(id); });
   root.addEventListener("input", (e) => {
     const cur = quizRuns[state.lesson]?.cur, ds = e.target.dataset || {};
     if (!cur) return;

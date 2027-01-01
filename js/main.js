@@ -40,6 +40,11 @@ function showTab(id, opts = {}) {
   if (id === "learn" && !$("tab-learn").querySelector('[data-pane="map"]').classList.contains("hidden")) renderChecklist();
   if (currentSession && currentSession.home !== id) adaptEnd();
   if (id === "learn" && currentTab !== "learn") learnShownAt = Date.now();
+  // A question left on screen isn't being timed while you're somewhere else.
+  if (changed) {
+    const timers = { learn: [quizRuns[state.lesson]?.cur?.t], practice: [quiz?.qt, quiz?.t] };
+    (timers[prev] || []).forEach(logPause); (timers[id] || []).forEach(logResume);
+  }
   currentTab = id;
   if (!opts.fromHistory) syncHistory(id);
   $("bar-title").textContent = TAB_TITLES[id] || "";

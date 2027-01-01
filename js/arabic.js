@@ -240,6 +240,7 @@ function arFixMistake(dl, en) {
 function arLog(k, dl, p) {
   const A = ar();
   A.log.push({ d: todayStr(), day: A.day, k, dl: dl || null, p: Math.round(clamp(p, 0, 100)) });
+  logEvent("ar", { x: k, p: Math.round(clamp(p, 0, 100)) });
   if (A.log.length > 4000) A.log = A.log.slice(-4000);
 }
 function arSkill(k, dl, n = 40) {

@@ -286,6 +286,7 @@ function renderInsights() {
       ${statTile(papers.length, "Papers logged", papers.length ? `average ${Math.round(mean(papers.map(paperUms)))}% UMS` : periodText())}
       ${statTile(currentStreak(), "Day streak", `best ${bestStreak()}`)}
     </div>
+    ${studyLogCard(subs, since)}
     ${sectionHead("Predicted grades", "predicted", "Estimates with a likely range. They get more certain as you add evidence, and are never a promise.")}
     <div class="grid-2 predicted-zone">${subs.map(k => predictionCard(subjectPrediction(k))).join("")}</div>
     <div class="card how"><details><summary><strong>How predictions work</strong></summary>
@@ -323,6 +324,7 @@ function initInsights() {
       if (!confirm("Reset what the coach has learned about how you study? Your answers, marks and progress are kept.")) return;
       resetAdapt(); renderInsights(); toast("The coach will start learning about you again.");
     }
+    else if (t.dataset.logMore !== undefined) { logDaysShown += 7; renderInsights(); }
     else if (t.dataset.fSubject) { insightsFilter.subject = t.dataset.fSubject; renderInsights(); $("insights").querySelector(`[data-f-subject="${t.dataset.fSubject}"]`)?.focus(); }
     else if (t.dataset.fDays !== undefined) { insightsFilter.days = Number(t.dataset.fDays); renderInsights(); $("insights").querySelector(`[data-f-days="${t.dataset.fDays}"]`)?.focus(); }
     else if (t.dataset.insUnit) { insightsUnit = t.dataset.insUnit; insightsTopic = null; renderInsights(); $("ins-topics")?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }
