@@ -1,10 +1,11 @@
-# A* Coach (version 6.57.0)
+# A* Coach (version 6.58.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Original full paper for Biology Unit 1 (v6.58, `js/orig-wbi11.js`):** 80 marks over eight linked questions that get longer and harder, as in WBI11, with data tables, graphs, a family tree and two 6-mark questions marked in levels. Original questions and invented data, AI-written, not reviewed by a teacher.
 - **Step-by-step teaching for Maths P3 and P4 (v6.57)**: all 32 lessons now teach from the basics with graphs, common mistakes, worked examples at three levels, a "your turn" A* question and checks that mark themselves. AI-written, every answer recomputed by computer, not reviewed by a teacher.
 - **Original full papers (v6.56, `js/orig-kit.js`, `js/orig-wch11.js`):** Practice, then **Mock exams**, now has a complete original paper for Chemistry Unit 1: 80 marks in 1 h 30 min, a 20-mark multiple-choice Section A, then linked questions numbered like 19(b)(ii), with graphs to plot, a mechanism to draw and an examiner-style mark scheme saying what to allow, ignore or reject. It prints as a question paper with answer space and graph paper. Modelled on the structure of real WCH11 papers; no question, context, data or diagram is taken from them. AI-written, every calculation reworked separately, not reviewed by a teacher.
 - **A route that matches why you lose marks (v6.55, `js/causes.js`, `js/lost-marks.js`).** When a written answer drops marks, the app works out the likeliest cause: didn't know it, calculation slip, misread the question, or exam wording. It says why it thinks so, asks when it can't tell, and your correction always wins. The next review of that point then matches the cause (new numbers, "what does this want?" first, or one exact term per mark), without moving review dates. A cause that keeps costing marks gets one short set on a full day, in place of that day's mix-up drill. **Insights > Why you lose marks** shows the pattern. It covers practice, lessons, mocks and the exam questions in Learn by quiz; on real Pearson questions you pick the cause yourself. Multiple choice, swipe cards and voice answers aren't included.

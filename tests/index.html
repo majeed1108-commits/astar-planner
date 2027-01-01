@@ -151,6 +151,8 @@
 <script src="../js/variants-maths4.js"></script>
 <script src="../js/orig-kit.js"></script>
 <script src="../js/orig-wch11.js"></script>
+<script src="../js/orig-wbi11.js"></script>
+<script src="../js/orig-wbi11.js"></script>
 <script src="../js/talk.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
@@ -921,7 +923,7 @@ test("original papers match the real paper's marks and sections, and every part 
     for (const it of mk.items) {
       const at = `${P.id} ${it.no}`; ok(pointInfo(it.id)?.unit.code === P.unit, at + " is on another unit");
       if (it.t === "mcq") { const q = mockMcq(it); ok(new Set(q.options).size === 4 && q.correct >= 0 && q.correct < 4 && q.why, at); continue; }
-      const q = mockQ(it); ok(q && q.marks === it.m && (q.levels ? q.ms.length >= it.m : q.ms.length === it.m), at + " mark scheme");
+      const q = mockQ(it); ok(q && q.marks === it.m && (q.ms.length === it.m || (q.ms.length > it.m && (q.levels || /^Any /.test(q.guide?.[0])))), at + " mark scheme");
       ok(!/[#@]/.test(it.qi), at + " key");
       if (q.check) { const r = checkAnswer(String(q.check.v[0]), q.check); eq(r.status, "right", at); ok(numbersIn(q.ms.join(" ")).some(n => sameNumber(n, Math.abs(q.check.v[q.check.v.length - 1]))), at + ": the checked value isn't in the mark scheme"); }
     }
