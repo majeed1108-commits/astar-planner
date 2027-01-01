@@ -1959,3 +1959,12 @@ body.talk-open { overflow: hidden; }
 .hbar .c-bar { background: var(--accent); }
 .cause-ask { margin-top: 12px; } .cause-item { padding: 12px 0; border-top: 1px solid var(--line); }
 .sit-why { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; flex-basis: 100%; } .sit-why select { width: auto; margin: 0; } .sit-list li:has(.sit-why) { flex-wrap: wrap; }
+
+/* ---------- Original papers (js/orig-kit.js) ---------- */
+.op-lead { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.mock-chip.wide, .mock-rev > summary .mock-chip.wide { width: auto; padding: 0 9px; font-size: 13.5px; white-space: nowrap; }
+.mock-which { margin: 0 0 14px; } .mock-which .seg { flex-wrap: wrap; }
+.ms-guide { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--line-2); color: var(--ink-2); font-size: 15px; } .ms-guide ul { margin: 4px 0 0; padding-left: 20px; }
+.qmol text { font: 14px var(--font); fill: var(--ink); } .qmol .s { font-size: 11px; fill: var(--ink-2); } .qmol line, .qmol path { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.qmol .ca { stroke: var(--s1); stroke-width: 1.8; } .qmol .ar { stroke-width: 1.3; } .qmol .d { stroke-dasharray: 4 4; } .qmol .f { fill: var(--surface-2); } .qmol .k { fill: var(--ink); } .qplot .br { fill: var(--s1); }
+@media print { .pr-room { grid-column: 2 / -1; margin-top: 4pt; } .pr-space { height: 130pt; border: .6pt solid #999; } .pr-grid { width: 100%; height: auto; } .pr-total { break-before: avoid; text-align: right; font-weight: 700; margin: 0 0 16pt !important; } #print-sheet .qfig { display: block; max-width: 300pt; margin: 6pt 0; } #print-sheet .qfig svg { border: 0; } }

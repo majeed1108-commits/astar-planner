@@ -253,10 +253,13 @@ function questionText(q) {
   return q.q + (t ? `\n${t.cap ? t.cap + "\n" : ""}${t.head.join(" | ")}\n${t.rows.map(r => r.join(" | ")).join("\n")}` : "");
 }
 
+// Examiner's notes (q.guide): what else is allowed, and what doesn't count.
+const guideHtml = (q) => q.guide?.length ? `<div class="ms-guide"><strong>Additional guidance</strong><ul>${q.guide.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : "";
 // Final answer and full worked solution, shown with the mark scheme.
 function solutionHtml(q) {
-  if (!q.ans && !q.worked) return "";
-  return `${q.ans ? `<p class="ms-answer"><strong>Answer:</strong> ${escapeHtml(q.ans)}</p>` : ""}
+  const more = guideHtml(q) + (q.figA ? `<p class="muted small">A full-mark diagram:</p><span class="qfig">${q.figA}</span>` : "");
+  if (!q.ans && !q.worked) return more;
+  return `${more}${q.ans ? `<p class="ms-answer"><strong>Answer:</strong> ${escapeHtml(q.ans)}</p>` : ""}
     ${q.worked ? `<details class="worked"><summary>Full worked solution</summary><ol>${q.worked.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol></details>` : ""}`;
 }
 

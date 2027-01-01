@@ -146,6 +146,8 @@
 <script src="../js/variants-maths2.js"></script>
 <script src="../js/variants-maths3.js"></script>
 <script src="../js/variants-maths4.js"></script>
+<script src="../js/orig-kit.js"></script>
+<script src="../js/orig-wch11.js"></script>
 <script src="../js/talk.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
@@ -902,6 +904,36 @@ test("pausing stops the clock, and a mock left past its time goes to marking", (
 test("old saved data gains an empty mock log", () => {
   const s = migrate({ history: {} });
   eq([s.mock, s.mockLog], [null, []]);
+});
+
+/* ---------- Original papers (js/orig-*.js) ---------- */
+test("original papers match the real paper's marks and sections, and every part resolves", () => {
+  ok(Object.keys(ORIG.papers).length >= 1);
+  for (const P of Object.values(ORIG.papers)) {
+    const spec = mockSpec(P.unit), mk = buildOrigPaper(P.id), sum = mk.items.reduce((s, x) => s + x.m, 0), nos = mk.items.map(x => x.no);
+    eq([sum, mk.marks, mk.minutes], [spec.marks, spec.marks, spec.min], P.id);
+    eq(nos.length, new Set(nos).size, P.id + " repeats a number");
+    const mcq = mk.items.filter(x => x.t === "mcq").length; ok(spec.sectionA ? mcq === spec.mcq : Math.abs(mcq - spec.mcq) <= 3, `${P.id} multiple choice ${mcq}`);
+    if (spec.sectionA) ok(mk.items.slice(0, mcq).every(x => x.t === "mcq"), P.id + " Section A first");
+    for (const it of mk.items) {
+      const at = `${P.id} ${it.no}`; ok(pointInfo(it.id)?.unit.code === P.unit, at + " is on another unit");
+      if (it.t === "mcq") { const q = mockMcq(it); ok(new Set(q.options).size === 4 && q.correct >= 0 && q.correct < 4 && q.why, at); continue; }
+      const q = mockQ(it); ok(q && q.marks === it.m && (q.levels ? q.ms.length >= it.m : q.ms.length === it.m), at + " mark scheme");
+      ok(!/[#@]/.test(it.qi), at + " key");
+      if (q.check) { const r = checkAnswer(String(q.check.v[0]), q.check); eq(r.status, "right", at); ok(numbersIn(q.ms.join(" ")).some(n => sameNumber(n, Math.abs(q.check.v[q.check.v.length - 1]))), at + ": the checked value isn't in the mark scheme"); }
+    }
+    ok(mockPrintHtml(mk, false).includes(`Total for paper: ${spec.marks} marks`) && mockPrintHtml(mk, true).length > 5000, P.id + " prints");
+  }
+});
+test("an original paper is sat, marked and logged like any mock, and its parts stay out of quizzes", () => {
+  state.mock = buildOrigPaper("wch11-1"); mockStartClock();
+  const mk = state.mock, d = mk.items.findIndex(it => mockQ(it)?.draw);
+  mk.items.forEach((it, i) => mk.ans[i] = it.t === "mcq" ? mockMcq(it).correct : i === d ? "Drawn on paper. " : "an answer");
+  mockToMarking(false); ok(!mk.marked[d], "a drawn answer waits to be marked");
+  toMark(mk).forEach(i => mk.marked[i] = { got: mk.items[i].m, ticks: [] }); finishMock();
+  const r = state.mockLog[0]; eq([r.paper, r.score, state.papers[0].session], ["wch11-1", 80, "App mock: original paper 1"]);
+  ok(mockResultHtml(r).includes("original paper 1")); ok(Object.keys(state.tries).some(k => k.includes("#p.wch11-1.")));
+  for (let k = 0; k < 10; k++) ok(buildMock("WCH11").items.every(it => it.t === "mcq" || typeof it.qi === "number"), "mixed mocks use lesson questions only");
 });
 
 /* ---------- Teaching lessons (js/teach.js, js/teach-*.js) ---------- */

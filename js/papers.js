@@ -217,12 +217,12 @@ function mockPrintHtml(mk, scheme) {
       : `<div class="pr-q pr-long"><b>${i + 1}</b><div><div>${questionHtml(q)}</div></div>${marks}${printLines(maths ? it.m * 2 + 2 : it.m * 2 + 1)}</div>`;
   };
   return `<h1>${escapeHtml(mk.unit)} ${escapeHtml(u?.title || "")}</h1>
-    <p class="pr-sub">A* Coach practice paper${scheme ? ": mark scheme" : ""} · ${escapeHtml(u?.subject || "")}</p>
+    <p class="pr-sub">A* Coach ${mk.paper ? origName(mk.paper).toLowerCase() : "practice paper"}${scheme ? ": mark scheme" : ""} · ${escapeHtml(u?.subject || "")}</p>
     ${scheme ? "" : `<div class="pr-cover"><p><strong>Time: ${fmtMinutes(mk.minutes)}</strong>${mk.extra ? " (with 25% extra)" : ""}</p><p><strong>Total: ${mk.marks} marks</strong></p><p>Name</p><p>Date</p></div>
     <p>Answer every question. Show your working. The marks for each question are in brackets.</p>`}
     <p class="pr-note">Original questions written for A* Coach, not a Pearson paper, and not checked by a teacher.</p>
-    ${mk.items.map((it, i) => section(i) + item(it, i)).join("")}
-    ${scheme ? "" : `<p class="pr-end">Total for paper: ${mk.marks} marks</p>`}`;
+    ${mk.paper ? origPrintBody(mk, scheme) : mk.items.map((it, i) => section(i) + item(it, i)).join("")}
+    ${scheme || mk.paper ? "" : `<p class="pr-end">Total for paper: ${mk.marks} marks</p>`}`;
 }
 async function printMock(scheme) {
   const mk = state.mock;

@@ -144,9 +144,15 @@ function buildMock(code, { size = "full", extra = false } = {}) {
 /* ---------- Helpers on a mock ---------- */
 const mockQ = (it) => it.t === "q" ? LESSONS[it.id].questions[it.qi] : null;
 function mockMcq(it) {
+  if (it.pm) { const p = ORIG.mcq[it.pm]; return { q: p.q, options: p.options, correct: p.right, why: p.why, table: p.table, svg: p.svg, head: p.head }; }
   const [q, options, answer, why] = mcqPool(it.id)[it.n];
   return { q, options: it.order.map(i => options[i]), correct: it.order.indexOf(answer), why };
 }
+// An original paper (js/orig-kit.js) numbers its parts as on the exam paper: 19(b)(ii).
+const mockNo = (it, i) => it.no || String(i + 1);
+const mockQText = (q) => q.head ? origHeadHtml(q.head) + origPartHtml(q) : questionHtml(q);
+const mockName = (r) => r.paper && ORIG.papers[r.paper] ? origName(r.paper).toLowerCase() : r.size === "half" ? "half paper" : "";
+const DRAWN = /^Drawn on paper\.\s*/;
 const isAnswered = (mk, i) => mk.items[i].t === "mcq" ? mk.ans[i] !== null && mk.ans[i] !== undefined : !!(String(mk.ans[i] || "").trim() || String(mk.fin[i] || "").trim());
 const mockLeft = (mk) => mk.pausedLeft !== null ? mk.pausedLeft : mk.endsAt - Date.now();
 const mockUsedMs = (mk) => Math.max(0, mk.minutes * 60000 - Math.max(0, mockLeft(mk)));
@@ -313,7 +319,7 @@ function finishMock() {
   });
   const score = results.reduce((s, r) => s + r.got, 0);
   const weakTopics = Object.entries(topicMarks).filter(([, t]) => t.got < t.of * 0.65).map(([id]) => id);
-  const label = `App mock${mk.size === "half" ? " (half paper)" : mk.short ? " (short)" : ""}`;
+  const label = mk.paper ? `App mock: ${origName(mk.paper).toLowerCase()}` : `App mock${mk.size === "half" ? " (half paper)" : mk.short ? " (short)" : ""}`;
   state.papers.push({ unit: mk.unit, session: label, score, max: mk.marks, aBoundary: null, topicMarks, weakTopics, date: todayStr(), mock: mk.id });
   logEvent("mock", { u: mk.unit, got: score, max: mk.marks, from: mk.startedAt, sec: Math.round((mk.usedMs ?? mockUsedMs(mk)) / 1000) });
   // A mock is a sat paper (it counts towards the weekly papers goal) and a mock (for streaks and the first-week guide).
@@ -321,7 +327,7 @@ function finishMock() {
   if (typeof checkMilestones === "function") checkMilestones();
   logReadiness();
   const rec = {
-    id: mk.id, unit: mk.unit, date: todayStr(), size: mk.size, extra: mk.extra, short: mk.short, minutes: mk.minutes,
+    id: mk.id, unit: mk.unit, date: todayStr(), size: mk.size, ...(mk.paper ? { paper: mk.paper } : {}), extra: mk.extra, short: mk.short, minutes: mk.minutes,
     usedMs: mk.usedMs ?? mockUsedMs(mk), pausedMs: mk.pausedMs, pauses: mk.pauses, timeUp: mk.timeUp,
     marks: mk.marks, paperMarks: mk.paperMarks, score, items: mk.items, ans: mk.ans, fin: mk.fin, marked: mk.marked, secs: mk.secs,
     topicMarks, readyBefore, readyAfter: readiness(), predBefore, predAfter: unitPrediction(mk.unit).pred, results
@@ -381,19 +387,31 @@ function mockHomeHtml() {
       : `<div class="card empty"><p>No units to sit in this subject yet.</p></div>`}
     ${log.length ? `<div class="card"><h3>Your mocks</h3><ul class="list">${log.map(r => {
       const p = Math.round(r.score / r.marks * 100), ums = Math.round(unitUms(r.unit, r.score / r.marks));
-      return `<li><div class="grow-1">${gradeBadge(gradeOf(ums))} <strong>${escapeHtml(r.unit)}</strong> <span class="muted">${r.score}/${r.marks} (${p}%) · about ${ums}% UMS · ${niceDate(r.date)}${r.size === "half" ? " · half paper" : ""}</span></div>
+      return `<li><div class="grow-1">${gradeBadge(gradeOf(ums))} <strong>${escapeHtml(r.unit)}</strong> <span class="muted">${r.score}/${r.marks} (${p}%) · about ${ums}% UMS · ${niceDate(r.date)}${mockName(r) ? ` · ${mockName(r)}` : ""}</span></div>
         <button class="chip-btn" data-mock-review="${r.id}" aria-label="Review your ${escapeHtml(r.unit)} mock from ${niceDate(r.date)}">Review</button></li>`;
     }).join("")}</ul></div>` : ""}`;
 }
 function mockSetupHtml(u, setup) {
-  const s = mockSpec(u.code), half = setup.size === "half";
+  const s = mockSpec(u.code), half = setup.size === "half" && !setup.paper;
   const pts = unitPoints(u.code).filter(p => LESSONS[p.id]);
   const avail = pts.reduce((n, p) => n + LESSONS[p.id].questions.reduce((a, q) => a + (q.later ? 0 : q.marks), 0), 0);
   const short = avail < (half ? s.marks / 2 : s.marks) - (half ? Math.round(s.mcq / 2) : s.mcq);
   const mins = (half ? s.min / 2 : s.min) * (setup.extra ? MOCK.extraTime : 1);
   const weighted = typeof EXAM_FREQ !== "undefined" && pts.some(p => EXAM_FREQ.weights[p.id]);
   const from = typeof EXAM_FREQ !== "undefined" ? EXAM_FREQ.sessions[u.code] || [] : [];
-  return `<div class="mock-setup fade-in">
+  const orig = origPapers(u.code), pid = orig.some(p => p.id === setup.paper) ? setup.paper : null;
+  const satOn = (id) => (state.mockLog || []).filter(r => r.paper === id).pop()?.date || state.papers.find(p => p.unit === u.code && p.session === `App mock: ${origName(id).toLowerCase()}`)?.date;
+  const which = orig.length ? `<div class="mock-which"><span class="field-label" id="mw-${u.code}">Paper</span>
+      <div class="seg" role="radiogroup" aria-labelledby="mw-${u.code}">${orig.map(p => `<button role="radio" aria-checked="${pid === p.id}" data-mock-paper="${p.id}">${origName(p.id)}${satOn(p.id) ? " (sat)" : ""}</button>`).join("")}
+        <button role="radio" aria-checked="${!pid}" data-mock-paper="">Mixed questions</button></div></div>` : "";
+  const open = pts.filter(p => typeof lessonStudied === "function" ? !lessonStudied(p.id) : false).length;
+  if (pid) return `<div class="mock-setup fade-in">${which}
+    <label class="mock-check"><input type="checkbox" data-mock-extra ${setup.extra ? "checked" : ""}> <span>25% extra time <span class="muted">(if you have it in the exam)</span></span></label>
+    <p class="mock-setup-sum"><strong>${s.marks} marks</strong> in <strong>${fmtMinutes(mins)}</strong>, set out like the real paper: linked questions in parts${s.sectionA ? `, after a ${s.mcq}-mark multiple-choice Section A` : ""}, with an examiner-style mark scheme.</p>
+    <p class="muted">${open ? `You haven't finished ${plural(open, "lesson")} in this unit yet, so this paper will ask about things you haven't met. It's worth most once you've finished the unit. ` : ""}${satOn(pid) ? `You sat this one on ${niceDate(satOn(pid))}, so a second go will flatter your mark. ` : ""}Every question is original, written for A* Coach by AI. Not a Pearson paper, and not checked by a teacher.</p>
+    <div class="row"><button class="btn primary" data-mock-build="${u.code}">Prepare my paper</button><button class="btn ghost" data-mock-setup="">Cancel</button></div>
+  </div>`;
+  return `<div class="mock-setup fade-in">${which}
     <div class="mock-setup-row">
       <div><span class="field-label" id="ml-${u.code}">Length</span>
         <div class="seg" role="radiogroup" aria-labelledby="ml-${u.code}">
@@ -412,12 +430,12 @@ function mockCoverHtml(mk) {
   const u = unitByCode(mk.unit), nMcq = mk.items.filter(x => x.t === "mcq").length, nQ = mk.items.length - nMcq;
   const maths = ["maths", "further"].includes(u?.subjectKey), phys = u?.subjectKey === "physics";
   return `<div class="card mock-cover fade-in">
-    <p class="eyebrow">Mock exam · ${escapeHtml(u?.subject || "")}</p>
+    <p class="eyebrow">${mk.paper ? origName(mk.paper) : "Mock exam"} · ${escapeHtml(u?.subject || "")}</p>
     <h3 class="mock-cover-title">${escapeHtml(mk.unit)} ${escapeHtml(u?.title || "")}</h3>
     <div class="mock-facts">
       <div><strong>${fmtMinutes(mk.minutes)}</strong><span>Time${mk.extra ? " (with 25% extra)" : ""}</span></div>
       <div><strong>${mk.marks}</strong><span>Marks${mk.size === "half" ? " (half paper)" : ""}</span></div>
-      <div><strong>${mk.items.length}</strong><span>Questions${nMcq ? `: ${nMcq} multiple choice, ${nQ} written` : ""}</span></div>
+      <div><strong>${mk.items.length}</strong><span>${mk.paper ? "Question parts" : "Questions"}${nMcq ? `: ${nMcq} multiple choice, ${nQ} written` : ""}</span></div>
     </div>
     <h4>Before you start</h4>
     <ul class="tidy">
@@ -454,7 +472,7 @@ function mockBarHtml(mk, marking) {
 // Question chips: Section A / B on Chemistry and Physics papers.
 function mockNavHtml(mk, marking) {
   const chip = (it, i) => {
-    let cls = "", label = `Question ${i + 1}`;
+    let cls = "", label = `Question ${mockNo(it, i)}`;
     if (marking) {
       const m = mk.marked[i];
       cls = !m ? "todo" : m.got >= it.m ? "full" : m.got > 0 ? "part" : "zero";
@@ -463,7 +481,7 @@ function mockNavHtml(mk, marking) {
       if (isAnswered(mk, i)) { cls = "ans"; label += ", answered"; }
       if (mk.flags[i]) { cls += " flag"; label += ", flagged"; }
     }
-    return `<button class="mock-chip ${cls} ${i === mk.cur ? "cur" : ""}" data-mock-go="${i}" aria-label="${label}" ${i === mk.cur ? 'aria-current="step"' : ""}>${i + 1}</button>`;
+    return `<button class="mock-chip ${it.no?.length > 2 ? "wide" : ""} ${cls} ${i === mk.cur ? "cur" : ""}" data-mock-go="${i}" aria-label="${label}" ${i === mk.cur ? 'aria-current="step"' : ""}>${mockNo(it, i)}</button>`;
   };
   const firstB = mk.sectionA ? mk.items.findIndex(it => it.t !== "mcq") : -1;
   const chips = mk.items.map((it, i) => (mk.sectionA && i === 0 ? `<span class="mock-sec">A</span>` : "") + (i === firstB && firstB > 0 ? `<span class="mock-sec">B</span>` : "") + chip(it, i)).join("");
@@ -484,15 +502,16 @@ function mockSitHtml(mk) {
       <p class="muted">Once you finish you can't change your answers.</p>
       <div class="row"><button class="btn" data-mock-confirm="0">Keep working</button><button class="btn primary" data-mock-confirm="1">Finish and mark</button></div></div>`;
   } else {
-    const head = `<div class="mock-q-head"><h3 id="mock-q-title" tabindex="-1">Question ${i + 1} <span class="muted">of ${mk.items.length}</span></h3><span class="marks">${plural(it.m, "mark")}</span></div>`;
+    const head = `<div class="mock-q-head"><h3 id="mock-q-title" tabindex="-1">Question ${mockNo(it, i)} <span class="muted">${it.no ? `part ${i + 1} ` : ""}of ${mk.items.length}</span></h3><span class="marks">${plural(it.m, "mark")}</span></div>`;
     if (it.t === "mcq") {
       const m = mockMcq(it);
-      body = `${head}${mk.sectionA ? `<p class="eyebrow">Section A · multiple choice</p>` : ""}<p class="q">${escapeHtml(m.q)}</p>
+      body = `${head}${mk.sectionA ? `<p class="eyebrow">Section A · multiple choice</p>` : ""}<div class="q">${mockQText(m)}</div>
         <div class="mcq-options" role="radiogroup" aria-labelledby="mock-q-title">${m.options.map((o, k) =>
           `<button class="mcq-opt ${mk.ans[i] === k ? "picked" : ""}" role="radio" aria-checked="${mk.ans[i] === k}" data-mock-pick="${k}"><span class="mcq-letter">${"ABCD"[k]}</span><span>${escapeHtml(o)}</span></button>`).join("")}</div>`;
     } else {
       const q = mockQ(it), check = q.check;
-      body = `${head}<div class="q">${questionHtml(q)}</div>
+      body = `${head}<div class="q">${mockQText(q)}</div>
+        ${q.draw ? `<label class="mock-check"><input type="checkbox" data-mock-drawn ${DRAWN.test(mk.ans[i] || "") ? "checked" : ""}> <span>I've drawn this on paper <span class="muted">(you'll compare it with the mark scheme when you mark)</span></span></label>` : ""}
         <label class="field-label" for="mock-answer">Your answer</label>
         <textarea id="mock-answer" class="mock-answer" rows="${Math.min(14, 4 + it.m * 2)}" spellcheck="true" placeholder="${it.m >= 5 ? "Plan the points you'll make, then write them in linked sentences." : "Write your answer as you would in the exam."}">${escapeHtml(mk.ans[i] || "")}</textarea>
         ${check ? `<label class="field-label" for="mock-final">Final answer <span class="muted">${escapeHtml(check.hint || (check.unit !== undefined ? "with its unit" : "optional: lets the app check it when you mark"))}</span></label>
@@ -521,11 +540,11 @@ function mockMarkHtml(mk) {
       <p class="muted">${autoMcq.length ? `Multiple choice is marked for you: ${mcqGot}/${autoMcq.length}. ` : ""}${written ? "For each written answer, tap a mark-scheme point you made, then the words that earned it. Be as strict as an examiner: a point counts only if your answer clearly makes it." : ""}</p></div>
       ${ai && aiTodo.length ? `<button class="btn" data-mock-ai-all="1">${icon("spark", 18)} Mark ${aiTodo.length === 1 ? "it" : `all ${aiTodo.length}`} with AI</button>` : ""}</div>`;
   let body;
-  const head = `<div class="mock-q-head"><h3 id="mock-q-title" tabindex="-1">Question ${i + 1} <span class="muted">of ${mk.items.length}</span></h3><span class="marks">${plural(it.m, "mark")}</span></div>
+  const head = `<div class="mock-q-head"><h3 id="mock-q-title" tabindex="-1">Question ${mockNo(it, i)} <span class="muted">${it.no ? `part ${i + 1} ` : ""}of ${mk.items.length}</span></h3><span class="marks">${plural(it.m, "mark")}</span></div>
     <p class="eyebrow">${escapeHtml(LESSONS[it.id].title)}</p>`;
   if (it.t === "mcq") {
     const q = mockMcq(it), pick = mk.ans[i];
-    body = `${head}<p class="q">${escapeHtml(q.q)}</p><div class="mcq-options">${q.options.map((o, k) =>
+    body = `${head}<div class="q">${mockQText(q)}</div><div class="mcq-options">${q.options.map((o, k) =>
       `<div class="mcq-opt ${k === q.correct ? "right" : k === pick ? "wrong" : "dim"}"><span class="mcq-letter">${"ABCD"[k]}</span><span>${escapeHtml(o)}</span>${k === q.correct ? '<span class="sr-only"> (correct answer)</span>' : ""}${k === pick && k !== q.correct ? '<span class="sr-only"> (your answer)</span>' : ""}</div>`).join("")}</div>
       <div class="ms mcq-feedback ${pick === q.correct ? "good" : "bad"}"><strong>${pick === null || pick === undefined ? `Not answered. The answer is ${"ABCD"[q.correct]}.` : pick === q.correct ? "Correct: 1 mark." : `Not quite. The answer is ${"ABCD"[q.correct]}.`}</strong><p>${escapeHtml(q.why)}</p></div>`;
   } else {
@@ -543,7 +562,7 @@ function mockMarkHtml(mk) {
       : a?.err ? `<p class="form-error" role="alert">${escapeHtml(a.err)}</p>`
       : a?.result ? `<div class="box tip ai-result" role="status"><strong>AI examiner: ${a.result.marks}/${it.m}</strong> <span class="pill">AI</span><p>${escapeHtml(a.result.feedback)}</p>${a.result.misconception ? `<p><strong>Misconception:</strong> ${escapeHtml(a.result.misconception)}</p>` : ""}<p class="muted">Check the ticks below and change anything you disagree with.</p></div>`
       : `<div class="row"><button class="btn" data-mock-ai="${i}">${icon("spark", 18)} Mark with AI</button><span class="muted">or tick the points yourself</span></div>`;
-    body = `${head}<div class="q">${questionHtml(q)}</div>
+    body = `${head}<div class="q">${mockQText(q)}</div>
       <div class="mock-your"><span class="field-label">Your answer</span>${ans ? `<div class="mock-your-text">${escapeHtml(ans)}</div>` : `<p class="muted">${mk.onPaper ? "Check the answer you wrote on paper." : "No answer written."}</p>`}
         ${fin ? `<p class="mock-your-final"><strong>Final answer:</strong> ${escapeHtml(fin)}</p>` : ""}${checkMsg}</div>
       ${ans || fin ? `${aiBox}${mockBoxHtml(mk, i, q, it, m)}` : m?.blank ? `<div class="ms"><strong>No answer: 0 marks.</strong>${solutionHtml(q)}<ul>${q.ms.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`
@@ -600,7 +619,7 @@ function mockResultHtml(r) {
   const bar = (got, of) => `<div class="hbar" aria-hidden="true"><span class="${masteryClass(of ? got / of : 0)}" style="width:${Math.max(2, of ? got / of * 100 : 0)}%"></span></div>`;
   return `<div class="card mock-result fade-in">
     <div class="summary-head">${ring(p, Math.round(p * 100) + "%", `${r.score}/${r.marks}`, { size: 104 })}
-      <div><p class="eyebrow">${escapeHtml(r.unit)} mock · ${niceDate(r.date)}${r.size === "half" ? " · half paper" : ""}</p>
+      <div><p class="eyebrow">${escapeHtml(r.unit)} mock · ${niceDate(r.date)}${mockName(r) ? ` · ${mockName(r)}` : ""}</p>
         <h3>${gradeBadge(g)} About ${ums}% UMS</h3>
         <p class="muted">Converted with typical Pearson boundaries for ${escapeHtml(r.unit)}, since this paper was made by the app. It's practice: only real Pearson papers and sections give a predicted grade.</p></div></div>
     <div class="mock-facts">
@@ -632,13 +651,13 @@ function mockReviewItem(r, it, i) {
   let inner;
   if (it.t === "mcq") {
     const q = mockMcq(it), pick = r.ans[i];
-    inner = `<p class="q">${escapeHtml(q.q)}</p><p>${pick === null || pick === undefined ? "No answer." : `You chose ${"ABCD"[pick]}: ${escapeHtml(q.options[pick])}.`} The answer is ${"ABCD"[q.correct]}: ${escapeHtml(q.options[q.correct])}.</p><p class="muted">${escapeHtml(q.why)}</p>`;
+    inner = `<div class="q">${mockQText(q)}</div><p>${pick === null || pick === undefined ? "No answer." : `You chose ${"ABCD"[pick]}: ${escapeHtml(q.options[pick])}.`} The answer is ${"ABCD"[q.correct]}: ${escapeHtml(q.options[q.correct])}.</p><p class="muted">${escapeHtml(q.why)}</p>`;
   } else {
     const q = mockQ(it), ans = String(r.ans[i] || "").trim();
-    inner = `<div class="q">${questionHtml(q)}</div><div class="mock-your-text">${ans ? escapeHtml(ans) : '<span class="muted">No answer written.</span>'}</div>${r.fin?.[i] ? `<p><strong>Final answer:</strong> ${escapeHtml(r.fin[i])}</p>` : ""}
+    inner = `<div class="q">${mockQText(q)}</div><div class="mock-your-text">${ans ? escapeHtml(ans) : '<span class="muted">No answer written.</span>'}</div>${r.fin?.[i] ? `<p><strong>Final answer:</strong> ${escapeHtml(r.fin[i])}</p>` : ""}
       <div class="ms"><strong>Mark scheme</strong><ul>${q.ms.map((x, k) => `<li class="${r.marked[i].ticks?.includes(k) ? "ms-got" : ""}">${escapeHtml(x)}</li>`).join("")}</ul>${solutionHtml(q)}</div>${r.marked[i].loss ? causeHtml(r.marked[i].loss) : ""}`;
   }
-  return `<details class="mock-rev ${cls}"><summary><span class="mock-chip ${cls}" aria-hidden="true">${i + 1}</span><span class="grow-1">${escapeHtml(LESSONS[it.id].title)}</span><span class="marks">${got}/${it.m}</span></summary>
+  return `<details class="mock-rev ${cls}"><summary><span class="mock-chip ${cls} ${it.no?.length > 2 ? "wide" : ""}" aria-hidden="true">${mockNo(it, i)}</span><span class="grow-1">${escapeHtml(LESSONS[it.id].title)}</span><span class="marks">${got}/${it.m}</span></summary>
     <div class="mock-rev-body">${inner}<button class="chip-btn" data-learn="${it.id}">Open the lesson</button></div></details>`;
 }
 
@@ -672,15 +691,16 @@ function initMock() {
     if (d.go) return showTab(d.go);
     if (d.mockSetup !== undefined) {
       const open = d.mockSetup && mockView.setup?.unit !== d.mockSetup;   // tapping the open unit again closes it
-      mockView.setup = open ? { unit: d.mockSetup, size: state.mockSetupPrefs?.size || "full", extra: !!state.mockSetupPrefs?.extra } : null;
+      mockView.setup = open ? { unit: d.mockSetup, paper: (origPapers(d.mockSetup).find(p => !(state.mockLog || []).some(r => r.paper === p.id)) || {}).id || null, size: state.mockSetupPrefs?.size || "full", extra: !!state.mockSetupPrefs?.extra } : null;
       renderMock();
       if (open) { root.querySelector(`[data-mock-setup="${d.mockSetup}"]`)?.focus({ preventScroll: true }); root.querySelector(".mock-setup")?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); }
       return; }
     if (d.mockSize) { mockView.setup.size = d.mockSize; renderMock(); root.querySelector(`[data-mock-size="${d.mockSize}"]`)?.focus(); return; }
+    if (d.mockPaper !== undefined) { mockView.setup.paper = d.mockPaper || null; renderMock(); root.querySelector(`[data-mock-paper="${d.mockPaper}"]`)?.focus(); return; }
     if (d.mockBuild) {
-      const built = buildMock(d.mockBuild, { size: mockView.setup?.size, extra: mockView.setup?.extra });
+      const built = mockView.setup?.paper ? buildOrigPaper(mockView.setup.paper, { extra: mockView.setup.extra }) : buildMock(d.mockBuild, { size: mockView.setup?.size, extra: mockView.setup?.extra });
       if (!built) return toast("Couldn't build a paper for this unit yet.", "error");
-      state.mockSetupPrefs = { size: built.size, extra: built.extra };
+      state.mockSetupPrefs = { size: built.paper ? state.mockSetupPrefs?.size || "full" : built.size, extra: built.extra };
       Object.keys(markBox).filter(k => k.startsWith("M|")).forEach(k => delete markBox[k]);
       state.mock = built; mockTicks = {}; mockAi = {}; save(); renderMock(); window.scrollTo(0, 0); return;
     }
@@ -736,6 +756,7 @@ function initMock() {
   root.addEventListener("change", (e) => {
     if (e.target.matches("[data-mock-extra]")) { mockView.setup.extra = e.target.checked; renderMock(); root.querySelector("[data-mock-extra]")?.focus(); return; }
     const mk = state.mock;
+    if (mk && e.target.matches("[data-mock-drawn]")) { const box = $("mock-answer"), t = box.value.replace(DRAWN, ""); box.value = mk.ans[mk.cur] = e.target.checked ? "Drawn on paper. " + t : t; mockSaveSoon(); root.querySelector(`.mock-chip[data-mock-go="${mk.cur}"]`)?.classList.toggle("ans", isAnswered(mk, mk.cur)); return; }
     if (mk && e.target.matches("[data-mock-onpaper]")) { mk.onPaper = e.target.checked; save(); return; }
     if (!mk || e.target.dataset.mockTick === undefined) return;
     const k = Number(e.target.dataset.mockTick), ticks = mockTicks[mk.cur] ||= new Set();
