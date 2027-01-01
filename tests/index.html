@@ -80,6 +80,9 @@
 <script src="../js/quiz-kit.js"></script>
 <script src="../js/quiz-chem-u1b.js"></script>
 <script src="../js/quiz-chem-u1c.js"></script>
+<script src="../js/quiz-chem-u2a.js"></script>
+<script src="../js/quiz-chem-u2b.js"></script>
+<script src="../js/quiz-chem-u2c.js"></script>
 <script src="../js/quiz-lesson.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
@@ -1740,7 +1743,7 @@ test("quiz lessons: every question is complete and points to real WCH11 question
   Object.values(QUIZ).forEach(Q => eq(new Set(Q.cards.map(c => c.k)).size, Q.cards.length));
 });
 test("quiz lessons (v6.44): every lesson in the units listed has one, ending in a full exam question", () => {
-  const units = ["chem-amounts", "chem-atomic", "chem-bonding", "chem-alkanes", "chem-alkenes"];
+  const units = ["chem-amounts", "chem-atomic", "chem-bonding", "chem-alkanes", "chem-alkenes", "chem-energetics1", "chem-imf", "chem-groups", "chem-kin-eq1", "chem-halo-alc"];
   Object.keys(LESSONS).filter(id => units.includes(id.split(".")[0])).forEach(id => { ok(hasQuiz(id), id); ok(hasQuiz(id) && QUIZ[id].goal && QUIZ[id].cards.length >= 10 && QUIZ[id].cards.at(-1).g === "exam", id); });
   eachQuiz((id, c, x, w) => ok(!/\d\.\d{7}/.test(JSON.stringify(x, (k, v) => typeof v === "number" ? undefined : v)) || c.k === "sf", w + ": a long decimal on screen"));
 });

@@ -32,7 +32,7 @@ const one = (x) => [[0], () => x];
 const m = (k, g, e, q, o, x = {}) => mk("m", k, g, e, ...one({ q, o, ...x }));
 const n = (k, g, e, y, sets, fn) => mk("n", k, g, e, sets, fn, { y });
 const f = (k, e, q, lines, bad, why, then, x = {}) => mk("f", k, "mix", e, ...one({ q, lines, bad, why, ...(then ? { then } : {}), ...x }));
-const t = (k, e, q, cats, items, sum) => mk("t", k, "mix", e, ...one({ q, cats, items, sum }));
+const t = (k, e, q, cats, items, sum, g = "mix") => mk("t", k, g, e, ...one({ q, cats, items, sum }));
 const w = (k, g, e, q, items, sum, x = {}) => mk("w", k, g, e, ...one({ q, items, sum, ...x }));
 const x = (k, e, q, ms) => mk("e", k, "explain", e, ...one({ q, ms, marks: ms.length }));
 const exam = (k, e, sets, fn) => mk("e", k, "exam", e, sets, (d) => { const r = fn(d); return { ...r, marks: r.ms.length }; });
