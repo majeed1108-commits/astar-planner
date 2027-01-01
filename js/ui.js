@@ -132,6 +132,8 @@ function showView(section, view) {
   section.querySelectorAll(".seg [data-view]").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
   section.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== view));
   if (view === "map") renderChecklist();
+  if (view === "tutor") renderTutor();
+  if (section.id === "tab-insights") INS_VIEWS[view]?.();
   if (view === "papers") { renderPaperLog(); renderResultsForm(); }
   if (view === "technique") renderTechnique();
   if (view === "mock" && typeof renderMock === "function") renderMock();

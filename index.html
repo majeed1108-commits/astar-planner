@@ -77,6 +77,7 @@
         <button role="tab" data-view="lessons" aria-selected="true">Lessons</button>
         <button role="tab" data-view="starred" aria-selected="false">Starred<span id="starred-count"></span></button>
         <button role="tab" data-view="map" aria-selected="false">Topic map</button>
+        <button role="tab" data-view="tutor" aria-selected="false">Tutor</button>
       </div>
     </div>
     <div data-pane="lessons">
@@ -100,6 +101,7 @@
       <article class="card lesson" id="lesson"></article>
     </div>
     <div data-pane="starred" class="hidden" id="starred"></div>
+    <div data-pane="tutor" class="hidden" id="tutor"></div>
     <div data-pane="map" class="hidden">
       <div class="card">
         <div class="row spread">
@@ -155,6 +157,8 @@
           <div><label for="pp-a">A boundary <span class="opt">(optional)</span></label><input type="number" inputmode="numeric" id="pp-a" min="1" class="num" placeholder="raw"></div>
           <div><label for="pp-star">A* boundary <span class="opt">(optional)</span></label><input type="number" inputmode="numeric" id="pp-star" min="1" class="num" placeholder="raw"></div>
           <div><label for="pp-date">Date sat</label><input type="date" id="pp-date"></div>
+          <div><label for="pp-by">Marked by</label><select id="pp-by"><option value="me">Me</option><option value="teacher">A teacher</option><option value="someone else">Someone else</option></select></div>
+          <label class="check"><input type="checkbox" id="pp-timed" checked> Sat to time</label>
         </div>
         <p class="muted small" id="pp-bounds"></p>
         <p class="muted">Marks per topic <span class="opt">(optional, but this is what powers the topic breakdown)</span>. Or just tick where you dropped marks.</p>
@@ -175,8 +179,17 @@
   </section>
 
   <section id="tab-insights" class="hidden" aria-labelledby="h-insights">
-    <div class="page-head"><div><h2 id="h-insights">Insights</h2><p class="page-sub">The readiness engine: what you've measured, and what it predicts.</p></div></div>
-    <div id="insights"></div>
+    <div class="page-head"><div><h2 id="h-insights">Insights</h2><p class="page-sub">Where you stand, what it rests on, and what to fix.</p></div>
+      <div class="seg ins-seg" role="tablist" aria-label="Insights views">
+        <button role="tab" data-view="dash" aria-selected="true">Progress</button>
+        <button role="tab" data-view="mistakes" aria-selected="false">Mistakes</button>
+        <button role="tab" data-view="marking" aria-selected="false">Marking</button>
+        <button role="tab" data-view="detail" aria-selected="false">All the detail</button>
+      </div></div>
+    <div data-pane="dash" id="dash"></div>
+    <div data-pane="mistakes" class="hidden" id="mistakes"></div>
+    <div data-pane="marking" class="hidden" id="marking"></div>
+    <div data-pane="detail" class="hidden" id="insights"></div>
   </section>
 
   <section id="tab-plan" class="hidden" aria-labelledby="h-plan">
@@ -376,6 +389,14 @@
 <script src="js/arabic-story.js"></script>
 <script src="vendor/qrcode/qrcode.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/attempts.js"></script>
+<script src="js/mistakes.js"></script>
+<script src="js/question-bank.js"></script>
+<script src="js/mastery.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/hygiene.js"></script>
+<script src="js/tutor-modes.js"></script>
+<script src="js/dashboard.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/main.js"></script>
 </body>

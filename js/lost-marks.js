@@ -50,7 +50,7 @@ function finalState(q, text) {
   // numbersIn reads sizes only, so a wrong sign is left to the checkers above.
   return numberSlip(last, Math.abs(single)) || "wrong";
 }
-function lossFacts(id, q, text, got, ticks, cf = null) {
+function lossFacts(id, q, text, got, ticks, cf = null, more = {}) {
   const roots = termsIn(text), given = termsIn(q.q), kind = qKindOf(q), ms = q.ms.map(String);
   const numeric = !!q.check || ["calc", "method"].includes(kind) || ms.some(m => pointFound(m, "").num);
   // With a level-marked or "any 3 from 5" scheme, only as many points as marks were lost.
@@ -60,7 +60,7 @@ function lossFacts(id, q, text, got, ticks, cf = null) {
   return { empty: isNoAnswer(text), got, max: q.marks, numeric, final: finalState(q, text), near, rev: inWords.some(i => reversedPoint(ms[i], text)),
     words: wordsOf(text).length, topic: own.filter(r => lessonTerms(id).includes(r)).length,
     ask: LINK_WORDS[ask] ? ask : null, linked: LINK_WORDS[ask]?.test(text) ?? true,
-    knew: new Set((state.history[id] || []).filter(e => e.d < todayStr() && e.p >= 67).map(e => e.d)).size, sure: cf };
+    knew: new Set((state.history[id] || []).filter(e => e.d < todayStr() && e.p >= 67).map(e => e.d)).size, sure: cf, kind, timed: false, help: 0, ...more };
 }
 // What the student has said so far: it tilts later guesses.
 function causeCounts() {
@@ -70,12 +70,13 @@ function causeCounts() {
 }
 
 /* ---------- Saving and correcting ---------- */
-function noteLoss(key, id, q, text, got, ticks = [], cf = null) {
+function noteLoss(key, id, q, text, got, ticks = [], cf = null, more = {}) {
   const all = state.lost ||= {}, old = all[key];
-  if (got >= q.marks) { delete all[key]; return null; }
-  const r = diagnoseCause(lossFacts(id, q, text, got, ticks, cf), causeCounts());
+  // Full marks with help is still something to fix (js/mistakes.js); full marks without it isn't.
+  if (got >= q.marks && !more.help) { delete all[key]; return null; }
+  const f = lossFacts(id, q, text, got, ticks, cf, more), r = got >= q.marks ? { c: null, p: 0, why: [] } : diagnoseCause(f, causeCounts()), k = classifyMistake(f, r);
   // Marked again: the guess is made afresh, but what the student said stays.
-  all[key] = { at: Date.now(), d: old?.d || todayStr(), n: q.marks - got, of: q.marks, g: r.c, p: r.p, w: r.c ? r.why : [], ...(old?.s ? { s: old.s } : {}) };
+  all[key] = { at: Date.now(), d: old?.d || todayStr(), n: q.marks - got, of: q.marks, g: r.c, p: r.p, w: r.c ? r.why : [], ...(k ? { k } : {}), ...(more.help ? { h: more.help } : {}), ...(old?.s ? { s: old.s } : {}), ...(old?.ks ? { ks: old.ks } : {}) };
   trimLost(state);
   return all[key];
 }
@@ -84,7 +85,7 @@ function noteTryLoss(tryKey, ticks = [], cf = null) {
   const t = state.tries?.[tryKey]; if (!t || t.got === undefined) return null;
   const qid = tryKey.slice(0, tryKey.lastIndexOf("@")), id = lossPoint(qid), q = LESSONS[id]?.questions[qid.slice(id.length + 1)];
   if (!q || t.s === "place") return null;   // the placement check asks about things not learnt yet
-  const x = noteLoss(tryKey, id, q, t.a, t.got, ticks, cf);
+  const x = noteLoss(tryKey, id, q, t.a, t.got, ticks, cf, { timed: ["timed", "mock"].includes(t.s), help: t.h || 0 });
   if (x) x.d = t.d || x.d;
   return x;
 }
@@ -94,14 +95,14 @@ function trimLost(s) {
 }
 function sayCause(key, c) {
   const x = state.lost?.[key]; if (!x || !CAUSES[c]) return;
-  x.s = c; x.at = Date.now(); save();
+  x.s = c; if (x.ks && MISTAKES[x.ks].cause !== c) delete x.ks; x.at = Date.now(); save();
 }
 
 /* ---------- The route ---------- */
 function losses({ days = CAUSE.days, from = days, subjectKey = null, ids = null } = {}) {
   const lo = addDays(todayStr(), -from + 1), hi = addDays(todayStr(), days - from);
   return Object.entries(state.lost || {}).map(([key, x]) => ({ key, id: lossPoint(key), c: causeOfLoss(x), n: x.n, d: x.d, at: x.at }))
-    .filter(x => x.d >= lo && x.d <= hi && pointInfo(x.id) && (!subjectKey || pointInfo(x.id).subjectKey === subjectKey) && (!ids || ids.includes(x.id)));
+    .filter(x => x.n > 0 && x.d >= lo && x.d <= hi && pointInfo(x.id) && (!subjectKey || pointInfo(x.id).subjectKey === subjectKey) && (!ids || ids.includes(x.id)));
 }
 // Put right since: a written answer of 67% or more on a later day.
 const lossCleared = (x) => (state.history[x.id] || []).some(e => e.d > x.d && counted(e) >= 67 && (e.q !== undefined || e.s === "real"));
@@ -200,10 +201,11 @@ const CAUSE_NEXT = {
 };
 function causeHtml(key) {
   const x = state.lost?.[key]; if (!x) return "";
+  if (!x.n) return "";
   const c = causeOfLoss(x), marks = plural(x.n, "mark");
   const head = x.s ? `<strong>${CAUSES[x.s].label}.</strong> ${x.s === x.g ? "" : "Thanks, noted."}` : x.g ? `<strong>Most likely: ${CAUSES[x.g].label.toLowerCase()}.</strong> ${escapeHtml(x.w.map(w => CAUSE_WHY[w]).filter(Boolean).join(" "))}` : `<strong>I can't tell from your answer.</strong> Which was it?`;
   return `<div class="cause-box" data-cause-box="${escapeHtml(key)}"><p class="explain-label">Why ${x.n === 1 ? "this mark was" : `these ${marks} were`} lost</p>
-    <p role="status">${head}</p>
+    <p role="status">${head}</p>${mistakeKind(x) ? `<p><strong>${MISTAKES[mistakeKind(x)].label}:</strong> ${MISTAKES[mistakeKind(x)].fix}</p>` : ""}
     <div class="conf-row" role="group" aria-label="Why were the marks lost?">${x.s || !x.g ? "" : `<span class="muted">Is that right?</span>`}
       ${CAUSE_KEYS.map(k => `<button type="button" class="conf-btn ${c === k ? (x.s ? "on" : "guess") : ""}" data-cause="${k}" aria-pressed="${x.s === k}">${CAUSES[k].label}</button>`).join("")}</div>
     ${c ? `<p class="muted small">${CAUSE_NEXT[c]}</p>` : ""}</div>`;

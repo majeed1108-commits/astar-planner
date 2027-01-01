@@ -180,12 +180,12 @@ function renderCoach() {
   }
   $("coach").innerHTML = `
     ${welcome()}
-    ${lateNote()}
+    ${lateNote()}${v7Note()}${sameDateCard()}
     ${setupNudge()}${todayCard()}
     ${typeof memoryMapCard === "function" ? memoryMapCard() : ""}
     ${coachHero()}
     ${weekOneCard()}
-    ${focusCard()}
+    ${nextAction() ? "" : focusCard()}
     ${balanceNote()}
     ${early ? "" : glanceTiles()}
     ${countdowns()}
@@ -229,7 +229,7 @@ function initCoach() {
     if (!t) return;
     if (t.dataset.fix) return startWeaknessQuiz(t.dataset.fix);
     if (t.dataset.action) runAction(t.dataset.action);
-    else if (t.dataset.go) { showTab(t.dataset.go); if (t.dataset.scroll) $(t.dataset.scroll)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }
+    else if (t.dataset.go) { showTab(t.dataset.go); if (t.dataset.scroll && t.dataset.go === "insights") openInsights("detail"); if (t.dataset.scroll) $(t.dataset.scroll.replace("#", ""))?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }
     else if (t.dataset.quizTopic) startQuiz({ mode: "smart", topicId: t.dataset.quizTopic, length: 5 });
   });
 }

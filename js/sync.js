@@ -21,7 +21,7 @@ const SYNC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&descr
 // Fields that describe what this device is doing right now, not your progress.
 // Everything else syncs: all subjects, the Arabic course, papers, plan, goals, theme, and the space you were last in
 // (a subject or Arabic), so the other device opens where you left off. A mock you're partway through stays on its device.
-const SYNC_LOCAL_ONLY = ["mock", "paperSit", "ladderSit", "lastBackup"];
+const SYNC_LOCAL_ONLY = ["mock", "paperSit", "ladderSit", "lastBackup", "helpOpen"];
 
 function syncConfig() { try { return JSON.parse(localStorage.getItem(SYNC_STORE) || "{}") || {}; } catch { return {}; } }
 function syncSaveConfig(patch) {
@@ -85,11 +85,12 @@ function mergeValue(n, o, path) {
   if ((path[0] === "srs" || path[0] === "mix") && path.length === 2 && isObj(n) && isObj(o)) {
     // A review schedule belongs together: keep the one reviewed most recently.
     const ln = n.last || "", lo = o.last || "";
+    if (ln === lo && !!n.v !== !!o.v) return n.v ? n : o;   // rebuilt from unassisted answers (js/hygiene.js) wins over the old one
     return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;
   }
   // A star: the latest tap on that lesson wins, so an unstarred lesson stays unstarred. The same for why marks were lost.
   if (path[0] === "causeSets" && path.length === 2 && isObj(n) && isObj(o)) return (o.d || "") > (n.d || "") ? o : n;
-  if (["stars", "skip", "lost"].includes(path[0]) && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
+  if (["stars", "skip", "lost", "retest", "reports", "parked"].includes(path[0]) && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
   // A quiz started again: that run replaces the finished one on your other devices.
   if (path[0] === "qz" && path.length === 2 && isObj(n) && isObj(o) && (n.runs || 0) !== (o.runs || 0)) return (o.runs || 0) > (n.runs || 0) ? o : n;
   if (Array.isArray(n) && Array.isArray(o)) {
@@ -120,16 +121,16 @@ function syncMerge(local, remote) {
   // Papers you removed stay removed.
   out.tomb = Object.assign({}, o.tomb, n.tomb);
   if (Array.isArray(out.papers)) out.papers = out.papers.filter(p => !out.tomb[paperKey(p)]);
-  // Each point keeps its 20 most recent answers, as on a single device.
+  // Each point keeps the same answers as on a single device (core.js trimHistory).
   let dropped = 0;
-  for (const [id, h] of Object.entries(out.history || {})) if (Array.isArray(h) && h.length > 20) { dropped += h.length - 20; out.history[id] = h.slice(-20); }
+  for (const [id, h] of Object.entries(out.history || {})) if (Array.isArray(h)) dropped += trimHistory(h);
   if (dropped) out.trimmed = (out.trimmed || 0) + dropped;
   trimTries(out); trimLost(out);
   logTrim(out);   // both devices keep the same newest entries of the study log
   out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
   return keepLocal(out);
 }
-function paperKey(p) { const { topicMarks, weakTopics, ...rest } = p || {}; return stableStringify(rest); }
+function paperKey(p) { const { topicMarks, weakTopics, id, timed, markedBy, questions, ...rest } = p || {}; return stableStringify(rest); }
 // Called when a paper is removed (and undone) so the removal reaches your other device.
 function syncTombstone(paper, on = true) {
   state.tomb ||= {};

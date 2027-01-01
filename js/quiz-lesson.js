@@ -157,8 +157,11 @@ function quizExamDone(id) {
     run.queue = again.concat(run.queue.filter(k => k !== cur.k)); run.queue.splice(Math.max(again.length, Math.min(QUIZ_BACK, run.queue.length)), 0, cur.k);
     cur.again = again.length;
   }
+  // The first answer was locked before the mark scheme opened: keep it like any other attempt.
+  const tkey = first && cur.c.g === "exam" ? lockTry(`${id}#ql.${cur.k}`, cur.main.text, "qlesson") : null;
+  if (tkey) Object.assign(state.tries[tkey], { got, max: ms.length, rev: Date.now(), self: got, flag: doubt ? "overGenerous" : looks.length ? "tooHarsh" : "clean" }, doubt ? { u: 1 } : {});
   if (first && cur.c.g === "exam" && cur.missed) {
-    const key = `${id}#ql.${cur.k}@${Date.now()}`;   // why the marks went (js/lost-marks.js)
+    const key = tkey;   // why the marks went (js/lost-marks.js)
     if (noteLoss(key, id, { q: cur.x.q, ms: lines.ms, marks: ms.length }, cur.main.text, got, ticked)) cur.loss = key;
   }
   if (first && cur.c.g === "exam") recordAnswer(id, got, ms.length, "quiz", doubt && (got - doubt) / ms.length < 0.67 ? { u: 1 } : {}, null);

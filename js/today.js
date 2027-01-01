@@ -17,17 +17,18 @@ function todayTimedDone(k, t = todayStr()) {
 function todaySteps() {
   const t = todayStr(), goal = state.goals?.daily || 10, steps = [];
   // v6.23: while the focus plan runs, only the focus subject, one lesson a day (js/focus.js).
-  if (focusActive(t)) return focusSteps();
+  if (focusActive(t)) return holdNewLessons(focusSteps(), t);
   if (daySize(t) === 1) { const ids = smallDayIds(); if (ids.length) return [{ k: "small", done: (state.activity[t]?.questions || 0) >= 3, label: "3 recall questions", why: "From what you're closest to forgetting. That's the whole list today." }]; }
   if (!Object.keys(state.examDates).length)
     steps.push({ k: "dates", done: false, label: "Add your exam dates", why: "The plan works back from them to A*. About a minute." });
+  const rl = relearnStep(t), ck = checkStep(t); if (rl) steps.push(rl); if (ck) steps.push(ck);
   // v6.21: reviews come first. Each names the areas, most at risk first, within the day's review budget.
   if (typeof reviewPlan === "function") {
     const plan = reviewPlan();
     for (const [k, sub] of Object.entries(board().subjects)) {
       const ids = plan.bySubject[k] || [], did = reviewedToday(k);
       if (ids.length) {
-        const lasts = ids.map(id => daysBetween(state.srs[id].last, t)), lo = Math.min(...lasts), hi = Math.max(...lasts);
+        const lasts = ids.map(id => daysBetween(state.srs[id]?.last || state.retest[id].d, t)), lo = Math.min(...lasts), hi = Math.max(...lasts);
         steps.push({ k: "review", s: k, done: false, label: `${sub.name}: recall ${areaNames(ids)}`,
           why: `${plural(ids.length, "point")} last recalled ${lo === hi ? plural(lo, "day") : `${lo} to ${hi} days`} ago, now at the point where memory starts to slip. Recalling them now resets the clock, about ${ids.length * REVIEW.minutesPer} minutes.` });
       } else if (did) steps.push({ k: "review", s: k, done: true, label: `${sub.name}: ${plural(did, "review")} done`, why: "" });
@@ -91,7 +92,7 @@ function memoryProof() {
   return { pts, words };
 }
 function todayCard() {
-  const steps = todaySteps(), done = steps.filter(s => s.done).length, next = steps.find(s => !s.done);
+  const steps = todaySteps(), done = steps.filter(s => s.done).length, next = steps.find(s => !s.done && !s.held);
   const focus = focusActive();
   return `<section class="card week-one today-card" aria-label="Today's work">
     <div class="card-head"><h3>${next ? "Today's A* work" : "Today's target is done"}</h3><span class="muted">${done} of ${steps.length} done</span></div>
@@ -103,8 +104,8 @@ function todayCard() {
     <div class="progress" role="progressbar" aria-label="Today's steps" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}"><span style="width:${done / steps.length * 100}%"></span></div>
     <ol class="w1-steps">${steps.map(s => `<li class="${s.done ? "done" : s === next ? "next" : ""}">
       <span class="w1-mark">${s.done ? icon("check", 16) : steps.indexOf(s) + 1}</span>
-      <span class="grow-1"><strong>${escapeHtml(s.label)}</strong>${s.why && s === next ? `<span class="muted w1-why">${escapeHtml(s.why)}</span>` : ""}</span>
-      ${s.done ? "" : `<button class="btn ${s === next ? "primary" : ""} small-btn" data-today="${s.k}" ${s.block ? `data-today-block="${s.block}"` : ""} ${s.key ? `data-today-key="${s.key}"` : ""} ${s.s ? `data-today-subject="${s.s}"` : ""}>${s === next ? "Start" : "Go"}</button>`}</li>`).join("")}</ol>
+      <span class="grow-1"><strong>${escapeHtml(s.label)}</strong>${s.why && (s === next || s.held) ? `<span class="muted w1-why">${escapeHtml(s.why)}</span>` : ""}</span>
+      ${s.done ? "" : s.held ? `<button class="btn ghost small-btn" data-backlog-skip="1">Start it anyway</button>` : `<button class="btn ${s === next ? "primary" : ""} small-btn" data-today="${s.k}" ${s.block ? `data-today-block="${s.block}"` : ""} ${s.key ? `data-today-key="${s.key}"` : ""} ${s.s ? `data-today-subject="${s.s}"` : ""}>${s === next ? "Start" : "Go"}</button>`}</li>`).join("")}</ol>
     ${focus ? focusFooterHtml() : ""}
     ${focus ? "" : next ? `<p class="muted small">Each session starts with 2 warm-up questions you're likely to get. Getting some later ones wrong is normal and useful: that's how you find what to fix before the exam does.</p>` : `<p class="muted">Everything on today's list is done. More practice now is extra on top of the target.</p>`}
   </section>`;
@@ -124,7 +125,9 @@ function initToday() {
     const k = b.dataset.today, subj = b.dataset.todaySubject || scope();
     if (k === "dates") return showTab("plan");
     if (k === "paper") return openMockView();
-    if (k === "lesson" || k === "fix") {
+    if (k === "check") return startQuiz({ mode: "due", items: todaysChecks().map(id => ({ type: "slot", pointId: id, written: true, review: true })) });
+    if (k === "recheck") { const fk = pointInfo(b.dataset.todayKey).subjectKey; if (scope() && fk !== scope()) setScope(fk); return startQuiz({ mode: "due", items: [{ type: "slot", pointId: b.dataset.todayKey, mode: "recall", written2: true, review: true }] }); }
+    if (k === "lesson" || k === "fix" || k === "relearn") {
       const id = b.dataset.todayKey, fk = pointInfo(id)?.subjectKey; if (fk && scope() && fk !== scope()) setScope(fk);
       if (typeof hasQuiz === "function" && hasQuiz(id) && typeof quizOpen !== "undefined") quizOpen[id] = true;
       else if (hasTeach(id)) lessonMode[id] = "learn";

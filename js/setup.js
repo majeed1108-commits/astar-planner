@@ -61,10 +61,11 @@ function saveOwnPlan({ units, days = 5, minutes = 45, order = "mix" }) {
   const first = (k) => codes.filter(c => unitByCode(c)?.subjectKey === k).map(c => units[c]).sort()[0];
   const subjects = [...new Set(codes.map(c => unitByCode(c)?.subjectKey).filter(Boolean))].sort((a, b) => first(a).localeCompare(first(b)));
   const last = Object.values(units).sort().pop();
-  state.form = { ...state.form, start: t, exam: "", hours: Math.max(1, Math.round(days * minutes / 60)), units: codes };
+  state.form = { ...state.form, start: t, hours: Math.max(1, Math.round(days * minutes / 60)), units: codes }; delete state.form.exam;   // each unit has its own date
   state.examDates = { ...state.examDates }; allUnits().forEach(u => { if (units[u.code]) state.examDates[u.code] = units[u.code]; else delete state.examDates[u.code]; });
   state.focusPlan = { mine: 1, subject: subjects[0], subjects, units: codes, order: subjects.length > 1 ? order : "one", perDay: 1, days, start: t, target: lessonTarget(t, last), until: addDays(last, 1) };
   state.goals = { ...state.goals, days, minutes: clamp(minutes, 15, 600), size: minutes <= 10 ? 1 : minutes <= 25 ? 2 : 3 };
+  bringBackPoints();
   state.onboarded = true; state.arabicMode = false;
   state.focus = subjects.length === 1 ? subjects[0] : null; state.subject = subjects[0];
   const firstLesson = nextFocusLesson(); if (firstLesson) state.lesson = firstLesson;
@@ -256,4 +257,4 @@ function placeCanGoOn() {
   const more = !!placeNext(); state.place = keep; return more;
 }
 // On Today's list: offered to students with a plan of their own until it's done or turned down.
-const placeOpen = () => !!state.focusPlan?.mine && !state.place?.done && !!placeNext();
+const placeOpen = () => !!focusPlan() && !state.place?.done && !!placeNext();

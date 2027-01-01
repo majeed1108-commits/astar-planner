@@ -304,7 +304,7 @@ function finishMock() {
     const got = clamp(mk.marked[i].got, 0, it.m), firstEvidence = !(state.history[it.id] || []).length;
     const before = pointMastery(it.id).m, boxBefore = typeof leitnerBox === "function" ? leitnerBox(it.id) : null;
     const extra = it.t === "q" ? { q: it.qi } : { k: "mcq" };
-    Object.assign(extra, markExtra(mk.marked[i]));
+    Object.assign(extra, markExtra(mk.marked[i]), it.t === "q" && !isAnswered(mk, i) ? { z: 1 } : {});
     if (it.t === "q" && isAnswered(mk, i)) {   // keep the first answer, for Before and after
       if (unseenQuestion(it.id, it.qi)) extra.un = 1;
       const k = lockTry(it.id + "#" + it.qi, withFinal(mk.ans[i], mk.fin[i]), "mock");
@@ -320,7 +320,7 @@ function finishMock() {
   const score = results.reduce((s, r) => s + r.got, 0);
   const weakTopics = Object.entries(topicMarks).filter(([, t]) => t.got < t.of * 0.65).map(([id]) => id);
   const label = mk.paper ? `App mock: ${origName(mk.paper).toLowerCase()}` : `App mock${mk.size === "half" ? " (half paper)" : mk.short ? " (short)" : ""}`;
-  state.papers.push({ unit: mk.unit, session: label, score, max: mk.marks, aBoundary: null, topicMarks, weakTopics, date: todayStr(), mock: mk.id });
+  state.papers.push(asPaper({ unit: mk.unit, session: label, score, max: mk.marks, aBoundary: null, topicMarks, weakTopics, date: todayStr(), mock: mk.id }));
   logEvent("mock", { u: mk.unit, got: score, max: mk.marks, from: mk.startedAt, sec: Math.round((mk.usedMs ?? mockUsedMs(mk)) / 1000) });
   // A mock is a sat paper (it counts towards the weekly papers goal) and a mock (for streaks and the first-week guide).
   logActivity({ papers: 1, mocks: 1, subjectKey });

@@ -134,6 +134,8 @@ function resolveSlot(it, shift, used = []) {
     const qi = fresh1 ?? core.slice().sort((a, b) => state.scores[it.pointId + "#" + a] / qs[a].marks - state.scores[it.pointId + "#" + b] / qs[b].marks)[0] ?? 0;
     return { type: "exam", pointId: it.pointId, qi, level, why };
   }
+  // Checking without help: always a written question, and one you haven't met if there is one.
+  if (it.written2) return { type: "exam", pointId: it.pointId, qi: chooseQuestion(it.pointId) ?? 0, level, why, review: true };
   // Questions already asked on this point in this quiz are skipped while others remain.
   const fresh = (i) => used.length >= qs.length || !used.includes(i) ? 1 : 0;
   // Questions that belong to a later unit are never asked here.
@@ -283,11 +285,11 @@ function renderQuizItem() {
       ${quiz.shown || quiz.explain ? "" : `<div class="prelock"><textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working. On paper? Type your main steps and final answer here" : "Write your answer. On paper? Type your main points here"}">${escapeHtml(quiz.draft || "")}</textarea>
       ${answerCheckHtml(it.pointId + "#" + it.qi, q)}</div>`}
       ${quiz.place && !quiz.shown && !quiz.explain ? `<p class="muted small">Write what you can. If it's new to you, say so: that's useful too.</p>` : ""}
-      ${quiz.explain && quiz.zero ? `${noAnswerHtml(q)}${causeHtml(quiz.tryKey)}${fixHtml(quiz.tryKey)}<div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
-       : quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong><p class="muted small">${missLine()}</p></div>${causeHtml(quiz.tryKey)}${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}${fixHtml(quiz.tryKey)}
+      ${quiz.explain && quiz.zero ? `${noAnswerHtml(q)}${helpedLine(quiz.tryKey)}${causeHtml(quiz.tryKey)}${fixHtml(quiz.tryKey)}<div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
+       : quiz.explain ? `<div class="ms"><strong>${quiz.auto ? "Marked by the app: " : "You scored "}${quiz.explain.got}/${q.marks}</strong>${quiz.explain.got < q.marks ? `<p class="muted small">${missLine()}</p>` : `<p class="muted small">Your final answer is right, so the working marks follow.</p>${listHtml(q.ms)}${solutionHtml(q)}`}${doubtHtml(quiz.tryKey)}</div>${helpedLine(quiz.tryKey)}${quiz.explain.got === q.marks ? "" : `${causeHtml(quiz.tryKey)}${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}${fixHtml(quiz.tryKey)}`}
          <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
        : quiz.shown ? `${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}${markBoxHtml("quiz")}`
-       : `${quiz.place ? "" : confidenceRow()}<div class="row"><button class="btn primary" id="quiz-reveal">Lock in my answer and check</button>${quiz.place ? `<button class="btn ghost" id="quiz-dontknow">I don't know this yet</button>` : ""}</div>`}`;
+       : `${quiz.place ? "" : confidenceRow()}<div class="row"><button class="btn primary" id="quiz-reveal">Lock in my answer and check</button>${quiz.place ? `<button class="btn ghost" id="quiz-dontknow">I don't know this yet</button>` : ""}</div>${quiz.place || it.timed ? "" : stuckHtml(it.pointId + "#" + it.qi)}`}`;
   } else if (it.type === "mcq") {
     const picked = quiz.mcqPick;
     body = `<p class="q">${escapeHtml(it.q)} <span class="marks">[1]</span></p>
@@ -299,7 +301,7 @@ function renderQuizItem() {
       ${picked === undefined ? "" : `<div class="ms mcq-feedback ${picked === it.correct ? "good" : "bad"}" role="status">
         <strong>${picked === it.correct ? (it.warm ? "Correct. Warmed up." : "Correct.") : `Not this time. The answer is ${"ABCD"[it.correct]}.`}</strong>${quiz.cf === 3 && picked !== it.correct ? ` <span class="pill">Sure but missed: better found now than in the exam</span>` : ""}
         ${picked === it.correct ? "" : `<p class="muted small">${missLine()}</p>`}
-        <p>${escapeHtml(it.why)}</p></div>
+        <p>${escapeHtml(it.why)}</p>${doubtHtml(`${it.pointId}|mcq${it.n}`).replace("data-doubt", `data-what="${escapeHtml(it.q)}" data-doubt`)}</div>
         <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`}`;
   } else {
     body = `<p><span class="pill">Quick recall</span> Fill the blank:</p>
@@ -335,6 +337,8 @@ function lockQuizAnswer() {
   quiz.draft = text; quiz.shown = true; quiz.wasNew = unseenQuestion(it.pointId, it.qi);
   quiz.tryKey = lockTry(qid, text, it.place ? "place" : it.timed ? "timed" : it.review ? "review" : "quiz");
   if (isNoAnswer(text)) { zeroTry(quiz.tryKey, q.marks); quiz.zero = true; return answerQuiz(0, q.marks); }
+  const auto = state.tries[quiz.tryKey].h === 3 ? null : autoMark(q, text, numberRight(q, text, fin.right));
+  if (auto !== null) { autoTry(quiz.tryKey, auto, q.marks); quiz.auto = true; return answerQuiz(auto, q.marks); }
   delete markBox.quiz;
   startMarkBox("quiz", { qid, q, text, tryKey: quiz.tryKey, done: (got, info) => { quiz.ticks = new Set(info.ticks); quiz.doubt = markExtra(info); answerQuiz(got, q.marks); } }).right = numberRight(q, text, fin.right);
   save(); renderQuizItem();
@@ -346,6 +350,7 @@ function answerQuiz(got, max) {
   const extra = it.type === "exam" ? { q: it.qi } : {};
   if (quiz.doubt) Object.assign(extra, quiz.doubt);
   if (it.type === "exam" && quiz.wasNew) extra.un = 1;
+  if (it.type === "exam") Object.assign(extra, helpExtra(quiz.tryKey), quiz.zero ? { z: 1 } : {}, quiz.auto ? { am: 1 } : {});
   if (quiz.cf) extra.cf = quiz.cf;
   if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
   const how = { w: "practice", n: it.type === "mcq" ? it.n : null, a: logText(it.type === "mcq" ? it.options[quiz.mcqPick] : quiz.draft), rt: it.retry ? 1 : null, ...logTook(quiz.qt) };
@@ -366,19 +371,20 @@ function answerQuiz(got, max) {
     return nextQuizItem();
   }
   // A clear miss comes back once, a few questions later, as a different recall question.
-  if (got / max < 0.5 && !it.warm && !it.timed && !quiz.starter && !(quiz.retried ||= new Set()).has(it.pointId)) {
+  if (got / max < 0.5 && !extra.hp && !it.warm && !it.timed && !quiz.starter && !(quiz.retried ||= new Set()).has(it.pointId)) {
     quiz.retried.add(it.pointId);
     const at = Math.min(quiz.items.length, quiz.i + 4);
     quiz.items.splice(at, 0, { type: "slot", pointId: it.pointId, mode: "recall", retry: true, avoidQ: it.type === "exam" ? it.qi : undefined });
   }
-  quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null, boxBefore, firstEvidence });
+  // Helped: nothing was proved, so no gain is shown and no second try is needed today.
+  quiz.results.push({ helped: extra.hp || 0, pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null, boxBefore, firstEvidence });
   checkMilestones();
   if (typeof markDay === "function") markDay();
   // Multiple choice: show the answer and why, then move on with Next.
   if (it.type === "mcq") { renderQuizItem(); return; }
   save();
   // Dropped marks on an exam question: explain before moving on.
-  if (it.type === "exam" && got < max) {
+  if (it.type === "exam" && (got < max || quiz.auto)) {
     const missed = quiz.ticks?.size ? LESSONS[it.pointId].questions[it.qi].ms.map((_, i) => i).filter(i => !quiz.ticks.has(i)) : null;
     quiz.explain = { got, missed };
     renderQuizItem();
@@ -388,7 +394,7 @@ function answerQuiz(got, max) {
 }
 function nextQuizItem() {
   quiz.i++; quiz.shown = false; quiz.overtime = false; quiz.draft = ""; quiz.explain = null; quiz.ticks = new Set();
-  quiz.zero = false; quiz.doubt = 0; quiz.wasNew = false; quiz.tryKey = null; delete markBox.quiz;
+  quiz.zero = false; quiz.auto = false; quiz.doubt = 0; quiz.wasNew = false; quiz.tryKey = null; delete markBox.quiz;
   quiz.cf = null; quiz.shownAt = null; quiz.ai = null; delete quiz.mcqPick;
   renderQuizItem();
 }
@@ -541,7 +547,7 @@ function savePaper() {
       if (Number(got) < Number(of)) weakTopics.push(id);
     } else if (row.querySelector(".tm-flag").checked) weakTopics.push(id);
   }
-  state.papers.push({ unit: $("pp-unit").value, session, score, max, aBoundary: a, ...(star ? { aStar: star } : {}), topicMarks, weakTopics, date: $("pp-date").value || todayStr() });
+  state.papers.push(asPaper({ unit: $("pp-unit").value, session, score, max, aBoundary: a, ...(star ? { aStar: star } : {}), topicMarks, weakTopics, date: $("pp-date").value || todayStr(), timed: $("pp-timed").checked, markedBy: $("pp-by").value }));
   logEvent("paper", { u: $("pp-unit").value, s: session, got: score, max, on: $("pp-date").value || todayStr() });
   logActivity({ papers: 1, subjectKey: allUnits().find(u => u.code === $("pp-unit").value).subjectKey });
   logReadiness(); save();

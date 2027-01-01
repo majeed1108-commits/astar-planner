@@ -83,10 +83,10 @@ function lessonAnswerHtml(id, qi, q, num) {
   if (got === undefined) return `<div class="prelock"><label class="sr-only" for="ans-${qi}">Your answer to question ${num}</label>
       <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working. On paper? Type your main steps and final answer here" : "Write your answer. On paper? Type your main points here"}">${escapeHtml(state.answers[qid] || "")}</textarea>
       ${answerCheckHtml(qid, q)}
-      <div class="row"><button class="btn primary" data-reveal="${qid}">Lock in my answer and check</button><span class="muted small">Not sure? Write what you can, or leave it empty.</span></div></div>`;
+      <div class="row"><button class="btn primary" data-reveal="${qid}">Lock in my answer and check</button><span class="muted small">Not sure? Write what you can, or leave it empty.</span></div>${stuckHtml(qid)}</div>`;
   const text = last ? state.tries[last].a : state.answers[qid] || "";
   return `<div class="first-answer"><p class="eyebrow">Your first answer</p><p class="fa-text">${text.trim() ? escapeHtml(text).replace(/\n/g, "<br>") : `<span class="muted">Left empty</span>`}</p></div>
-    <div class="ms"><p class="marked-line"><strong>${got} of ${plural(q.marks, "mark")}</strong> ${isNoAnswer(text) ? "" : `<button class="link small" data-remark="${qid}">Mark it again</button>`}</p>
+    <div class="ms"><p class="marked-line"><strong>${got} of ${plural(q.marks, "mark")}</strong> ${isNoAnswer(text) ? "" : `<button class="link small" data-remark="${qid}">Mark it again</button>`}</p>${last && state.tries[last].h ? `<p class="helped-note">${helpedText(state.tries[last].h)}</p>` : ""}${last ? doubtHtml(last) : ""}
       <strong>Mark scheme</strong> <span class="muted">(${q.levels ? "indicative content" : "one mark per point"}, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}</div>
     ${got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${last ? causeHtml(last) : ""}${explainHtml(id, qi, got)}</details>` : ""}
     ${last ? fixHtml(last) : ""}`;
@@ -97,7 +97,9 @@ function lockLessonAnswer(qid) {
   const typed = box ? box.value : state.answers[qid] || "", fin = finalAnswerOf(qid, q), text = withFinal(typed, fin.text);
   state.answers[qid] = typed;
   const key = lockTry(qid, text, "lesson");
-  if (isNoAnswer(text)) { zeroTry(key, q.marks); return scoreLessonQuestion(qid, 0); }
+  if (isNoAnswer(text)) { zeroTry(key, q.marks); return scoreLessonQuestion(qid, 0, { tryKey: key, blank: 1 }); }
+  const auto = state.tries[key].h === 3 ? null : autoMark(q, text, numberRight(q, text, fin.right));
+  if (auto !== null) { autoTry(key, auto, q.marks); return scoreLessonQuestion(qid, auto, { tryKey: key, am: 1 }); }
   save(); renderLesson();
   document.querySelector(`[data-mark-box="${CSS.escape("L|" + qid)}"] .mb-pt`)?.focus({ preventScroll: true });
 }
@@ -190,7 +192,7 @@ function scoreLessonQuestion(qid, m, info = {}) {
   state.scores[qid] = m;
   if (old === undefined) {
     if (currentSession?.m !== "lesson") adaptBegin("lesson", Math.max(learnShownAt, Date.now() - 30 * 60000));
-    recordAnswer(id, m, q.marks, "lesson", { q: qi, ...markExtra(info) }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
+    recordAnswer(id, m, q.marks, "lesson", { q: qi, ...markExtra(info), ...helpExtra(info.tryKey), ...(info.blank ? { z: 1 } : {}), ...(info.am ? { am: 1 } : {}), ...(info.tryKey ? { un: firstMeeting(id, qi, info.tryKey) } : {}) }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
   }
   else {
     // Changed your mind: correct the evidence you gave earlier today rather than adding more.

@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.68.0";
+const APP_VERSION = "7.0.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -76,6 +76,7 @@ function renderSettings() {
       <div class="seg theme-seg" role="radiogroup" aria-label="Theme">${[["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) =>
         `<button role="radio" data-theme-choice="${v}" aria-checked="${state.theme === v}">${l}</button>`).join("")}</div></div>
     ${syncCard()}
+    ${dataCard()}
     <div class="card"><h3>Backup and restore</h3>
       <p class="muted">${syncOn() ? "Your progress is stored on this device and synced to your GitHub account." : "Everything is stored on this device only."} ${state.lastBackup ? `Last backup: ${niceDate(state.lastBackup)}.` : "No backup yet."}</p>
       <div class="row">

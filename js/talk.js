@@ -245,6 +245,7 @@ async function answerNum(text) {
 }
 async function showScheme(my) {
   const st = talk.steps[talk.i], q = LESSONS[st.id].questions[st.qi];
+  talk.tryKey = lockTry(st.id + "#" + st.qi, talk.heard, "voice"); state.tries[talk.tryKey].rev = Date.now();   // locked before the scheme is read out
   talk.waiting = "mark"; renderTalkStep();
   await talkSay(`The mark scheme gives a mark for each of these. ${q.ms.join(". ")}. How many marks did you get, out of ${q.marks}? Say a number.`);
   if (!talk || talk.token !== my || talk.paused || !talkCanHear()) return;
@@ -264,8 +265,9 @@ function spokenDoubt(q, heard, m) {
 async function markQ(m) {
   const st = talk.steps[talk.i], q = LESSONS[st.id].questions[st.qi], my = ++talk.token, u = spokenDoubt(q, talk.heard, m);
   talk.waiting = null; renderTalkStep();
-  const qid = st.id + "#" + st.qi;
-  if (!talk.review && state.lesson === st.id) scoreLessonQuestion(qid, m, { u });
+  const qid = st.id + "#" + st.qi, tk = state.tries?.[talk.tryKey];
+  if (tk) { Object.assign(tk, { got: m, max: q.marks, self: m, flag: u ? "overGenerous" : "clean" }); if (u) tk.u = 1; }
+  if (!talk.review && state.lesson === st.id) scoreLessonQuestion(qid, m, { u, tryKey: tk ? talk.tryKey : undefined });
   else { recordAnswer(st.id, m, q.marks, talk.review ? "review" : "lesson", u ? { q: st.qi, u } : { q: st.qi }, { v: 1, a: logText(talk.heard) }); save(); }
   talk.answered++;
   await talkSay(m === q.marks ? "Full marks. Good." : m ? `${m} out of ${q.marks}. The missing point is the one to say next time.` : isNoAnswer(talk.heard) ? `No marks for that one yet, and that's fine. The examiner wants: ${q.ms.join(". ")}.` : "That's fine. Now you know what the examiner wants for that one.");

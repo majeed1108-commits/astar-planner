@@ -84,7 +84,7 @@ function renderHome() {
         ${next ? `<span class="w-chip">${icon("calendar", 16)}${next.code} ${relDays(daysBetween(todayStr(), next.date))}</span>` : ""}
       </div>
     </div>
-    ${lateNote()}
+    ${lateNote()}${v7Note()}${fresh ? "" : sameDateCard()}
     ${fresh ? setupCard() : setupNudge() + todayCard()}
     ${fresh || typeof memoryMapCard !== "function" ? "" : memoryMapCard()}
     ${fresh ? "" : weekOneCard()}

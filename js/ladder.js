@@ -140,12 +140,12 @@ function saveSit() {
     // The starting point is sat before the lessons, so its lost marks say nothing about a cause.
     if (s.m[x.key] < x.marks && CAUSES[s.w?.[x.key]] && s.outcome !== "a")
       (state.lost ||= {})[`${id}#real.${x.key}@${Date.now()}`] = { at: Date.now(), d, n: x.marks - s.m[x.key], of: x.marks, g: null, p: 0, w: [], s: s.w[x.key] };
-    recordAnswer(id, s.m[x.key], x.marks, "real", { un: 1 }, { w: "practice", a: one ? logText(s.a) : null });
+    recordAnswer(id, s.m[x.key], x.marks, "real", { un: 1, ...(one ? {} : { ti: 1 }) }, { w: "practice", a: one ? logText(s.a) : null });
   });
   if (!one) {
     l.s[key] = { kind: s.kind, unit: s.unit, session: s.session, qs: s.qs, got, max, by: s.by, d, topics: Object.keys(topicMarks), ...(s.startedAt ? { min: Math.round((s.finishedAt - s.startedAt) / 60000) } : {}) };
     // The starting point is sat before the lessons, so it isn't a prediction of the exam.
-    if (s.outcome !== "a") state.papers.push({ unit: s.unit, session: sessionWords(s.session), score: got, max, topicMarks, weakTopics: Object.keys(topicMarks).filter(k => topicMarks[k].got < topicMarks[k].of), date: d, section: true, by: s.by });
+    if (s.outcome !== "a") state.papers.push(asPaper({ unit: s.unit, session: sessionWords(s.session), score: got, max, topicMarks, weakTopics: Object.keys(topicMarks).filter(k => topicMarks[k].got < topicMarks[k].of), date: d, section: true, by: s.by }));
     if (s.outcome) { const o = state.outcome[s.subject]; o[s.outcome === "a" ? "start" : "end"] = key; if (s.outcome === "a") o.at = d; }
   }
   state.ladderSit = null; markDay(); logReadiness(); checkMilestones(); save(); closeReviewSheet();

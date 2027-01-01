@@ -54,8 +54,14 @@ const squashEq = (s) => plainText(s).replace(/<?[-=]+>|→|⇌|⟶|<=>/g, ">").r
 const STOP_WORDS = new Set("the and that this with from into than then them they their there these those which when where what will would could should have has had been being because therefore also only each both other such more less most very same about between under over after before during while does doing done make makes made give gives given uses used using can cannot not are was were its for but any all one two three four five six some many much award allow accept marks mark point answer example correct correctly either reference idea stated states state shown show".split(" "));
 // Word roots: "diffuses", "diffusion" and "diffusing" count as the same term.
 const wordRoot = (w) => w.length <= 5 ? w.replace(/s$/, "") : w.slice(0, Math.max(5, Math.ceil(w.length * 0.62)));
+// The same thing said another way: short forms, and the everyday words people use for the exam term.
+const SAME_WORDS = [[/\bco2\b/g, "carbon dioxide"], [/\bo2\b/g, "oxygen"], [/\bh2o\b/g, "water"], [/\b(?:hb|hemoglobin)\b/g, "haemoglobin"], [/\bglc\b/g, "glucose"], [/\bimf\b/g, "intermolecular forces"],
+  [/\b(?:holds?|held|holding|binds?|sticks?) (?:on )?(?:to )?(?:the )?(?:\w+ )?(?:less (?:tightly|strongly|well)|more (?:loosely|weakly))/g, "$& lower affinity"], [/\bless (?:tightly|strongly) (?:held|bound)\b/g, "$& lower affinity"],
+  [/\b(?:lets?|letting) go of\b|\bgives? up\b|\bgiving up\b/g, "releases unloads dissociates"], [/\bbreak(?:s|ing)? down\b|\bsplits?\b/g, "$& hydrolyses"], [/\bspeeds? up\b/g, "$& increases rate"], [/\bslows? down\b/g, "$& decreases rate"],
+  [/\bexercising\b/g, "$& respiring"], [/\bplus charge\b/g, "positive charge"], [/\bminus charge\b/g, "negative charge"], [/\bsea ?water\b/g, "sea water"]];
+const sameWords = (t) => SAME_WORDS.reduce((x, [a, b]) => x.replace(a, b), t);
 function termsIn(s) {
-  return [...new Set(plainText(s).replace(/\([^)]*\)/g, " ").split(/[^\p{L}\p{N}+δα-ω]+/u).filter(w => w.length >= 4 && !/^\d/.test(w) && !STOP_WORDS.has(w)).map(wordRoot))];
+  return [...new Set(sameWords(plainText(s)).replace(/\([^)]*\)/g, " ").split(/[^\p{L}\p{N}+δα-ω]+/u).filter(w => w.length >= 4 && !/^\d/.test(w) && !STOP_WORDS.has(w)).map(wordRoot))];
 }
 const hasTerm = (root, roots) => roots.some(r => r === root || (root.length >= 5 && r.length >= 5 && (r.startsWith(root.slice(0, 5)) || root.startsWith(r.slice(0, 5)))));
 /* How well one mark-scheme point shows up in an answer: { there, missing }. Both false means the
@@ -111,7 +117,9 @@ const triesOf = (qid) => Object.keys(state.tries || {}).filter(k => k.slice(0, k
 const openTryKey = (qid) => triesOf(qid).filter(k => state.tries[k].got === undefined).pop() || null;
 function lockTry(qid, text, where) {
   const t = (state.tries ||= {}), at = Date.now(), key = `${qid}@${at}`;
-  t[key] = { at, d: todayStr(), a: String(text || "").slice(0, TRIES.text), s: where };
+  const help = typeof helpOpen === "function" && !["mock", "place", "timed"].includes(where) ? helpOpen(qid) : 0;
+  t[key] = { at, d: todayStr(), a: String(text || "").slice(0, TRIES.text), s: where, v: ATTEMPT_V, ...(help ? { h: help } : {}) };
+  if (state.helpOpen?.[qid]) delete state.helpOpen[qid];
   trimTries(state);
   return key;
 }
@@ -147,6 +155,8 @@ function startMarkBox(key, { qid, q, text, tryKey = null, done, credited = null 
   const cur = markBox[key];
   if (cur && cur.qid === qid && cur.text === text) { cur.done = done; return cur; }
   const b = markBox[key] = { qid, q, text, cl: {}, act: null, pick: null, flags: null, kept: {}, tryKey, done };
+  // The mark scheme opens now, after the answer was locked.
+  const t = tryKey && state.tries?.[tryKey]; if (t && !t.rev) t.rev = Date.now();
   if (credited) creditMarks(key, credited);
   return b;
 }
@@ -227,22 +237,31 @@ function paintMarkBox(key) {
 function saveMarkBox(key) {
   const b = markBox[key]; if (!b) return;
   const flags = boxFlags(b);
+  // What you claimed before the check said anything, and what the check thought of it.
+  if (b.self === undefined) { b.self = boxMark(b); b.flag = flags.some(f => f.t === "g" || f.t === "o") ? "overGenerous" : flags.some(f => f.t === "h") ? "tooHarsh" : "clean"; }
   if (flags.length && !b.flags) { b.flags = flags; paintMarkBox(key); document.querySelector(`[data-mark-box="${CSS.escape(key)}"] .mb-flag`)?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); return; }
   const got = boxMark(b), ws = wordsOf(b.text), ev = {};
   pickedMarks(b).forEach(i => { ev[i] = b.cl[i] === "paper" ? "on paper" : b.cl[i].slice().sort((p, r) => p - r).map(k => ws[k]).join(" "); });
   // Marks still against the check (kept, or saved without deciding) are your call, but not proof.
   // u 1: words the check can't find, or the wrong way round. u 2: working on paper, which it can't see. Only 1
   // lowers what counts towards mastery: c is the percentage the check does support.
-  const left = markFlags(b.q, b.text, pickedMarks(b), Object.fromEntries(pickedMarks(b).map(i => [i, b.cl[i]])), b.right ?? null).filter(f => f.t !== "h"), bad = left.filter(f => f.t !== "p").length;
+  const left = markFlags(b.q, b.text, pickedMarks(b), Object.fromEntries(pickedMarks(b).map(i => [i, b.cl[i]])), b.right ?? null).filter(f => f.t !== "h");
+  // A point in your own words that the check can't match, in an answer that is clearly about this topic, is unsure, not wrong: it counts half.
+  const onTopic = topicShare(b.qid, b.text) >= 3, bad = left.filter(f => f.t !== "p").reduce((n, f) => n + (f.t === "g" && onTopic && !pointFound(b.q.ms[f.i], "").num ? 0.5 : 1), 0);
   const u = bad ? 1 : left.length && (got - left.length) / b.q.marks < 0.67 ? 2 : 0, c = bad ? Math.round(Math.max(0, got - bad) / b.q.marks * 100) : undefined;
   const t = b.tryKey && state.tries?.[b.tryKey];
-  if (t) { Object.assign(t, { got, max: b.q.marks, ev }); if (u) t.u = u; else delete t.u; }
+  if (t) { Object.assign(t, { got, max: b.q.marks, ev, self: t.self ?? b.self, flag: b.flag }); if (u) t.u = u; else delete t.u; if (c !== undefined) t.c = c; else delete t.c; }
   if (t) noteTryLoss(b.tryKey, pickedMarks(b), key === "quiz" && typeof quiz !== "undefined" ? quiz?.cf : null);
   delete markBox[key];
   b.done?.(got, { ev, u, c, ticks: pickedMarks(b), tryKey: b.tryKey });
 }
 // Nothing written: 0, recorded at once.
-function zeroTry(tryKey, max) { const t = state.tries?.[tryKey]; if (t) { Object.assign(t, { got: 0, max }); noteTryLoss(tryKey); } }
+function zeroTry(tryKey, max) { const t = state.tries?.[tryKey]; if (t) { Object.assign(t, { got: 0, max, rev: t.rev || Date.now(), flag: "clean" }); noteTryLoss(tryKey); } }
+// How many of the topic's own terms are in an answer, leaving out any the question gave.
+function topicShare(qid, text) {
+  const id = qid.split("#")[0], q = LESSONS[id]?.questions[qid.slice(id.length + 1)]; if (!q) return 0;
+  const given = termsIn(q.q); return termsIn(text).filter(r => !hasTerm(r, given) && lessonTerms(id).includes(r)).length;
+}
 // The final-answer box under a calculation: read when the answer is locked, never before.
 function finalAnswerOf(qid, q) {
   if (!q.check) return { text: "", right: null };

@@ -281,6 +281,8 @@ function focusSteps() {
   if (ids.length && !(size === 2 && did >= 5)) steps.push({ k: "review", s: one, done: false, label: `Recall: ${areaNames(ids)}`,
     why: `${plural(ids.length, "point")} at the point where memory starts to slip. Recalling them from memory, without notes, is how a method becomes automatic. About ${ids.length * REVIEW.minutesPer} minutes.` });
   else if (did) steps.push({ k: "review", s: one, done: true, label: `${plural(did, "review")} done`, why: "" });
+  const rl = relearnStep(t, subs); if (rl) steps.push(rl);
+  const ck = checkStep(t); if (ck && (size === 3 || ck.done)) steps.push(ck);
   const doneToday = focusLessonIds().filter(id => lessonDoneOn(id) === t);
   // 1. A lesson that hasn't gone in is re-taught first, before anything new.
   const fix = fixFirstLesson(t);

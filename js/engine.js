@@ -30,7 +30,9 @@ function pointMastery(id) {
   const h = state.history[id] || [], r = state.ratings[id] || 0;
   if (!h.length && !r) return { m: 0, n: 0, known: false, decay: 1 };
   let sum = 0, wsum = 0;
-  h.slice().reverse().forEach((e, k) => { const w = Math.pow(ENGINE.recentWeight, k); sum += w * counted(e) / 100; wsum += w; });
+  // Older unchecked marks, and your own marks on points where they've been unreliable, weigh less (js/attempts.js).
+  const rel = typeof markReliability === "function" ? markReliability(id) : 1;
+  h.slice().reverse().forEach((e, k) => { const w = Math.pow(ENGINE.recentWeight, k) * (typeof trustOf === "function" ? trustOf(e, rel) : 1); sum += w * counted(e) / 100; wsum += w; });
   // The self-rating is only a starting guess: once real answers exist, they replace it.
   if (r && !h.length) { sum += ENGINE.priorWeight * ENGINE.priorOf[r]; wsum += ENGINE.priorWeight; }
   let m = sum / wsum;
@@ -265,6 +267,8 @@ function readiness(subjectKey = null) {
 }
 // Keep one readiness reading per day for the trend graph.
 function logReadiness() {
+  // Nothing is logged until a subject has real exam marks: a row of zeros isn't a measurement.
+  if (Object.keys(board().subjects).every(subjectEarly)) return;
   state.readinessLog[todayStr()] = Object.fromEntries([["overall", readiness()], ...Object.keys(board().subjects).map(k => [k, readiness(k)])]);
 }
 

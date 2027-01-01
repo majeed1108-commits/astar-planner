@@ -9,7 +9,7 @@
    `schema` records the data format version for safe upgrades. */
 const STORAGE_KEY = "astar-planner-v1";
 const SNAPSHOT_KEY = "astar-planner-snapshots";
-const SCHEMA = 3;
+const SCHEMA = 4;
 /* Maths students sit two applied units. These are the pairs Pearson allows for the International A Level. */
 const MATHS_PAIRS = [["WME01", "WST01"], ["WME01", "WDM11"], ["WST01", "WDM11"], ["WME01", "WME02"], ["WST01", "WST02"]];
 const DEFAULT_MATHS_OPTIONS = ["WME01", "WST01"];
@@ -63,7 +63,9 @@ function freshState() {
     contentVersion: CONTENT_VERSION,
     adapt: { sessions: [], resetAt: null }, // self-learning coach: study sessions it has logged
     milestones: {},   // { key: date earned }
-    trimmed: 0,       // answers dropped from history once a point has more than 20
+    trimmed: 0,       // answers dropped from history once a point has more than 20 (trimHistory)
+    helpOpen: {}, retest: {}, reports: {},   // help used, what it booked, and marks reported (js/attempts.js)
+    parked: {},       // points answered once but never taught, waiting for their lesson (js/planner.js)
     reminder: { time: "18:00" },
     mathsOptions: DEFAULT_MATHS_OPTIONS.slice(), // the two applied Maths units this student sits
     furtherOptions: null, // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
@@ -111,7 +113,7 @@ function migrate(data) {
   s.furtherOptions = furtherUnits(s);
   if (s.focus === "further" && !s.furtherOptions) s.focus = null;
   if (s.subject === "further" && !s.furtherOptions) s.subject = "maths";
-  s.papers = (s.papers || []).map(p => ({ topicMarks: {}, weakTopics: [], ...p }));
+  s.papers = (s.papers || []).map(p => { const x = { topicMarks: {}, weakTopics: [], ...p }; return typeof asPaper === "function" ? asPaper(x) : x; });
   // Version 1-2 had no answer history: rebuild some from completed lessons so evidence isn't lost.
   if (!data.history && data.scores) {
     Object.entries(data.scores).forEach(([qid, got]) => {
@@ -249,15 +251,18 @@ function ratingFromPct(p) { return p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1; 
    Readiness Engine uses, rather than ticks or self-ratings alone. */
 // how: what the study log keeps about this answer (js/activity-log.js); null when the caller logs it itself.
 function recordAnswer(id, got, max, source, extra = {}, how = {}) {
+  // Helped answers never reach mastery or the review engine: they book a retest instead (js/attempts.js).
+  if (extra.hp) return recordHelped(id, got, max, source, extra, how);
   const p = Math.round(got / max * 100), info = pointInfo(id);
   const pm = typeof pointMastery === "function" ? pointMastery(id) : null, before = pm?.known ? pm.m : 0;
   const h = state.history[id] ||= [];
   // un: a question you hadn't met (or not for 8 weeks). Only these show you'd manage a new one in the exam.
   if (extra.q !== undefined && extra.un === undefined && typeof unseenQuestion === "function" && unseenQuestion(id, extra.q)) extra = { ...extra, un: 1 };
   h.push({ d: todayStr(), p, s: source, ...extra });
-  // Keep the last 20 answers per point; count older ones so totals stay right.
-  if (h.length > 20) { state.trimmed = (state.trimmed || 0) + h.length - 20; h.splice(0, h.length - 20); }
+  state.trimmed = (state.trimmed || 0) + trimHistory(h);
   updateSrs(id, extra.c ?? p);
+  if (typeof settleRetest === "function") settleRetest(id, extra.c ?? p, extra, source);
+  if (typeof parkCheck === "function") parkCheck(id, p);
   if (typeof skipCheck === "function") skipCheck(id, p);   // a skipped lesson that turns out to be shaky comes back
   if (typeof adaptTouch === "function") adaptTouch(id, before);
   // Self-rating follows the evidence, one step at a time.
@@ -265,6 +270,20 @@ function recordAnswer(id, got, max, source, extra = {}, how = {}) {
   state.ratings[id] = old ? clamp(old + Math.sign(target - old), 1, 4) : target;
   logActivity({ questions: 1, marks: got, max, subjectKey: info?.subjectKey });
   if (how && typeof logEvent === "function") logEvent("ans", { id, s: source, got, max, q: extra.q, cf: extra.cf, ...how });
+}
+
+/* Keep about 20 answers per point, and never drop one the schedule or a level depends on: the first answer
+   (its date), and right written answers. Returns how many were dropped; the study log still lists them. */
+const HISTORY = { keep: 20, max: 60 };
+const keepAnswer = (e, i) => i === 0 || (e.q !== undefined || e.s === "real") && e.p >= 67 && WRITTEN_SOURCES.includes(e.s);
+function trimHistory(h) {
+  let n = 0;
+  while (h.length > HISTORY.keep) {
+    let i = h.findIndex((e, k) => !keepAnswer(e, k));
+    if (i < 0 || i >= h.length - 1) { if (h.length <= HISTORY.max) break; i = 1; }
+    h.splice(i, 1); n++;
+  }
+  return n;
 }
 
 /* ---------- Activity: streaks, goals, statistics ---------- */
@@ -415,8 +434,10 @@ function lessonStudied(id) {
   const core = coreQuestions(id);
   return core.length > 0 && core.every(({ qi }) => asked.has(qi));
 }
-const isDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();
-const overdueDays = (id) => isDue(id) ? daysBetween(state.srs[id].due, todayStr()) : 0;
+// Due: the review engine says so, or an answer with help booked a retest (js/attempts.js).
+const srsDue = (id) => !!state.srs[id] && state.srs[id].due <= todayStr();
+const isDue = (id) => srsDue(id) || (typeof retestDue === "function" && retestDue(id));
+const overdueDays = (id) => srsDue(id) ? daysBetween(state.srs[id].due, todayStr()) : 0;
 
 /* ---------- Toasts: short messages at the bottom of the screen ---------- */
 function toast(message, kind = "info") {

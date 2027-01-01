@@ -37,7 +37,8 @@ function makePlan(fromToday = false) {
   document.querySelectorAll("#unit-picker input[type=date]").forEach(inp => {
     if (inp.value) state.examDates[inp.dataset.unit] = inp.value; else delete state.examDates[inp.dataset.unit];
   });
-  state.form = { start, exam: finalExam, hours, units };
+  state.form = { start, ...(finalExam ? { exam: finalExam } : {}), hours, units };
+  bringBackPoints();
 
   state.onboarded = true;
   save();

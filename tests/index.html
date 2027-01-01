@@ -179,6 +179,15 @@
 <script src="../js/arabic-play.js"></script>
 <script src="../js/arabic-story.js"></script>
 <script src="../js/sync.js"></script>
+<script src="../js/tutor.js"></script>
+<script src="../js/attempts.js"></script>
+<script src="../js/mistakes.js"></script>
+<script src="../js/question-bank.js"></script>
+<script src="../js/mastery.js"></script>
+<script src="../js/planner.js"></script>
+<script src="../js/hygiene.js"></script>
+<script src="../js/tutor-modes.js"></script>
+<script src="../js/dashboard.js"></script>
 <script>
 // Sandbox: nothing here may touch the real saved data.
 save = () => {};
@@ -2136,6 +2145,188 @@ test("lost marks: sync keeps the latest correction, and old backups open", () =>
   const old = JSON.parse(JSON.stringify(freshState())); delete old.lost; delete old.causeSets; old.history = { "bio-t1.0": [{ d: ago(3), p: 40, s: "quiz", q: 0 }] };
   const s = migrate(old); eq([s.lost, s.causeSets, s.history], [{}, {}, old.history]);
 });
+/* ---------- v7: the trustworthy loop (fixtures are listed in TESTING.md) ---------- */
+// A full attempt through the real path: open help, lock, mark, record. Returns the attempt's key.
+function attempt(id, qi, text, got, { help = 0, where = "quiz", ticks = null } = {}) {
+  const qid = `${id}#${qi}`, q = LESSONS[id].questions[qi]; if (help) useHelp(qid, help);
+  const un = unseenQuestion(id, qi) ? 1 : 0, key = lockTry(qid, text, where), t = state.tries[key];
+  if (isNoAnswer(text)) zeroTry(key, q.marks); else { Object.assign(t, { got, max: q.marks, self: got, flag: "clean", rev: Date.now(), ev: {} }); noteTryLoss(key, ticks || q.ms.map((_, i) => i).slice(0, got)); }
+  recordAnswer(id, t.got, q.marks, where, { q: qi, un, ...helpExtra(key), ...(isNoAnswer(text) ? { z: 1 } : {}) });
+  return key;
+}
+const taught = (id) => { (state.teach ||= {})[id] = { done: true, doneOn: ago(20), p: 1, k: {} }; };
+const M0 = "chem-amounts.0", M3 = "chem-amounts.3";
+
+test("v7 attempt: the full record, and the first answer never changes", () => {
+  const k = attempt(M0, 0, "4.40 / 44 = 0.1 mol", 1), a = attemptOf(k);
+  eq([a.pointId, a.questionId, a.firstAnswer, a.helpUsed, a.finalMark, a.max, a.flag, a.reason, a.v], [M0, M0 + "#0", "4.40 / 44 = 0.1 mol", "none", 1, 1, "clean", null, 4]); ok(a.revealedAt >= a.lockedAt);
+  state.tries[k].fx = [{ at: 1, text: "better" }]; eq(attemptOf(k).corrections.length, 1); eq(attemptOf(k).firstAnswer, "4.40 / 44 = 0.1 mol");
+  eq(attemptOf(attempt(M0, 1, "i dont know", 0)).reason, "blank"); eq(attemptOf(attempt(M0, 2, "2.84/142.1", 1)).reason, "wrong"); eq(attemptOf(attempt(M0, 3, "0.155 g", 4, { help: 1 })).reason, "helped");
+});
+test("v7 marking: generous and harsh first claims are flagged, and only checked marks count", () => {
+  const q = LESSONS["bio-t1.11"].questions[0], run = (text, pts) => { const key = lockTry("bio-t1.11#0", text, "quiz"); let out; const b = startMarkBox("x", { qid: "bio-t1.11#0", q, text, tryKey: key, done: (g, i) => { out = [g, i]; } });
+    pts.forEach(i => { b.cl[i] = [0]; }); const paint = window.paintMarkBox; window.paintMarkBox = () => {}; try { saveMarkBox("x"); if (!out) saveMarkBox("x"); } finally { window.paintMarkBox = paint; } return [attemptOf(key), out]; };
+  const [gen] = run("the lungs are really big and blood is red", [0, 1, 2]); eq([gen.flag, gen.selfMark, gen.finalMark], ["overGenerous", 3, 0]);
+  const [harsh] = run("the partial pressure of carbon dioxide rises because muscle respires more", []); eq(harsh.flag, "tooHarsh");
+  const own = "Exercising cells make lots of carbon dioxide. Hb then holds on to O2 less tightly so it lets go of more O2 to the cells"; const [mine] = run(own, [0, 1, 3]); ok(mine.finalMark >= 2, "own words: " + mine.finalMark);
+});
+test("v7 help, scenario 1 (hint): nothing proved, and a question without help within 48 hours", () => {
+  taught(M0); const before = JSON.stringify([state.srs[M0], pointMastery(M0), masteryLevel(M0).level]); attempt(M0, 2, "0.0200 x 3 = 0.0600, 3.61 x 10^22", 3, { help: 1 });
+  eq(JSON.stringify([state.srs[M0], pointMastery(M0), masteryLevel(M0).level]), before, "helped-correct moved something"); const r = openRetest(M0); eq(r.k, "retest"); ok(daysBetween(T, r.due) >= 1 && daysBetween(T, r.due) <= 2);
+  state.retest[M0].due = T; state.retest[M0].d = ago(1); ok(reviewPlan().due.includes(M0), "the retest isn't in the day's reviews"); ok(!relearnIds().length);
+});
+test("v7 help, scenarios 2 and 3 (worked example, answer shown): relearn, not review", () => {
+  for (const l of [2, 3]) { state = freshState(); taught(M0); attempt(M0, 2, "0.0600 mol", 2, { help: l }); eq(openRetest(M0).k, "relearn"); eq(attemptOf(Object.keys(state.tries)[0]).helpUsed, HELP_LEVELS[l]); eq([(state.history[M0] || []).length, state.srs[M0]], [0, undefined]);
+    Object.assign(state.retest[M0], { due: T, d: ago(1) }); eq(relearnIds(), [M0]); ok(!reviewPlan().due.includes(M0), "relearn must not be a review"); eq(relearnStep().k, "relearn"); }
+});
+test("v7 help: only a right answer without help on a later day closes it", () => {
+  taught(M0); attempt(M0, 2, "x = 0.06", 3, { help: 1 }); attempt(M0, 1, "1.2 x 10^24", 2); ok(openRetest(M0), "closed on the same day");
+  state.retest[M0].d = ago(1); attempt(M0, 0, "0.3", 0); eq(openRetest(M0).k, "relearn"); state.retest[M0].d = ago(1); attempt(M0, 4, "3.01 x 10^21", 3); eq(openRetest(M0), null);
+});
+test("v7 SRS: fed only by unassisted first answers, and unchanged for them", () => {
+  const a = freshState(); state = a; recordAnswer(M0, 2, 3, "quiz", { q: 2, un: 1 }); const viaRecord = JSON.stringify(state.srs[M0]);
+  state = freshState(); state.history[M0] = [{ d: T, p: 67, s: "quiz", q: 2, un: 1 }]; updateSrs(M0, 67); eq(viaRecord, JSON.stringify(state.srs[M0]));
+  const was = JSON.stringify(state.srs); recordAnswer(M0, 3, 3, "quiz", { q: 1, hp: 2 }); eq(JSON.stringify(state.srs), was);
+});
+test("v7 auto-marking: numbers by the app, words by the student", () => {
+  const Q = (id, i) => LESSONS[id].questions[i]; eq(autoMark(Q(M0, 0), "4.4/44 = 0.1", null), 1); eq(autoMark(Q(M0, 2), "2.84/142.1=0.02, x3 = 0.06, 3.61x10^22", null), 3); eq(autoMark(Q(M0, 2), "1.2 x 10^22", null), null);
+  eq(autoMark(Q("bio-t1.11", 0), "more CO2", null), null); eq(autoMark({ q: "How many?", marks: 1, ms: ["6"], check: { v: [6] } }, "7", false), 0);
+});
+test("v7 reliability: noisy marking weighs less, and the audit list is short", () => {
+  eq(markReliability(M0), 1); for (let i = 0; i < 8; i++) { const k = attempt(M0, i % 3, "some working " + i, 1); state.tries[k].flag = "overGenerous"; state.tries[k].u = 1; state.tries[k].at += i; }
+  ok(markReliability(M0) < RELIABLE.low, markReliability(M0)); const a = auditQueue(); eq([a.all.length, a.now.length], [state.tries && Object.keys(state.tries).length, RELIABLE.auditWeekly]);
+  const k = a.now[0]; auditAttempt(k, 0); eq([attemptOf(k).finalMark, attemptOf(k).flag, auditQueue().did], [0, "overGenerous", 1]);
+  const h = [{ d: ago(3), p: 100, s: "quiz", q: 0 }, { d: ago(2), p: 0, s: "mcq" }]; state.history[M0] = h; const noisy = pointMastery(M0).m; state.tries = {}; ok(noisy < pointMastery(M0).m, "self-marks should weigh less here");
+});
+
+/* 20 answers with a known kind of mistake, labelled by reading them before the classifier was run on them. */
+const COMPARE_Q = { q: "Compare the structure of arteries and veins.", marks: 3, ms: ["arteries have thicker walls than veins", "arteries have a narrower lumen than veins", "veins have valves but arteries do not"] };
+const MISTAKE_FIXTURES = [
+  ["missing", "chem-bonding.5", 0, "", 0, []],
+  ["missing", "bio-t1.11", 0, "I think it is to do with the heart pumping faster", 0, []],
+  ["concept", "bio-t1.11", 0, "CO2 rises so the affinity of haemoglobin for oxygen increases and the curve shifts to the left", 1, [0]],
+  ["concept", "chem-atomic.2", 1, "oxygen has more protons so a bigger nuclear charge", 0, [], { cf: 3 }],
+  ["application", "chem-amounts.3", 2, "5.40 is less than 20.0 so aluminium runs out", 0, [], { knew: 2 }],
+  ["application", "bio-t1.7", 0, "red meat has saturated fat which raises cholesterol", 0, [], { knew: 2 }],
+  ["maths", "chem-amounts.0", 3, "3.1 x 0.05 = 0.155, 0.155/159.8 = 9.70x10^-4, x2 = 1.94x10^-3, x 6.02x10^23 = 1.17 x 10^22", 3, [0, 1, 2]],
+  ["maths", "chem-amounts.5", 3, "p = 101000, V = 8.5x10^-5, n = 2.77x10^-3, M = 0.250/2.77x10^-3 = 80.1", 3, [0, 1, 2]],
+  ["careless", "chem-amounts.3", 0, "25/100 = 0.250 mol, 0.250 x 56 = 41 g", 1, [0], { knew: 2 }],
+  ["careless", "chem-amounts.5", 2, "0.0960/24 = 4.00x10^-3, 1:1, molar volume = 42.5", 2, [0, 1], { knew: 3 }],
+  ["analysis", "bio-t3.11", 2, "They had less methylation of the gene than their brothers and sisters. They had higher rates of obesity 60 years later.", 1, [1]],
+  ["analysis", "bio-t1.4", COMPARE_Q, "Arteries have thick muscular walls. Arteries have a narrow lumen.", 1, [0]],
+  ["misread", "bio-t1.11", 0, "Haemoglobin has four polypeptide chains, each with a haem group containing iron that binds one oxygen, and binding is cooperative so the curve is sigmoid", 0, []],
+  ["misread", "chem-bonding.5", 1, "Graphite conducts electricity because each carbon forms three covalent bonds leaving one delocalised electron per atom which carries charge", 0, []],
+  ["incomplete", "bio-t1.11", 0, "the partial pressure changes and the affinity changes and the curve moves", 0, []],
+  ["incomplete", "chem-atomic.2", 1, "there is a pair of electrons in one orbital", 0, []],
+  ["points", "chem-bonding.5", 3, "It is a giant covalent lattice with strong covalent bonds between the atoms, and many bonds must be broken which needs a lot of energy", 3, [0, 1, 2]],
+  ["points", "bio-t1.0", 2, "The oxygen of the water is attracted to the positive sodium ion. The hydrogens of the water are attracted to the negative chloride ion", 2, [0, 1]],
+  ["technique", "chem-amounts.0", 2, "3.61 x 10^22", 1, [2]],
+  ["technique", "chem-bonding.5", 0, "", 0, [], { knew: 1, timed: true }]
+];
+test("v7 mistakes: the classifier reproduces all 20 labelled answers", () => {
+  const wrong = MISTAKE_FIXTURES.map(([want, id, q, text, got, ticks, o = {}], n) => {
+    state = freshState(); for (let i = 0; i < (o.knew || 0); i++) (state.history[id] ||= []).push({ d: ago(20 - i), p: 100, s: "quiz", q: 9 });
+    const f = lossFacts(id, typeof q === "object" ? q : LESSONS[id].questions[q], text, got, ticks, o.cf || null, { timed: !!o.timed }), r = diagnoseCause(f), k = classifyMistake(f, r); return k === want ? null : `#${n + 1} ${want}→${k} (${r.top} ${r.p} ${r.why})`; }).filter(Boolean);
+  eq(wrong, []); eq(new Set(MISTAKE_FIXTURES.map(x => x[0])).size, 10);
+});
+test("v7 mistakes: open until a new question is right without help on a later day, and the costliest first", () => {
+  const k = attempt(M0, 2, "2.84/142.1 = 0.02", 1); state.lost[k].d = ago(3); state.tries[k].d = ago(3); state.history[M0][0].d = ago(3); eq(mistakeList()[0].status, "open");
+  attempt(M0, 1, "1.2 x 10^24", 2, { help: 1 }); eq(mistakeList().find(m => m.key === k).status, "open", "help can't put it right"); attempt(M0, 4, "3.01 x 10^21", 3); eq(mistakeList().find(m => m.key === k).status, "corrected");
+  state = freshState(); attempt(M0, 2, "0.02 mol", 1); attempt("chem-amounts.1", 3, "C 2.02", 1); const l = mistakeList(); ok(l[0].cost >= l[1].cost && l.length === 2); ok(mistakeStats(l).costly);
+});
+
+test("v7 levels: the rule, one step at a time", () => {
+  const put = (days, q, s = "quiz", x = {}) => (state.history[M0] ||= []).push({ d: ago(days), p: 100, s, q, un: 1, ...x }), lv = () => masteryLevel(M0).level;
+  const calc = [2, 3], other = { q: "Explain why equal masses of two gases have different volumes.", marks: 3, ms: ["a", "b", "c"] }; LESSONS[M0].questions["v.test.1"] = other;
+  try {
+    eq(lv(), null); put(40, 0, "mcq"); eq(lv(), 1, "recognition only"); put(38, 2); eq(lv(), 1); put(37, "v.test.1"); eq(lv(), 1, "a day apart"); put(30, 2); eq(lv(), 2); put(10, 2); eq(lv(), 3); put(3, 3, "timed"); eq(lv(), 4);
+    put(1, 1, "quiz", { p: 0 }); put(0, 1, "quiz", { p: 20 }); eq(lv(), 3, "two misses"); state.retest[M0] = { k: "relearn", due: T, d: T, at: 1, l: 2 }; eq(lv(), 1);
+    state.history[M0] = [{ d: ago(30), p: 100, s: "lesson", q: 2, un: 1, lt: 1 }]; eq(lv(), null, "old unchecked marks prove nothing");
+  } finally { delete LESSONS[M0].questions["v.test.1"]; }
+});
+test("v7 levels: helped-correct doesn't advance, unassisted unseen does", () => {
+  (state.history[M0] = []).push({ d: ago(9), p: 100, s: "quiz", q: 2, un: 1 }); const n = masteryLevel(M0).proofs; attempt(M0, 3, "1.17 x 10^21", 4, { help: 1 }); eq(masteryLevel(M0).proofs, n); attempt(M0, 4, "3.01 x 10^21", 3); eq(masteryLevel(M0).proofs, n + 1);
+});
+test("v7 readiness: a cold start shows gaps and never a number", () => {
+  for (const k of Object.keys(board().subjects)) { const r = readinessReport(k); ok(r.cold); r.indicators.forEach(x => { ok(!x.ready && x.value === null && x.range === null && x.change.length > 5, x.key); ok(/Not enough evidence/.test(indicatorHtml(x)) && !/ind-val/.test(indicatorHtml(x))); }); }
+  eq(masteryLevel(M0).level, null); logReadiness(); eq(state.readinessLog, {}); eq(Math.round(likelyRange(5, 10)[0] * 100) < 50 && likelyRange(5, 10)[1] > 0.5, true);
+});
+test("v7 readiness: no grade without a real paper, however many questions are right", () => {
+  allPoints().filter(p => p.unit.code === "WCH11").forEach(p => { state.history[p.id] = [{ d: ago(9), p: 100, s: "quiz", q: 0, un: 1 }, { d: ago(1), p: 100, s: "quiz", q: 1, un: 1 }]; }); const r = readinessReport("chemistry");
+  ok(r.indicators[0].ready && r.indicators[3].ready); eq([r.indicators[4].ready, r.indicators[4].value], [false, null]);
+});
+
+/* 5 papers with real Pearson boundaries: marks to A and A*, worked out by hand. */
+test("v7 papers: marks to the boundary on 5 papers", () => {
+  const B = (u, s) => GRADE_BOUNDS[u].s[s]; eq([B("WBI14", "2026-06")[0], B("WMA13", "2026-01")[0], B("WMA13", "2026-01")[1], B("WPH14", "2026-01")[0], B("WPH11", "2026-01")[1], B("WST02", "2025-06")[0]].slice(0, 5), [62, 66, 59, 80, 59]);
+  const P = [[{ unit: "WBI14", session: "June 2026", score: 53, max: 90, topicMarks: { "bio-t6": { got: 3, of: 8 }, "bio-t5": { got: 10, of: 12 } } }, 9], [{ unit: "WMA13", session: "Jan 2026", score: 60, max: 75 }, 6, 0], [{ unit: "WPH14", session: "Jan 2026", score: 80, max: 90 }, 0, 0], [{ unit: "WPH11", session: "Jan 2026", score: 50, max: 80 }, null, 9], [{ unit: "WBI14", session: "Mock", score: 40, max: 75, aBoundary: 50, aStar: 58 }, 18, 10]];
+  P.forEach(([p, star, a], i) => { const m = marksToBoundary(asPaper({ topicMarks: {}, ...p, date: T })); eq(m.toAStar, star, "paper " + (i + 1)); if (a !== undefined) eq(m.toA, a, "paper " + (i + 1)); });
+  const m = marksToBoundary(asPaper({ ...P[0][0], date: T })); eq([m.lost[0].topic, m.lost[0].lost], ["bio-t6", 5]); ok(/^9 marks from A\* in Unit 4, 5 of them lost in /.test(m.text), m.text);
+  const r = paperRecord(asPaper({ ...P[0][0], date: T })); eq(Object.keys(r).filter(k => k !== "typical"), ["id", "unit", "date", "timed", "marks", "max", "boundaryA", "boundaryAStar", "questions", "markedBy"]); ok(boundsFor("WBI14", "nonsense").typical);
+});
+
+const chemPlan = () => { state.focusPlan = { ...FOCUS_DEFAULT, start: ago(9), target: addDays(T, 80), until: addDays(T, 90) }; state.form = { units: ["WCH11", "WBI11"] }; state.examDates = { WCH11: addDays(T, 150), WBI11: addDays(T, 160) }; state.place = { log: [], done: T }; state.days = {}; state.goals.size = 3; };
+test("v7 planner: overdue work first, new lessons wait, and you can override it", () => {
+  chemPlan(); eq(todaySteps()[0].k, "lesson", "nothing overdue"); ok(!todaySteps()[0].held);
+  for (const [id, n] of [["bio-t1.7", 25], ["bio-t1.11", 24], ["bio-t3.11", 23], ["bio-t1.1", 22]]) { state.history[id] = [{ d: ago(n + 7), p: 100, s: "mcq" }]; state.srs[id] = { S: 5, D: 5, reps: 1, interval: 7, last: ago(n + 7), due: ago(n) }; }
+  const s = todaySteps(); eq([s[0].k, s.find(x => x.k === "lesson").held], ["check", true]); eq(todaysChecks().length, 3); eq(nextAction().k, "check");
+  state.backlogSkip = T; ok(!todaySteps().find(x => x.k === "lesson").held); state.backlogSkip = null;
+  recordAnswer("bio-t1.7", 0, 3, "review", { q: 0 }); ok(!checkIds().includes("bio-t1.7"), "a miss waits for its lesson"); recordAnswer("bio-t1.11", 3, 3, "review", { q: 0 }); ok(state.srs["bio-t1.11"].due > T); recordAnswer("bio-t1.1", 3, 3, "review", { q: 0 }); recordAnswer("bio-t3.11", 3, 3, "review", { q: 0 });
+  const e = todaySteps(); ok(e.find(x => x.k === "check").done && !e.find(x => x.k === "lesson").held, "opens once cleared");
+});
+test("v7 planner: changing one answer changes what comes next", () => {
+  const run = (got, help) => { state = freshState(); chemPlan(); taught(M0); attempt(M0, 2, "working 0.06", got, { help }); const r = openRetest(M0); return { due: r?.due || state.srs[M0].due, k: r?.k || "review" }; };
+  const right = run(3, 0), wrong = run(0, 0), hint = run(3, 1), shown = run(3, 3); ok(right.due > wrong.due, "right waits longer"); eq([hint.k, shown.k, right.k], ["retest", "relearn", "review"]);
+  state.retest[M0].due = T; state.retest[M0].d = ago(1); eq(todaySteps()[0].k, "relearn"); state = freshState(); chemPlan(); taught(M0); attempt(M0, 2, "3.61 x 10^22", 3); ok(!["relearn", "review"].includes(nextAction().k));
+});
+test("v7 planner: today's list follows every kind of event", () => {
+  chemPlan(); const sig = () => JSON.stringify(todaySteps().map(s => [s.k, s.key, s.done, s.held, s.label])), seen = [sig()], step = (f) => { f(); const s = sig(); ok(s !== seen[seen.length - 1], "no change after " + f); seen.push(s); };
+  const first = nextFocusLesson(); step(() => { state.teach[first] = { done: true, doneOn: ago(1), p: 1, k: {} }; }); step(() => attempt(first, 0, "0.100 mol is the answer", 1)); step(() => { state.srs[first].due = ago(1); state.srs[first].last = ago(5); state.history[first][0].d = ago(5); }); step(() => { state.goals.size = 1; });
+  const u = { WCH11: addDays(T, 60) }; const near = impact(M3); state.examDates.WCH11 = addDays(T, 20); ok(impact(M3) > near, "nearer exam, more weight");
+});
+test("v7 placement: two right without help skips a lesson, and brings it back in a week; offered to every plan", () => {
+  chemPlan(); delete state.place; ok(placeOpen()); const it = placeNext(), q2 = placeQuestions(it.pointId)[1]; recordAnswer(it.pointId, 1, 1, "place", { q: it.qi }); placeRecord(it, 1, 1); ok(!lessonSkipped(it.pointId)); recordAnswer(it.pointId, 2, 2, "place", { q: q2.qi }); placeRecord({ ...it, qi: q2.qi }, 2, 2);
+  ok(lessonSkipped(it.pointId)); eq(daysBetween(T, state.srs[it.pointId].due), PLACE.recheck); ok(nextFocusLesson() !== it.pointId); eq(placeLog(it.pointId).length, 2, "resumable log");
+});
+test("v7 dates: many units on one day asks for real dates", () => {
+  const d = addDays(T, 300), c = ["WCH11", "WCH12", "WBI11", "WBI12"]; state.form = { units: c }; c.forEach(u => { state.examDates[u] = d; }); eq(sameDateUnits().codes.length, 4); state.datesOk = d; eq(sameDateUnits(), null); state.datesOk = null; state.examDates.WCH11 = addDays(d, 3); eq(sameDateUnits(), null);
+});
+
+test("v7 questions: every seed question has the full record, and the sums are right", () => {
+  const ids = Object.keys(SEED); ok(ids.length >= 20 && ids.length <= 40); const F = ["subject", "board", "specRef", "topic", "subtopic", "difficulty", "marks", "seconds", "ao", "markScheme", "modelAnswer", "misconceptions"];
+  for (const qid of ids) { const [id, qi] = qid.split("#"), m = questionMeta(id, Number(qi)); ok(m, qid); F.forEach(f => ok(Array.isArray(m[f]) ? m[f].length : m[f], qid + " " + f)); eq([m.source, m.tagged], ["generated", "seed"]);
+    const calc = SEED[qid][3]; if (calc) { const v = calc(), nums = m.markScheme.flatMap(numbersIn); ok(nums.some(n => Math.abs(n - v) <= 0.006 * v), `${qid}: ${v}`); } }
+  eq([...new Set(ids.map(i => SEED[i][0]))].sort(), [1, 2, 3, 4, 5, 6]);
+});
+test("v7 questions: the choice follows mastery", () => {
+  const a = questionMeta(M0, chooseQuestion(M0)).difficulty; state.history[M0] = [40, 30, 10].map((n, i) => ({ d: ago(n), p: 100, s: "quiz", q: i ? 2 : 3, un: 1 })); ok(questionMeta(M0, chooseQuestion(M0, { challenge: true })).difficulty >= 5); ok(a <= 3, a);
+});
+test("v7 tutor: real data in, and no pretend replies", () => {
+  attempt(M0, 2, "0.02 mol", 1); const c = tutorContext(M0, "correct"); eq([c.mastery.level, c.mistakes.length, c.point.id], [0, 1, M0]); eq(Object.keys(TUTOR_MODES).length, 6); for (const m of Object.keys(TUTOR_MODES)) ok(tutorModeHtml(M0, m).length > 40, m);
+  eq(TUTOR_BACKEND.url, null); ok(!tutorReady() || aiOn(), "ready with nothing behind it");
+});
+
+test("v7 clean-up: recoverable, low trust flagged, strays set aside, zeros gone", () => {
+  const keep = localStorage.getItem(BEFORE_KEY); localStorage.removeItem(BEFORE_KEY);
+  try {
+    state.form = { units: ["WCH11"], exam: "" }; state.examDates = { WCH11: addDays(T, 200) }; taught(M0); taught("chem-amounts.1");
+    state.history = { [M0]: [{ d: ago(9), p: 100, s: "lesson", q: 0 }, { d: ago(6), p: 100, s: "mcq" }, { d: ago(5), p: 100, s: "quiz", q: 1, hpx: 0 }], "ma-p1-alg.0": [{ d: ago(30), p: 0, s: "mcq" }], "chem-amounts.1": [{ d: ago(8), p: 100, s: "lesson", q: 0 }] };
+    state.srs = { [M0]: { S: 40, D: 4, reps: 5, interval: 32, last: ago(5), due: addDays(T, 27) }, "ma-p1-alg.0": { S: 1, D: 7, reps: 0, interval: 1, last: ago(30), due: ago(29) }, "chem-amounts.1": { S: 20, D: 4, reps: 3, interval: 20, last: ago(8), due: addDays(T, 12), missAt: 5 } };
+    state.ratings = { "ma-p1-alg.0": 1, [M0]: 3 }; state.readinessLog = { [ago(3)]: { overall: 0, chemistry: 0 }, [ago(2)]: { overall: 12, chemistry: 12 } }; state.habit = { restDays: 0, sitting: { start: 1, last: 2 } }; state.coachDone = {};
+    const was = JSON.stringify(state); ok(migrateV7()); eq(localStorage.getItem(BEFORE_KEY), was, "exact copy kept"); eq(state.history[M0].map(e => e.lt || 0), [1, 0, 1]); ok(!state.history["ma-p1-alg.0"] && !state.ratings["ma-p1-alg.0"] && state.legacy.offPlan["ma-p1-alg.0"].h.length === 1);
+    eq(state.legacy.srs[M0].S, 40); ok(state.srs[M0].S < 40 && state.srs[M0].due <= addDays(T, 1)); ok(state.srs["chem-amounts.1"].due <= addDays(T, 1)); eq(Object.keys(state.readinessLog), [ago(2)]); eq([state.form.exam, state.habit.restDays, state.habit.sitting, state.srs["chem-amounts.1"].missAt], [undefined, undefined, undefined, undefined]);
+    const once = JSON.stringify(state.srs); eq(migrateV7(), false); eq(JSON.stringify(state.srs), once, "runs once"); state.form.units.push("WMA11"); bringBackPoints(); eq(state.history["ma-p1-alg.0"].length, 1);
+  } finally { keep === null ? localStorage.removeItem(BEFORE_KEY) : localStorage.setItem(BEFORE_KEY, keep); localStorage.removeItem(STORAGE_KEY + "-x"); }
+});
+test("v7 clean-up: the rebuilt dates match the live engine on the same answers", () => {
+  const h = [{ d: ago(20), p: 100, s: "mcq" }, { d: ago(17), p: 0, s: "mcq" }, { d: ago(16), p: 100, s: "mcq" }], s = replaySrs(M0, h); let m = nextMemory(null, 4, 0); m = nextMemory(m, 1, 3); m = nextMemory(m, 4, 1); near(s.S, m.S); near(s.D, m.D); eq([s.reps, s.last], [1, ago(16)]);
+});
+test("v7 history: trimming never loses a proof or the first date", () => {
+  state.history[M0] = [{ d: ago(60), p: 0, s: "mcq" }, { d: ago(50), p: 100, s: "quiz", q: 2, un: 1 }]; for (let i = 0; i < 40; i++) state.history[M0].push({ d: ago(40 - i), p: 50, s: "mcq" }); const before = [writtenProven(M0), proofs(M0).length]; const n = trimHistory(state.history[M0]);
+  eq([state.history[M0].length, n, state.history[M0][0].d], [20, 22, ago(60)]); eq([writtenProven(M0), proofs(M0).length], before);
+});
+test("v7 secrets: no key in any file the app ships", () => { ok(!/sk-ant-[a-z0-9]{8,}/i.test([...document.scripts].map(s => s.textContent).join("")) && TUTOR_BACKEND.url === null); });
+
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);
 document.getElementById("results").innerHTML = results.map(([n, e]) =>

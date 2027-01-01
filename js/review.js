@@ -75,7 +75,7 @@ function reviewRisk(id) {
 // All due reviews, most at risk first, within the daily budget. The rest are carried
 // to the next days (they stay due, and the most at-risk always come first).
 function reviewPlan() {
-  const due = dueIds().filter(id => state.srs[id]?.last).sort((a, b) => reviewRisk(b) - reviewRisk(a));
+  const relearn = relearnIds(), due = dueIds().filter(id => (state.srs[id]?.last || retestDue(id)) && !relearn.includes(id)).sort((a, b) => reviewRisk(b) - reviewRisk(a));
   const cap = reviewBudget(), today = due.slice(0, cap), bySubject = {};
   today.forEach(id => (bySubject[pointInfo(id).subjectKey] ||= []).push(id));
   return { due, today, bySubject, backlog: Math.max(0, due.length - cap), cap };

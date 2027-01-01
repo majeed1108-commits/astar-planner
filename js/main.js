@@ -16,7 +16,7 @@ const TABS = [
   { id: "plan", label: "Plan" }
 ];
 const TAB_TITLES = { home: "Overview", coach: "Coach", learn: "Learn", practice: "Practice", insights: "Insights", plan: "Plan", settings: "Settings", arabic: "Arabic" };
-const RENDER = { home: renderHome, coach: renderCoach, insights: renderInsights, plan: renderPlan, settings: renderSettings, arabic: renderArabic };
+const RENDER = { home: renderHome, coach: renderCoach, insights: () => openInsights(), plan: renderPlan, settings: renderSettings, arabic: renderArabic };
 const tabScroll = {};
 let currentTab = null;
 let skipPop = 0;
@@ -158,6 +158,7 @@ function syncThemeColour() {
 let learnShownAt = Date.now();
 function start() {
   load();
+  migrateV7();
   adaptRecover();
   applyTheme();
   syncThemeColour();
@@ -167,7 +168,7 @@ function start() {
   buildNav();
   initSegs();
   initTooltips();
-  watchMath(); initAnswerChecks(); initMarking(); initLostMarks(); attachVariants();
+  watchMath(); initAnswerChecks(); initMarking(); initLostMarks(); attachVariants(); initAttempts(); initMistakes(); initPlanner(); initHygiene(); initTutorModes(); initDash();
   initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initSetup(); initWeek(); initLadder(); initToday(); initFocus(); initTalk(); initReview(); initMock(); initRealPapers(); initArabic();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
