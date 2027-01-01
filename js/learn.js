@@ -190,14 +190,14 @@ function scoreLessonQuestion(qid, m, info = {}) {
   state.scores[qid] = m;
   if (old === undefined) {
     if (currentSession?.m !== "lesson") adaptBegin("lesson", Math.max(learnShownAt, Date.now() - 30 * 60000));
-    recordAnswer(id, m, q.marks, "lesson", info.u ? { q: qi, u: 1 } : { q: qi }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
+    recordAnswer(id, m, q.marks, "lesson", { q: qi, ...markExtra(info) }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
   }
   else {
     // Changed your mind: correct the evidence you gave earlier today rather than adding more.
     const e = (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi && x.d === todayStr())
       // v6.39: a re-mark on a later day also corrects the answer it re-marks, flagged with the day it changed.
       || (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi);
-    if (e) { if (info.u) e.u = 1; else delete e.u; e.p = Math.round(m / q.marks * 100); if (e.d !== todayStr()) e.rm = todayStr(); }
+    if (e) { delete e.u; delete e.c; Object.assign(e, markExtra(info)); e.p = Math.round(m / q.marks * 100); if (e.d !== todayStr()) e.rm = todayStr(); }
     logEvent("rm", { id, q: qi, got: m, max: q.marks });
   }
   if (!wasComplete && lessonResult(id)) {

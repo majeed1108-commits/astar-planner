@@ -255,7 +255,7 @@ function recordAnswer(id, got, max, source, extra = {}, how = {}) {
   h.push({ d: todayStr(), p, s: source, ...extra });
   // Keep the last 20 answers per point; count older ones so totals stay right.
   if (h.length > 20) { state.trimmed = (state.trimmed || 0) + h.length - 20; h.splice(0, h.length - 20); }
-  updateSrs(id, p);
+  updateSrs(id, extra.c ?? p);
   if (typeof skipCheck === "function") skipCheck(id, p);   // a skipped lesson that turns out to be shaky comes back
   if (typeof adaptTouch === "function") adaptTouch(id, before);
   // Self-rating follows the evidence, one step at a time.

@@ -136,7 +136,7 @@ function focusPace(t = todayStr()) {
 
 // Exam-ready recall: well answered on 3 separate days, at least one away from the lesson.
 function pointSecure(id) {
-  const good = (state.history[id] || []).filter(e => e.p >= 67);
+  const good = (state.history[id] || []).filter(e => counted(e) >= 67);
   const days = new Set(good.map(e => e.d));
   return days.size >= SECURE_DAYS && good.some(e => e.s !== "lesson");
 }

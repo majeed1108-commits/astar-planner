@@ -1548,6 +1548,25 @@ test("v6.43: no predicted grade without real exam marks; a mock alone isn't enou
   state.form.units = ["WCH11", "WCH12", "WCH13"]; ok(gradeHidden("chemistry"), "one unit of three: the unit shows, the subject waits");
   ok(Math.abs(paperUms({ unit: "WCH11", session: "June 2025", score: GRADE_BOUNDS.WCH11.s["2025-06"][1], max: GRADE_BOUNDS.WCH11.max }) - 80) < 0.01, "the A boundary is 80 UMS");
 }));
+test("v6.43.1: full papers on the A* boundary predict an A*, even with few answers in the app", () => sandbox(() => {
+  for (const u of board().subjects.chemistry.units) { const b = boundsFor(u.code, "June 2026"); state.papers.push({ unit: u.code, session: "June 2026", score: b.b[0] || b.b[1], max: b.max, date: T, topicMarks: {}, weakTopics: [] }); }
+  eq(subjectPrediction("chemistry").grade, "A*"); ok(gradeChances("chemistry")["A*"] > 0.2);
+  recordAnswer("chem-amounts.0", 0, 3, "quiz", { q: 0 }); ok(unitPrediction("WCH11").pred > 76, "one miss barely moves a full paper");
+  state.papers = [{ unit: "WCH11", session: "June 2025", score: 15, max: 15, section: true, date: T }]; ok(unitPrediction("WCH11").pred < 80, "15 marks alone don't make an A for a whole unit");
+}));
+test("v6.43.1: a quiz still has questions when everything you've learnt is mastered", () => sandbox(() => {
+  saveOwnPlan({ units: { WCH11: addDays(T, 200) } });
+  for (const id of ["chem-amounts.0", "chem-amounts.1"]) { recordAnswer(id, 3, 3, "place", { q: 0 }); skipLesson(id); }
+  ok(["smart", "timed", "mcq"].every(mode => buildQuiz({ mode, length: 5, subjectKey: "chemistry" }).length > 0));
+}));
+test("v6.43.1: marks kept against the check don't count towards mastery, and reversed science is caught", () => sandbox(() => {
+  const id = "bio-t1.11", q = LESSONS[id].questions[0], rev = "CO2 partial pressure falls in the muscle. Affinity of haemoglobin for oxygen rises. Less oxygen is unloaded at the muscle";
+  const f = markFlags(q, rev, [0, 1, 2], {}); eq(f.map(x => x.t), ["o", "o", "o"]); eq(markFlags(q, rev, [], {}), [], "never suggests giving them");
+  const good = "The muscle respires more so partial pressure of CO2 rises. Affinity of haemoglobin for oxygen falls. More oxygen is unloaded at the muscle"; eq(markFlags(q, good, [0, 1, 2], {}), []);
+  recordAnswer(id, 3, 3, "quiz", { q: 0, u: 1, c: 0 }); eq(pointMastery(id).m, 0); ok(state.srs[id].due <= addDays(T, 1));
+  // No mark scheme in the app reads as the reverse of itself.
+  for (const [k, L] of Object.entries(LESSONS)) L.questions.forEach((x, i) => x.ms.forEach(m => ok(!reversedPoint(m, x.ms.join("\n")), `${k}#${i}: ${m}`)));
+}));
 test("v6.43: two devices merge tries, skipped lessons, days and real questions", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
   a.tries = { "x#0@1": { at: 1, d: T } }; b.tries = { "x#0@2": { at: 2, d: T } }; a.days = { [T]: 1 }; b.days = { [T]: 3 };

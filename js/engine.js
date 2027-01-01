@@ -24,11 +24,13 @@ const ENGINE = {
 const GRADES = [["A*", 90], ["A", 80], ["B", 70], ["C", 60], ["D", 50], ["E", 40], ["U", 0]];
 
 /* ---------- Mastery of one point ---------- */
+// Marks kept against the app's check don't count (js/marking.js).
+const counted = (e) => e.c ?? (e.u === 1 ? Math.min(e.p, 50) : e.p);
 function pointMastery(id) {
   const h = state.history[id] || [], r = state.ratings[id] || 0;
   if (!h.length && !r) return { m: 0, n: 0, known: false, decay: 1 };
   let sum = 0, wsum = 0;
-  h.slice().reverse().forEach((e, k) => { const w = Math.pow(ENGINE.recentWeight, k); sum += w * e.p / 100; wsum += w; });
+  h.slice().reverse().forEach((e, k) => { const w = Math.pow(ENGINE.recentWeight, k); sum += w * counted(e) / 100; wsum += w; });
   // The self-rating is only a starting guess: once real answers exist, they replace it.
   if (r && !h.length) { sum += ENGINE.priorWeight * ENGINE.priorOf[r]; wsum += ENGINE.priorWeight; }
   let m = sum / wsum;
@@ -126,7 +128,13 @@ function unitPrediction(code) {
   if (umsList.length) {
     const recent = umsList.slice(-3), w = recent.map((_, i) => (i + 1) * paperEvidence(papers.slice(-3)[i]));   // newest and longest count most
     const paperAvg = recent.reduce((s, u, i) => s + u * w[i], 0) / w.reduce((a, b) => a + b, 0);
-    pred = ENGINE.paperWeight * paperAvg + (1 - ENGINE.paperWeight) * masteryUms;
+    // Questions in the app refine a full paper only for the part of the unit you've answered on: points never
+    // asked about aren't wrong answers, and the paper already tested them. A short section says less about
+    // the lessons you haven't reached, so the rest of the estimate still counts those as unknown.
+    const mixed = ENGINE.paperWeight * paperAvg + (1 - ENGINE.paperWeight) * masteryUms, share = (1 - ENGINE.paperWeight) * coverage;
+    const known = coverage > 0 ? Math.min(1, mastery / coverage) : 0, knownUms = typeof unitUms === "function" ? unitUms(code, known) : rawToUms(known);
+    const full = (1 - share) * paperAvg + share * knownUms, E = Math.min(1, papers.slice(-3).reduce((s, p) => s + paperEvidence(p), 0));
+    pred = E * full + (1 - E) * mixed;
   } else pred = masteryUms;
   // Confidence: how much of the unit you've shown evidence on, how many papers, how many answers.
   const conf = clamp(0.4 * coverage + 0.4 * Math.min(1, papers.reduce((s, p) => s + paperEvidence(p), 0) / 3) + 0.2 * Math.min(1, answers / npts), 0, 1);
@@ -298,8 +306,8 @@ function pointPriority(p, cache = {}) {
   // Sure but wrong last time: a misconception, the most valuable thing to fix.
   const misconception = typeof isMisconception === "function" && isMisconception(p.id) ? 0.6 : 0;
   const base = learn * u * examWeight(p.id) + due + paperBoost + misconception;
-  if (pm.known && pm.m >= ENGINE.masteredAt && !due) return base * 0.05;
-  return base;
+  if (pm.known && pm.m >= ENGINE.masteredAt && !due) return Math.max(0.01, base * 0.05);
+  return Math.max(0.01, base);   // known well and not due: last in line, but never ruled out
 }
 function rankedPoints({ subjectKey = null, unitCode = null, topicId = null, onlyWithLessons = false } = {}) {
   const cache = {};

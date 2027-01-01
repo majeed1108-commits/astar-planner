@@ -93,7 +93,7 @@ function areaNames(ids, n = REVIEW.areaNames) {
 // Review questions are recall: a blank to fill or a written exam answer, never multiple choice.
 // v6.43: points you've had right on two days are mixed across topics, so you also have to work out which
 // idea each question needs. Anything newer stays with its own topic: mixing too early only confuses.
-const settled = (id) => new Set((state.history[id] || []).filter(e => e.p >= 67).map(e => e.d)).size >= 2;
+const settled = (id) => new Set((state.history[id] || []).filter(e => counted(e) >= 67).map(e => e.d)).size >= 2;
 function reviewItems(ids) {
   const order = [], byTopic = new Map(), old = ids.filter(settled), mix = new Set(old).size >= 3 && new Set(old.map(id => pointInfo(id).topic.id)).size >= 2 ? old : [];
   ids.filter(id => !mix.includes(id)).forEach(id => { const t = pointInfo(id).topic.id; if (!byTopic.has(t)) { byTopic.set(t, []); order.push(t); } byTopic.get(t).push(id); });

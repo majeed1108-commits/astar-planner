@@ -1,10 +1,11 @@
-# A* Coach (version 6.43)
+# A* Coach (version 6.43.1)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Fixes (v6.43.1):** full papers now decide a unit's predicted grade, and points never asked about in the app no longer pull it down; quizzes still work when everything you've learnt is mastered; marks kept against the marking check don't count towards mastery; answers with the science the wrong way round are questioned.
 - **Ten changes for retention and grades (v6.43):**
   1. **First answer first** (`js/marking.js`): a written answer is locked before the mark scheme opens, blank or "I don't know" scores 0, you tap the words that earned each mark, and the app questions marks that look too generous or too harsh. Corrections are kept separately.
   2. **Real exam questions from week 1** (`js/ladder.js`): one real Pearson question every few lessons, a timed 15-mark section after every two topics, a full paper after each unit, on finished lessons only. Units 1, 2, 4 and 5 of Biology and Chemistry.

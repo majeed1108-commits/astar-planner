@@ -76,9 +76,34 @@ function pointFound(ms, answer) {
   // "a / b" and "a or b": either version is enough.
   const ways = line.split(/\s\/\s|\bOR\b|\bor\b|;/).map(termsIn).filter(w => w.length);
   if (!ways.length) return { there: false, missing: false };
+  if (reversedPoint(line, answer)) return { there: false, missing: false, rev: true };
   const whole = termsIn(line), share = (w) => w.filter(r => hasTerm(r, words)).length / w.length;
   const best = Math.max(share(whole), ...ways.filter(w => w.length >= 2).map(share)), any = whole.some(r => hasTerm(r, words));
   return { there: best >= 0.67 && whole.length >= 2, missing: !any || (best < 0.2 && whole.length >= 4) };
+}
+
+/* The science the wrong way round: "affinity rises" where the mark scheme says it falls shares every key
+   term, so words alone would credit it. Each term takes the direction word nearest to it (within 4 words, same
+   clause); the line is reversed if more shared terms point the opposite way than the same way. */
+const UP_WORD = /^(?:increas|ris(?:e|es|ing|en)$|rose$|high(?:er|est)?$|more$|greater|gain|faster$|stronger$|larger$|bigger$|longer$|thicker$|rais|speeds?$)/, DOWN_WORD = /^(?:decreas|fall(?:s|ing|en)?$|fell$|low(?:er|est|ers|ered|ering)?$|less$|fewer$|reduc|drop|lose|loses$|lost$|slower$|weaker$|smaller$|shorter$|thinner$|declin)/;
+function directionsIn(text) {
+  const out = {};
+  for (const clause of plainText(text).split(/[.;,\n/]|\b(?:so|because|and|which|therefore|but|while|whereas)\b/)) {
+    const ws = clause.split(/[^\p{L}\p{N}+δ]+/u).filter(Boolean), dir = ws.map((w, i) => (UP_WORD.test(w) ? 1 : DOWN_WORD.test(w) ? -1 : 0) * (/^(?:not|no|never|doesnt|dont|isnt|cannot|without)$/.test(ws[i - 1] || "") ? NaN : 1));
+    if (dir.some(Number.isNaN)) continue;
+    ws.forEach((w, i) => {
+      if (dir[i] || w.length < 2 || STOP_WORDS.has(w)) return;
+      const near = dir.map((d, k) => [d, Math.abs(k - i)]).filter(([d, n]) => d && n <= 4).sort((a, b) => a[1] - b[1]);
+      if (!near.length || (near[1] && near[1][1] === near[0][1] && near[1][0] !== near[0][0])) return;
+      const r = wordRoot(w); out[r] = out[r] === undefined || out[r] === near[0][0] ? near[0][0] : 0;
+    });
+  }
+  return out;
+}
+function reversedPoint(ms, answer) {
+  const a = directionsIn(ms), b = directionsIn(answer); let same = 0, opp = 0;
+  for (const k of Object.keys(a)) if (a[k] && b[k]) a[k] === b[k] ? same++ : opp++;
+  return opp > same;
 }
 
 /* ---------- The saved first answers ---------- */
@@ -145,7 +170,8 @@ function markFlags(q, text, claimed, evidence = {}, right = null) {
       else if (!has && (f.there || (right === true && i === lastNum))) out.push({ i, t: "h" });
       return;
     }
-    if (has && f.missing && right !== true) out.push({ i, t: "g" });
+    if (has && f.rev) out.push({ i, t: "o" });
+    else if (has && f.missing && right !== true) out.push({ i, t: "g" });
     else if (!has && f.there) out.push({ i, t: "h" });
   });
   if (!byLevels(q) && q.ms.length > q.marks && claimed.length >= q.marks) return out.filter(f => f.t !== "h");
@@ -157,6 +183,7 @@ function boxFlags(b) {
 }
 const FLAG_TEXT = {
   g: "Looks generous: the app can't find this in your answer.",
+  o: "Check the direction: your answer seems to say the opposite, such as rises where the mark scheme says falls.",
   h: "Looks harsh: this seems to be in your answer.",
   p: "On paper: the app can't check this one. Is it really written there, clearly enough for an examiner?"
 };
@@ -185,6 +212,8 @@ function markBoxHtml(key) {
     <div class="row"><button type="button" class="btn primary" data-mb-save="1">${flags.length ? `Save ${m} of ${q.marks}` : `${m} of ${plural(q.marks, "mark")}: check and save`}</button></div>
   </div>`;
 }
+// What goes into the answer history with a mark the check disagrees with.
+const markExtra = (info) => info?.u ? { u: info.u, ...(info.c !== undefined ? { c: info.c } : {}) } : {};
 const noAnswerHtml = (q) => `<div class="ms mark-zero"><strong>0 of ${q.marks} this time.</strong> <p class="muted">That's fine: finding what you don't know yet is the point. Read this through, and it will come back on another day.</p>
   <strong>Mark scheme</strong>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}</div>`;
 function paintMarkBox(key) {
@@ -202,12 +231,14 @@ function saveMarkBox(key) {
   const got = boxMark(b), ws = wordsOf(b.text), ev = {};
   pickedMarks(b).forEach(i => { ev[i] = b.cl[i] === "paper" ? "on paper" : b.cl[i].slice().sort((p, r) => p - r).map(k => ws[k]).join(" "); });
   // Marks still against the check (kept, or saved without deciding) are your call, but not proof.
-  const doubtful = markFlags(b.q, b.text, pickedMarks(b), Object.fromEntries(pickedMarks(b).map(i => [i, b.cl[i]])), b.right ?? null).filter(f => f.t !== "h").length;
-  const u = doubtful && (got - doubtful) / b.q.marks < 0.67 ? 1 : 0;
+  // u 1: words the check can't find, or the wrong way round. u 2: working on paper, which it can't see. Only 1
+  // lowers what counts towards mastery: c is the percentage the check does support.
+  const left = markFlags(b.q, b.text, pickedMarks(b), Object.fromEntries(pickedMarks(b).map(i => [i, b.cl[i]])), b.right ?? null).filter(f => f.t !== "h"), bad = left.filter(f => f.t !== "p").length;
+  const u = bad ? 1 : left.length && (got - left.length) / b.q.marks < 0.67 ? 2 : 0, c = bad ? Math.round(Math.max(0, got - bad) / b.q.marks * 100) : undefined;
   const t = b.tryKey && state.tries?.[b.tryKey];
-  if (t) { Object.assign(t, { got, max: b.q.marks, ev }); if (u) t.u = 1; else delete t.u; }
+  if (t) { Object.assign(t, { got, max: b.q.marks, ev }); if (u) t.u = u; else delete t.u; }
   delete markBox[key];
-  b.done?.(got, { ev, u, ticks: pickedMarks(b), tryKey: b.tryKey });
+  b.done?.(got, { ev, u, c, ticks: pickedMarks(b), tryKey: b.tryKey });
 }
 // Nothing written: 0, recorded at once.
 function zeroTry(tryKey, max) { const t = state.tries?.[tryKey]; if (t) Object.assign(t, { got: 0, max }); }

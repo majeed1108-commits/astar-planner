@@ -298,7 +298,7 @@ function finishMock() {
     const got = clamp(mk.marked[i].got, 0, it.m), firstEvidence = !(state.history[it.id] || []).length;
     const before = pointMastery(it.id).m, boxBefore = typeof leitnerBox === "function" ? leitnerBox(it.id) : null;
     const extra = it.t === "q" ? { q: it.qi } : { k: "mcq" };
-    if (mk.marked[i].u) extra.u = 1;
+    Object.assign(extra, markExtra(mk.marked[i]));
     if (it.t === "q" && isAnswered(mk, i)) {   // keep the first answer, for Before and after
       if (unseenQuestion(it.id, it.qi)) extra.un = 1;
       const k = lockTry(it.id + "#" + it.qi, withFinal(mk.ans[i], mk.fin[i]), "mock");
@@ -570,7 +570,7 @@ function mockBoxHtml(mk, i, q, it, m) {
   if (q.check && mk.fin[i]) { const r = q.check.unit !== undefined && typeof checkPhysics === "function" ? checkPhysics(mk.fin[i], q.check) : checkAnswer(mk.fin[i], q.check); right = r.status === "right" ? true : ["wrong", "power", "sign", "unit"].includes(r.status) ? false : null; }
   const b = startMarkBox(key, { qid, q, text, credited: m?.ticks || ai?.credited || null, done: (got, info) => {
     const now = state.mock; if (!now || now.id !== mk.id) return;
-    now.marked[i] = { got, ticks: info.ticks, ai: !!ai, ev: info.ev, ...(info.u ? { u: 1 } : {}) };
+    now.marked[i] = { got, ticks: info.ticks, ai: !!ai, ev: info.ev, ...markExtra(info) };
     save();
     const left = toMark(now), next = left.find(k => k > i) ?? left[0];
     if (next !== undefined) mockGo(next); else renderMock();

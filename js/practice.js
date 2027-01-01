@@ -322,7 +322,7 @@ function lockQuizAnswer() {
   quiz.tryKey = lockTry(qid, text, it.place ? "place" : it.timed ? "timed" : it.review ? "review" : "quiz");
   if (isNoAnswer(text)) { zeroTry(quiz.tryKey, q.marks); quiz.zero = true; return answerQuiz(0, q.marks); }
   delete markBox.quiz;
-  startMarkBox("quiz", { qid, q, text, tryKey: quiz.tryKey, done: (got, info) => { quiz.ticks = new Set(info.ticks); quiz.doubt = info.u; answerQuiz(got, q.marks); } }).right = numberRight(q, text, fin.right);
+  startMarkBox("quiz", { qid, q, text, tryKey: quiz.tryKey, done: (got, info) => { quiz.ticks = new Set(info.ticks); quiz.doubt = markExtra(info); answerQuiz(got, q.marks); } }).right = numberRight(q, text, fin.right);
   save(); renderQuizItem();
 }
 function answerQuiz(got, max) {
@@ -330,7 +330,7 @@ function answerQuiz(got, max) {
   const it = quiz.items[quiz.i];
   const before = pointMastery(it.pointId).m, boxBefore = leitnerBox(it.pointId), firstEvidence = !state.history[it.pointId]?.length;
   const extra = it.type === "exam" ? { q: it.qi } : {};
-  if (quiz.doubt) extra.u = 1;
+  if (quiz.doubt) Object.assign(extra, quiz.doubt);
   if (it.type === "exam" && quiz.wasNew) extra.un = 1;
   if (quiz.cf) extra.cf = quiz.cf;
   if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
