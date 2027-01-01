@@ -1962,6 +1962,10 @@ body.talk-open { overflow: hidden; }
 
 /* ---------- Original papers (js/orig-kit.js) ---------- */
 .op-lead { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.op-article { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-weight: 400; }
+.op-article summary { cursor: pointer; font-weight: 600; }
+.op-article ol, .pr-article ol { padding-left: 1.6em; margin: 8px 0 0; }
+.op-article li, .pr-article li { margin: 0 0 8px; line-height: 1.55; }
 .mock-chip.wide, .mock-rev > summary .mock-chip.wide { width: auto; padding: 0 9px; font-size: 13.5px; white-space: nowrap; }
 .mock-which { margin: 0 0 14px; } .mock-which .seg { flex-wrap: wrap; }
 .ms-guide { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--line-2); color: var(--ink-2); font-size: 15px; } .ms-guide ul { margin: 4px 0 0; padding-left: 20px; }

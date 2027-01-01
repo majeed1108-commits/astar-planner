@@ -17,6 +17,7 @@
           check, ans, worked     as in any lesson question
           guide  examiner's notes: what to allow, ignore or reject
           figA   a model diagram, shown with the mark scheme
+          article  on a question: { title, paras }, the scientific article of Biology Unit 5
           draw   the answer is drawn on paper: "draw", or "graph" for a printed grid
           m, levels     for level-marked answers (more points than marks)
    A written part is stored on its lesson under the text key "p.<paper>.<part>",
@@ -42,7 +43,7 @@ function paper(pid, unit, n, qs) {
     Q.parts.forEach(p => {
       const key = `p.${pid}.${Q.n}${p.no.replace(/\./g, "")}`, letter = p.no.split(".")[0];
       if (p.ctx) ctx[letter] = p;
-      const head = { lead: Q.lead || "", leadSvg: Q.svg, leadTable: Q.table, ctx: ctx[letter]?.ctx || "", ctxSvg: ctx[letter]?.ctxSvg, ctxTable: ctx[letter]?.ctxTable };
+      const head = { article: Q.article, lead: Q.lead || "", leadSvg: Q.svg, leadTable: Q.table, ctx: ctx[letter]?.ctx || "", ctxSvg: ctx[letter]?.ctxSvg, ctxTable: ctx[letter]?.ctxTable };
       const item = { t: p.t, id: p.id, no: label(Q.n, p.no), m: p.m, ...(Q.sec ? { sec: Q.sec } : {}) };
       if (p.t === "mcq") { item.pm = key; ORIG.mcq[key] = { ...p, head }; }
       else {
@@ -93,8 +94,12 @@ const origPapers = (unit) => Object.values(ORIG.papers).filter(p => p.unit === u
 const figHtml = (s) => s ? `<span class="qfig">${s}</span>` : "";
 function origHeadHtml(h) {
   const bit = (q, table, svg) => q || table || svg ? `<div class="op-lead">${questionHtml({ q, table, svg })}</div>` : "";
-  return bit(h.lead, h.leadTable, h.leadSvg) + bit(h.ctx, h.ctxTable, h.ctxSvg);
+  // A scientific article is long, so it opens on its own and stays shut above the later parts.
+  const art = h.article ? `<details class="op-article"><summary>Read the scientific article</summary>${articleHtml(h.article)}</details>` : "";
+  return art + bit(h.lead, h.leadTable, h.leadSvg) + bit(h.ctx, h.ctxTable, h.ctxSvg);
 }
+// article: { title, paras: [text, ...] }, with numbered paragraphs as in the exam insert.
+const articleHtml = (a) => `<h4>${escapeHtml(a.title)}</h4><ol>${a.paras.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ol>`;
 // The part's own text, with its own table or figure only (the shared ones are in the head).
 function origPartHtml(q) {
   const h = q.head || {};
@@ -134,9 +139,10 @@ function origPrintBody(mk, scheme) {
       }
       const ctx = p.ctx || p.ctxSvg || p.ctxTable ? `<div>${questionHtml({ q: p.ctx || "", table: p.ctxTable, svg: p.ctxSvg })}</div>` : "";
       const q = `${i === 0 && (Q.lead || Q.svg || Q.table) ? `<div>${questionHtml({ q: Q.lead || "", table: Q.table, svg: Q.svg })}</div>` : ""}${ctx ? `<p><strong>(${a})</strong></p>${ctx}` : ""}<div>${tag ? `<strong>${ctx ? (b ? `(${b})` : "") : tag}</strong> ` : ""}${questionHtml(p)}</div>`;
+      const insert = i === 0 && Q.article ? `<div class="pr-article"><h2>Scientific article for Question ${Q.n}</h2>${articleHtml(Q.article)}</div>` : "";
       if (p.t === "mcq") return `<div class="pr-q">${num}<div>${q}<ul class="pr-opts">${p.options.map((o, k) => `<li><span class="pr-box"></span><b>${"ABCD"[k]}</b> ${escapeHtml(o)}</li>`).join("")}</ul></div>${marks}</div>`;
       const space = p.draw === "graph" ? grid() : p.draw ? `<div class="pr-space"></div>` : `<div class="pr-lines" aria-hidden="true">${"<i></i>".repeat(p.m * 2 + 1)}</div>`;
-      return `<div class="pr-q pr-long">${num}<div>${q}</div>${marks}<div class="pr-room">${space}</div></div>`;
+      return `${insert}<div class="pr-q pr-long">${num}<div>${q}</div>${marks}<div class="pr-room">${space}</div></div>`;
     }).join("");
     return `${head}${parts}<p class="pr-total">(Total for Question ${Q.n} = ${plural(Q.marks, "mark")})</p>`;
   }).join("") + (scheme ? "" : `<p class="pr-end">Total for paper: ${spec.marks} marks</p>`);
