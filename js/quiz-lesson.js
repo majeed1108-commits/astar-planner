@@ -56,7 +56,7 @@ function quizMark(x, text) {
   if (quizNear(got.v, x.v, x.tol ?? .008)) return { st: "right", one: got.sf === 1 && /^in |%|percent|10\^/.test(x.hint || "") };
   if (got.sf >= 2 && got.sf <= 3 && !x.tol && quizNear(got.v, Number(x.v.toPrecision(got.sf)), 1e-9)) return { st: "right" };
   if (got.sf === 1 && !x.tol && quizNear(got.v, Number(x.v.toPrecision(1)), 1e-9)) return { st: "coarse" };
-  const slip = (x.slips || []).find(([v]) => quizNear(got.v, v, .008) || (got.sf >= 2 && quizNear(got.v, Number(v.toPrecision(got.sf)), 1e-9)));
+  const slip = (x.slips || []).find(([v]) => quizNear(got.v, v, Math.min(.008, x.tol ?? .008)) || (got.sf >= 2 && quizNear(got.v, Number(v.toPrecision(got.sf)), 1e-9)));
   if (slip) return { st: "wrong", msg: slip[1] };
   const p = Math.log10(Math.abs(got.v / x.v));
   if (got.v !== 0 && Math.abs(p - Math.round(p)) < .003 && Math.round(p) !== 0) return { st: "wrong", msg: `Your digits are right, but the answer is ${p > 0 ? "too big" : "too small"} by a power of ten. Check your units and the power of ten.` };

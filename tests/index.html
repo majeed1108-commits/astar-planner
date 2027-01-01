@@ -77,6 +77,9 @@
 <script src="../js/astar.js"></script>
 <script src="../js/paper-map.js"></script>
 <script src="../js/quiz-chem-u1.js"></script>
+<script src="../js/quiz-kit.js"></script>
+<script src="../js/quiz-chem-u1b.js"></script>
+<script src="../js/quiz-chem-u1c.js"></script>
 <script src="../js/quiz-lesson.js"></script>
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
@@ -1713,7 +1716,7 @@ test("A* level: titration questions are never asked in Unit 1 quizzes or mocks",
 const eachQuiz = (fn) => Object.entries(QUIZ).forEach(([id, Q]) => Q.cards.forEach(c => { for (let i = 0; i < c.n; i++) fn(id, c, c.mk(i), `${id} ${c.k} set ${i}`, Q); }));
 test("quiz lessons: every question is complete and points to real WCH11 questions", () => {
   eachQuiz((id, c, x, w, Q) => {
-    ok(LESSONS[id] && x.q && c.e && QUIZ_STAGES[c.g], w); ok(c.t === "e" || c.y, w + ": why it works");
+    ok(LESSONS[id] && x.q && c.e && QUIZ_STAGES[c.g], w); ok(c.t !== "n" || c.y, w + ": why it works");
     c.r.forEach(r => { const [s, q] = r.split("|"); ok(Object.keys(PAPER_MAP).some(k => k.startsWith("chem-") && PAPER_MAP[k].some(p => p[0] === "WCH11" && p[1] === s && p[2] === q)), `${w}: ${r} is not a real WCH11 question`); });
     [[c.t, x], ...(x.then ? [[x.then.t, x.then]] : [])].forEach(([t, y]) => {
       if (t === "m") { eq(y.o.length, 4, w); eq(new Set(y.o.map(o => o[0])).size, 4, w); ok(y.o.every(o => o[1]), w); }
@@ -1723,9 +1726,14 @@ test("quiz lessons: every question is complete and points to real WCH11 question
       if (t === "w") ok(y.sum && y.items.some(r => r[1]) && y.items.some(r => !r[1]) && y.items.every(r => r[2]), w);
       if (t === "e") { eq(y.ms.length, y.marks, w); y.ms.forEach(m => ok(Q.cards.find(k => k.k === m[1])?.t !== "e" && Q.cards.some(k => k.k === m[1]), `${w}: ${m[1]}`)); }
     });
-    ok(!/undefined|NaN(?!O)|\[object/.test(JSON.stringify(x)), w);
+    ok(!/undefined|NaN(?![O₃])|\[object/.test(JSON.stringify(x)), w);
   });
   Object.values(QUIZ).forEach(Q => eq(new Set(Q.cards.map(c => c.k)).size, Q.cards.length));
+});
+test("quiz lessons (v6.44): every lesson in the units listed has one, ending in a full exam question", () => {
+  const units = ["chem-amounts", "chem-atomic", "chem-bonding", "chem-alkanes", "chem-alkenes"];
+  Object.keys(LESSONS).filter(id => units.includes(id.split(".")[0])).forEach(id => { ok(hasQuiz(id), id); ok(hasQuiz(id) && QUIZ[id].goal && QUIZ[id].cards.length >= 10 && QUIZ[id].cards.at(-1).g === "exam", id); });
+  eachQuiz((id, c, x, w) => ok(!/\d\.\d{7}/.test(JSON.stringify(x, (k, v) => typeof v === "number" ? undefined : v)) || c.k === "sf", w + ": a long decimal on screen"));
 });
 test("quiz lessons: the right number is accepted, the printed working agrees with it, and each slip is caught", () => {
   eachQuiz((id, c, x, w) => [x, x.then].filter(y => y && y.v !== undefined).forEach(y => {

@@ -1,10 +1,11 @@
-# A* Coach (version 6.43.1)
+# A* Coach (version 6.44.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Learn by quiz for all of Chemistry Unit 1 (v6.44, `js/quiz-kit.js`, `js/quiz-chem-u1b.js`, `js/quiz-chem-u1c.js`):** the other 23 Unit 1 lessons (gas volumes, atomic structure, bonding, alkanes and alkenes) can now be learnt entirely by answering questions, in the same order as lessons 1 to 5: GCSE basics, new ideas, why it works, spot the mistake, tell them apart, explain it, full exam questions. Original questions, every number worked out in code. Written by AI and not reviewed by a teacher.
 - **Fixes (v6.43.1):** full papers now decide a unit's predicted grade, and points never asked about in the app no longer pull it down; quizzes still work when everything you've learnt is mastered; marks kept against the marking check don't count towards mastery; answers with the science the wrong way round are questioned.
 - **Ten changes for retention and grades (v6.43):**
   1. **First answer first** (`js/marking.js`): a written answer is locked before the mark scheme opens, blank or "I don't know" scores 0, you tap the words that earned each mark, and the app questions marks that look too generous or too harsh. Corrections are kept separately.
@@ -125,7 +126,7 @@ Optional. Settings → Sync between devices keeps the same progress on every dev
 | `js/feed.js` | Swipe feed |
 | `js/home.js` | Overview, subject spaces and the subject switcher |
 | `js/teach.js`, `js/teach-maths-p1.js`, `js/teach-bio-u1.js` | Teaching lessons ("Learn it"): the renderer, the P1 Algebra and functions lessons and the Biology Unit 1 lessons (`TEACH`) |
-| `js/quiz-lesson.js`, `js/quiz-chem-u1.js` | Learn by quiz: the engine and the Chemistry Unit 1 questions (`QUIZ`) |
+| `js/quiz-lesson.js`, `js/quiz-kit.js`, `js/quiz-chem-*.js`, `js/quiz-bio-*.js` | Learn by quiz: the engine, short helpers for writing questions, and the questions by unit (`QUIZ`) |
 | `js/coach.js`, `js/learn.js`, `js/practice.js`, `js/insights.js`, `js/plan.js`, `js/settings.js` | One file per tab |
 | `js/ui.js`, `js/main.js` | Shared pieces (icons, charts), navigation and start-up |
 | `sw.js` | Offline support. Change `VERSION` whenever you change any file. |
