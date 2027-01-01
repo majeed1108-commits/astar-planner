@@ -40,7 +40,7 @@ const ctx = (id, k, list) => add(id, k, list.length, (r, seed) => { const [q, ms
 
 /* ---------- Graphs ---------- */
 function plot({ x, y, w = 320, h = 210, lines = [], notes = [], title }) {
-  const L = 48, R = 10, T = 12, B = 40, X = (v) => L + (v - x.min) / (x.max - x.min) * (w - L - R), Y = (v) => h - B - (v - y.min) / (y.max - y.min) * (h - T - B);
+  const L = 48, R = 16, T = 12, B = 40, X = (v) => L + (v - x.min) / (x.max - x.min) * (w - L - R), Y = (v) => h - B - (v - y.min) / (y.max - y.min) * (h - T - B);
   const ticks = (a) => { const o = []; for (let v = a.min; v <= a.max + 1e-9; v += a.step) o.push(Number(v.toFixed(6))); return o; };
   const D = ["", "6 4", "2 3"];
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" xmlns="http://www.w3.org/2000/svg" class="qplot">

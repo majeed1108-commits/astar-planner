@@ -122,6 +122,12 @@
 <script src="../js/variants-chem2.js"></script>
 <script src="../js/variants-bio1.js"></script>
 <script src="../js/variants-bio2.js"></script>
+<script src="../js/variants-phys1.js"></script>
+<script src="../js/variants-phys2.js"></script>
+<script src="../js/variants-maths1.js"></script>
+<script src="../js/variants-maths2.js"></script>
+<script src="../js/variants-maths3.js"></script>
+<script src="../js/variants-maths4.js"></script>
 <script src="../js/talk.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
@@ -1538,12 +1544,19 @@ test("v6.43: every new version has one line per mark, no broken numbers, and ans
   for (const [id, list] of Object.entries(VARIANTS)) { ok(LESSONS[id], id); for (const g of list) for (let s = 0; s < Math.min(g.n, 4); s++) {
     const q = variantQuestion(id, `v.${g.k}.${s}`); if (!q) continue;
     ok(!/NaN(?!O)|undefined|Infinity/.test(JSON.stringify(q)), g.k); eq(q.ms.length, q.marks, g.k);
-    if (q.check) eq(checkAnswer(String(Number(q.check.v[0].toPrecision(5))), q.check).status, "right", g.k);
+    if (q.check) eq(checkAnswer(q.check.v.map(v => String(Number(v.toPrecision(6)))).join(", "), q.check).status, "right", g.k);
     eq(markFlags(q, q.ms.join("\n"), q.ms.map((_, i) => i), {}).length, 0, g.k + " full marks for its own mark scheme");
   } }
 });
-test("v6.45: every Biology and Chemistry lesson has at least 4, and written ones all come up before one returns", () => sandbox(() => {
-  for (const id in LESSONS) if (/^(bio|chem)-/.test(id)) ok((VARIANTS[id] || []).reduce((n, g) => n + g.n, 0) >= 4, id);
+test("v6.49: Maths and Physics versions are well formed, and their own answers are marked right", () => sandbox(() => {
+  for (const id in VARIANTS) if (/^(ph|ma|fm)-/.test(id)) for (const g of VARIANTS[id]) for (let s = 0; s < 3; s++) {
+    const key = `v.${g.k}.${s}`, q = variantQuestion(id, key); if (!q) continue; const all = JSON.stringify(q), at = id + " " + key;
+    eq(q.ms.length, q.marks, at); ok(!/NaN|undefined|Infinity|\$\{/.test(all), at); eq(all.split("\\\\(").length, all.split("\\\\)").length, at);
+    if (q.check) eq(checkAnswer(q.check.v.map(v => String(Number(v.toPrecision(7)))).join(", "), q.check).status, "right", at);
+  }
+}));
+test("v6.49: every lesson in every subject has at least 4 versions, and written ones all come up before one returns", () => sandbox(() => {
+  for (const id in LESSONS) ok((VARIANTS[id] || []).reduce((n, g) => n + g.n, 0) >= 4, id);
   const id = "bio-t8.12", seen = new Set();
   for (let i = 0; i < VARIANTS[id][0].n; i++) { const q = newVariant(id); ok(q && !seen.has(q), "not asked yet: " + q); seen.add(q); state.history[id] = [...(state.history[id] || []), { d: ago(5), p: 100, s: "review", q }]; }
 }));
