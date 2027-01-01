@@ -71,7 +71,7 @@ lesson("chem-amounts.5", 30, "calculate with gas volumes, use pV = nRT without u
    P("When the gas isn't at room conditions, use the ideal gas equation. It only works in its own units, and each conversion is usually a mark."),
    T(["Letter", "Meaning", "Unit", "How to convert"], ["p", "pressure", "Pa", "kPa × 1000"], ["V", "volume", "m³", "dm³ ÷ 1000, or cm³ ÷ 1 000 000"], ["n", "amount", "mol", ""], ["R", "gas constant", "8.31 J mol⁻¹ K⁻¹", "given in the question"], ["T", "temperature", "K", "°C + 273"]),
    X("Core", "Calculate the amount, in moles, of gas in 500 cm³ at 27 °C and 100 kPa. [R = 8.31 J mol⁻¹ K⁻¹] [3]", ["Convert: p = 100 000 Pa, V = 500 ÷ 10⁶ = 5.00 × 10⁻⁴ m³, T = 300 K.", "Rearrange: n = pV ÷ RT.", "n = (100 000 × 5.00 × 10⁻⁴) ÷ (8.31 × 300) = 50 ÷ 2493 = 0.0201 mol."], "0.0201 mol"),
-   W("250 cm³ = 0.250 m³", "250 cm³ = 2.50 × 10⁻⁴ m³", "0.250 is the volume in dm³. A cubic metre is as big as a washing machine: a million cm³."),
+   W("250 cm³ = 0.250 m³", "250 cm³ = 2.50 × 10⁻⁴ m³", "0.250 is the volume in dm³. A cubic metre is a box 1 m along every side: a million cm³."),
    C("Which set of values is ready to go into pV = nRT?", ["101 kPa, 2.0 dm³, 298 K", "101 000 Pa, 2.0 dm³, 25 °C", "101 000 Pa, 0.0020 m³, 298 K", "101 kPa, 0.0020 m³, 25 °C"], 2, "Pressure in Pa, volume in m³ and temperature in K. The others each have at least one value to convert.")],
   ["Joining pV = nRT to other steps",
    P("The exam rarely stops at n. Usually you go on to an Mr, or through an equation to a mass."),

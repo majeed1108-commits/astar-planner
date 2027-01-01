@@ -219,11 +219,11 @@ lesson("bio-t5.8", 35, "calculate Q10, explain effects on life cycles, and plan 
  ["Enzymes, collisions and denaturing (Unit 1)."],
  [["Temperature and enzymes",
    P("Warmer means **more kinetic energy**, so **more collisions** between enzyme and substrate, so **more enzyme-substrate complexes**. Reactions in cells speed up. Above the **optimum**, the active site changes shape: the enzyme is **denatured**."),
-   K("Q10", "Q10 = rate at (T + 10 °C) ÷ rate at T"),
-   P("**Q10 = 2** means that the rate doubles when it's 10 °C warmer. This is typical of enzymes."),
-   X("Core", "An insect's oxygen uptake is 12 mm³ min⁻¹ at 15 °C, and 27 mm³ min⁻¹ at 25 °C. Calculate Q10. [1]", ["Q10 = rate at 25 °C ÷ rate at 15 °C.", "27 ÷ 12 = 2.25."], "2.25 (no unit)"),
-   N("Seedlings grow 3.0 mm a day at 10 °C and 7.2 mm a day at 20 °C. What is Q10?", 2.4, "2.4", "7.2 ÷ 3.0 = 2.4.", 0.01),
-   W("If you're given times, divide them like rates.", "**Rate = 1 ÷ time.** So Q10 = time at the lower temperature ÷ time at the higher one.", "A longer time is a slower rate. If you get less than 1, you've probably divided the wrong way round.")],
+   K("Q₁₀", "Q₁₀ = rate at (T + 10 °C) ÷ rate at T"),
+   P("**Q₁₀ = 2** means that the rate doubles when it's 10 °C warmer. This is typical of enzymes."),
+   X("Core", "An insect's oxygen uptake is 12 mm³ min⁻¹ at 15 °C, and 27 mm³ min⁻¹ at 25 °C. Calculate Q₁₀. [1]", ["Q₁₀ = rate at 25 °C ÷ rate at 15 °C.", "27 ÷ 12 = 2.25."], "2.25 (no unit)"),
+   N("Seedlings grow 3.0 mm a day at 10 °C and 7.2 mm a day at 20 °C. What is Q₁₀?", 2.4, "2.4", "7.2 ÷ 3.0 = 2.4.", 0.01),
+   W("If you're given times, divide them like rates.", "**Rate = 1 ÷ time.** So Q₁₀ = time at the lower temperature ÷ time at the higher one.", "A longer time is a slower rate. If you get less than 1, you've probably divided the wrong way round.")],
   ["CP12: temperature and development",
    K("Brine shrimp method", ["Put the **same number** of eggs in the **same volume** of salt water.", "Use at least five temperatures, in water baths.", "Keep light, oxygen, salt concentration and pH the same.", "**Count** the hatched larvae at regular times (they swim to light).", "Repeat, and calculate a mean **hatch rate**."]),
    P("**Ethics:** use as few animals as possible, handle them gently, avoid harmful temperatures, and return them to suitable water. Small invertebrates are thought to feel less pain."),
@@ -237,7 +237,7 @@ lesson("bio-t5.8", 35, "calculate Q10, explain effects on life cycles, and plan 
    P("Take **every** table and graph you're given. For each, say what it shows, and what it means for the species. Then say what makes the evidence weak: overlapping SDs, few samples, one place."),
    X("A*", "In one lizard, eggs above 32 °C produce only females. Nest temperatures have risen from 30.5 ± 0.8 °C to 31.8 ± 0.9 °C. Discuss the possible effect on the population. [5]", ["The mean has risen by 1.3 °C, and is close to 32 °C.", "31.8 + 0.9 = 32.7, so some nests are now above 32 °C and produce only females.", "At first there may be more young, because there are more females to lay eggs.", "But if there are too few males, fewer eggs are fertilised and genetic variation falls.", "The SDs overlap (up to 31.3, and from 30.9), so the change may not be significant."], "More females, later a risk, but uncertain data"),
    C("Two means have standard deviations that overlap. What can you say?", ["The difference may not be significant", "The means are equal", "The experiment failed", "The difference is certainly real"], 0, "It could be due to chance. A statistical test would tell you more.")]],
- ["Q10 = higher ÷ lower, 10 °C apart.", "Rate = 1 ÷ time.", "Effects: distribution, timing, development.", "Mismatch: food at the wrong time.", "Use every figure, then question it."]);
+ ["Q₁₀ = higher ÷ lower, 10 °C apart.", "Rate = 1 ÷ time.", "Effects: distribution, timing, development.", "Mismatch: food at the wrong time.", "Use every figure, then question it."]);
 
 lesson("bio-t5.9", 30, "explain speciation with gene flow, and explain why scientists' conclusions can differ.",
  ["Natural selection (Unit 2).", "Alleles and gene pools."],

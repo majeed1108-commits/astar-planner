@@ -161,8 +161,6 @@
 <script src="../js/orig-kit.js"></script>
 <script src="../js/orig-wch11.js"></script>
 <script src="../js/orig-wbi11.js"></script>
-<script src="../js/orig-wbi11.js"></script>
-<script src="../js/orig-wch12.js"></script>
 <script src="../js/orig-wch12.js"></script>
 <script src="../js/orig-wbi12.js"></script>
 <script src="../js/orig-practical.js"></script>
@@ -1682,6 +1680,20 @@ test("v6.43.1: marks kept against the check don't count towards mastery, and rev
   // No mark scheme in the app reads as the reverse of itself.
   for (const [k, L] of Object.entries(LESSONS)) L.questions.forEach((x, i) => x.ms.forEach(m => ok(!reversedPoint(m, x.ms.join("\n")), `${k}#${i}: ${m}`)));
 }));
+test("v6.69: a right answer in your own words isn't stored as nothing, and nonsense still is", () => sandbox(() => {
+  const id = "bio-t1.11", q = LESSONS[id].questions[0], own = "Exercising cells make lots of carbon dioxide. Hb then holds on to O2 less tightly so it lets go of more O2 to the cells";
+  const sit = (text) => { let info; startMarkBox("t", { qid: id + "#0", q, text, done: (got, x) => { info = { got, ...x }; } }); const b = markBox.t, all = wordsOf(text).map((_, i) => i);
+    q.ms.forEach((_, i) => b.cl[i] = all); b.flags = []; saveMarkBox("t"); return info; };
+  const r = sit(own); eq(r.got, 3); ok((r.c ?? 100) >= 67, "most of it counts: " + r.c);
+  recordAnswer(id, r.got, 3, "quiz", { q: 0, ...markExtra(r) }); ok(pointMastery(id).m > 0.6); delete state.history[id];
+  eq(sit("the lungs are really big and blood is red").c, 0);
+  eq(markFlags(q, "CO2 falls so Hb holds on to O2 more tightly", [0, 1], {}).map(f => f.t), ["o", "o"], "the wrong way round, in plain words");
+}));
+test("v6.69: bold and italic marks never show as asterisks", () => {
+  eq(teachText("Like *E. coli*. **Both** sides"), "Like <em>E. coli</em>. <strong>Both</strong> sides"); eq(teachText("\\(zz^* = a^2\\), 2 * 3"), "\\(zz^* = a^2\\), 2 * 3");
+  const raw = (html) => /\*\*|(?<![*\w^])\*[A-Za-z][^*<]{0,80}\*(?![*\w])/.test(html);
+  for (const [id, L] of Object.entries(LESSONS)) if (/^(bio|chem)-/.test(id)) L.questions.forEach((x, i) => ok(!raw(questionHtml(x) + solutionHtml(x)), `${id}#${i}`));
+});
 test("v6.43: two devices merge tries, skipped lessons, days and real questions", () => {
   const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
   a.tries = { "x#0@1": { at: 1, d: T } }; b.tries = { "x#0@2": { at: 2, d: T } }; a.days = { [T]: 1 }; b.days = { [T]: 3 };

@@ -1525,7 +1525,7 @@ div.mcq-opt { cursor: default; }
 .mock-bars li { display: grid; grid-template-columns: minmax(0, 1fr) 40%  auto; gap: 10px; align-items: center; }
 .mock-bar-label { font-size: 15px; line-height: 1.35; }
 .mock-bar-num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; min-width: 44px; text-align: right; }
-.mock-review { display: grid; gap: 8px; }
+.mock-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .mock-rev { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .mock-rev > summary { display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; list-style: none; }
 .mock-rev > summary::-webkit-details-marker { display: none; }

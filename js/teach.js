@@ -101,7 +101,8 @@ function currentLessonMode(id) {
   return lessonMode[id] || (state.teach?.[id]?.done || (typeof lessonResult === "function" && lessonResult(id)) ? "practise" : "learn");
 }
 // Inline formatting: escape first, then **bold**. Maths delimiters pass through for KaTeX.
-const teachText = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const teachText = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/(?<![*\w])\*(?=[A-Za-z&])([^*]{1,400}?)\*(?![*\w])/g, "<em>$1</em>");
 
 function lessonModeTabs(id) {
   if (!hasTeach(id)) return "";

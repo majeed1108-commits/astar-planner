@@ -115,7 +115,7 @@ lesson("chem-redox2.3", 45, "work through any manganate(VII) or iodine and thios
 
 /* ============ Topic 17: transition metals ============ */
 const boxes = (x, y, label, occ) => tx(x - 8, y + 17, label, "", "end") + occ.map((s, i) => `<rect class="ax" x="${x + i * 28}" y="${y}" width="24" height="24" fill="none"/>` + tx(x + 12 + i * 28, y + 17, s, "a1")).join("");
-const feFig = V(420, 150, "Electrons in boxes for the 3d sub-shell: Fe2+ has one pair and four single electrons, Fe3+ has five single electrons",
+const feFig = V(420, 150, "Electrons in boxes for the 3d sub-shell: Fe²⁺ has one pair and four single electrons, Fe³⁺ has five single electrons",
   boxes(110, 25, "Fe²⁺  3d⁶", ["↑↓", "↑", "↑", "↑", "↑"]) + tx(262, 42, "one pair, which repels", "m", "start") + boxes(110, 85, "Fe³⁺  3d⁵", ["↑", "↑", "↑", "↑", "↑"]) + tx(262, 102, "half-filled: more stable", "m", "start") + tx(110, 135, "The 4s electrons have already gone.", "m", "start"),
   "Fe³⁺ is more stable than Fe²⁺, so iron(II) compounds are easily oxidised.");
 lesson("chem-tm.0", 25, "write configurations for d-block ions, define a transition metal, and explain variable oxidation states.",

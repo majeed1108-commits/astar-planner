@@ -95,7 +95,7 @@ Object.assign(LESSONS, {
         worked: ["Start with the solution you know both values for: 0.100 × 0.0200 dm³ = 2.00 × 10⁻³ mol of HCl.", "HCl + NaOH → NaCl + H₂O is 1 : 1, so there are 2.00 × 10⁻³ mol of NaOH in 25.0 cm³. Dividing by 0.0250 dm³ gives 0.0800 mol dm⁻³."] },
       { q: "Titres were 24.50, 23.80, 23.70 and 23.75 cm³. Calculate the mean titre.", marks: 1,
         ms: ["24.50 is rough / not concordant: (23.80 + 23.70 + 23.75) ÷ 3 = 23.75 cm³"],
-        worked: ["Only average titres that agree within 0.10 cm³ (concordant titres). 24.50 is the rough one, so leave it out: (23.80 + 23.70 + 23.75) ÷ 3 = 23.75 cm³."] }
+        worked: ["Only average titres that agree within 0.20 cm³ (concordant titres). 24.50 is the rough one, so leave it out: (23.80 + 23.70 + 23.75) ÷ 3 = 23.75 cm³."] }
     ]
   },
   "chem-amounts.5": {
@@ -344,7 +344,7 @@ Object.assign(LESSONS, {
     title: "Naming and formulae in organic chemistry",
     notes: [
       "A homologous series has the same general formula and functional group, similar chemical properties, and a trend in physical properties. Each member differs by CH₂.",
-      "Formula types: molecular (C₄H₁₀), empirical (C₂H₅), structural (CH₃CH₂CH₂CH₃), displayed (all bonds shown), skeletal (lines only, carbon at each corner, H on carbon not shown), general (CnH2n+2).",
+      "Formula types: molecular (C₄H₁₀), empirical (C₂H₅), structural (CH₃CH₂CH₂CH₃), displayed (all bonds shown), skeletal (lines only, carbon at each corner, H on carbon not shown), general (CₙH₂ₙ₊₂).",
       "Naming: find the longest carbon chain (meth, eth, prop, but, pent, hex), add suffix for the functional group (-ane, -ene, -ol), number from the end that gives the lowest numbers, name branches (methyl, ethyl) and halogens (chloro, bromo) in alphabetical order.",
       "Example: CH₃CH(CH₃)CH₂CH₃ is 2-methylbutane.",
       "Cycloalkanes are saturated rings with the general formula CₙH₂ₙ (the same as the alkenes), e.g. cyclohexane C₆H₁₂."
@@ -598,7 +598,7 @@ Object.assign(LESSONS, {
       "Draw a cycle: reactants at the top, products on the other side, and elements (for formation) or combustion products (for combustion) at the bottom. Follow arrows; going against an arrow means changing the sign.",
       "Multiply each value by the number of moles in the equation.",
       "Hess's law lets you find enthalpy changes that cannot be measured directly, e.g. the formation of methane, or the conversion of anhydrous to hydrated copper sulfate.",
-      "Core practical 2 uses Hess's law to find an enthalpy change that cannot be measured directly, e.g. the decomposition of potassium hydrogencarbonate (2KHCO3 → K₂CO₃ + CO₂ + H₂O). Measure the temperature change for the reaction of KHCO₃ with excess HCl and of K₂CO₃ with excess HCl, find each ΔH = −mcΔT ÷ moles, then combine them in a Hess cycle."
+      "Core practical 2 uses Hess's law to find an enthalpy change that cannot be measured directly, e.g. the decomposition of potassium hydrogencarbonate (2KHCO₃ → K₂CO₃ + CO₂ + H₂O). Measure the temperature change for the reaction of KHCO₃ with excess HCl and of K₂CO₃ with excess HCl, find each ΔH = −mcΔT ÷ moles, then combine them in a Hess cycle."
     ],
     terms: ["Hess's law", "energy cycle", "route independent"],
     examiner: ["correct cycle with arrows", "multiply by stoichiometric numbers", "products − reactants (formation)", "reactants − products (combustion)"],
@@ -1001,7 +1001,7 @@ Object.assign(LESSONS, {
       "Indicators: methyl orange (red in acid, yellow in alkali, orange at end point); phenolphthalein (colourless in acid, pink in alkali)."
     ],
     terms: ["pipette", "burette", "meniscus", "indicator", "rough titration", "concordant", "white tile"],
-    examiner: ["rinse burette with the solution", "read bottom of meniscus at eye level", "add dropwise near end point and swirl", "concordant within 0.10 cm³"],
+    examiner: ["rinse burette with the solution", "read bottom of meniscus at eye level", "add dropwise near end point and swirl", "concordant within 0.20 cm³"],
     mistake: "Rinsing the conical flask with the solution going into it. That adds extra moles and makes the titre too big.",
     questions: [
       { q: "Explain why the burette is rinsed with the acid it will contain, but the conical flask is rinsed only with distilled water.", marks: 2,
@@ -1582,7 +1582,7 @@ Object.assign(LESSONS, {
     examiner: ["ligand donates a lone pair", "dative covalent bonds", "coordination number", "shape with bond angle"],
     mistake: "Confusing coordination number with the number of ligands. With bidentate ligands, three ligands give coordination number 6.",
     questions: [
-      { q: "State the coordination number and shape of [Cu(en)3]²⁺.", marks: 2,
+      { q: "State the coordination number and shape of [Cu(en)₃]²⁺.", marks: 2,
         ms: ["6", "octahedral"] },
       { q: "Explain why [CuCl₄]²⁻ is tetrahedral but [Cu(H₂O)₆]²⁺ is octahedral.", marks: 1,
         ms: ["Cl⁻ ligands are larger, so only four fit around the Cu²⁺ ion"] }
@@ -1613,7 +1613,7 @@ Object.assign(LESSONS, {
       "Ligand exchange: one ligand replaces another, often changing the colour, shape or coordination number.",
       "[Cu(H₂O)₆]²⁺ (blue) + 4Cl⁻ ⇌ [CuCl₄]²⁻ (yellow-green) + 6H₂O, with concentrated HCl. Coordination number changes from 6 to 4.",
       "With excess ammonia: [Cu(H₂O)₆]²⁺ + 4NH₃ → [Cu(NH₃)₄(H₂O)₂]²⁺ (deep blue) + 4H₂O.",
-      "Chelate effect: replacing monodentate ligands with multidentate ones is favoured because it increases the number of particles, so entropy increases. E.g. [Cu(H₂O)₆]²⁺ + 3en → [Cu(en)3]²⁺ + 6H₂O: 4 particles become 7, ΔS positive. ΔH is small because similar bonds are broken and made.",
+      "Chelate effect: replacing monodentate ligands with multidentate ones is favoured because it increases the number of particles, so entropy increases. E.g. [Cu(H₂O)₆]²⁺ + 3en → [Cu(en)₃]²⁺ + 6H₂O: 4 particles become 7, ΔS positive. ΔH is small because similar bonds are broken and made.",
       "EDTA⁴⁻ forms very stable complexes and is used to remove metal ions (water softening, treating metal poisoning).",
       "In haemoglobin, O₂ binds to Fe²⁺. Carbon monoxide binds more strongly and is not easily replaced, which is why CO is toxic.",
       "Core practical 14: prepare a transition metal complex and calculate the percentage yield. The Pearson practical guide suggests either tetraamminecopper(II) sulfate, [Cu(NH₃)₄]SO₄·H₂O (from copper(II) sulfate and aqueous ammonia, crystallised by adding ethanol), or iron(II) ethanedioate, FeC₂O₄·2H₂O (from acidified iron(II) ammonium sulfate and ethanedioic acid).",
@@ -1836,7 +1836,7 @@ Object.assign(LESSONS, {
   "chem-synthesis.0": {
     title: "Planning synthesis routes",
     notes: [
-      "Learn reactions as a map linking functional groups: alkane → halogenoalkane (UV, halogen); alkene → halogenoalkane (HX) or alcohol (steam) or dihaloalkane (X2); halogenoalkane → alcohol (NaOH aq), nitrile (KCN ethanol), amine (NH₃ ethanol), alkene (KOH ethanol).",
+      "Learn reactions as a map linking functional groups: alkane → halogenoalkane (UV, halogen); alkene → halogenoalkane (HX) or alcohol (steam) or dihaloalkane (X₂); halogenoalkane → alcohol (NaOH aq), nitrile (KCN ethanol), amine (NH₃ ethanol), alkene (KOH ethanol).",
       "Alcohol → aldehyde (dichromate, distil) → carboxylic acid (dichromate, reflux); secondary alcohol → ketone; alcohol → alkene (dehydration).",
       "Carboxylic acid → acyl chloride (PCl₅) → ester, amide; carboxylic acid → ester (alcohol, H₂SO₄); aldehyde/ketone → hydroxynitrile (HCN); nitrile → carboxylic acid (acid hydrolysis) or amine (LiAlH₄).",
       "Benzene → nitrobenzene → phenylamine; benzene → phenylketone (Friedel-Crafts).",

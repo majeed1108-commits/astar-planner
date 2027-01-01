@@ -236,7 +236,7 @@ add("bio-t1.5", "output", 300, r => {
     ms: [`heart rate = 60 ÷ ${fix(g, 2)} = ${beat} beats per minute`, `cardiac output = heart rate × stroke volume`, `cardiac output = ${beat} × ${sv} ÷ 1000 = ${sf(v)} dm³ min⁻¹`], ...ans(v, "in dm³ min⁻¹", 0.02) };
 });
 add("bio-t1.7", "risk", 200, r => {
-  const a = num(r, 800, 2400, 100), b = num(r, 800, 2400, 100), pa = num(r, 6, 14, 0.5), pb = num(r, 2, 4.5, 0.5), x = Math.round(a * pa / 100), y = Math.round(b * pb / 100), ra = x / a * 100, rb = y / b * 100;
+  const a = num(r, 800, 2400, 100), b = num(r, 800, 2400, 100), pa = num(r, 6, 14, 0.5), pb = num(r, 2, 4.5, 0.5), x = Math.round(a * pa / 100), y = Math.round(b * pb / 100), ra = Number(fix(x / a * 100, 1)), rb = Number(fix(y / b * 100, 1));
   return { q: `A study followed two groups of adults for 10 years.\n(a) Calculate how many times greater the risk of heart disease was in the smokers.\n(b) A newspaper said "smoking causes heart disease, study proves". Evaluate this claim using only the information here.`, marks: 5, table: { head: ["Group", "People", "Developed heart disease"], rows: [["Smokers", a, x], ["Non-smokers", b, y]] },
     ms: [`percentages (not raw numbers): smokers ${fix(ra, 1)}%, non-smokers ${fix(rb, 1)}%`, `${fix(ra, 1)} ÷ ${fix(rb, 1)} = ${sf(ra / rb, 2)} times greater`, `the study shows a correlation between smoking and heart disease`, `a correlation alone doesn't prove a cause`, `other factors, such as diet, age, exercise or blood pressure, may differ between the groups and weren't controlled`], ...ans(ra / rb, "how many times greater", 0.04) };
 });
@@ -306,7 +306,7 @@ add("bio-t4.7", "divers", 300, r => {
 });
 add("bio-t4.8", "hw", 200, r => {
   const q2 = num(r, 1, 25, 1) / 100, q = Math.sqrt(q2), p = 1 - q, v = 2 * p * q * 100;
-  return { q: `In a population of beetles ${Math.round(q2 * 100)}% are white, a recessive characteristic. The rest are brown.\n(a) Use the Hardy-Weinberg equation to calculate the percentage that are heterozygous.\n(b) Ten years later 2% are white. Explain what this suggests.`, marks: 5, ms: [`q² = ${fix(q2, 2)}, so q = ${fix(q, 2)}`, `p = 1 − ${fix(q, 2)} = ${fix(p, 2)}`, `2pq = 2 × ${fix(p, 2)} × ${fix(q, 2)}, so heterozygous = ${fix(v, 1)}%`, `the allele frequency has changed, so the population isn't in Hardy-Weinberg equilibrium: it is evolving`, `for example, natural selection: ${q2 > 0.02 ? "white beetles are seen and eaten more, so fewer survive to pass on the allele" : "white beetles survive better, so more pass on the allele"}`], ...ans(v, "part (a), a percentage", 0.03) };
+  return { q: `In a population of beetles ${Math.round(q2 * 100)}% are white, a recessive characteristic. The rest are brown.\n(a) Use the Hardy-Weinberg equation to calculate the percentage that are heterozygous.\n(b) Ten years later 2% are white. Explain what this suggests.`, marks: 5, ms: [`q² = ${fix(q2, 2)}, so q = ${fix(q, 3)}`, `p = 1 − ${fix(q, 3)} = ${fix(p, 3)}`, `2pq = 2 × ${fix(p, 3)} × ${fix(q, 3)}, so heterozygous = ${fix(v, 1)}%`, `the allele frequency has changed, so the population isn't in Hardy-Weinberg equilibrium: it is evolving`, `for example, natural selection: ${q2 > 0.02 ? "white beetles are seen and eaten more, so fewer survive to pass on the allele" : "white beetles survive better, so more pass on the allele"}`], ...ans(v, "part (a), a percentage", 0.03) };
 });
 add("bio-t4.6", "zone", 100, r => {
   const a = num(r, 10, 16, 1), b = a + num(r, 4, 9, 1), x = Math.PI * (a / 2) ** 2, y = Math.PI * (b / 2) ** 2;
