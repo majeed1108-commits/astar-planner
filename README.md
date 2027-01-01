@@ -1,10 +1,11 @@
-# A* Coach (version 6.62.0)
+# A* Coach (version 6.63.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Step-by-step teaching for Physics Unit 2 electricity (v6.63)**: 9 lessons with circuit diagrams, graphs, corrected mistakes, worked examples up to A* and checks that mark themselves. All of Physics Units 1 and 2 now has it. AI-written, every calculation recomputed by computer, not reviewed by a teacher.
 **New in 6.62: original papers for Unit 4.** Chemistry WCH14 and Biology WBI14 each have a full 90-mark paper in the exam layout, with a mark scheme, examiner notes and worked answers.
 - **Step-by-step teaching for Physics Unit 1 and the Unit 2 waves topic (v6.61)**: 30 lessons now teach from the basics, with diagrams, graphs, common mistakes corrected, worked examples up to A* and checks that mark themselves. AI-written, every calculation recomputed by computer, not reviewed by a teacher.
 **New in 6.60: original practical papers for Unit 3.** Chemistry WCH13 and Biology WBI13 each have a full 50-mark practical paper, with titration, graph, apparatus and method questions, a mark scheme and worked answers.
