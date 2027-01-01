@@ -157,6 +157,10 @@ function quizExamDone(id) {
     run.queue = again.concat(run.queue.filter(k => k !== cur.k)); run.queue.splice(Math.max(again.length, Math.min(QUIZ_BACK, run.queue.length)), 0, cur.k);
     cur.again = again.length;
   }
+  if (first && cur.c.g === "exam" && cur.missed) {
+    const key = `${id}#ql.${cur.k}@${Date.now()}`;   // why the marks went (js/lost-marks.js)
+    if (noteLoss(key, id, { q: cur.x.q, ms: lines.ms, marks: ms.length }, cur.main.text, got, ticked)) cur.loss = key;
+  }
   if (first && cur.c.g === "exam") recordAnswer(id, got, ms.length, "quiz", doubt && (got - doubt) / ms.length < 0.67 ? { u: 1 } : {}, null);
   save();
 }
@@ -251,7 +255,7 @@ function quizExamHtml(id, cur) {
     ${!p.show ? `<button type="button" class="btn primary" data-ql-ms>${cur.c.g === "explain" ? "Lock it in and compare" : "Lock it in and check"}</button>` : `<div class="ql-ms"><strong>${cur.c.g === "explain" ? "Key points" : "Mark scheme"}</strong><p class="muted small">${cur.c.g === "explain" ? "Tick each point you made. Your own words are fine if the meaning is the same." : "Tick each mark you earned. If a wrong number was carried through correct steps, the later marks still count."}</p>
       <ul class="t-had">${x.ms.map(([line, k], i) => `<li><label><input type="checkbox" data-ql-had="${i}" ${p.had[i] ? "checked" : ""} ${cur.solved || cur.none ? "disabled" : ""}><span>${quizText(line)}${!cur.solved && cur.look?.some(f => f.i === i) ? `<em class="mb-flag ${cur.look.find(f => f.i === i).t}">${FLAG_TEXT[cur.look.find(f => f.i === i).t]}</em>` : ""}<small class="ql-why">You practised this in question ${cards.findIndex(c => c.k === k) + 1}</small></span></label></li>`).join("")}</ul>
       ${x.also ? `<p class="ql-also"><strong>Also accepted:</strong> ${quizText(x.also)}</p>` : ""}
-      ${cur.solved ? quizFeedback(!cur.missed, `${cur.got} out of ${x.marks}.`, cur.missed ? `${cur.again ? `First you'll go back over the ${cur.again === 1 ? "skill" : `${cur.again} skills`} you dropped. Then this` : "This"} question comes back with different details.` : "Full marks.") : `${cur.none ? `<p class="muted small">Nothing written, so 0 this time. Read the points, and the question comes back.</p>` : cur.look?.length ? `<p class="mb-check" role="status"><strong>${plural(cur.look.length, "mark")} to look at again.</strong> Change a tick if you agree, then save.</p>` : ""}<button type="button" class="btn primary" data-ql-marks>Save my marks</button>`}</div>`}`;
+      ${cur.solved ? quizFeedback(!cur.missed, `${cur.got} out of ${x.marks}.`, cur.missed ? `${cur.again ? `First you'll go back over the ${cur.again === 1 ? "skill" : `${cur.again} skills`} you dropped. Then this` : "This"} question comes back with different details.` : "Full marks.") + (cur.loss ? causeHtml(cur.loss) : "") : `${cur.none ? `<p class="muted small">Nothing written, so 0 this time. Read the points, and the question comes back.</p>` : cur.look?.length ? `<p class="mb-check" role="status"><strong>${plural(cur.look.length, "mark")} to look at again.</strong> Change a tick if you agree, then save.</p>` : ""}<button type="button" class="btn primary" data-ql-marks>Save my marks</button>`}</div>`}`;
 }
 function quizDoneHtml(id) {
   const rec = quizRec(id), missed = QUIZ[id].cards.filter(c => rec.f[c.k] === 0), due = state.srs?.[id]?.due;

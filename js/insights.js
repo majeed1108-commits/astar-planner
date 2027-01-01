@@ -308,6 +308,7 @@ function renderInsights() {
         <li>Official results you enter replace the prediction for that unit.</li>
       </ul></details></div>
     ${sectionHead("Strengths and weaknesses", "measured", "From your marked answers, recent ones counting most.")}
+    ${causeCard()}
     ${weaknessCard()}
     ${unitMasteryChart()}
     ${topicBreakdown()}

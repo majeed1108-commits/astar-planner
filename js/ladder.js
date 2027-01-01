@@ -111,7 +111,7 @@ let sitClock = null;
 function renderSit() {
   const s = state.ladderSit; if (!s) return closeReviewSheet();
   const rows = sitRows(s), [qp, ms] = PAPER_DOCS[rows[0].doc], one = s.kind === "question";
-  const list = `<ul class="list sit-list">${rows.map(x => `<li><span><strong>Question ${escapeHtml(x.q)}</strong> <span class="muted">${plural(x.marks, "mark")}${x.mcq ? ", multiple choice" : ""}</span></span>${s.stage === "mark" ? `<label class="sit-mark"><span class="sr-only">Marks for question ${escapeHtml(x.q)}</span><select data-sit-m="${escapeHtml(x.key)}"><option value="">–</option>${Array.from({ length: x.marks + 1 }, (_, n) => `<option ${s.m[x.key] === n ? "selected" : ""}>${n}</option>`).join("")}</select> / ${x.marks}</label>` : ""}</li>`).join("")}</ul>`;
+  const list = `<ul class="list sit-list">${rows.map(x => `<li><span><strong>Question ${escapeHtml(x.q)}</strong> <span class="muted">${plural(x.marks, "mark")}${x.mcq ? ", multiple choice" : ""}</span></span>${s.stage === "mark" ? `<label class="sit-mark"><span class="sr-only">Marks for question ${escapeHtml(x.q)}</span><select data-sit-m="${escapeHtml(x.key)}"><option value="">–</option>${Array.from({ length: x.marks + 1 }, (_, n) => `<option ${s.m[x.key] === n ? "selected" : ""}>${n}</option>`).join("")}</select> / ${x.marks}</label>${s.m[x.key] < x.marks && s.outcome !== "a" ? `<label class="sit-why"><span>Why lost?</span><select data-sit-w="${escapeHtml(x.key)}"><option value="">Not sure</option>${CAUSE_KEYS.map(k => `<option value="${k}" ${s.w?.[x.key] === k ? "selected" : ""}>${CAUSES[k].label}</option>`).join("")}</select></label>` : ""}` : ""}</li>`).join("")}</ul>`;
   const title = s.outcome ? (s.outcome === "a" ? "Your starting point" : "Week 4 check") : one ? "Real exam question" : "Timed section";
   const body = s.stage === "do" ? `<p><strong>${s.unit}, ${sessionWords(s.session)}.</strong> ${one ? "Open the paper, find this question and answer it without notes." : `Do these questions on paper, without notes, in ${s.min} minutes.`}</p>
       ${s.outcome === "a" ? `<p class="muted">You haven't learnt all of this yet, and you're not meant to have. Write what you can. In week 4 you'll sit a different section like it, and the two together show what changed.</p>` : ""}
@@ -137,6 +137,9 @@ function saveSit() {
     const id = x.ids.find(lessonStudied) || x.ids[0], tp = pointInfo(id).topic.id, tm = topicMarks[tp] ||= { got: 0, of: 0 };
     tm.got += s.m[x.key]; tm.of += x.marks;
     l.q[x.key] = { got: s.m[x.key], max: x.marks, d, id, ...(one ? { one: 1, ...(s.end ? { end: 1 } : {}) } : {}) };
+    // The starting point is sat before the lessons, so its lost marks say nothing about a cause.
+    if (s.m[x.key] < x.marks && CAUSES[s.w?.[x.key]] && s.outcome !== "a")
+      (state.lost ||= {})[`${id}#real.${x.key}@${Date.now()}`] = { at: Date.now(), d, n: x.marks - s.m[x.key], of: x.marks, g: null, p: 0, w: [], s: s.w[x.key] };
     recordAnswer(id, s.m[x.key], x.marks, "real", { un: 1 }, { w: "practice", a: one ? logText(s.a) : null });
   });
   if (!one) {
@@ -235,5 +238,7 @@ function initLadder() {
   });
   document.addEventListener("input", (e) => { const s = state.ladderSit; if (!s) return;
     if (e.target.id === "sit-a") { s.a = e.target.value.slice(0, 1500); save(); }
-    if (e.target.dataset?.sitM) { const v = e.target.value; if (v === "") delete s.m[e.target.dataset.sitM]; else s.m[e.target.dataset.sitM] = Number(v); save(); } });
+    if (e.target.dataset?.sitM) { const v = e.target.value; const k = e.target.dataset.sitM, max = sitRows(s).find(x => x.key === k)?.marks, asked = s.m[k] < max; if (v === "") delete s.m[k]; else s.m[k] = Number(v); save();
+      if (asked !== (s.m[k] < max)) { renderSit(); document.querySelector(`[data-sit-m="${CSS.escape(k)}"]`)?.focus(); } }
+    if (e.target.dataset?.sitW) { const v = e.target.value; if (v) (s.w ||= {})[e.target.dataset.sitW] = v; else if (s.w) delete s.w[e.target.dataset.sitW]; save(); } });
 }

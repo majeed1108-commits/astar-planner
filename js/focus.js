@@ -312,8 +312,10 @@ function focusExtraSteps(t) {
   const out = [], subs = focusSubjects();
   const real = typeof ladderStep === "function" ? ladderStep(t) : null; if (real) out.push(real);
   const ba = typeof beforeAfterStep === "function" ? beforeAfterStep(t) : null; if (ba) out.push(ba);
-  // Never on the day you met one of the two: it has to have settled first.
-  const mx = dueMixups().find(m => subs.includes(pointInfo(m[0]).subjectKey) && [m[0], m[1]].every(id => state.srs[id].last < t)), doneMx = Object.entries(state.mix || {}).find(([, s]) => s.last === t);
+  // One short set on why marks are being lost (js/lost-marks.js). It takes the mix-up drill's place, so the day stays the same length.
+  const cs = causeStep(t); if (cs && !(cs.key === "know" && !cs.done && fixFirstLesson(t))) out.push(cs);
+  // Mix-ups are never on the day you met one of the two: it has to have settled first.
+  const mx = !out.includes(cs) && dueMixups().find(m => subs.includes(pointInfo(m[0]).subjectKey) && [m[0], m[1]].every(id => state.srs[id].last < t)), doneMx = Object.entries(state.mix || {}).find(([, s]) => s.last === t);
   if (doneMx && mixById(doneMx[0])) out.push({ k: "mixup", done: true, label: `Mix-up drill done: ${mixById(doneMx[0])[2]}`, why: "" });
   else if (mx) out.push({ k: "mixup", key: mixKey(mx), done: false, label: `Tell them apart: ${mx[2]}`, why: MIX_WHY });
   return out;

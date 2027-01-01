@@ -87,8 +87,9 @@ function mergeValue(n, o, path) {
     const ln = n.last || "", lo = o.last || "";
     return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;
   }
-  // A star: the latest tap on that lesson wins, so an unstarred lesson stays unstarred.
-  if (["stars", "skip"].includes(path[0]) && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
+  // A star: the latest tap on that lesson wins, so an unstarred lesson stays unstarred. The same for why marks were lost.
+  if (path[0] === "causeSets" && path.length === 2 && isObj(n) && isObj(o)) return (o.d || "") > (n.d || "") ? o : n;
+  if (["stars", "skip", "lost"].includes(path[0]) && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
   // A quiz started again: that run replaces the finished one on your other devices.
   if (path[0] === "qz" && path.length === 2 && isObj(n) && isObj(o) && (n.runs || 0) !== (o.runs || 0)) return (o.runs || 0) > (n.runs || 0) ? o : n;
   if (Array.isArray(n) && Array.isArray(o)) {
@@ -123,7 +124,7 @@ function syncMerge(local, remote) {
   let dropped = 0;
   for (const [id, h] of Object.entries(out.history || {})) if (Array.isArray(h) && h.length > 20) { dropped += h.length - 20; out.history[id] = h.slice(-20); }
   if (dropped) out.trimmed = (out.trimmed || 0) + dropped;
-  trimTries(out);
+  trimTries(out); trimLost(out);
   logTrim(out);   // both devices keep the same newest entries of the study log
   out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
   return keepLocal(out);

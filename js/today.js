@@ -35,8 +35,9 @@ function todaySteps() {
     const boost = boosterIds();
     if (boost.length) steps.push({ k: "booster", done: false, label: `Retest today's misses: ${areaNames(boost)}`,
       why: `${plural(boost.length, "point")} you missed earlier today. Recalling them again after a gap, the same day, makes tomorrow's review far more likely to stick.` });
-    const mx = dueMixups()[0];
-    if (mx) steps.push({ k: "mixup", key: mixKey(mx), done: false, label: `Mix-up drill: ${mx[2]}`,
+    const cs = causeStep(t), mx = dueMixups()[0];
+    if (cs) steps.push(cs);
+    else if (mx) steps.push({ k: "mixup", key: mixKey(mx), done: false, label: `Mix-up drill: ${mx[2]}`,
       why: "Two things that are easy to confuse, recalled one after the other. About 8 minutes." });
   }
   for (const [k, sub] of Object.entries(board().subjects)) {
@@ -137,6 +138,7 @@ function initToday() {
     if (k === "before") return startBeforeAfter(b.dataset.todayKey);
     if (k === "real") return openLadder(b.dataset.todayKey);
     if (k === "mixup") return startMixup(b.dataset.todayKey);
+    if (k === "cause") return startCauseSet(b.dataset.todayKey);
     if (k === "review") {
       if (subj && subj !== scope()) setScope(subj);
       const ids = focusActive() ? focusReviewIds(daySize() === 2 ? 5 : Infinity) : reviewPlan().bySubject[subj] || [];

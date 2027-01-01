@@ -88,7 +88,7 @@ function lessonAnswerHtml(id, qi, q, num) {
   return `<div class="first-answer"><p class="eyebrow">Your first answer</p><p class="fa-text">${text.trim() ? escapeHtml(text).replace(/\n/g, "<br>") : `<span class="muted">Left empty</span>`}</p></div>
     <div class="ms"><p class="marked-line"><strong>${got} of ${plural(q.marks, "mark")}</strong> ${isNoAnswer(text) ? "" : `<button class="link small" data-remark="${qid}">Mark it again</button>`}</p>
       <strong>Mark scheme</strong> <span class="muted">(${q.levels ? "indicative content" : "one mark per point"}, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}</div>
-    ${got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}
+    ${got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${last ? causeHtml(last) : ""}${explainHtml(id, qi, got)}</details>` : ""}
     ${last ? fixHtml(last) : ""}`;
 }
 // Lock the answer. Nothing written (or "I don't know") is 0 straight away; otherwise the mark box opens.

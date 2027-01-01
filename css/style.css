@@ -1949,3 +1949,13 @@ body.talk-open { overflow: hidden; }
 .ms ul.mb-points { padding: 0; margin: 8px 0 14px; } .place-list li { justify-content: flex-start; gap: 10px; }
 .mem-topics { list-style: none; margin: 12px 0; padding: 0; } .mem-topics > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--line); } .mem-topics .grow-1 { flex: 1 1 200px; min-width: 0; } .mem-why { display: block; } .mem-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .mem-dot { flex: 0 0 12px; height: 12px; border-radius: 50%; background: var(--good); } .mem-dot.amber { background: var(--s4); } .mem-dot.red { background: var(--danger); }
+
+/* Why marks were lost (js/lost-marks.js) */
+.cause-box { margin-top: 10px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--surface); }
+.cause-box .explain-label { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+.cause-box p { margin: 4px 0 8px; } .cause-box .small { margin: 8px 0 0; }
+.conf-btn.guess { border: 2px dashed var(--accent); color: var(--ink); }
+.route-hint { padding: 10px 12px; border-radius: 10px; background: var(--tip-bg); border: 1px solid var(--tip-line); }
+.hbar .c-bar { background: var(--accent); }
+.cause-ask { margin-top: 12px; } .cause-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.sit-why { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; flex-basis: 100%; } .sit-why select { width: auto; margin: 0; } .sit-list li:has(.sit-why) { flex-wrap: wrap; }

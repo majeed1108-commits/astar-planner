@@ -237,11 +237,12 @@ function saveMarkBox(key) {
   const u = bad ? 1 : left.length && (got - left.length) / b.q.marks < 0.67 ? 2 : 0, c = bad ? Math.round(Math.max(0, got - bad) / b.q.marks * 100) : undefined;
   const t = b.tryKey && state.tries?.[b.tryKey];
   if (t) { Object.assign(t, { got, max: b.q.marks, ev }); if (u) t.u = u; else delete t.u; }
+  if (t) noteTryLoss(b.tryKey, pickedMarks(b), key === "quiz" && typeof quiz !== "undefined" ? quiz?.cf : null);
   delete markBox[key];
   b.done?.(got, { ev, u, c, ticks: pickedMarks(b), tryKey: b.tryKey });
 }
 // Nothing written: 0, recorded at once.
-function zeroTry(tryKey, max) { const t = state.tries?.[tryKey]; if (t) Object.assign(t, { got: 0, max }); }
+function zeroTry(tryKey, max) { const t = state.tries?.[tryKey]; if (t) { Object.assign(t, { got: 0, max }); noteTryLoss(tryKey); } }
 // The final-answer box under a calculation: read when the answer is locked, never before.
 function finalAnswerOf(qid, q) {
   if (!q.check) return { text: "", right: null };

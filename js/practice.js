@@ -141,7 +141,15 @@ function resolveSlot(it, shift, used = []) {
   // Reviews and retries are active recall: a blank to fill or a written answer, never multiple choice.
   // A retry uses a different question from the one just missed.
   if (it.mode === "recall") {
-    const cards = makeCards(it.pointId);
+    const cards = makeCards(it.pointId), route = it.route || routeFor(it.pointId);
+    // Why it was last missed decides what comes back (js/lost-marks.js): key terms first if it wasn't known,
+    // otherwise a question that practises that slip, misreading or wording.
+    if (route && !(route === "know" && !it.retry)) {
+      if (route === "know" && cards.length) return { ...cards[Math.floor(Math.random() * cards.length)], level, why, review: it.review, retry: it.retry, route };
+      const qi = questionForCause(it.pointId, route, { avoid: it.avoidQ, used });
+      if (qi !== null && (it.route || it.retry || unseenQuestion(it.pointId, qi)))
+        return { type: "exam", pointId: it.pointId, qi, level, why, review: it.review, retry: it.retry, name: it.name, route, ask: route === "read" && !it.name ? commandChoices(qs[qi]) : null };
+    }
     if (cards.length && Math.random() < (it.retry ? 0.5 : 0.15)) return { ...cards[Math.floor(Math.random() * cards.length)], level, why, review: it.review, retry: it.retry };
     // A question you haven't met, if there is one (js/variants.js); otherwise the one from longest ago.
     const keep = { level, why, review: it.review, retry: it.retry, name: it.name };
@@ -183,7 +191,7 @@ function startQuiz(options) {
     return;
   }
   adaptBegin(quizMethod(options.pointIds || options.kind ? "mistakes" : options.mode));
-  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null, mixup: options.mixup || null,
+  quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null, mixup: options.mixup || null, cause: options.cause || null,
     starter: options.starter || null, place: !!options.place, go: options.go || 0, before: options.before || null, dayWasActive: activeDay(state.activity[todayStr()]), planned: items.length, t: logStart() };
   logEvent("pq", { m: options.mode || "smart", n: items.length });
   $("quiz-setup").classList.add("collapsed");
@@ -251,7 +259,7 @@ function renderQuizItem() {
   if (!quiz.shownAt) { quiz.shownAt = Date.now(); quiz.qt = logStart(); }
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
     <div class="quiz-meta"><p class="eyebrow">${quiz.place ? `Placement check · about ${Math.max(1, Math.round(placeLimit() - placeMinutes()))} min left · ${escapeHtml(p.unit.code)}` : `${quiz.before ? "Before and after · " : ""}${it.warm ? "Warm-up · " : it.retry ? "Second try · " : it.review ? "Review · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)}${it.name && it.named === undefined ? "" : ` · ${escapeHtml(L.title)}`}`}</p>
-    <span class="row tight">${questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
+    <span class="row tight">${it.ask && it.asked === undefined ? "" : questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
     ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</span></div>`;
   let body;
   if (it.type === "exam" && it.name && it.named === undefined) {
@@ -259,18 +267,24 @@ function renderQuizItem() {
     body = `<div class="q">${questionHtml(L.questions[it.qi])} <span class="marks">[${L.questions[it.qi].marks}]</span></div>
       <p><strong>Before you answer: which idea does this need?</strong></p>
       <div class="mcq-options" role="group" aria-label="Which idea?">${it.name.map(id => `<button class="mcq-opt" data-name="${id}"><span>${escapeHtml(LESSONS[id].title)}</span></button>`).join("")}</div>`;
+  } else if (it.type === "exam" && it.ask && it.asked === undefined) {
+    body = `<div class="q">${questionHtml(L.questions[it.qi])} <span class="marks">[${L.questions[it.qi].marks}]</span></div>
+      <p><strong>Before you answer: what does this question want?</strong></p>
+      <div class="mcq-options" role="group" aria-label="What does it want?">${it.ask.keys.map(k => `<button class="mcq-opt" data-ask="${k}"><span>${escapeHtml(COMMANDS[k][1])}</span></button>`).join("")}</div>`;
   } else if (it.type === "exam") {
     const q = L.questions[it.qi];
     const lead = followsOn(L, it.qi);
     body = `${lead !== null ? `<div class="box follows-on"><p class="muted small">This question follows on from:</p><div class="q">${questionHtml(L.questions[lead])}</div></div>` : ""}
       <div class="q">${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
       ${it.named !== undefined && !quiz.shown && !quiz.explain ? `<p class="${it.named === it.pointId ? "good-note" : "named-miss"}">${it.named === it.pointId ? `${icon("check", 16)} Yes: ${escapeHtml(L.title)}.` : `This one is about <strong>${escapeHtml(L.title)}</strong>, not ${escapeHtml(LESSONS[it.named].title)}. Spotting that is exactly what this practises.`}</p>` : ""}
+      ${quiz.shown || quiz.explain ? "" : it.asked !== undefined ? `<p class="${it.asked === it.ask.right ? "good-note" : "named-miss"}">${it.asked === it.ask.right ? `${icon("check", 16)} Yes.` : `Look again: <strong>${escapeHtml(COMMANDS[it.ask.right][1].toLowerCase())}</strong>.`} ${escapeHtml(KIND_INFO[it.ask.right].tip)}</p>`
+        : it.route && (it.route === "read" || ROUTE_FITS[it.route]?.(q)) ? routeHintHtml(it.route, q) : ""}
       <label class="sr-only" for="quiz-answer">Your answer</label>
       ${quiz.shown || quiz.explain ? "" : `<div class="prelock"><textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working. On paper? Type your main steps and final answer here" : "Write your answer. On paper? Type your main points here"}">${escapeHtml(quiz.draft || "")}</textarea>
       ${answerCheckHtml(it.pointId + "#" + it.qi, q)}</div>`}
       ${quiz.place && !quiz.shown && !quiz.explain ? `<p class="muted small">Write what you can. If it's new to you, say so: that's useful too.</p>` : ""}
-      ${quiz.explain && quiz.zero ? `${noAnswerHtml(q)}${fixHtml(quiz.tryKey)}<div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
-       : quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong><p class="muted small">${missLine()}</p></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}${fixHtml(quiz.tryKey)}
+      ${quiz.explain && quiz.zero ? `${noAnswerHtml(q)}${causeHtml(quiz.tryKey)}${fixHtml(quiz.tryKey)}<div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
+       : quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong><p class="muted small">${missLine()}</p></div>${causeHtml(quiz.tryKey)}${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}${fixHtml(quiz.tryKey)}
          <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
        : quiz.shown ? `${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}${markBoxHtml("quiz")}`
        : `${quiz.place ? "" : confidenceRow()}<div class="row"><button class="btn primary" id="quiz-reveal">Lock in my answer and check</button>${quiz.place ? `<button class="btn ghost" id="quiz-dontknow">I don't know this yet</button>` : ""}</div>`}`;
@@ -398,6 +412,7 @@ function renderQuizSummary() {
   const remembered = new Set(quiz.results.filter(r => r.got === r.max && !r.firstEvidence && (state.history[r.pointId] || []).some(e => e.d < todayStr())).map(r => r.pointId)).size;
   const sureWrong = [...new Set(quiz.results.filter(r => r.cf === 3 && r.got / r.max < 0.5).map(r => r.pointId))];
   if (quiz.actionKey) { markActionDone(quiz.actionKey); pendingAction = null; }
+  if (quiz.cause && !quiz.stopped) causeSetDone(quiz.cause, got, max);
   if (quiz.mixup && typeof mixDone === "function") mixDone(quiz.mixup, score);
   const retries = quiz.retries || [], retryOk = retries.filter(r => r.ok).length;
   logReadiness(); save();
@@ -458,6 +473,7 @@ function initQuiz() {
     if (t.dataset.again) return startQuiz({ mode: "smart", length: 10, subjectKey: scope() });
     if (!quiz) return;
     if (t.dataset.name) { const it = quiz.items[quiz.i]; it.named = t.dataset.name; const n = quiz.named ||= { ok: 0, n: 0 }; n.n++; if (it.named === it.pointId) n.ok++; renderQuizItem(); $("quiz-answer")?.focus(); return; }
+    if (t.dataset.ask) { quiz.items[quiz.i].asked = t.dataset.ask; renderQuizItem(); $("quiz-answer")?.focus(); return; }
     if (t.dataset.cf) { const k = Number(t.dataset.cf); quiz.cf = quiz.cf === k ? null : k; const draft = $("quiz-answer")?.value; if (draft !== undefined) quiz.draft = draft; renderQuizItem(); $("quiz-area").querySelector(`[data-cf="${k}"]`)?.focus(); return; }
     if (t.dataset.mcq !== undefined) { const it = quiz.items[quiz.i]; if (quiz.mcqPick !== undefined) return; quiz.mcqPick = Number(t.dataset.mcq); answerQuiz(quiz.mcqPick === it.correct ? 1 : 0, 1); return; }
     if (t.id === "quiz-ai") {

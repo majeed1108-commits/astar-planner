@@ -113,6 +113,8 @@
 <script src="../js/marking.js"></script>
 <script src="../js/explain.js"></script>
 <script src="../js/adapt.js"></script>
+<script src="../js/causes.js"></script>
+<script src="../js/lost-marks.js"></script>
 <script src="../js/weakness.js"></script>
 <script src="../js/revision.js"></script>
 <script src="../js/habit.js"></script>
@@ -2004,6 +2006,80 @@ test("swipe feed: later recall is compared by how it was last practised", () => 
   const h = { a: [{ d: ago(9), p: 100, s: "feed" }, { d: ago(2), p: 0, s: "mcq" }], b: [{ d: ago(9), p: 100, s: "lesson" }, { d: ago(2), p: 100, s: "feed" }],
     mixed: [{ d: ago(9), p: 100, s: "feed" }, { d: ago(9), p: 100, s: "mcq" }, { d: ago(1), p: 100, s: "mcq" }], soon: [{ d: ago(3), p: 100, s: "feed" }, { d: ago(1), p: 100, s: "feed" }], missed: [{ d: ago(9), p: 0, s: "feed" }, { d: ago(1), p: 100, s: "mcq" }] };
   eq(keptLater(h), { feed: { n: 1, kept: 0 }, other: { n: 1, kept: 1 } });
+});
+/* ---------- Why marks were lost (v6.55) ---------- */
+const lossOn = (id, c, d, n = 2, q = 0) => { (state.lost ||= {})[`${id}#${q}@${Object.keys(state.lost).length + 1}`] = { at: Object.keys(state.lost).length + 1, d, n, of: 4, g: c, p: 0.8, w: [] }; };
+test("causes: clear clues give the right cause, weak ones ask", () => {
+  const f = (x) => diagnoseCause({ got: 1, max: 4, numeric: false, final: null, near: [], words: 30, topic: 0, linked: true, knew: 0, ...x });
+  eq(f({ empty: true, got: 0 }).c, "know");
+  eq(f({ numeric: true, final: "power" }).c, "calc"); eq(f({ numeric: true, final: "wrong" }).c, "calc", "method marks, wrong number");
+  eq(f({ numeric: true, final: "wrong", got: 0 }).c, "know", "no method marks"); eq(f({ numeric: true, final: "right" }).c, "word", "working not shown");
+  eq(f({ near: [0, 0], got: 0 }).c, "know"); eq(f({ near: [0, 0.1], got: 0, topic: 9 }).c, "read"); eq(f({ near: [0.5, 0.5] }).c, "word");
+  eq(f({}).c, null, "no clue: ask"); eq(f({ numeric: true }).c, null);
+  ok(CAUSE_KEYS.every(k => f({}).c !== k) && Object.keys(CAUSE_WHY).length > 10);
+});
+test("causes: what the student says tilts a close call but not a clear one", () => {
+  const close = { got: 1, max: 4, numeric: false, final: null, near: [0.35], words: 40, topic: 2, linked: true, knew: 0 };
+  ok(diagnoseCause(close, { word: 20 }).p > diagnoseCause(close, {}).p); ok(diagnoseCause(close, { read: 20 }).c !== "word");
+  eq(diagnoseCause({ ...close, numeric: true, final: "power", near: [] }, { know: 20 }).c, "calc");
+});
+test("causes: a slip that returns on another day is a gap, and a pattern needs enough evidence", () => {
+  eq(settleCauses([{ c: "calc", id: "a", d: ago(3) }, { c: "calc", id: "a", d: ago(1) }, { c: "calc", id: "b", d: ago(1) }]).map(x => x.c), ["know", "know", "calc"]);
+  eq(settleCauses([{ c: "calc", id: "a", d: ago(1) }, { c: "calc", id: "a", d: ago(1) }]).map(x => x.c), ["calc", "calc"], "same day is one slip");
+  const since = (d) => daysBetween(d, T), two = causeTotals([{ c: "word", n: 3, id: "a", d: ago(2) }, { c: "word", n: 3, id: "b", d: ago(2) }]);
+  eq(causeToFix(two, {}, since), null);
+  const three = causeTotals(["a", "b", "c"].map(id => ({ c: "word", n: 1, id, d: ago(2) })).concat({ c: null, n: 9, id: "d", d: ago(1) }));
+  eq(causeToFix(three, {}, since), "word"); eq(three.unsure, 1, "unsure ones aren't counted");
+  eq(causeToFix(three, { word: { d: ago(1) } }, since), null, "rests after a set"); eq(causeToFix(three, { word: { d: ago(5) } }, since), "word", "back with new evidence"); eq(causeToFix(three, { word: { d: ago(2) } }, since), null);
+});
+test("causes: command words, only when there is exactly one", () => {
+  eq(commandOf("Explain why the rate falls."), "explain"); eq(commandOf("The graph shows a rate.\nCalculate the rate at 10 s."), "calc");
+  eq(commandOf("Describe and explain the trend."), null); eq(commandOf("State the trend. Explain why."), null); eq(commandOf("Why does it fall?"), null);
+});
+test("lost marks: a marked answer saves its cause, a correction wins, and full marks clears it", () => {
+  const id = "bio-t1.0", q = LESSONS[id].questions[0], k = lockTry(id + "#0", "i dont know", "quiz"); zeroTry(k, q.marks);
+  eq([state.lost[k].g, state.lost[k].n], ["know", q.marks]); eq(routeFor(id), "know");
+  sayCause(k, "word"); eq(routeFor(id), "word"); eq(causeCounts(), { word: 1 });
+  noteLoss(k, id, q, "something", 0); eq(state.lost[k].s, "word", "kept when marked again");
+  noteLoss(k, id, q, q.ms.join(". "), q.marks); eq(state.lost[k], undefined); eq(routeFor(id), null);
+  const p = lockTry(id + "#0", "", "place"); zeroTry(p, q.marks); eq(state.lost[p], undefined, "the placement check doesn't count");
+});
+test("lost marks: the number in a calculation is compared with the mark scheme", () => {
+  const q = { q: "Calculate the mass.", marks: 2, ms: ["moles = 2.0 / 4.0 = 0.50", "mass = 0.50 × 24 = 12 g"] };
+  eq([finalState(q, "0.5 x 24 = 12"), finalState(q, "0.5 x 24 = 12000"), finalState(q, "0.5 x 24 = 12.5"), finalState(q, "I got 31"), finalState(q, "moles")], ["right", "power", "round", "wrong", null]);
+  eq(finalState({ ...q, check: { v: [-12] } }, "x\nFinal answer: -12"), "right"); eq(finalState({ ...q, check: { v: [3, 5] } }, "x\nFinal answer: 3"), "part");
+});
+test("lost marks: a point's next question matches the cause, and its review date doesn't move", () => {
+  const ids = Object.keys(LESSONS).filter(id => /^(bio|chem)/.test(id) && LESSONS[id].questions.some(ROUTE_FITS.calc) && LESSONS[id].questions.some(ROUTE_FITS.word)).slice(0, 12);
+  ok(ids.length >= 5);
+  for (const id of ids) {
+    state.lost = {}; lossOn(id, "calc", ago(1));
+    for (let i = 0; i < 5; i++) { const it = resolveSlot({ type: "slot", pointId: id, mode: "recall", review: true }, 0); if (it.route) ok(ROUTE_FITS.calc(LESSONS[id].questions[it.qi]), id + " " + it.qi); ok(it.type === "card" || LESSONS[id].questions[it.qi], "a real question"); }
+    const d = resolveSlot({ type: "slot", pointId: id, mode: "recall", route: "word" }, 0); eq([d.type, d.route], ["exam", "word"]); ok(ROUTE_FITS.word(LESSONS[id].questions[d.qi]));
+  }
+  const id = ids[0]; state = freshState(); recordAnswer(id, 1, 4, "quiz", { q: 0 }); const plain = JSON.stringify({ ...state.srs[id], missAt: 0 });
+  state = freshState(); lossOn(id, "word", T); recordAnswer(id, 1, 4, "quiz", { q: 0 }); eq(JSON.stringify({ ...state.srs[id], missAt: 0 }), plain);
+  state = freshState(); lossOn(id, "word", ago(5)); eq(routeFor(id), "word"); state.history[id] = [{ d: ago(1), p: 100, s: "quiz", q: 0 }]; eq(routeFor(id), null, "put right since");
+});
+test("lost marks: misread before, so it asks what the question wants first", () => {
+  const id = Object.keys(LESSONS).find(i => LESSONS[i].questions.some(ROUTE_FITS.read));
+  const it = resolveSlot({ type: "slot", pointId: id, mode: "recall", route: "read" }, 0);
+  eq(it.ask.right, commandOf(LESSONS[id].questions[it.qi].q)); ok(it.ask.keys.length === 3 && it.ask.keys.includes(it.ask.right));
+  for (const c of Object.keys(COMMANDS)) { const w = commandChoices({ q: { recall: "State", describe: "Describe", explain: "Explain", compare: "Compare", calc: "Calculate", evaluate: "Evaluate" }[c] + " it." }); eq([w.right, w.keys.length], [c, 3]); }
+});
+test("lost marks: Today gets one set from earlier days' evidence, in the mix-up's place", () => {
+  state.focusPlan = { ...FOCUS_DEFAULT, mine: true, start: ago(9), target: addDays(T, 90), until: addDays(T, 90) };
+  const ids = focusLessonIds().filter(id => LESSONS[id].questions.some(ROUTE_FITS.calc)).slice(0, 3); studyFor(ids); ok(ids.length === 3);
+  const before = JSON.stringify(todaySteps()); ids.forEach(id => lossOn(id, "calc", T)); eq(causeStep(), null, "today's misses don't lengthen today's list"); eq(JSON.stringify(todaySteps()), before);
+  state.lost = {}; ids.forEach(id => lossOn(id, "calc", ago(2))); const s = causeStep(); eq([s.key, s.done], ["calc", false]);
+  const x = focusExtraSteps(T); ok(x.some(y => y.k === "cause") && !x.some(y => y.k === "mixup"));
+  causeSetDone("calc", 5, 9); ok(causeStep().done, "ticked"); state.causeSets.calc.d = ago(1); eq(causeStep(), null, "then it rests");
+});
+test("lost marks: sync keeps the latest correction, and old backups open", () => {
+  const a = freshState(), b = freshState(); a.lost = { "x#0@1": { at: 5, d: T, n: 1, s: "word" }, "y#0@1": { at: 1, d: T, n: 1 } }; b.lost = { "x#0@1": { at: 9, d: T, n: 1, s: "calc" } };
+  a.updatedAt = 10; b.updatedAt = 2; for (const m of [syncMerge(a, b), syncMerge(b, a)]) { eq(m.lost["x#0@1"].s, "calc"); ok(m.lost["y#0@1"]); }
+  const old = JSON.parse(JSON.stringify(freshState())); delete old.lost; delete old.causeSets; old.history = { "bio-t1.0": [{ d: ago(3), p: 40, s: "quiz", q: 0 }] };
+  const s = migrate(old); eq([s.lost, s.causeSets, s.history], [{}, {}, old.history]);
 });
 /* ---------- Report ---------- */
 const failed = results.filter(r => r[1]);

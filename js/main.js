@@ -167,7 +167,7 @@ function start() {
   buildNav();
   initSegs();
   initTooltips();
-  watchMath(); initAnswerChecks(); initMarking(); attachVariants();
+  watchMath(); initAnswerChecks(); initMarking(); initLostMarks(); attachVariants();
   initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initSetup(); initWeek(); initLadder(); initToday(); initFocus(); initTalk(); initReview(); initMock(); initRealPapers(); initArabic();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);

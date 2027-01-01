@@ -82,6 +82,8 @@ function freshState() {
     teach: {},        // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
     events: [],       // the study log (js/activity-log.js): one entry per answer, skip, quiz or lesson, with its time and how it went
     tries: {},        // first answers, locked before marking (js/marking.js): { "pointId#q@time": { d, a, got, max, ev, fix } }
+    lost: {},         // why marks were lost (js/lost-marks.js): { "pointId#q@time": { at, d, n, of, g: guess, p, w, s?: what you said } }
+    causeSets: {},    // the last short set on each cause: { calc: { d, got, max } }
     days: {},         // the size of day done (js/week.js): { "2027-01-04": 1 (5 min), 2 (20 min) or 3 (full) }
     skip: {},         // lessons skipped by the placement check (js/setup.js): { pointId: { on, at } }
     place: null,      // the placement check: where it got to

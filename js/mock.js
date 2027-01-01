@@ -303,6 +303,7 @@ function finishMock() {
       if (unseenQuestion(it.id, it.qi)) extra.un = 1;
       const k = lockTry(it.id + "#" + it.qi, withFinal(mk.ans[i], mk.fin[i]), "mock");
       Object.assign(state.tries[k], { at: Date.now() + i, got, max: it.m, ev: mk.marked[i].ev });
+      if (noteTryLoss(k, mk.marked[i].ticks)) mk.marked[i].loss = k;   // why the marks went (js/lost-marks.js)
     }
     if (mk.secs[i] > 0) extra.t = Math.min(1800, Math.round(mk.secs[i]));
     recordAnswer(it.id, got, it.m, "mock", extra, { w: "mock", sec: extra.t, a: logText(it.t === "mcq" ? mockMcq(it).options[mk.ans[i]] : [mk.ans[i], mk.fin[i]].filter(Boolean).join(" ")) });
@@ -618,6 +619,7 @@ function mockResultHtml(r) {
     </div>
     <div class="card"><h3>Where the marks went</h3>
       ${dropped.length ? `<p class="muted">${plural(dropped.reduce((s, x) => s + x.it.m - x.got, 0), "mark")} dropped across ${plural(dropped.length, "question")}.</p>
+        ${causeLine(r.marked.map(m => m.loss).filter(Boolean))}
         ${weakIds.length ? `<div class="row"><button class="btn primary" data-mock-practise="${r.id}">Practise the ${plural(Math.min(weakIds.length, 10), "weak point")}</button></div>` : ""}
         <ul class="list">${weakIds.slice(0, 12).map(id => `<li><span>${escapeHtml(LESSONS[id].title)}</span><button class="chip-btn" data-learn="${id}">Lesson</button></li>`).join("")}</ul>`
         : `<p class="good-note">Full marks. Well done.</p>`}
@@ -634,7 +636,7 @@ function mockReviewItem(r, it, i) {
   } else {
     const q = mockQ(it), ans = String(r.ans[i] || "").trim();
     inner = `<div class="q">${questionHtml(q)}</div><div class="mock-your-text">${ans ? escapeHtml(ans) : '<span class="muted">No answer written.</span>'}</div>${r.fin?.[i] ? `<p><strong>Final answer:</strong> ${escapeHtml(r.fin[i])}</p>` : ""}
-      <div class="ms"><strong>Mark scheme</strong><ul>${q.ms.map((x, k) => `<li class="${r.marked[i].ticks?.includes(k) ? "ms-got" : ""}">${escapeHtml(x)}</li>`).join("")}</ul>${solutionHtml(q)}</div>`;
+      <div class="ms"><strong>Mark scheme</strong><ul>${q.ms.map((x, k) => `<li class="${r.marked[i].ticks?.includes(k) ? "ms-got" : ""}">${escapeHtml(x)}</li>`).join("")}</ul>${solutionHtml(q)}</div>${r.marked[i].loss ? causeHtml(r.marked[i].loss) : ""}`;
   }
   return `<details class="mock-rev ${cls}"><summary><span class="mock-chip ${cls}" aria-hidden="true">${i + 1}</span><span class="grow-1">${escapeHtml(LESSONS[it.id].title)}</span><span class="marks">${got}/${it.m}</span></summary>
     <div class="mock-rev-body">${inner}<button class="chip-btn" data-learn="${it.id}">Open the lesson</button></div></details>`;

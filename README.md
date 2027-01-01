@@ -1,10 +1,13 @@
-# A* Coach (version 6.54.0)
+# A* Coach (version 6.55.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **A route that matches why you lose marks (v6.55, `js/causes.js`, `js/lost-marks.js`).** When a written answer drops marks, the app works out the likeliest cause: didn't know it, calculation slip, misread the question, or exam wording. It says why it thinks so, asks when it can't tell, and your correction always wins. The next review of that point then matches the cause (new numbers, "what does this want?" first, or one exact term per mark), without moving review dates. A cause that keeps costing marks gets one short set on a full day, in place of that day's mix-up drill. **Insights > Why you lose marks** shows the pattern. It covers practice, lessons, mocks and the exam questions in Learn by quiz; on real Pearson questions you pick the cause yourself. Multiple choice, swipe cards and voice answers aren't included.
+  - *Basis:* the causes follow Newman's error analysis ([Ellerton & Clements 1996](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/1996%20Annual%20Conference%20Proceedings/RP_Ellerton_Clements_1996.pdf)), where choosing the wrong method was the largest group, so a slip repeated on another day counts as a knowledge gap. Pearson examiners describe the same losses ([WBI14, 2024](https://qualifications.pearson.com/content/dam/pdf/International-Advanced-Level/Biology/2018/Exam-materials/wbi14-01-pef-20240815.pdf)). Feedback that explains what went wrong and what to do next has larger average effects than right/wrong feedback ([Wisniewski et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456)). Only reflecting on mistakes did little in one large chemistry course where few students did it ([study](https://files.eric.ed.gov/fulltext/EJ1290331.pdf)), so here the cause changes the practice.
+  - *Limits:* the clues and their weights are set by hand, not learnt from real students. They were checked on made-up answers only, and misreading is the hardest to spot. The combination hasn't been tested in a study. `js/causes.js` holds no subject content, so it can be reused for other subjects.
 - **Step-by-step Maths teaching for all of M1 and S1 (v6.54).** 31 new "Learn it" lessons with force diagrams, motion graphs, Venn diagrams and worked examples up to A*. AI-written; every worked answer was recomputed separately, but no teacher has reviewed them.
 - **Step-by-step Maths teaching for all of P1 and P2 (v6.53).** 22 new "Learn it" lessons: what each idea means and why it works, worked examples, common mistakes, checks with feedback and diagrams drawn from the real functions. AI-written; every worked answer was recomputed separately, but no teacher has reviewed them.
 - **Learn by quiz for every Biology lesson** (v6.52): the last 49, on energy, ecosystems, immunity, respiration, muscles, the kidney, nerves, gene technology and Unit 6 practical skills. All 199 Chemistry and Biology lessons now have one.
@@ -133,6 +136,7 @@ Optional. Settings → Sync between devices keeps the same progress on every dev
 | `js/explain.js` | Explanations for lost marks, and question types |
 | `js/weakness.js` | Recurring weaknesses |
 | `js/adapt.js` | Self-learning coach |
+| `js/causes.js`, `js/lost-marks.js` | Why marks were lost (the engine, free of subject content) and the route that follows from it |
 | `js/feed.js` | Swipe feed |
 | `js/home.js` | Overview, subject spaces and the subject switcher |
 | `js/teach.js`, `js/teach-maths-p1.js`, `js/teach-bio-u1.js` | Teaching lessons ("Learn it"): the renderer, the P1 Algebra and functions lessons and the Biology Unit 1 lessons (`TEACH`) |
