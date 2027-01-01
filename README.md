@@ -1,10 +1,11 @@
-# A* Coach (version 6.52.0)
+# A* Coach (version 6.53.0)
 
 A free, offline study coach for Pearson Edexcel International A Level Biology (YBI11), Chemistry (YCH11), Mathematics (YMA01), Further Mathematics (YFM01, if you take it) and Physics (YPH11). It works in any browser and installs on a phone as an app (see `PHONE-SETUP.md`).
 
 Live app: https://majeed1108-commits.github.io/astar-planner/
 
 ## What's in it
+- **Step-by-step Maths teaching for all of P1 and P2 (v6.53).** 22 new "Learn it" lessons: what each idea means and why it works, worked examples, common mistakes, checks with feedback and diagrams drawn from the real functions. AI-written; every worked answer was recomputed separately, but no teacher has reviewed them.
 - **Learn by quiz for every Biology lesson** (v6.52): the last 49, on energy, ecosystems, immunity, respiration, muscles, the kidney, nerves, gene technology and Unit 6 practical skills. All 199 Chemistry and Biology lessons now have one.
 - **Learn by quiz for Biology Unit 2 and the Unit 3 practical lessons** (v6.51): 29 more lessons, on cells, plants, biodiversity and practical skills.
 - **Learn by quiz for Biology Unit 1 (v6.50, `js/quiz-bio-t1.js`, `js/quiz-bio-t2.js`):** all 23 Topic 1 and 2 lessons (water, carbohydrates and lipids, circulation, CVD and risk, membranes, proteins, enzymes, DNA, inheritance and screening) can now be learnt entirely by answering questions. Original questions, every number worked out in code. Written by AI and not reviewed by a teacher.
