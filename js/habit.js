@@ -3,14 +3,12 @@
    Rules this file keeps:
    - Every reward comes from real evidence: an answer, a lesson, a paper
      or a mock. Opening the app earns nothing.
-   - Streaks count study days, and saved rest days bridge a missed day.
-     A broken streak is never shamed: the app offers a short way back.
+   - A weekly target counts study days (js/week.js). There is no daily streak to
+     lose: a missed day is never shamed, and Monday always starts fresh.
    - No "one more" offers late at night or after a long sitting.
    - Predictions and mastery are never inflated to make a reward look bigger.
    ======================================================================= */
 const HABIT = {
-  restMax: 2,          // rest days you can hold
-  restEvery: 7,        // one rest day earned for every 7 study days in a row
   lateFrom: 23, lateTo: 5,   // no nudges to keep going between 11 pm and 5 am
   longSitting: 45,     // minutes: after this, suggest a break instead of another round
   sittingGap: 20,      // minutes without an answer that end a sitting
@@ -19,8 +17,6 @@ const HABIT = {
 };
 function habit() {
   const h = state.habit ||= {};
-  h.rest ||= {}; h.earned ||= {};
-  if (typeof h.restDays !== "number") h.restDays = 1;   // everyone starts with one rest day
   return h;
 }
 // Reminder times after 9:30 pm or before 6 am eat into sleep (Settings says so).
@@ -30,21 +26,10 @@ const isNewUser = () => totalAnswers() === 0 && !state.papers.length && !Object.
 const subjectStarted = (k) => Object.keys(state.history).some(id => state.history[id].length && pointInfo(id)?.subjectKey === k);
 // No answers, papers or results in this subject yet.
 const subjectFresh = (k) => !subjectStarted(k) && !state.papers.some(p => unitByCode(p.unit)?.subjectKey === k) && !Object.keys(state.results).some(c => unitByCode(c)?.subjectKey === k);
-/* ---------- Early days ----------
-   A grade from three answers would mostly be noise, and a "U" after a first try
-   teaches nothing. Until a subject has 10 answers (or a paper or result), the
-   app shows how close the first estimate is instead of a grade. Nothing is
-   faked: the estimate appears, with its range, as soon as there is enough evidence. */
-const ESTIMATE_AT = 10;
-function subjectAnswers(k) {
-  let n = 0;
-  for (const [id, h] of Object.entries(state.history)) if (pointInfo(id)?.subjectKey === k) n += h.length;
-  return n;
-}
-const subjectHasPapers = (k) => state.papers.some(p => unitByCode(p.unit)?.subjectKey === k) || Object.keys(state.results).some(c => unitByCode(c)?.subjectKey === k);
-// v6.39: a predicted grade after 2 of 98 lessons says nothing about ability (it showed U and
-// "Chance of A*: 0%"). It stays hidden until most of a unit (GRADE_AFTER of its lessons) is
-// learnt, or a paper or result is logged; lessons learnt are shown instead.
+const subjectHasPapers = (k) => state.papers.some(p => realPaper(p) && unitByCode(p.unit)?.subjectKey === k) || Object.keys(state.results).some(c => unitByCode(c)?.subjectKey === k);
+// v6.43: no predicted grade at all without real exam evidence: a Pearson paper, a timed section of one
+// or an official result. Lessons and quizzes show what you've learnt, not how you score in an exam.
+// Until then, lessons learnt are shown instead, in the unit that's furthest on.
 const GRADE_AFTER = 0.75;
 function gradeUnitProgress(k) {
   let best = null;
@@ -56,40 +41,27 @@ function gradeUnitProgress(k) {
   });
   return best || { code: "", n: 0, of: 1, total: 0 };
 }
-const gradeHidden = (k) => !subjectHasPapers(k) && (() => { const g = gradeUnitProgress(k); return g.n < g.of; })();
-const subjectEarly = (k) => !subjectHasPapers(k) && (subjectAnswers(k) < ESTIMATE_AT || gradeHidden(k));
-// What the early ring and bar count: answers at first, then lessons learnt in the furthest unit.
+// One section in Unit 1 can't say what six units would come to: the units not reached would count as 0 and it
+// would read "U". So the subject grade waits for real marks in half the units; each unit's own shows at once.
+function unitsWithMarks(k) {
+  const mine = (state.form?.units || []).filter(c => unitByCode(c)?.subjectKey === k), all = mine.length ? mine : allUnits().filter(u => u.subjectKey === k).map(u => u.code);
+  return { n: all.filter(c => state.results[c] !== undefined || state.papers.some(p => p.unit === c && realPaper(p))).length, of: all.length };
+}
+const gradeHidden = (k) => { const u = unitsWithMarks(k); return !u.n || u.n < u.of / 2; };
+const subjectEarly = gradeHidden;
+// What the early ring and bar count: lessons learnt in the furthest unit.
 function estimateProgress(k) {
-  if (subjectAnswers(k) < ESTIMATE_AT) return { n: subjectAnswers(k), of: ESTIMATE_AT, unit: "answers", label: "Answers towards a first predicted grade" };
   const g = gradeUnitProgress(k);
-  return { n: g.n, of: g.of, unit: "lessons", code: g.code, total: g.total, label: `Lessons learnt towards a first predicted grade (${g.code})` };
+  return { n: g.n, of: g.of, unit: "lessons", code: g.code, total: g.total, label: `Lessons learnt in ${g.code}` };
 }
 function estimateBlock(k, cls = "") {
-  const e = estimateProgress(k), left = e.of - e.n;
-  const text = e.unit === "answers"
-    ? (e.n ? `${plural(left, "more answer")} to your first estimate` : `Your first estimate comes after ${ESTIMATE_AT} answers`)
-    : `${e.n} ${e.code} lessons learnt. A predicted grade appears after ${e.of} of its ${e.total}, so it reflects what you've studied, not what you haven't reached yet.`;
+  const e = estimateProgress(k);
+  const text = `${plural(e.n, `${e.code} lesson`)} learnt. ${subjectHasPapers(k) ? (u => `Real exam marks in ${u.n} of ${u.of} units so far. The grade for the whole subject appears at ${Math.ceil(u.of / 2)}, because units you haven't reached would drag it down unfairly.`)(unitsWithMarks(k)) : "A predicted grade needs real exam marks. Your first timed section of a Pearson paper gives you one for that unit."}`;
   return `<div class="estimate ${cls}"><div class="progress" role="progressbar" aria-label="${escapeHtml(e.label)}" aria-valuemin="0" aria-valuemax="${e.of}" aria-valuenow="${e.n}"><span style="width:${e.n / e.of * 100}%"></span></div>
     <span>${text}</span></div>`;
 }
 function lastStudyDayBefore(day) {
   return Object.keys(state.activity).filter(d => d < day && activeDay(state.activity[d])).sort().pop() || null;
-}
-
-/* ---------- Rest days ----------
-   A short gap (no more days than the rest days you hold) is bridged so the
-   streak carries on. A longer gap isn't bridged and no rest days are spent:
-   the streak starts again with the next answer. */
-function applyRestDays(today = todayStr()) {
-  const h = habit(), last = lastStudyDayBefore(today);
-  if (!last) return 0;
-  const missing = [];
-  for (let d = addDays(last, 1); d < today; d = addDays(d, 1)) if (!h.rest[d]) missing.push(d);
-  if (!missing.length || missing.length > h.restDays) return 0;
-  missing.forEach(d => { h.rest[d] = true; });
-  h.restDays -= missing.length;
-  h.restNote = { day: today, n: missing.length };
-  return missing.length;
 }
 
 /* ---------- After every piece of study (called from logActivity) ---------- */
@@ -98,11 +70,7 @@ function habitAfterStudy() {
   // A sitting: answers with no gap longer than 20 minutes.
   if (!h.sitting || now - h.sitting.last > HABIT.sittingGap * 60000) h.sitting = { start: now, last: now };
   else h.sitting.last = now;
-  const streak = currentStreak();
-  if (streak > 0 && streak % HABIT.restEvery === 0 && !h.earned[today]) {
-    h.earned[today] = streak;
-    if (h.restDays < HABIT.restMax) { h.restDays++; h.newRest = today; }
-  }
+  if (typeof markDay === "function") markDay(today);
   const t = sumActivity(today);
   if (t.questions >= state.goals.daily && h.goalDay !== today) {
     h.goalDay = today;
@@ -130,20 +98,17 @@ function sessionRewards(results, { dayWasActive = true } = {}) {
   const dueTomorrow = Object.entries(state.srs).filter(([id, s]) => s.due && s.due <= tomorrow && s.due > today && LESSONS[id] && pointInfo(id)).length;
   return {
     lit, boxUp, longTerm, fixed, dueTomorrow,
-    streak: currentStreak(),
-    secured: !dayWasActive && activeDay(state.activity[today]),
-    restEarned: habit().newRest === today
+    secured: !dayWasActive && activeDay(state.activity[today])
   };
 }
 // The "what you earned" list. Each line is a fact about your evidence, so it varies with what you actually did.
 function rewardsHtml(rw) {
   const items = [];
-  if (rw.secured) items.push(["flame", rw.streak > 1 ? `Day ${rw.streak} of your streak` : "Streak started", rw.streak > 1 ? "Today counts. Come back tomorrow to keep it going." : "Study tomorrow and it becomes 2 days."]);
+  if (rw.secured) { const w = weekState(); items.push(["flame", w.done >= w.goal ? `Week target met: ${w.done} study days` : `Study day ${w.done} of ${w.goal} this week`, w.done >= w.goal ? "Anything more this week is a bonus." : w.spare > 0 ? `You still have ${plural(w.spare, "spare day")} this week.` : "Today counts."]); }
   if (rw.lit.length) items.push(["spark", `${plural(rw.lit.length, "new point")} lit up`, "These points now have evidence, so the coach can plan around them."]);
   if (rw.longTerm.length) items.push(["shield", `${plural(rw.longTerm.length, "point")} in long-term memory`, "Predicted to last more than 3 weeks before it fades."]);
   else if (rw.boxUp.length) items.push(["up", `${plural(rw.boxUp.length, "point")} moved up a memory box`, "You'll remember these for longer, so their next review is further away."]);
   if (rw.fixed.length) items.push(["redo", `Fixed ${plural(rw.fixed.length, "misconception")}`, "You were sure and wrong before. Now you're right."]);
-  if (rw.restEarned) items.push(["shield", "Rest day earned", `For 7 study days in a row. You hold ${plural(habit().restDays, "rest day")}: one covers a missed day so your streak carries on.`]);
   if (!items.length) return "";
   return `<div class="earned" aria-label="What you earned"><p class="eyebrow">What you earned</p><ul>${items.map(([ic, t, d], i) =>
     `<li style="--i:${i}"><span class="earned-icon">${icon(ic, 18)}</span><span><strong>${escapeHtml(t)}</strong><span class="muted">${escapeHtml(d)}</span></span></li>`).join("")}</ul></div>`;
@@ -210,7 +175,7 @@ function starterSummaryHtml(q) {
     <div class="map-dots" aria-label="${n} of ${pts.length} ${escapeHtml(unit.code)} points now have evidence">${dots}</div>
     <p class="muted small">${escapeHtml(unit.code)}: ${n} of ${pts.length} points lit. Each dot is one point in the specification.</p>
     ${rewardsHtml(sessionRewards(q.results, { dayWasActive: q.dayWasActive }))}
-    <p class="muted">Your first predicted grade appears after ${ESTIMATE_AT} answers in a subject, with an honest range. It is never padded to look better.</p>
+    <p class="muted">Your first predicted grade appears after a timed section of a real Pearson paper, with an honest range. It is never padded to look better.</p>
     <div class="row">${lateNight() ? "" : `<button class="btn primary" data-habit="more" data-subject="${k}">Keep going: 5 more (about 3 min)</button>`}
       ${Object.keys(state.examDates).length ? "" : `<button class="btn" data-go="plan">Add my exam dates</button>`}
       <button class="btn ghost" data-go="coach">Done for now</button></div>
@@ -256,12 +221,12 @@ function comebackCard() {
   const today = todayStr();
   if (isNewUser() || activeDay(state.activity[today]) || lateNight()) return "";   // no nudges late at night
   const last = lastStudyDayBefore(today);
-  if (!last || daysBetween(last, today) < 3 || currentStreak() > 0) return "";
-  const due = dueIds().filter(inScope).length, best = bestStreak();
+  if (!last || daysBetween(last, today) < 3) return "";
+  const due = dueIds().filter(inScope).length;
   return `<div class="card comeback">
     <div><p class="eyebrow">Welcome back</p><h3>Everything is where you left it</h3>
       <p>Memory fades a little between sessions; it doesn't vanish. The quickest way back in is a 5-minute review of what slipped most${due ? ` (${plural(due, "point")} ready)` : ""}.</p>
-      ${best >= 3 ? `<p class="muted">Your best streak is ${best} days. Today's first answer starts a new one.</p>` : ""}</div>
+</div>
     <button class="btn primary" data-habit="comeback">Start a 5-minute review</button>
   </div>`;
 }
@@ -269,11 +234,11 @@ function comebackCard() {
 /* ---------- Late at night ---------- */
 function lateNote() {
   if (!lateNight()) return "";
-  return `<div class="notice rest-note"><div><strong>It's late.</strong><p class="muted">Sleep is when today's learning gets stored, so tonight anything more is a bonus, not a target. If you've studied today, your streak is already safe.</p></div></div>`;
+  return `<div class="notice rest-note"><div><strong>It's late.</strong><p class="muted">Sleep is when today's learning gets stored, so tonight anything more is a bonus, not a target. Anything you've done today already counts.</p></div></div>`;
 }
 
 /* ---------- Busy but not learning ----------
-   If most of this week's answers were quick recall cards, the streak is real
+   If most of this week's answers were quick recall cards, the study is real
    but the grade won't move much. Say so, kindly. */
 function balanceNote() {
   const from = addDays(todayStr(), -6);
@@ -282,16 +247,6 @@ function balanceNote() {
   if (all < 30 || quick / all < 0.7) return "";
   return `<div class="notice"><div><strong>Mix in some exam questions</strong><p class="muted">${Math.round(quick / all * 100)}% of this week's answers were quick recall cards. They keep facts fresh, but written and calculation questions are what move your grade.</p></div>
     <button class="btn" data-habit="exam">Exam questions</button></div>`;
-}
-
-/* ---------- Streak chips (Overview and Coach) ---------- */
-function streakChips() {
-  const h = habit(), streak = currentStreak(), today = sumActivity(todayStr()), goal = state.goals.daily;
-  const restTip = `Rest days: you hold ${h.restDays} of ${HABIT.restMax}. One covers a missed day so your streak carries on. You earn one for every ${HABIT.restEvery} study days in a row.`;
-  const note = h.restNote?.day === todayStr() ? `<span class="w-chip rest" data-tip="${escapeHtml(restTip)}">${icon("shield", 16)}Rest day used, streak kept</span>` : "";
-  return `<span class="w-chip ${streak ? "on" : ""}">${icon("flame", 16)}${streak ? `${streak}-day streak` : "Start a streak today"}</span>
-    ${note || (h.restDays && !isNewUser() ? `<span class="w-chip" data-tip="${escapeHtml(restTip)}" tabindex="0">${icon("shield", 16)}${plural(h.restDays, "rest day")}</span>` : "")}
-    <span class="w-chip ${today.questions >= goal ? "on" : ""}">${icon("check", 16)}${today.questions ? `${today.questions} of ${goal} questions today` : `Today: ${goal} questions`}</span>`;
 }
 
 /* ---------- Study habit (Insights): stickiness and learning, side by side ---------- */
@@ -323,8 +278,6 @@ function habitCard() {
 
 /* ---------- Clicks ---------- */
 function initHabit() {
-  const used = applyRestDays();
-  if (used) { save(); setTimeout(() => toast(`Rest day used: your streak carries on. ${plural(habit().restDays, "rest day")} left.`), 800); }
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-starter],[data-habit]");
     if (!t) return;

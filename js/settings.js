@@ -1,7 +1,7 @@
 /* =======================================================================
    SETTINGS: goals, theme, backup and restore, snapshots, privacy.
    ======================================================================= */
-const APP_VERSION = "6.42.0";
+const APP_VERSION = "6.43.0";
 
 function hasProgress() {
   return Object.keys(state.history).length + state.papers.length + Object.keys(state.ratings).length > 0;
@@ -55,13 +55,17 @@ function renderSettings() {
       <p class="muted">Only Pearson Edexcel IAL is covered at the moment. The topic list was checked against the specification; lesson notes paraphrase it, so use the official document for exact wording. Other boards (AQA, OCR, CIE) have different content and are not supported yet.</p></div>
     ${mathsUnitsCard()}
     ${furtherCard()}
+    ${planCard()}
     <div class="card"><h3>Goals</h3>
       <div class="row">
         <div><label for="goal-daily">Questions per day</label><input type="number" inputmode="numeric" id="goal-daily" min="1" max="200" class="num" value="${state.goals.daily}"></div>
         <div><label for="goal-minutes">Study minutes per day</label><input type="number" inputmode="numeric" id="goal-minutes" min="15" max="600" step="15" class="num" value="${state.goals.minutes || 120}"></div>
         <div><label for="goal-papers">Past papers per week</label><input type="number" inputmode="numeric" id="goal-papers" min="0" max="20" class="num" value="${state.goals.weeklyPapers}"></div>
       </div>
-      ${typeof focusPlan === "function" && focusPlan() ? `<label class="check-row"><input type="checkbox" id="focus-on" ${focusPlan().off ? "" : "checked"}> ${escapeHtml(board().subjects[focusPlan().subject].name)} first: one lesson a day, finishing by ${niceDate(focusPlan().target)}. Today's list shows only ${escapeHtml(board().subjects[focusPlan().subject].name)} until ${niceDate(focusPlan().until)}.</label>` : ""}</div>
+      <div class="row">
+        <div><label for="goal-days">Study days a week</label><input type="number" inputmode="numeric" id="goal-days" min="1" max="7" class="num" value="${weekDays()}"></div>
+        <div><label for="goal-size">Usual size of day</label><select id="goal-size">${[[1, "5 minutes"], [2, "20 minutes"], [3, "Full lesson"]].map(([v, l]) => `<option value="${v}" ${usualSize() === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      </div></div>
     <div class="card"><h3>Reminders</h3>
       <p class="muted">A web app can't reliably wake your phone, so reminders go in your calendar instead. This file adds a daily revision reminder at the time you choose${upcomingExams().length ? ", plus each exam date with an alert a week before" : ""}. Open it on your phone to add it.</p>
       <div class="row"><div><label for="remind-time">Daily reminder time</label><input type="time" id="remind-time" value="${escapeHtml(state.reminder?.time || "18:00")}"></div>
@@ -92,6 +96,16 @@ function renderSettings() {
     <div class="card"><h3>About</h3>
       <p class="muted">A* Coach ${APP_VERSION} · Pearson Edexcel IAL ${escapeHtml(Object.values(board().subjects).map(s => `${s.name} (${s.code})`).join(", "))}. Notes and questions are written for revision and paraphrase the specification; always check the official documents. Not affiliated with Pearson.</p>
       <button class="btn danger" id="reset">Clear all my data</button></div>`;
+}
+
+// The plan Today's list follows, and how to change it.
+function planCard() {
+  const f = focusPlan();
+  if (!f) return `<div class="card"><h3>Your plan</h3><p class="muted">No plan yet. Pick your subjects, units and exam dates, and Today's list follows them.</p><button class="btn primary" data-setup-open="1">Make my plan</button></div>`;
+  return `<div class="card"><h3>Your plan</h3>
+    <p><strong>${escapeHtml(focusName())}${f.mine ? "" : " first"}</strong>${f.units ? `: ${f.units.join(", ")}` : ""}. Lessons finished by ${niceDate(f.target)} ${f.target.slice(0, 4)}. ${focusPace().text}</p>
+    <label class="check-row"><input type="checkbox" id="focus-on" ${f.off ? "" : "checked"}> Today's list shows only ${escapeHtml(focusName())} until ${niceDate(f.until)}.</label>
+    <div class="row"><button class="btn" data-focus="pace">Change the pace</button><button class="btn ghost" data-setup-open="1">Change subjects, units or dates</button>${f.mine && placeCanGoOn() ? `<button class="btn ghost" data-place="start">Placement check</button>` : ""}</div></div>`;
 }
 
 // Which two applied units the student sits for Mathematics. Lessons, quizzes, the plan and predictions follow this.
@@ -149,9 +163,10 @@ function applyTheme() {
 
 function restoreData(data, reason) {
   takeSnapshot("before " + reason, true);
-  const log = logJoin(state.events, data.events);
-  state = migrate(data);
+  const log = logJoin(state.events, data.events), tries = state.tries;
+  state = migrate(data); attachVariants();
   state.events = log;
+  state.tries = Object.assign({}, tries, state.tries); trimTries(state);
   syncNewEpoch();   // this copy replaces the one on your other devices
   save();
   toast("Restored. Reloading…");
@@ -179,7 +194,9 @@ function initSettings() {
     if (t.id === "goal-daily") { state.goals.daily = clamp(Math.round(Number(t.value)) || 10, 1, 200); t.value = state.goals.daily; save(); toast("Goal saved."); }
     if (t.id === "remind-time" && /^\d\d:\d\d$/.test(t.value)) { state.reminder = { time: t.value }; save(); $("remind-late").hidden = !lateReminder(t.value); }
     if (t.id === "goal-minutes") { state.goals.minutes = clamp(Math.round(Number(t.value)) || 120, 15, 600); t.value = state.goals.minutes; save(); toast(`Saved. Up to ${reviewBudget()} reviews a day; the rest of the time is new learning and exam practice.`); }
-    if (t.id === "focus-on") { focusPlan().off = !t.checked; save(); toast(t.checked ? "Chemistry-first plan on." : "Showing every subject on Today's list."); }
+    if (t.id === "goal-days") { state.goals.days = clamp(Math.round(Number(t.value)) || 5, 1, 7); save(); toast(`${plural(weekDays(), "study day")} a week.`); }
+    if (t.id === "goal-size") { state.goals.size = Number(t.value); save(); toast("Saved."); }
+    if (t.id === "focus-on") { focusPlan().off = !t.checked; save(); toast(t.checked ? "Your plan is on." : "Showing every subject on Today's list."); }
     if (t.id === "goal-papers") { state.goals.weeklyPapers = clamp(Math.round(Number(t.value)) || 0, 0, 20); t.value = state.goals.weeklyPapers; save(); toast("Goal saved."); }
     if (t.id === "import") {
       const file = t.files[0]; t.value = "";
@@ -216,7 +233,7 @@ function initSettings() {
       if (s && confirm(`Go back to your data from ${niceDate(s.date)}? Your current data is kept as a snapshot first.`)) restoreData(JSON.parse(s.data), "snapshot restore");
     }
     if (t.id === "reset") {
-      if (!confirm("Delete all your answers, papers, results, streaks and plan from this phone? A snapshot is kept so you can undo from this page.")) return;
+      if (!confirm("Delete all your answers, papers, results and plan from this phone? A snapshot is kept so you can undo from this page.")) return;
       takeSnapshot("before clearing", true);
       state = freshState(); syncNewEpoch(); save(); location.reload();
     }

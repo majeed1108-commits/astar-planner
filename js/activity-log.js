@@ -63,7 +63,7 @@ function logQuestion(e) {
     if (e.k === "q") { const c = quizCard(e.id, e.q); return c ? c.mk(e.v || 0).q.split("\n")[0] : ""; }
     if (e.k === "chk") { const [p, b] = e.q.split(".").map(Number); return TEACH[e.id].parts[p].b[b].q; }
     if (e.k === "gcse") return REFRESHERS[e.r].checks[e.q].q;
-    if (e.q !== undefined) return LESSONS[e.id].questions[e.q].q;
+    if (e.q !== undefined) return LESSONS[e.id]?.questions[e.q]?.q || "";
     if (e.ck) return feedCards(e.id).find(c => c.key === e.ck).front;
     if (e.n !== undefined && e.k === "ans") return mcqPool(e.id)[e.n][0];
   } catch {}

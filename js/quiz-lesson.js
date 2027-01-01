@@ -144,7 +144,11 @@ function quizSolve(id) {
 // Exam question: the marks you ticked. Skills you dropped come back before the question does.
 function quizExamDone(id) {
   const run = quizRuns[id], cur = run.cur, rec = quizRec(id), ms = cur.x.ms;
-  const got = ms.filter((_, i) => cur.main.had[i]).length, first = !(cur.k in rec.f);
+  const ticked = ms.map((_, i) => i).filter(i => cur.main.had[i]), lines = { marks: ms.length, ms: ms.map(m => m[0].replace(/\*\*/g, "")) };
+  const looks = markFlags(lines, cur.main.text, ticked);
+  if (looks.length && !cur.look) { cur.look = looks; return; }   // once: look again, then it's your call
+  const doubt = looks.filter(f => f.t !== "h").length;
+  const got = ticked.length, first = !(cur.k in rec.f);
   cur.missed = got < ms.length; cur.got = got;
   quizSolve(id);
   if (cur.missed) {
@@ -153,7 +157,7 @@ function quizExamDone(id) {
     run.queue = again.concat(run.queue.filter(k => k !== cur.k)); run.queue.splice(Math.max(again.length, Math.min(QUIZ_BACK, run.queue.length)), 0, cur.k);
     cur.again = again.length;
   }
-  if (first && cur.c.g === "exam") recordAnswer(id, got, ms.length, "quiz", {}, null);
+  if (first && cur.c.g === "exam") recordAnswer(id, got, ms.length, "quiz", doubt && (got - doubt) / ms.length < 0.67 ? { u: 1 } : {}, null);
   save();
 }
 const quizScore = (id) => { const f = Object.values(quizRec(id).f); return f.length ? Math.round(f.reduce((a, b) => a + b, 0) / f.length * 100) : 0; };
@@ -243,11 +247,11 @@ function quizExamHtml(id, cur) {
   const p = cur.main, x = cur.x, cards = QUIZ[id].cards;
   return `<div class="ql-q">${quizText(x.q)} <span class="marks">[${x.marks}]</span></div>
     <label class="ql-label" for="ql-exam">${cur.c.g === "explain" ? "Your explanation" : "Your working"}</label>
-    <textarea id="ql-exam" data-ql-exam placeholder="Write it here or on paper, as you would in the exam" ${cur.solved ? "readonly" : ""}>${escapeHtml(p.text)}</textarea>
-    ${!p.show ? `<button type="button" class="btn primary" data-ql-ms>${cur.c.g === "explain" ? "Compare with the key points" : "Show the mark scheme"}</button>` : `<div class="ql-ms"><strong>${cur.c.g === "explain" ? "Key points" : "Mark scheme"}</strong><p class="muted small">${cur.c.g === "explain" ? "Tick each point you made. Your own words are fine if the meaning is the same." : "Tick each mark you earned. If a wrong number was carried through correct steps, the later marks still count."}</p>
-      <ul class="t-had">${x.ms.map(([line, k], i) => `<li><label><input type="checkbox" data-ql-had="${i}" ${p.had[i] ? "checked" : ""} ${cur.solved ? "disabled" : ""}><span>${quizText(line)}<small class="ql-why">You practised this in question ${cards.findIndex(c => c.k === k) + 1}</small></span></label></li>`).join("")}</ul>
+    <textarea id="ql-exam" data-ql-exam placeholder="Write it here, as you would in the exam. On paper? Type your main steps and final answer" ${cur.solved || p.show ? "readonly" : ""}>${escapeHtml(p.text)}</textarea>
+    ${!p.show ? `<button type="button" class="btn primary" data-ql-ms>${cur.c.g === "explain" ? "Lock it in and compare" : "Lock it in and check"}</button>` : `<div class="ql-ms"><strong>${cur.c.g === "explain" ? "Key points" : "Mark scheme"}</strong><p class="muted small">${cur.c.g === "explain" ? "Tick each point you made. Your own words are fine if the meaning is the same." : "Tick each mark you earned. If a wrong number was carried through correct steps, the later marks still count."}</p>
+      <ul class="t-had">${x.ms.map(([line, k], i) => `<li><label><input type="checkbox" data-ql-had="${i}" ${p.had[i] ? "checked" : ""} ${cur.solved || cur.none ? "disabled" : ""}><span>${quizText(line)}${!cur.solved && cur.look?.some(f => f.i === i) ? `<em class="mb-flag ${cur.look.find(f => f.i === i).t}">${FLAG_TEXT[cur.look.find(f => f.i === i).t]}</em>` : ""}<small class="ql-why">You practised this in question ${cards.findIndex(c => c.k === k) + 1}</small></span></label></li>`).join("")}</ul>
       ${x.also ? `<p class="ql-also"><strong>Also accepted:</strong> ${quizText(x.also)}</p>` : ""}
-      ${cur.solved ? quizFeedback(!cur.missed, `${cur.got} out of ${x.marks}.`, cur.missed ? `${cur.again ? `First you'll go back over the ${cur.again === 1 ? "skill" : `${cur.again} skills`} you dropped. Then this` : "This"} question comes back with different details.` : "Full marks.") : `<button type="button" class="btn primary" data-ql-marks>Save my marks</button>`}</div>`}`;
+      ${cur.solved ? quizFeedback(!cur.missed, `${cur.got} out of ${x.marks}.`, cur.missed ? `${cur.again ? `First you'll go back over the ${cur.again === 1 ? "skill" : `${cur.again} skills`} you dropped. Then this` : "This"} question comes back with different details.` : "Full marks.") : `${cur.none ? `<p class="muted small">Nothing written, so 0 this time. Read the points, and the question comes back.</p>` : cur.look?.length ? `<p class="mb-check" role="status"><strong>${plural(cur.look.length, "mark")} to look at again.</strong> Change a tick if you agree, then save.</p>` : ""}<button type="button" class="btn primary" data-ql-marks>Save my marks</button>`}</div>`}`;
 }
 function quizDoneHtml(id) {
   const rec = quizRec(id), missed = QUIZ[id].cards.filter(c => rec.f[c.k] === 0), due = state.srs?.[id]?.due;
@@ -353,7 +357,7 @@ function initQuizLesson() {
     }
     if (d.qlTick !== undefined) { const p = cur.main; p.on[d.qlTick] = !p.on[d.qlTick]; return redraw(`[data-ql-tick="${d.qlTick}"]`); }
     if (d.qlShow !== undefined) { quizActive(cur).show = true; cur.help = 1; quizMiss(cur); return redraw("[data-ql-num]"); }
-    if (d.qlMs !== undefined) { cur.main.show = true; return redraw("[data-ql-had]"); }
+    if (d.qlMs !== undefined) { cur.main.show = true; cur.none = isNoAnswer(cur.main.text); if (cur.none) cur.main.had = {}; return redraw("[data-ql-had]"); }
     if (d.qlMarks !== undefined) quizExamDone(id);
     else if (d.qlCheck !== undefined) quizCheck(id);
     else quizPick(id, d);

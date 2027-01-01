@@ -20,10 +20,16 @@ function unitLessonCount(code) {
   const ids = unitPoints(code).filter(p => LESSONS[p.id]).map(p => p.id);
   return `${ids.filter(lessonResult).length} of ${ids.length} lessons done.`;
 }
+function marksAwayHtml(away) {
+  return `${away.length ? `<div class="away"><h4>Marks away</h4><ul class="list">${away.map(x => `<li><div class="grow-1"><strong>${x.code}: ${x.away ? `${plural(x.away, "mark")} from ${x.target === "A*" ? "A*" : "an A"}` : `at ${x.target === "A*" ? "A*" : "an A"}`}</strong> <span class="muted">about ${x.have} of ${x.max} now, ${x.need} needed on a typical paper (grade ${gradeOf(x.avg)} now)</span>
+      ${x.topics.length ? `<br><span class="muted">Lost in: ${x.topics.map(t => escapeHtml(t.title) + (t.n >= 1 ? ` (${Math.round(t.n)})` : "")).join(", ")}</span>` : ""}</div></li>`).join("")}</ul>
+      <p class="muted small">From Pearson's own boundaries. Pearson sets an A* boundary for A2 units only, so AS units aim for an A.</p></div>` : ""}`;
+}
 function predictionCard(s) {
-  // v6.39: no grade or A* chance until most of a unit is learnt (see gradeHidden in habit.js).
+  // No subject grade until half its units have real exam marks (gradeHidden in habit.js); a unit's own marks show from the first one.
   if (subjectEarly(s.subjectKey)) return `<div class="card"><p class="eyebrow">${escapeHtml(s.name)} · predicted grade</p>
-    <div class="grade-row"><span class="grade grade-none" aria-hidden="true">?</span><span>Not yet</span></div>${estimateBlock(s.subjectKey)}</div>`;
+    <div class="grade-row"><span class="grade grade-none" aria-hidden="true">?</span><span>Not yet</span></div>${estimateBlock(s.subjectKey)}${marksAwayHtml(marksAway(s.subjectKey))}</div>`;
+  const away = marksAway(s.subjectKey);
   const a2Gap = 90 - s.a2, overallGap = 80 - s.overall, rule = board().subjects[s.subjectKey].aStar;
   const advice = s.noEvidence ? "" : s.grade === "A*" ? "On course for A*. Keep the A2 papers at 90%+." :
     overallGap > 0 ? `About ${Math.ceil(overallGap)} more UMS points on average for an A, and an A2 average of 90% for A*.` :
@@ -49,6 +55,7 @@ function predictionCard(s) {
       <div class="grade-row">${s.noEvidence ? `<span class="grade grade-none" aria-hidden="true">?</span>` : gradeBadge(s.grade)}<span>${s.noEvidence ? "No evidence yet" : `${Math.round(s.overall)}% UMS overall · ${aStarText(s)}`}</span></div></div>${confChip(s.label)}</div>
     <p class="muted">${s.noEvidence ? "Answer questions or log a paper in this subject and a prediction appears here. " : ""}${s.noEvidence ? "" : s.gradeLow === s.gradeHigh ? `Likely grade ${s.grade}.` : `Likely between ${s.gradeLow} and ${s.gradeHigh}.`} ${advice}</p>
     ${board().subjects[s.subjectKey].coverage ? `<p class="muted small">${escapeHtml(board().subjects[s.subjectKey].coverage)}</p>` : ""}
+    ${marksAwayHtml(away)}
     ${chances}
     ${s.noEvidence ? "" : `<p class="muted small">Each unit's % is its predicted mark (UMS) from your answers so far, not how much of it you've done. Lessons you haven't reached count as 0, so it rises as you finish more. Tap a % to see lessons done.</p><div class="pred">${rangeScale()}${rows}</div>
     <div class="legend"><span><i class="sw band"></i>Likely range</span><span><i class="sw dotk"></i>Prediction</span><span><i class="sw line-a"></i>A and A* lines</span></div>`}
@@ -202,13 +209,14 @@ function paperTrend() {
   const units = [...new Set(papers.map(p => p.unit))].slice(0, 6);
   const series = units.map((u, si) => ({ name: u, cls: "s" + (si + 1),
     points: papers.map((p, i) => p.unit === u ? { i, y: p.ums, tip: `<b>${u} · ${escapeHtml(p.session)}</b><br>${p.score}/${p.max} raw · ${Math.round(p.ums)}% UMS (${gradeOf(p.ums)})` } : null).filter(Boolean) }));
-  const boundaryRows = papers.filter(p => p.aBoundary).map(p => [p.unit, escapeHtml(p.session), `${p.score}/${p.max}`, p.aBoundary,
-    `${p.score - p.aBoundary >= 0 ? "+" : ""}${p.score - p.aBoundary} marks`]);
+  const boundaryRows = papers.filter(p => realPaper(p) && !p.section).map(p => { const bd = p.aBoundary ? { b: [p.aStar || 0, p.aBoundary], max: p.max } : boundsFor(p.unit, p.session); if (!bd || bd.max !== p.max) return null;
+    const gap = (b) => b ? `${p.score - b >= 0 ? "+" : ""}${p.score - b}` : "–";
+    return [p.unit, escapeHtml(p.session) + (bd.typical ? " (typical)" : ""), `${p.score}/${p.max}`, `${bd.b[1]} (${gap(bd.b[1])})`, bd.b[0] ? `${bd.b[0]} (${gap(bd.b[0])})` : "not set for AS"]; }).filter(Boolean);
   return `<div class="card"><h3>Past paper trend</h3><p class="muted">Each paper converted to UMS, in the order you sat them.</p>
     ${seriesLegend(series)}${lineChart(series, { targets: [{ y: 80, label: "A 80" }, { y: 90, label: "A* 90" }], xLabels: papers.map(p => p.date ? niceDate(p.date) : ""), aria: "Past paper UMS over time" })}
     ${tableView(["Date", "Unit", "Session", "Raw", "UMS", "Grade"], papers.map(p => [p.date ? niceDate(p.date) : "–", p.unit, escapeHtml(p.session), `${p.score}/${p.max}`, Math.round(p.ums) + "%", gradeOf(p.ums)]))}
-    ${boundaryRows.length ? `<h4>Against the grade boundary</h4><div class="table-scroll"><table class="plain"><thead><tr><th>Unit</th><th>Session</th><th>Raw</th><th>A boundary</th><th>Distance</th></tr></thead><tbody>${boundaryRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
-      : `<p class="muted">Add the A boundary when you log a paper to compare against it here.</p>`}
+    ${boundaryRows.length ? `<h4>Against Pearson's grade boundaries</h4><div class="table-scroll"><table class="plain"><thead><tr><th>Unit</th><th>Session</th><th>Raw</th><th>A (distance)</th><th>A* (distance)</th></tr></thead><tbody>${boundaryRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+      : ""}
   </div>`;
 }
 
@@ -284,7 +292,7 @@ function renderInsights() {
       ${statTile(qs, "Answers", periodText())}
       ${statTile(acc === null ? "–" : acc + "%", "Accuracy", periodText(), acc !== null && prevAcc !== null ? acc - prevAcc : null)}
       ${statTile(papers.length, "Papers logged", papers.length ? `average ${Math.round(mean(papers.map(paperUms)))}% UMS` : periodText())}
-      ${statTile(currentStreak(), "Day streak", `best ${bestStreak()}`)}
+      ${(w => statTile(w.of ? `${w.n}<small>/${w.of}</small>` : "–", "Weeks on target", `${weekDays()} study days a week`))(weeksOnTarget())}
     </div>
     ${studyLogCard(subs, since)}
     ${sectionHead("Predicted grades", "predicted", "Estimates with a likely range. They get more certain as you add evidence, and are never a promise.")}
@@ -293,7 +301,7 @@ function renderInsights() {
       <ul class="tidy">
         <li>Each point's mastery comes from your marked answers (recent ones count most). Your 1-4 self-rating counts as only half an answer.</li>
         <li>Mastery fades as your predicted recall of a point drops below 90%, so you see what you'd score today.</li>
-        <li>A unit's prediction is 65% your recent past papers (converted to UMS) and 35% mastery. With no papers it's mastery alone, with low confidence.</li>
+        <li>A unit's prediction is 65% your recent past papers (converted to UMS) and 35% mastery. A short section counts for less than a full paper, and a mock made by the app counts half. With no real paper or section in a subject, no grade is shown at all.</li>
         <li>Confidence depends on how much of the unit you've shown evidence on, how many papers you've logged, and how many answers.</li>
         <li>Grade chances come from 2,000 simulated exam seasons: each unit's score varies within its likely range, partly together and partly on its own, and the IAL rules are applied to each one.</li>
         <li>Subject grade follows IAL rules. Biology and Chemistry: units 3 and 6 count half, and A* needs an A overall plus 90% average UMS across units 4, 5 and 6. Mathematics: all six units count equally, and A* needs an A overall (480 of 600 UMS) plus 180 of the 200 UMS across P3 and P4. Physics follows the Biology and Chemistry rule. Further Mathematics: all units count equally, and A* needs an A overall plus 270 of the 300 UMS across your best three A2 units (FP2, FP3, M2, M3, S2, S3).</li>
@@ -311,6 +319,8 @@ function renderInsights() {
     ${readinessTrend()}
     <div class="grid-2">${accuracyChart()}${heatmap()}</div>
     ${sectionHead("Habit and milestones", "measured", "Earned only from real evidence.")}
+    ${outcomeCard(subs)}
+    ${beforeAfterCard()}
     ${habitCard()}
     ${milestonesCard()}`;
   animateCounts($("insights"));

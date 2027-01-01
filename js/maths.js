@@ -215,8 +215,8 @@ const cssId = (s) => String(s).replace(/[^a-z0-9]/gi, "-");
 function initAnswerChecks() {
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ac-check]");
-    if (!b) return;
-    const qid = b.dataset.acCheck, [id, qi] = qid.split("#"), q = LESSONS[id]?.questions[Number(qi)];
+    if (!b || b.closest(".prelock")) return;   // before the answer is locked, it isn't checked
+    const qid = b.dataset.acCheck, [id, qi] = qid.split("#"), q = LESSONS[id]?.questions[qi];
     const input = document.querySelector(`[data-ac-input="${CSS.escape(qid)}"]`);
     if (!q || !input) return;
     answerChecks[qid] = { text: input.value, result: checkAnswer(input.value, q.check) };
@@ -245,7 +245,7 @@ function msLegend(q) {
 // A question's text, plus its data table when it has one (q.table = { cap, head: [], rows: [[]] }).
 function questionHtml(q) {
   const t = q.table;
-  return escapeHtml(q.q).replace(/\n/g, "<br>") + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "");
+  return escapeHtml(q.q).replace(/\n/g, "<br>") + (t ? `<span class="qtable-wrap"><table class="qtable">${t.cap ? `<caption>${escapeHtml(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></span>` : "") + (q.svg ? `<span class="qfig">${q.svg}</span>` : "");
 }
 // The same as plain text, for the AI tutor.
 function questionText(q) {

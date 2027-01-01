@@ -21,7 +21,7 @@ const SYNC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=gist&descr
 // Fields that describe what this device is doing right now, not your progress.
 // Everything else syncs: all subjects, the Arabic course, papers, plan, goals, theme, and the space you were last in
 // (a subject or Arabic), so the other device opens where you left off. A mock you're partway through stays on its device.
-const SYNC_LOCAL_ONLY = ["mock", "paperSit", "lastBackup"];
+const SYNC_LOCAL_ONLY = ["mock", "paperSit", "ladderSit", "lastBackup"];
 
 function syncConfig() { try { return JSON.parse(localStorage.getItem(SYNC_STORE) || "{}") || {}; } catch { return {}; } }
 function syncSaveConfig(patch) {
@@ -49,9 +49,9 @@ const SYNC_KEYED = {
   "arabic.mistakes": { key: (x) => `${x.key}|${x.first}`, pick: (n, o) => (o.fixed && !n.fixed) || (!n.fixed && (o.n || 0) > (n.n || 0)) ? o : n },
   "arabic.exams": { key: (x) => x.day, pick: (n) => n }
 };
-const SYNC_ATOMIC = ["plan", "coachDone", "examDates", "goals", "reminder", "mathsOptions", "furtherOptions", "form", "arabic.setup", "arabic.startScores"];
+const SYNC_ATOMIC = ["plan", "focusPlan", "coachDone", "examDates", "goals", "reminder", "mathsOptions", "furtherOptions", "form", "arabic.setup", "arabic.startScores"];
 // Counters: the bigger count is the truer one (never add, or a day counts twice). A pattern also covers everything under it.
-const SYNC_MAX = ["activity", "trimmed", "arabic.day", "arabic.play", "arabic.words.*.box", "arabic.words.*.r", "arabic.words.*.c", "arabic.words.*.w"];
+const SYNC_MAX = ["activity", "days", "trimmed", "arabic.day", "arabic.play", "arabic.words.*.box", "arabic.words.*.r", "arabic.words.*.c", "arabic.words.*.w"];
 // Empty (null) here means "chosen to be off", so an empty value from the newer device wins.
 const SYNC_NULL_WINS = ["furtherOptions"];
 const underAny = (path, patterns) => patterns.some(p => { const a = p.split("."); return path.length >= a.length && a.every((k, i) => k === "*" || k === path[i]); });
@@ -88,7 +88,7 @@ function mergeValue(n, o, path) {
     return lo > ln || (lo === ln && (o.reps || 0) > (n.reps || 0)) ? o : n;
   }
   // A star: the latest tap on that lesson wins, so an unstarred lesson stays unstarred.
-  if (path[0] === "stars" && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
+  if (["stars", "skip"].includes(path[0]) && path.length === 2 && isObj(n) && isObj(o)) return (o.at || 0) > (n.at || 0) ? o : n;
   // A quiz started again: that run replaces the finished one on your other devices.
   if (path[0] === "qz" && path.length === 2 && isObj(n) && isObj(o) && (n.runs || 0) !== (o.runs || 0)) return (o.runs || 0) > (n.runs || 0) ? o : n;
   if (Array.isArray(n) && Array.isArray(o)) {
@@ -96,6 +96,8 @@ function mergeValue(n, o, path) {
     if (keyed) return keyedArrays(n, o, keyed);
     return pathMatches(path, SYNC_UNION) ? unionArrays(n, o) : n;
   }
+  // The placement check: the copy that got further.
+  if (path[0] === "place" && path.length === 1 && isObj(n) && isObj(o) && (o.log || []).length > (n.log || []).length) return o;
   if (isObj(n) && isObj(o)) {
     const out = {};
     for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) out[k] = mergeValue(n[k], o[k], path.concat(k));
@@ -121,6 +123,7 @@ function syncMerge(local, remote) {
   let dropped = 0;
   for (const [id, h] of Object.entries(out.history || {})) if (Array.isArray(h) && h.length > 20) { dropped += h.length - 20; out.history[id] = h.slice(-20); }
   if (dropped) out.trimmed = (out.trimmed || 0) + dropped;
+  trimTries(out);
   logTrim(out);   // both devices keep the same newest entries of the study log
   out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
   return keepLocal(out);
@@ -319,7 +322,7 @@ async function syncBeforeStart() {
   const work = syncCore(JSON.parse(JSON.stringify(state)), (merged) => {
     if (!started) {
       syncSaveConfig({ pullAt: Date.now() });
-      state = migrate(merged);
+      state = migrate(merged); if (typeof attachVariants === "function") attachVariants();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     } else late = true;   // the app has started meanwhile: the normal sync below brings it in safely
   }).then(r => {

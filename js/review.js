@@ -91,11 +91,19 @@ function areaNames(ids, n = REVIEW.areaNames) {
   return names.slice(0, n).join(", ") + (names.length > n ? ` + ${names.length - n} more` : "");
 }
 // Review questions are recall: a blank to fill or a written exam answer, never multiple choice.
-// Points are kept together by topic (topics most at risk first) so a review works through one area at a time.
+// v6.43: points you've had right on two days are mixed across topics, so you also have to work out which
+// idea each question needs. Anything newer stays with its own topic: mixing too early only confuses.
+const settled = (id) => new Set((state.history[id] || []).filter(e => e.p >= 67).map(e => e.d)).size >= 2;
 function reviewItems(ids) {
-  const order = [], byTopic = new Map();
-  ids.forEach(id => { const t = pointInfo(id).topic.id; if (!byTopic.has(t)) { byTopic.set(t, []); order.push(t); } byTopic.get(t).push(id); });
-  return order.flatMap(t => byTopic.get(t)).map(id => ({ type: "slot", pointId: id, mode: "recall", review: true }));
+  const order = [], byTopic = new Map(), old = ids.filter(settled), mix = new Set(old).size >= 3 && new Set(old.map(id => pointInfo(id).topic.id)).size >= 2 ? old : [];
+  ids.filter(id => !mix.includes(id)).forEach(id => { const t = pointInfo(id).topic.id; if (!byTopic.has(t)) { byTopic.set(t, []); order.push(t); } byTopic.get(t).push(id); });
+  const slot = (id) => ({ type: "slot", pointId: id, mode: "recall", review: true });
+  const mixed = interleave(mix, id => pointInfo(id).topic.id).map((id, i) => {
+    // The first few also ask you to name the idea first.
+    const others = [...new Set(mix)].filter(x => x !== id && pointInfo(x).subjectKey === pointInfo(id).subjectKey).sort(() => Math.random() - 0.5).slice(0, 2);
+    return { ...slot(id), mixed: true, ...(i < 3 && others.length === 2 ? { name: [id, ...others].sort(() => Math.random() - 0.5) } : {}) };
+  });
+  return [...order.flatMap(t => byTopic.get(t)).map(slot), ...mixed];
 }
 // One topic, on demand: its covered points, least likely remembered first.
 function topicReviewIds(topicId, n = 8) {
@@ -209,10 +217,10 @@ function mixDone(key, p) {
   if (!(s.reps > 0)) interval = Math.min(interval, g === 4 ? 3 : 1);
   state.mix[key] = { S: mem.S, D: mem.D, interval, reps: g === 1 ? 0 : (s.reps || 0) + 1, last: t, due: addDays(t, interval) };
 }
-// The drill: recall questions on the two points, alternating A, B, A, B.
+// The drill: recall questions on the two points, each one named before it's answered.
 function mixupItems(key) {
   const [a, b] = mixById(key);
-  return [a, b, a, b].map(id => ({ type: "slot", pointId: id, mode: "recall", review: true }));
+  return [a, b, b, a].map(id => ({ type: "slot", pointId: id, mode: "recall", review: true, name: [a, b] }));
 }
 function startMixup(key) {
   const m = mixById(key); if (!m) return;

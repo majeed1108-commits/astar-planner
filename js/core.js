@@ -53,8 +53,8 @@ function freshState() {
     lesson: null, answers: {}, scores: {},
     papers: [],       // { unit, session, score, max, aBoundary?, topicMarks: {topicId:{got,of}}, weakTopics: [], date }
     results: {},      // official UMS % for units already sat: { "WBI11": 86 }
-    activity: {},     // per day totals for streaks and stats
-    goals: { daily: 10, weeklyPapers: 1, target: "A*", minutes: 120 },
+    activity: {},     // per day totals for the week and stats
+    goals: { daily: 10, weeklyPapers: 1, target: "A*", minutes: 120, days: 5 },
     theme: "auto",
     readinessLog: {}, // { "2026-11-30": { overall: 54, biology: 50, chemistry: 58 } } for trend graphs
     coachDone: {},    // today's recommended actions you finished: { date, keys: [] }
@@ -67,7 +67,7 @@ function freshState() {
     reminder: { time: "18:00" },
     mathsOptions: DEFAULT_MATHS_OPTIONS.slice(), // the two applied Maths units this student sits
     furtherOptions: null, // Further Maths: null if not taken, otherwise the applied units it uses (FP1 is always in)
-    habit: { restDays: 1, rest: {}, earned: {} }, // streak rest days and the motivation loop (habit.js)
+    habit: {},        // the motivation loop (habit.js) and today's size of day (js/week.js)
     mock: null,       // the mock exam in progress (js/mock.js), saved as you type
     paperSit: null,   // the real past paper being sat against the clock (js/papers.js)
     mockLog: [],      // finished mocks, newest last, kept for review (the last 12)
@@ -81,6 +81,14 @@ function freshState() {
     stars: {},        // lessons starred to come back to (js/learn.js): { pointId: { on, at: ms it was starred or unstarred } }
     teach: {},        // teaching lessons (js/teach.js): { pointId: { p: parts reached, done, doneOn?, k: { check: 1 or 0 } } }
     events: [],       // the study log (js/activity-log.js): one entry per answer, skip, quiz or lesson, with its time and how it went
+    tries: {},        // first answers, locked before marking (js/marking.js): { "pointId#q@time": { d, a, got, max, ev, fix } }
+    days: {},         // the size of day done (js/week.js): { "2027-01-04": 1 (5 min), 2 (20 min) or 3 (full) }
+    skip: {},         // lessons skipped by the placement check (js/setup.js): { pointId: { on, at } }
+    place: null,      // the placement check: where it got to
+    ladder: {},       // real exam questions, sections and papers done (js/ladder.js)
+    outcome: {},      // the outcome test: a real section on day 1 and another in week 4
+    beforeAfter: {},  // old answer next to new answer on the same point (js/week.js)
+    ladderSit: null,  // real exam questions being done now, on this device only
     qz: {}            // Learn by quiz (js/quiz-lesson.js): { pointId: { f: first tries, ok: cleared, m: misses, runs, done, doneOn, score } }
   };
 }
@@ -157,8 +165,9 @@ function takeSnapshot(reason = "daily", force = false) {
   const list = snapshots();
   if (!force && list.some(s => s.date === todayStr() && s.reason === "daily")) return;
   // The study log can be large, so only the latest forced snapshot carries a copy. Restoring one without it keeps the log you have.
-  const { events, ...rest } = state;
-  if (force) for (const s of list) { try { const d = JSON.parse(s.data); if (d.events) { delete d.events; s.data = JSON.stringify(d); } } catch {} }
+  // The first answers (tries) are treated the same way.
+  const { events, tries, ...rest } = state;
+  if (force) for (const s of list) { try { const d = JSON.parse(s.data); if (d.events || d.tries) { delete d.events; delete d.tries; s.data = JSON.stringify(d); } } catch {} }
   list.unshift({ date: todayStr(), time: new Date().toISOString(), reason, data: JSON.stringify(force ? state : rest) });
   try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(list.slice(0, 5))); } catch { /* storage full: skip */ }
 }
@@ -241,10 +250,13 @@ function recordAnswer(id, got, max, source, extra = {}, how = {}) {
   const p = Math.round(got / max * 100), info = pointInfo(id);
   const pm = typeof pointMastery === "function" ? pointMastery(id) : null, before = pm?.known ? pm.m : 0;
   const h = state.history[id] ||= [];
+  // un: a question you hadn't met (or not for 8 weeks). Only these show you'd manage a new one in the exam.
+  if (extra.q !== undefined && extra.un === undefined && typeof unseenQuestion === "function" && unseenQuestion(id, extra.q)) extra = { ...extra, un: 1 };
   h.push({ d: todayStr(), p, s: source, ...extra });
   // Keep the last 20 answers per point; count older ones so totals stay right.
   if (h.length > 20) { state.trimmed = (state.trimmed || 0) + h.length - 20; h.splice(0, h.length - 20); }
   updateSrs(id, p);
+  if (typeof skipCheck === "function") skipCheck(id, p);   // a skipped lesson that turns out to be shaky comes back
   if (typeof adaptTouch === "function") adaptTouch(id, before);
   // Self-rating follows the evidence, one step at a time.
   const target = ratingFromPct(p), old = state.ratings[id];
@@ -268,24 +280,6 @@ function logActivity({ questions = 0, marks = 0, max = 0, lessons = 0, papers = 
 // A study day: any answer (quiz, lesson, swipe card, mock), lesson or paper. Opening the app doesn't count.
 // v6.23: study logged away from the app (d.away minutes: handwritten notes, a voice lesson) counts too.
 const activeDay = (d) => !!d && (d.questions + d.lessons + d.papers + (d.mocks || 0) + (d.away || 0)) > 0;
-// Rest days (habit.js) bridge a missed day: the streak carries on but the rest day isn't counted as studied.
-const restDay = (d) => !!state.habit?.rest?.[d];
-function currentStreak() {
-  let day = todayStr(), n = 0;
-  if (!activeDay(state.activity[day])) day = addDays(day, -1);
-  while (activeDay(state.activity[day]) || restDay(day)) { if (activeDay(state.activity[day])) n++; day = addDays(day, -1); }
-  return n;
-}
-function bestStreak() {
-  const days = [...new Set([...Object.keys(state.activity).filter(d => activeDay(state.activity[d])), ...Object.keys(state.habit?.rest || {})])].sort();
-  let best = 0, run = 0, prev = null;
-  days.forEach(d => {
-    const studied = activeDay(state.activity[d]);
-    run = prev && daysBetween(prev, d) === 1 ? run + (studied ? 1 : 0) : (studied ? 1 : 0);
-    best = Math.max(best, run); prev = d;
-  });
-  return best;
-}
 function sumActivity(fromDay, toDay = todayStr()) {
   const t = { questions: 0, marks: 0, max: 0, lessons: 0, papers: 0, days: 0 };
   Object.entries(state.activity).forEach(([d, a]) => {
@@ -311,7 +305,8 @@ function sumActivity(fromDay, toDay = todayStr()) {
    to the quietest nearby day, so no day piles up with reviews. */
 const FSRS_W = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
 // unprovenMax (v6.39): the longest gap before a written answer on the point has been right on a later day.
-const SRS = { unprovenMax: 7, target: 0.9, examTarget: 0.95, examWindow: 21, maxInterval: 365 };
+// seenMax (v6.43): the longest gap after a review that used only questions you'd already met.
+const SRS = { unprovenMax: 7, seenMax: 21, target: 0.9, examTarget: 0.95, examWindow: 21, maxInterval: 365 };
 const gradeFromPct = (p) => p >= 90 ? 4 : p >= 65 ? 3 : p >= 35 ? 2 : 1;   // easy, good, hard, again
 const recallAt = (t, S) => Math.pow(1 + Math.max(0, t) / (9 * Math.max(S, 0.1)), -1);
 const intervalFor = (S, r) => 9 * S * (1 / r - 1);
@@ -340,10 +335,12 @@ function retrievability(id, day = todayStr()) {
   if (!mem || !s.last) return null;
   return recallAt(daysBetween(s.last, day), mem.S);
 }
-const WRITTEN_SOURCES = ["lesson", "quiz", "timed", "review", "mock"];
+const WRITTEN_SOURCES = ["lesson", "quiz", "timed", "review", "mock", "place", "real"];
+// Right today on a written question that was new to you. u: a mark kept against the app's check, so not proof.
+function newProof(id, day = todayStr()) { return (state.history[id] || []).some(e => e.d === day && e.un && !e.u && e.p >= 67 && WRITTEN_SOURCES.includes(e.s)); }
 function writtenProven(id) {
   const h = state.history[id] || [], first = h.map(e => e.d).sort()[0];
-  return h.some(e => e.q !== undefined && WRITTEN_SOURCES.includes(e.s) && e.p >= 67 && e.d > first);
+  return h.some(e => (e.q !== undefined || e.s === "real") && WRITTEN_SOURCES.includes(e.s) && e.p >= 67 && !e.u && e.d > first);
 }
 function updateSrs(id, p) {
   const today = todayStr();
@@ -370,6 +367,9 @@ function updateSrs(id, p) {
   // worked answer on this point has been right on a later day than it was first met, the gap
   // stays at a week or less, however many multiple-choice answers were right.
   if (!writtenProven(id)) interval = Math.min(interval, SRS.unprovenMax);
+  // v6.43: getting the same question right again can be memory of the question. Only a right answer
+  // to a new one pushes the review further than about three weeks.
+  else if (!newProof(id)) interval = Math.min(interval, SRS.seenMax);
   // Spread the load: move the review by up to about 5% to the quietest nearby day.
   interval = balancedInterval(id, today, interval);
   // Always one more review before the exam, if there's room for it.
@@ -407,7 +407,7 @@ function balancedInterval(id, today, interval) {
 function lessonStudied(id) {
   const L = LESSONS[id];
   if (!L) return false;
-  if (state.teach?.[id]?.done) return true;
+  if (state.teach?.[id]?.done || state.skip?.[id]?.on) return true;
   if (typeof lessonResult === "function" && lessonResult(id)) return true;
   const asked = new Set((state.history[id] || []).filter(e => e.s === "lesson" && e.q !== undefined).map(e => e.q));
   const core = coreQuestions(id);

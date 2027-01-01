@@ -18,9 +18,9 @@ function earlyHero(keys) {
     <div class="hero-score">
       ${ring(n / of, `<span>${n}</span>`, `of ${of}`, { size: 132, stroke: 11, cls: "big" })}
       <div>
-        <p class="eyebrow">Your first estimate</p>
-        <h3 class="hero-title">${lessons ? `${n} lesson${n === 1 ? "" : "s"} learnt` : left === 1 ? "One answer to go" : `${left} answers to go`}</h3>
-        <p class="muted">${lessons ? "A predicted grade waits until most of a unit is learnt, so it shows what you know, not what you haven't reached yet. Until then, count lessons learnt: that's the progress that matters now." : `After ${ESTIMATE_AT} answers${keys.length > 1 ? " in a subject" : ""}, the coach can give a first predicted grade with an honest range. Until then, every answer is already shaping your plan and your reviews.`}</p>
+        <p class="eyebrow">Your first grade</p>
+        <h3 class="hero-title">${lessons ? `${n} lesson${n === 1 ? "" : "s"} learnt` : `${plural(n, "answer")} so far`}</h3>
+        <p class="muted">A predicted grade waits for your first timed section of a real Pearson paper, because only real exam marks can say what you'd get. Until then, lessons learnt are the progress that matters.</p>
       </div>
     </div>
     <div class="grade-cards${keys.length === 1 ? " single" : ""}">${keys.map(k => `<div class="grade-card early-card"><span class="eyebrow">${escapeHtml(board().subjects[k].name)}</span>${estimateBlock(k, "on-hero")}</div>`).join("")}</div>
@@ -129,15 +129,15 @@ function actionsCard() {
 
 function goalsCard() {
   const today = sumActivity(todayStr()), week = sumActivity(weekStart());
-  const streak = currentStreak();
+  const w = weekState();
   return `<div class="card">
     <div class="card-head"><h3>Goals</h3><button class="link" data-go="settings">Change</button></div>
     <div class="rings">
       ${ring(today.questions / state.goals.daily, today.questions, `of ${state.goals.daily}`)}
       ${ring(state.goals.weeklyPapers ? week.papers / state.goals.weeklyPapers : 1, week.papers, `of ${state.goals.weeklyPapers}`)}
-      ${ring(Math.min(1, streak / 7), streak, streak === 1 ? "day" : "days", { cls: "streak" })}
+      ${ring(Math.min(1, w.done / w.goal), w.done, `of ${w.goal}`, { cls: "streak" })}
     </div>
-    <div class="rings-labels"><span>Questions today</span><span>Papers this week</span><span>Day streak · best ${bestStreak()}</span></div>
+    <div class="rings-labels"><span>Questions today</span><span>Papers this week</span><span>Study days this week</span></div>
   </div>`;
 }
 
@@ -171,17 +171,17 @@ function weeklyCard() {
 }
 
 function renderCoach() {
-  logReadiness(); applyRestDays(); save();
+  logReadiness(); markDay(); save();
   const early = Object.keys(board().subjects).filter(k => !scope() || k === scope()).every(subjectEarly);
   // Nothing to show yet: no wall of zeros, just the 60-second starter and exam dates.
-  if (isNewUser() || (scope() && subjectFresh(scope()))) {
-    $("coach").innerHTML = `${welcome()}${lateNote()}${starterCard()}${countdowns()}${backupNotice()}`;
+  if (!(state.focusPlan?.mine && focusActive()) && (isNewUser() || (scope() && subjectFresh(scope())))) {
+    $("coach").innerHTML = `${welcome()}${lateNote()}${isNewUser() ? setupCard() : starterCard()}${countdowns()}${backupNotice()}`;
     return;
   }
   $("coach").innerHTML = `
     ${welcome()}
     ${lateNote()}
-    ${todayCard()}
+    ${setupNudge()}${todayCard()}
     ${typeof memoryMapCard === "function" ? memoryMapCard() : ""}
     ${coachHero()}
     ${weekOneCard()}
@@ -194,7 +194,7 @@ function renderCoach() {
     ${early ? "" : weeklyCard()}`;
   animateCounts($("coach"));
 }
-// Welcome strip: greeting, date, and two honest chips (streak, next exam).
+// Welcome strip: greeting, date, and two honest chips (this week, next exam).
 function welcome() {
   const h = new Date().getHours(), next = upcomingExams().filter(e => unitInScope(e.code))[0];
   const days = next ? daysBetween(todayStr(), next.date) : null;
@@ -202,7 +202,7 @@ function welcome() {
     <div><p class="eyebrow">${scope() ? `${escapeHtml(scopeName())} · ` : ""}${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
       <p class="coach-title">${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}</p></div>
     <div class="welcome-chips">
-      ${streakChips()}
+      ${weekChips()}
       ${next ? `<span class="w-chip">${icon("calendar", 16)}${days === 0 ? `${next.code} today` : `${next.code} in ${plural(days, "day")}`}</span>` : ""}
     </div>
   </div>`;

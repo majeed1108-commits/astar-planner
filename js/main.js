@@ -167,8 +167,8 @@ function start() {
   buildNav();
   initSegs();
   initTooltips();
-  watchMath(); initAnswerChecks();
-  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initToday(); initFocus(); initTalk(); initReview(); initMock(); initRealPapers(); initArabic();
+  watchMath(); initAnswerChecks(); initMarking(); attachVariants();
+  initCoach(); initHome(); initChecklist(); initLearn(); initQuiz(); initPapers(); initTechnique(); initInsights(); initPlan(); initSettings(); initHabit(); initSetup(); initWeek(); initLadder(); initToday(); initFocus(); initTalk(); initReview(); initMock(); initRealPapers(); initArabic();
   renderLessonSelect(); renderLesson(); renderPaperForm(); renderUnitPicker();
   const asked = location.hash.slice(1);
   const wantFeed = asked === "feed";

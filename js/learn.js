@@ -5,7 +5,6 @@
    ======================================================================= */
 const lessonIds = () => Object.keys(LESSONS).filter(id => pointInfo(id));
 const scopedLessonIds = () => lessonIds().filter(inScope);   // lessons in the current subject space
-const revealed = new Set();   // mark schemes shown on screen (not saved)
 
 // A lesson's total once every question has a score; null until then.
 function lessonResult(id) {
@@ -72,6 +71,36 @@ function renderLessonSelect() {
   $("lesson-meter").style.width = (done / total * 100) + "%";
 }
 
+/* One lesson question, in the order marking.js sets out: answer, lock, mark, correct. */
+function lessonAnswerHtml(id, qi, q, num) {
+  const qid = id + "#" + qi, got = state.scores[qid], open = openTryKey(qid), last = triesOf(qid).pop();
+  if (open) {
+    const t = state.tries[open];
+    const b = startMarkBox("L|" + qid, { qid, q, text: t.a, tryKey: open, done: (m, info) => scoreLessonQuestion(qid, m, info) });
+    if (b.right === undefined) b.right = numberRight(q, t.a, answerChecks[qid]?.result ? answerChecks[qid].result.status === "right" : null);
+    return markBoxHtml("L|" + qid);
+  }
+  if (got === undefined) return `<div class="prelock"><label class="sr-only" for="ans-${qi}">Your answer to question ${num}</label>
+      <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working. On paper? Type your main steps and final answer here" : "Write your answer. On paper? Type your main points here"}">${escapeHtml(state.answers[qid] || "")}</textarea>
+      ${answerCheckHtml(qid, q)}
+      <div class="row"><button class="btn primary" data-reveal="${qid}">Lock in my answer and check</button><span class="muted small">Not sure? Write what you can, or leave it empty.</span></div></div>`;
+  const text = last ? state.tries[last].a : state.answers[qid] || "";
+  return `<div class="first-answer"><p class="eyebrow">Your first answer</p><p class="fa-text">${text.trim() ? escapeHtml(text).replace(/\n/g, "<br>") : `<span class="muted">Left empty</span>`}</p></div>
+    <div class="ms"><p class="marked-line"><strong>${got} of ${plural(q.marks, "mark")}</strong> ${isNoAnswer(text) ? "" : `<button class="link small" data-remark="${qid}">Mark it again</button>`}</p>
+      <strong>Mark scheme</strong> <span class="muted">(${q.levels ? "indicative content" : "one mark per point"}, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}</div>
+    ${got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}
+    ${last ? fixHtml(last) : ""}`;
+}
+// Lock the answer. Nothing written (or "I don't know") is 0 straight away; otherwise the mark box opens.
+function lockLessonAnswer(qid) {
+  const [id, qi] = qid.split("#"), q = LESSONS[id].questions[qi], box = document.querySelector(`[data-answer="${CSS.escape(qid)}"]`);
+  const typed = box ? box.value : state.answers[qid] || "", fin = finalAnswerOf(qid, q), text = withFinal(typed, fin.text);
+  state.answers[qid] = typed;
+  const key = lockTry(qid, text, "lesson");
+  if (isNoAnswer(text)) { zeroTry(key, q.marks); return scoreLessonQuestion(qid, 0); }
+  save(); renderLesson();
+  document.querySelector(`[data-mark-box="${CSS.escape("L|" + qid)}"] .mb-pt`)?.focus({ preventScroll: true });
+}
 function renderLesson() {
   const id = state.lesson, L = LESSONS[id], p = pointInfo(id);
   if (!L || !p) { $("lesson").innerHTML = '<p class="muted">No lessons here yet.</p>'; return; }
@@ -81,18 +110,9 @@ function renderLesson() {
   const cards = L.questions.map((q, qi) => {
     const num = shownAs.indexOf(qi) + 1;
     const qid = id + "#" + qi, got = state.scores[qid];
-    const shown = got !== undefined || revealed.has(qid);
-    const scoreButtons = Array.from({ length: q.marks + 1 }, (_, m) =>
-      `<button class="score-btn ${got === m ? "on" : ""}" data-score="${qid}" data-m="${m}" aria-pressed="${got === m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("");
     return `<div class="question">
       <div class="q-text"><strong>Q${num}.</strong> ${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
-      <label class="sr-only" for="ans-${qi}">Your answer to question ${num}</label>
-      <textarea id="ans-${qi}" data-answer="${qid}" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer first, then check the mark scheme"}">${escapeHtml(state.answers[qid] || "")}</textarea>
-      ${answerCheckHtml(qid, q)}
-      ${shown ? `<div class="ms"><strong>Mark scheme</strong> <span class="muted">(${q.levels ? "indicative content" : "one mark per point"}, up to ${q.marks})</span>${msLegend(q)}${listHtml(q.ms)}${solutionHtml(q)}
-                 <div class="score" role="group" aria-label="Marks you got">Marks you got: ${scoreButtons}</div></div>
-                 ${got !== undefined && got < q.marks ? `<details class="explain-wrap" open><summary>Why marks were lost</summary>${explainHtml(id, qi, got)}</details>` : ""}`
-              : `<button class="btn" data-reveal="${qid}">Show mark scheme</button>`}
+      ${lessonAnswerHtml(id, qi, q, num)}
     </div>`;
   });
   const pickCards = (f) => cards.filter((_, qi) => f(L.questions[qi])).join("");
@@ -163,21 +183,21 @@ function openLesson(id) {
   renderLesson();
 }
 
-function scoreLessonQuestion(qid, m) {
+function scoreLessonQuestion(qid, m, info = {}) {
   const [id, qiStr] = qid.split("#"), qi = Number(qiStr), q = LESSONS[id].questions[qi];
   const old = state.scores[qid], wasComplete = !!lessonResult(id);
-  if (old === m) return;
+  if (old === m) { if (info.tryKey) { save(); renderLesson(); } return; }
   state.scores[qid] = m;
   if (old === undefined) {
     if (currentSession?.m !== "lesson") adaptBegin("lesson", Math.max(learnShownAt, Date.now() - 30 * 60000));
-    recordAnswer(id, m, q.marks, "lesson", { q: qi }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
+    recordAnswer(id, m, q.marks, "lesson", info.u ? { q: qi, u: 1 } : { q: qi }, { w: "lesson", v: typeof talk !== "undefined" && talk ? 1 : null, a: logText(typeof talk !== "undefined" && talk ? talk.heard : state.answers[qid]) });
   }
   else {
     // Changed your mind: correct the evidence you gave earlier today rather than adding more.
     const e = (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi && x.d === todayStr())
       // v6.39: a re-mark on a later day also corrects the answer it re-marks, flagged with the day it changed.
       || (state.history[id] || []).slice().reverse().find(x => x.s === "lesson" && x.q === qi);
-    if (e) { e.p = Math.round(m / q.marks * 100); if (e.d !== todayStr()) e.rm = todayStr(); }
+    if (e) { if (info.u) e.u = 1; else delete e.u; e.p = Math.round(m / q.marks * 100); if (e.d !== todayStr()) e.rm = todayStr(); }
     logEvent("rm", { id, q: qi, got: m, max: q.marks });
   }
   if (!wasComplete && lessonResult(id)) {
@@ -294,7 +314,7 @@ function initLearn() {
   });
   $("lesson").addEventListener("click", async (e) => {
     if (gcseClick(e)) return;
-    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-score],[data-lmcq],[data-lmcq-next],#tutor-ask");
+    const t = e.target.closest("[data-quiz-topic],[data-reveal],[data-remark],[data-lmcq],[data-lmcq-next],#tutor-ask");
     if (!t) return;
     if (t.dataset.lmcqNext !== undefined && lessonMcq) {
       lessonMcq = { id: lessonMcq.id, item: mcqItem(lessonMcq.id), picked: undefined };
@@ -320,8 +340,17 @@ function initLearn() {
     }
     const d = t.dataset;
     if (d.quizTopic) return startQuiz({ topicId: d.quizTopic, fromId: d.quizFrom, length: 5 });
-    if (d.reveal) { revealed.add(d.reveal); renderLesson(); $("lesson").querySelector(`[data-score="${d.reveal}"]`)?.focus(); }
-    if (d.score) scoreLessonQuestion(d.score, Number(d.m));
+    if (d.reveal) return lockLessonAnswer(d.reveal);
+    // Marking again uses the same first answer: only the mark can change, never what was written.
+    if (d.remark) {
+      const last = triesOf(d.remark).pop();
+      if (last) delete state.tries[last].got;
+      else {
+        const [id, qi] = d.remark.split("#"), key = lockTry(d.remark, state.answers[d.remark] || "", "lesson");
+        state.tries[key].d = (state.history[id] || []).filter(x => x.s === "lesson" && String(x.q) === qi).pop()?.d || todayStr();   // the day it was written
+      }
+      save(); renderLesson();
+    }
   });
 }
 

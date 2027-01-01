@@ -81,7 +81,9 @@
 <script src="../js/refreshers-data.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/activity-log.js"></script>
+<script src="../js/boundaries.js"></script>
 <script src="../js/engine.js"></script>
+<script src="../js/marking.js"></script>
 <script src="../js/explain.js"></script>
 <script src="../js/adapt.js"></script>
 <script src="../js/weakness.js"></script>
@@ -99,7 +101,12 @@
 <script src="../js/feed.js"></script>
 <script src="../js/review.js"></script>
 <script src="../js/today.js"></script>
+<script src="../js/ui.js"></script>
 <script src="../js/focus.js"></script>
+<script src="../js/setup.js"></script>
+<script src="../js/week.js"></script>
+<script src="../js/ladder.js"></script>
+<script src="../js/variants.js"></script>
 <script src="../js/talk.js"></script>
 <script src="../js/arabic-days.js"></script>
 <script src="../js/arabic.js"></script>
@@ -208,11 +215,11 @@ test("memory model: an easy first review waits 3 days; a second success uses the
 });
 test("memory model: reviews are spread to the quietest nearby day", () => {
   const saved = state.srs; state.srs = {};
-  const wp = writtenProven; writtenProven = () => true;   // proven in writing (v6.39 cap off)
+  const wp = writtenProven, np = newProof; writtenProven = () => true; newProof = () => true;   // proven on a new question (caps off)
   const want = Math.round(intervalFor(nextMemory({ S: 40, D: 5 }, 3, 40).S, weightedTarget("bio-t1.0")));
   for (let i = 0; i < 6; i++) state.srs["x" + i] = { due: addDays(T, want) };
   state.srs["bio-t1.0"] = { S: 40, D: 5, interval: 40, last: ago(40), due: T, reps: 3 };
-  updateSrs("bio-t1.0", 80); writtenProven = wp;
+  updateSrs("bio-t1.0", 80); writtenProven = wp; newProof = np;
   const got = state.srs["bio-t1.0"].interval;
   ok(got !== want && Math.abs(got - want) <= Math.max(1, Math.round(want * 0.05)), `want ${want}, got ${got}`);
   state.srs = saved;
@@ -707,36 +714,23 @@ test("a new user is new; one answer ends that", () => {
   ok(!isNewUser(), "after an answer");
   ok(subjectStarted("biology") && !subjectStarted("chemistry") && subjectFresh("chemistry"));
 });
-test("a rest day bridges one missed day; the streak counts study days only", () => {
-  studied(ago(3)); studied(ago(2)); studied(T);
-  eq(currentStreak(), 1, "before the rest day");
-  eq(habit().restDays, 1);
-  state.activity[T] = undefined; delete state.activity[T];
-  eq(applyRestDays(), 1, "yesterday bridged");
-  eq(habit().restDays, 0);
-  eq(currentStreak(), 2, "two study days, one rest day");
-  eq(applyRestDays(), 0, "applied once only");
+test("the week: study days count from Monday, a small day counts as showing up, never as a lesson", () => {
+  const thu = "2026-11-26", mon = "2026-11-23", keep = state.activity; state.activity = {};
+  eq(weekStart(thu), mon); studied("2026-11-22"); studied(mon); studied("2026-11-25");
+  const w = weekState(thu);
+  eq([w.done, w.goal, w.leftDays, w.spare], [2, 5, 4, 1]); eq(sizeDone(mon), 1);
+  eq(weekState("2026-11-30").done, 0, "Monday starts fresh"); state.activity = keep;
 });
-test("a gap longer than the rest days held is not bridged and spends nothing", () => {
-  studied(ago(5)); studied(ago(4));
-  eq(applyRestDays(), 0);
-  eq(habit().restDays, 1);
-  eq(currentStreak(), 0);
-  eq(bestStreak(), 2);
-});
-test("seven study days in a row earn a rest day, at most two held", () => {
-  for (let i = 6; i >= 1; i--) studied(ago(i));
-  recordAnswer("bio-t1.0", 1, 1, "mcq");
-  eq(currentStreak(), 7);
-  eq(habit().restDays, 2, "earned one");
-  habitAfterStudy();
-  eq(habit().restDays, 2, "not twice in a day");
-  habit().earned = {}; habitAfterStudy();
-  eq(habit().restDays, 2, "never above the cap");
+test("day sizes: 5 minutes is suggested after 2 missed days, the next size up after 3 good days", () => {
+  const keep = state.activity, g = { ...state.goals }; state.activity = {}; state.habit = {};
+  studied(ago(3)); eq(sizeSuggestion().s, 1); setDaySize(1); eq(sizeSuggestion(), null, "never asked twice"); eq(daySize(), 1);
+  state.habit = {}; state.activity = {}; state.goals.size = 1; [3, 2, 1].forEach(i => studied(ago(i))); eq(sizeSuggestion().s, 2);
+  state.activity = {}; state.habit = {}; studied(ago(1)); state.goals.size = 3; eq(sizeSuggestion(), null);
+  state.activity = keep; state.goals = g;
 });
 test("a finished mock counts as a study day", () => {
   logActivity({ mocks: 1, subjectKey: "biology" });
-  ok(activeDay(state.activity[T])); eq(currentStreak(), 1);
+  ok(activeDay(state.activity[T])); ok(showedUp(T));
 });
 test("the starter check picks 3 multiple-choice points from different topics (where it has them) of each subject's first unit", () => {
   for (const k of Object.keys(board().subjects)) {
@@ -752,7 +746,7 @@ test("session rewards come only from evidence", () => {
   const r1 = { pointId: id, got: 1, max: 1, boxBefore: leitnerBox(id), firstEvidence: !state.history[id] };
   recordAnswer(id, 1, 1, "mcq");
   const rw = sessionRewards([r1], { dayWasActive: false });
-  eq(rw.lit, [id]); ok(rw.secured, "first study today secures the day"); eq(rw.streak, 1);
+  eq(rw.lit, [id]); ok(rw.secured, "first study today secures the day");
   eq(sessionRewards([], { dayWasActive: true }).lit, []);
   // A confident mistake later answered well counts as fixed.
   state.history[id] = [{ d: ago(3), p: 0, cf: 3 }, { d: T, p: 100 }];
@@ -1452,7 +1446,8 @@ test("Review: a mix-up pair opens once both are studied, then follows its own sc
     state.srs[m[1]] = { S: 5, D: 5, last: ago(1), due: addDays(T, 3) };
     eq(dueMixups().map(mixKey), [k]);
     mixDone(k, 80); eq(state.mix[k].due, addDays(T, 1)); eq(dueMixups().length, 0);
-    eq(mixupItems(k).map(x => x.pointId), [m[0], m[1], m[0], m[1]]);
+    eq(mixupItems(k).map(x => x.pointId), [m[0], m[1], m[1], m[0]]);
+    ok(mixupItems(k).every(x => x.name.length === 2), "each asks which idea it is first");
   });
   state.mix = saved;
 });
@@ -1477,20 +1472,103 @@ test("Sync: mix-up schedules merge like review schedules", () => {
 });
 
 
+/* ---------- v6.43: honest marking, own plans, real questions, new versions ---------- */
+const sandbox = (fn) => { const keep = state; state = freshState(); try { fn(); } finally { state = keep; } };
+test("v6.43: blank and don't-know answers score 0, real answers don't", () => {
+  ["", "  ", "idk", "i dont know", "I don't know this", "no idea", "forgot", "g"].forEach(x => ok(isNoAnswer(x), x));
+  ["did not react because it is inert", "it cannot get through the membrane", "B", "12", "Mg → Mg2+ + 2e-", "i dont know but maybe osmosis"].forEach(x => ok(!isNoAnswer(x), x));
+});
+test("v6.43: the check flags generous and harsh marks, and reads numbers", () => {
+  const q = { q: "x", marks: 2, ms: ["moles = 4.4 ÷ 44 = 0.100", "number = 0.100 × 6.02 × 10²³ = 6.02 × 10²²"] };
+  eq(markFlags(q, "0.1 mol, 6.02e22", [0, 1], {}), []);
+  ok(markFlags(q, "I think 9", [0, 1], {}).some(f => f.t === "g")); ok(markFlags(q, "0.1 mol, 6.02e22", [0], {}).some(f => f.i === 1 && f.t === "h"));
+  ok(sameNumber(numbersIn("1.2 × 10²⁴")[0], 1.2e24) && sameNumber(numbersIn("6,020")[0], 6020));
+});
+test("v6.43: a plan follows the student's own subjects; the old Chemistry plan stays with whoever uses it", () => sandbox(() => {
+  ok(needsSetup() && !focusPlan(), "new: no plan is forced");
+  state.focusPlan = { ...FOCUS_DEFAULT }; state.form = { units: ["WBI11"] }; ok(!focusPlan(), "a Biology student isn't given Chemistry");
+  state.form = { units: ["WBI11", "WCH11"] }; eq(focusPlan(), FOCUS_DEFAULT, "kept exactly"); eq(nextFocusLesson(), "chem-amounts.0");
+  const y = Number(T.slice(0, 4)) + 1;
+  saveOwnPlan({ units: { WBI11: `${y}-05-10`, WCH11: `${y}-05-10` }, days: 4, minutes: 20 });
+  eq(focusSubjects().length, 2); eq(usualSize(), 2); eq(weekDays(), 4);
+  const ids = focusLessonIds(); ok(pointInfo(ids[0]).subjectKey !== pointInfo(ids[1]).subjectKey, "side by side");
+  ok(focusPlan().target < `${y}-05-10`, "lessons finish before the exam");
+  ok(!focusSteps().some(s => s.s && !focusSubjects().includes(s.s)));
+}));
+test("v6.43: the pace comes from the earliest exam that needs it", () => sandbox(() => {
+  const a = addDays(T, 140), b = addDays(T, 600), n = neededPace({ WCH11: a, WCH14: b });
+  eq(n.exam, a); ok(n.by < a && n.per > neededPace({ WCH14: b }).per);
+}));
+test("v6.43: placement skips a lesson after two right, teaches after a miss, and a later miss brings it back", () => sandbox(() => {
+  saveOwnPlan({ units: { WBI11: addDays(T, 200) } });
+  const it = placeNext(), id = it.pointId; ok(it.place && LESSONS[id].questions[it.qi].marks <= PLACE.maxMarks);
+  placeRecord(it, 2, 2); ok(!lessonSkipped(id)); placeRecord({ ...it, qi: 99 }, 2, 2); ok(lessonSkipped(id) && lessonLearnt(id) && !focusLessonIds().filter(x => !lessonLearnt(x)).includes(id));
+  const other = placeNext(); placeRecord(other, 0, 2); ok(placeNext() === null || pointInfo(placeNext().pointId).topic.id !== pointInfo(other.pointId).topic.id, "that topic is closed");
+  recordAnswer(id, 0, 3, "review", { q: 1 }); ok(!lessonSkipped(id), "back on the list");
+}));
+test("v6.43: real questions only ever use finished lessons, and sections are 12 to 18 marks", () => sandbox(() => {
+  saveOwnPlan({ units: { WCH11: addDays(T, 300) } }); eq(nextRung(), null, "nothing learnt yet");
+  const ids = focusLessonIds(); ids.slice(0, 4).forEach(id => { state.skip[id] = { on: true, at: 1 }; });
+  const r = nextRung(); eq(r.kind, "question"); ok(realQuestions().find(x => x.key === r.qs[0]).ids.every(lessonLearnt));
+  ids.slice(0, 20).forEach(id => { state.skip[id] = { on: true, at: 1 }; });
+  const s = nextRung(); eq(s.kind, "section"); ok(s.marks >= 12 && s.marks <= 18); ok(s.qs.every(k => realQuestions().find(x => x.key === k).ids.every(lessonLearnt)));
+  ids.forEach(id => { state.skip[id] = { on: true, at: 1 }; }); eq(nextRung().kind, "paper");
+}));
+test("v6.43: the outcome test picks two different sessions of like size, and they stay unseen", () => sandbox(() => {
+  saveOwnPlan({ units: { WCH11: addDays(T, 300) } });
+  const p = pickPair("chemistry"); ok(p.a.session !== p.b.session && Math.abs(p.a.marks - p.b.marks) <= 2); ok(Math.abs(sessionHard(p.unit, p.a.session) - sessionHard(p.unit, p.b.session)) < 0.12);
+  state.outcome.chemistry = p; ok(!freeQs("WCH11").some(x => p.b.qs.includes(x.key)));
+}));
+test("v6.43: every new version has one line per mark, no broken numbers, and answers its own check", () => {
+  for (const [id, list] of Object.entries(VARIANTS)) { ok(LESSONS[id], id); for (const g of list) for (let s = 0; s < Math.min(g.n, 4); s++) {
+    const q = variantQuestion(id, `v.${g.k}.${s}`); if (!q) continue;
+    ok(!/NaN|undefined|Infinity/.test(JSON.stringify(q)), g.k); eq(q.ms.length, q.marks, g.k);
+    if (q.check) eq(checkAnswer(String(Number(q.check.v[0].toPrecision(5))), q.check).status, "right", g.k);
+    eq(markFlags(q, q.ms.join("\n"), q.ms.map((_, i) => i), {}).length, 0, g.k + " full marks for its own mark scheme");
+  } }
+});
+test("v6.43: a review asks something new, and only that can push it beyond 3 weeks", () => sandbox(() => {
+  const id = "chem-amounts.0", q = pickUnseen(id); ok(q !== null && unseenQuestion(id, q));
+  LESSONS[id].questions.forEach((_, i) => state.history[id] = [...(state.history[id] || []), { d: T, p: 100, s: "quiz", q: i }]);
+  ok(isVariant(pickUnseen(id)), "lesson questions used up: a new version"); ok(!newProof("chem-amounts.1"));
+}));
+test("v6.43: topics are mixed only once points have settled", () => sandbox(() => {
+  const ids = ["bio-t1.0", "bio-t1.1", "bio-t2.0", "bio-t2.1"]; ok(!reviewItems(ids).some(x => x.mixed));
+  ids.forEach(id => { state.history[id] = [{ d: ago(9), p: 100 }, { d: ago(4), p: 100 }]; });
+  const r = reviewItems(ids); ok(r.every(x => x.mixed) && r.every((x, i) => !i || pointInfo(x.pointId).topic.id !== pointInfo(r[i - 1].pointId).topic.id));
+}));
+test("v6.43: before and after pairs an old miss with a new answer", () => sandbox(() => {
+  const id = "chem-amounts.0"; state.teach[id] = { p: 1, done: true };
+  state.tries[`${id}#0@1`] = { at: 1, d: ago(9), a: "no", s: "quiz", got: 0, max: 2 }; eq(oldMisses()[0][0], id);
+  state.tries[`${id}#1@2`] = { at: 2, d: T, a: "yes", s: "review", got: 2, max: 2 }; eq(saveBeforeAfter(`${id}#0@1`, id).gain, 100); eq(oldMisses().length, 0);
+}));
+test("v6.43: no predicted grade without real exam marks; a mock alone isn't enough", () => sandbox(() => {
+  state.form = { units: ["WCH11", "WCH12"] }; ok(gradeHidden("chemistry")); state.papers = [{ unit: "WCH11", session: "x", score: 60, max: 80, mock: true, date: T }]; ok(gradeHidden("chemistry"));
+  state.papers.push({ unit: "WCH11", session: "June 2025", score: 12, max: 15, section: true, date: T }); ok(!gradeHidden("chemistry"));
+  state.form.units = ["WCH11", "WCH12", "WCH13"]; ok(gradeHidden("chemistry"), "one unit of three: the unit shows, the subject waits");
+  ok(Math.abs(paperUms({ unit: "WCH11", session: "June 2025", score: GRADE_BOUNDS.WCH11.s["2025-06"][1], max: GRADE_BOUNDS.WCH11.max }) - 80) < 0.01, "the A boundary is 80 UMS");
+}));
+test("v6.43: two devices merge tries, skipped lessons, days and real questions", () => {
+  const a = freshState(), b = freshState(); a.updatedAt = 2; b.updatedAt = 1;
+  a.tries = { "x#0@1": { at: 1, d: T } }; b.tries = { "x#0@2": { at: 2, d: T } }; a.days = { [T]: 1 }; b.days = { [T]: 3 };
+  a.skip = { k: { on: true, at: 1 } }; b.skip = { k: { on: false, at: 5 } }; b.ladder = { q: { z: { got: 1, max: 2, d: T } } };
+  const m = syncMerge(a, b); eq(Object.keys(m.tries).length, 2); eq(m.days[T], 3); eq(m.skip.k.on, false); ok(m.ladder.q.z);
+});
+
 /* ---------- Focus plan, study log and Talk me through it (v6.23) ---------- */
 test("Focus: Chemistry lessons in spec order, Unit 1 first, and the pace line", () => {
-  const saved = JSON.stringify(state); state.focusPlan = null;
+  const saved = JSON.stringify(state); state.focusPlan = { ...FOCUS_DEFAULT }; state.form = { units: ["WCH11"] };
   const ids = focusLessonIds("chemistry");
   eq(ids[0], "chem-amounts.0"); ok(ids.length >= 90, "every Chemistry lesson is in the plan");
   const p = focusPace("2026-12-24");
   ok(p.total === ids.length && p.daysLeft === 97 && p.slack === p.daysLeft - p.left, "97 days from 24 Dec to 30 Mar, one lesson a day");
-  eq(p.cls, p.slack >= 0 ? "good" : "warn");
+  eq(p.cls, paceWords(p.left / (p.daysLeft / 7)).ok ? "good" : "warn");
   const late = focusPace("2027-03-20");
   ok(late.cls === "warn" || late.left <= late.daysLeft, "behind is flagged near the end");
   Object.assign(state, JSON.parse(saved));
 });
 test("Focus: Today's list is Chemistry only, with the next lesson and no Arabic", () => {
-  const saved = JSON.stringify(state); state.focusPlan = { ...FOCUS_DEFAULT, start: todayStr(), until: addDays(todayStr(), 30) };
+  const saved = JSON.stringify(state); state.focusPlan = { ...FOCUS_DEFAULT, start: todayStr(), until: addDays(todayStr(), 30) }; state.form = { units: ["WCH11"] };
   const steps = todaySteps();
   ok(steps.some(s => s.k === "lesson" && s.key === nextFocusLesson()), "the next lesson is on the list");
   ok(!steps.some(s => s.k === "arabic" || (s.s && s.s !== "chemistry")), "nothing outside Chemistry");
@@ -1709,7 +1787,8 @@ test("v6.39: a lesson is learnt after its teaching plus one written answer, not 
   const o = JSON.parse(saved); state.history = o.h; state.teach = o.t; state.scores = o.s;
 });
 test("v6.39: a lesson under 40% is fixed first, and a 4th right MCQ in a day is replaced", () => {
-  const saved = JSON.stringify({ h: state.history, t: state.teach }), id = "chem-amounts.3", t = todayStr();
+  const saved = JSON.stringify({ h: state.history, t: state.teach, f: state.form, p: state.focusPlan }), id = "chem-amounts.3", t = todayStr();
+  state.focusPlan = { ...FOCUS_DEFAULT }; state.form = { units: ["WCH11"] };
   state.teach = { ...(state.teach || {}), [id]: { p: 4, done: true, doneOn: "2026-12-27" } };
   state.history[id] = [0, 0, 0, 0, 0].map(p => ({ d: "2026-12-27", p, s: "lesson", q: 0 }));
   ok(fixFirstLesson(t) !== id, "strict self-marks alone don't trigger a re-teach");
@@ -1720,7 +1799,7 @@ test("v6.39: a lesson under 40% is fixed first, and a 4th right MCQ in a day is 
   ok(todaySteps().some(x => x.k === "fix" && x.key === id) || !focusActive(), "fix step on Today");
   state.history[id] = [{ d: t, p: 100, s: "mcq" }];
   ok(mcqEnoughToday(id), "one right pick today, then a written question");
-  const o = JSON.parse(saved); state.history = o.h; state.teach = o.t;
+  const o = JSON.parse(saved); state.history = o.h; state.teach = o.t; state.form = o.f; state.focusPlan = o.p;
 });
 test("v6.39: multiple choice alone can't push a review past a week", () => {
   const saved = JSON.stringify({ h: state.history, s: state.srs }), id = "chem-amounts.5";

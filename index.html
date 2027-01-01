@@ -153,8 +153,10 @@
           <div><label for="pp-score">Your mark</label><input type="number" inputmode="numeric" id="pp-score" min="0" class="num"></div>
           <div><label for="pp-max">Out of</label><input type="number" inputmode="numeric" id="pp-max" min="1" value="80" class="num"></div>
           <div><label for="pp-a">A boundary <span class="opt">(optional)</span></label><input type="number" inputmode="numeric" id="pp-a" min="1" class="num" placeholder="raw"></div>
+          <div><label for="pp-star">A* boundary <span class="opt">(optional)</span></label><input type="number" inputmode="numeric" id="pp-star" min="1" class="num" placeholder="raw"></div>
           <div><label for="pp-date">Date sat</label><input type="date" id="pp-date"></div>
         </div>
+        <p class="muted small" id="pp-bounds"></p>
         <p class="muted">Marks per topic <span class="opt">(optional, but this is what powers the topic breakdown)</span>. Or just tick where you dropped marks.</p>
         <div id="pp-topics" class="topic-marks"></div>
         <p class="form-error" id="pp-error" role="alert"></p>
@@ -272,7 +274,9 @@
 <script src="js/refreshers-data.js"></script>
 <script src="js/core.js"></script>
 <script src="js/activity-log.js"></script>
+<script src="js/boundaries.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/marking.js"></script>
 <script src="js/explain.js"></script>
 <script src="js/adapt.js"></script>
 <script src="js/weakness.js"></script>
@@ -287,6 +291,10 @@
 <script src="js/review.js"></script>
 <script src="js/today.js"></script>
 <script src="js/focus.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/week.js"></script>
+<script src="js/ladder.js"></script>
+<script src="js/variants.js"></script>
 <script src="js/talk.js"></script>
 <script src="js/teach.js"></script>
 <script src="js/refreshers.js"></script>

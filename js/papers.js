@@ -190,6 +190,7 @@ function logRealPaper(unit, key) {
   $("pp-session").value = paperSessionName(r);
   $("pp-max").value = mockSpec(unit).marks;
   $("pp-date").value = todayStr();
+  renderPaperBounds();
   $("pp-unit").closest(".card").scrollIntoView({ block: "start" });
   $("pp-score").focus();
 }

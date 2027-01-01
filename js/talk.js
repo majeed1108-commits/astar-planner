@@ -211,6 +211,7 @@ async function runTalk() {
     if (!talkCanHear()) return;
     const alts = await talkHear(); if (!alive() || talk.waiting !== "q") return;
     talk.heard = alts[0] || "";
+    if (isNoAnswer(talk.heard)) return markQ(0);   // "I don't know" is 0, and the mark scheme is read out
     return showScheme(my);
   }
 }
@@ -254,14 +255,20 @@ async function showScheme(my) {
     if (n === 0) await talkSay(`Say a number from 0 to ${q.marks}, or tap it.`);
   }
 }
+// Spoken answers are checked as text too: more marks than the app can hear in your answer isn't proof.
+function spokenDoubt(q, heard, m) {
+  if (!m) return 0;
+  if (!String(heard || "").trim()) return 1;
+  return m > q.ms.filter(x => !pointFound(x, heard).missing).length ? 1 : 0;
+}
 async function markQ(m) {
-  const st = talk.steps[talk.i], q = LESSONS[st.id].questions[st.qi], my = ++talk.token;
+  const st = talk.steps[talk.i], q = LESSONS[st.id].questions[st.qi], my = ++talk.token, u = spokenDoubt(q, talk.heard, m);
   talk.waiting = null; renderTalkStep();
   const qid = st.id + "#" + st.qi;
-  if (!talk.review && state.lesson === st.id) scoreLessonQuestion(qid, m);
-  else { recordAnswer(st.id, m, q.marks, talk.review ? "review" : "lesson", { q: st.qi }, { v: 1, a: logText(talk.heard) }); save(); }
+  if (!talk.review && state.lesson === st.id) scoreLessonQuestion(qid, m, { u });
+  else { recordAnswer(st.id, m, q.marks, talk.review ? "review" : "lesson", u ? { q: st.qi, u } : { q: st.qi }, { v: 1, a: logText(talk.heard) }); save(); }
   talk.answered++;
-  await talkSay(m === q.marks ? "Full marks. Good." : m ? `${m} out of ${q.marks}. The missing point is the one to say next time.` : "That's fine. Now you know what the examiner wants for that one.");
+  await talkSay(m === q.marks ? "Full marks. Good." : m ? `${m} out of ${q.marks}. The missing point is the one to say next time.` : isNoAnswer(talk.heard) ? `No marks for that one yet, and that's fine. The examiner wants: ${q.ms.join(". ")}.` : "That's fine. Now you know what the examiner wants for that one.");
   if (talk && talk.token === my && !talk.paused) talkNext();
 }
 function talkNext() { if (!talk) return; talk.heard = ""; talk.picked = undefined; talk.numResult = null; talk.shown = false; talk.waiting = null;

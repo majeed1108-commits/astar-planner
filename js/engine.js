@@ -44,17 +44,23 @@ function pointMastery(id) {
 /* ---------- Past paper evidence ---------- */
 const unitPapers = (code) => state.papers.filter(p => p.unit === code).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
-// Raw mark to UMS %, using the paper's A boundary (or a typical one if not entered).
+// Raw mark to UMS %. Boundaries typed in with the paper come first, then Pearson's own for that
+// session (js/boundaries.js), then typical ones for the unit.
 function paperUms(p) {
   const raw = p.score / p.max;
-  const a = p.aBoundary ? p.aBoundary / p.max : ENGINE.defaultABoundary;
-  return rawToUms(raw, a);
+  if (p.aBoundary) return rawToUms(raw, p.aBoundary / p.max, p.aStar ? p.aStar / p.max : 0);
+  return typeof unitUms === "function" ? unitUms(p.unit, raw, p.session) : rawToUms(raw);
 }
-function rawToUms(raw, a = ENGINE.defaultABoundary) {
+function rawToUms(raw, a = ENGINE.defaultABoundary, star = 0) {
   raw = clamp(raw, 0, 1);
+  if (star > a) return shareToUms(raw, [[a, 80], [star, 90]]);
   if (a >= 1) return raw >= 1 ? 100 : 80 * raw / a;
   return raw >= a ? 80 + 20 * (raw - a) / (1 - a) : 80 * raw / a;
 }
+// Real evidence for a grade: a Pearson paper or a timed section of one. Mocks made by the app are practice.
+const realPaper = (p) => !p.mock;
+// How much a paper counts towards a prediction: by its share of a full paper, and half for an app mock.
+function paperEvidence(p) { const full = typeof GRADE_BOUNDS !== "undefined" && GRADE_BOUNDS[p.unit]?.max || p.max; return clamp(p.max / full, 0.1, 1) * (p.mock ? 0.5 : 1); }
 function gradeOf(ums) { return GRADES.find(([, min]) => ums >= min)[0]; }
 
 // What your last 3 papers say about one topic: marks per topic and "lost marks here" flags.
@@ -115,15 +121,15 @@ function unitPrediction(code) {
     const r = Number(state.results[code]);
     return { ...base, pred: r, low: r, high: r, conf: 1, label: "Official", official: true };
   }
-  const masteryUms = rawToUms(mastery);
+  const masteryUms = typeof unitUms === "function" ? unitUms(code, mastery) : rawToUms(mastery);
   let pred;
   if (umsList.length) {
-    const recent = umsList.slice(-3), w = recent.map((_, i) => i + 1);   // newest counts most
+    const recent = umsList.slice(-3), w = recent.map((_, i) => (i + 1) * paperEvidence(papers.slice(-3)[i]));   // newest and longest count most
     const paperAvg = recent.reduce((s, u, i) => s + u * w[i], 0) / w.reduce((a, b) => a + b, 0);
     pred = ENGINE.paperWeight * paperAvg + (1 - ENGINE.paperWeight) * masteryUms;
   } else pred = masteryUms;
   // Confidence: how much of the unit you've shown evidence on, how many papers, how many answers.
-  const conf = clamp(0.4 * coverage + 0.4 * Math.min(1, papers.length / 3) + 0.2 * Math.min(1, answers / npts), 0, 1);
+  const conf = clamp(0.4 * coverage + 0.4 * Math.min(1, papers.reduce((s, p) => s + paperEvidence(p), 0) / 3) + 0.2 * Math.min(1, answers / npts), 0, 1);
   const band = 4 + 16 * (1 - conf);
   return { ...base, pred: clamp(pred, 0, 100), low: clamp(pred - band, 0, 100), high: clamp(pred + band, 0, 100),
            conf, label: conf >= 0.7 ? "High" : conf >= 0.4 ? "Medium" : "Low" };
@@ -171,6 +177,27 @@ function subjectPrediction(subjectKey) {
     conf, label: conf >= 0.7 ? "High" : conf >= 0.4 ? "Medium" : "Low",
     noEvidence: units.every(u => u.coverage < 0.02 && !u.papers && !u.official)
   };
+}
+
+/* ---------- Marks away from A* (v6.43) ----------
+   For each unit with a real paper or section: the raw marks it takes (A* for A2 units, A for AS,
+   where Pearson sets no A*), what you'd score now on the last three, and the topics the marks went on. */
+function marksAway(subjectKey) {
+  return board().subjects[subjectKey].units.map(u => {
+    const papers = unitPapers(u.code).filter(realPaper).slice(-3);
+    if (!papers.length || state.results[u.code] !== undefined) return null;
+    const target = aStarUnit(u.code) ? "A*" : "A", ums = target === "A*" ? 90 : 80;
+    const need = typeof marksFor === "function" ? marksFor(u.code, target) : null;
+    if (!need) return null;
+    // Your average UMS, turned back into marks on a typical paper.
+    const w = papers.map((p, i) => (i + 1) * paperEvidence(p)), avg = papers.reduce((s, p, i) => s + paperUms(p) * w[i], 0) / w.reduce((a, b) => a + b, 0);
+    let have = 0; while (have < need.max && unitUms(u.code, (have + 1) / need.max) <= avg + 1e-9) have++;
+    const lost = {};
+    papers.forEach(p => { Object.entries(p.topicMarks || {}).forEach(([id, m]) => { lost[id] = (lost[id] || 0) + (m.of - m.got); }); (p.weakTopics || []).forEach(id => { lost[id] ??= 0.5; }); });
+    const topics = Object.entries(lost).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([id, n]) => ({ id, n, title: u.topics.find(t => t.id === id)?.title || id }));
+    return { code: u.code, target, ums, avg, have, need: need.raw, max: need.max, away: Math.max(0, need.raw - have), topics, papers: papers.length };
+  }).filter(Boolean);
 }
 
 /* ---------- Grade chances ----------

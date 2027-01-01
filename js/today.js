@@ -17,7 +17,8 @@ function todayTimedDone(k, t = todayStr()) {
 function todaySteps() {
   const t = todayStr(), goal = state.goals?.daily || 10, steps = [];
   // v6.23: while the focus plan runs, only the focus subject, one lesson a day (js/focus.js).
-  if (typeof focusActive === "function" && focusActive(t)) return focusSteps();
+  if (focusActive(t)) return focusSteps();
+  if (daySize(t) === 1) { const ids = smallDayIds(); if (ids.length) return [{ k: "small", done: (state.activity[t]?.questions || 0) >= 3, label: "3 recall questions", why: "From what you're closest to forgetting. That's the whole list today." }]; }
   if (!Object.keys(state.examDates).length)
     steps.push({ k: "dates", done: false, label: "Add your exam dates", why: "The plan works back from them to A*. About a minute." });
   // v6.21: reviews come first. Each names the areas, most at risk first, within the day's review budget.
@@ -90,10 +91,10 @@ function memoryProof() {
 }
 function todayCard() {
   const steps = todaySteps(), done = steps.filter(s => s.done).length, next = steps.find(s => !s.done);
-  const focus = typeof focusActive === "function" && focusActive();
+  const focus = focusActive();
   return `<section class="card week-one today-card" aria-label="Today's work">
     <div class="card-head"><h3>${next ? "Today's A* work" : "Today's target is done"}</h3><span class="muted">${done} of ${steps.length} done</span></div>
-    ${focus ? focusPanelHtml() : ""}
+    ${focus ? focusPanelHtml() : `<div class="focus-panel">${sizePickHtml()}${weekLineHtml()}</div>`}
     ${focus ? "" : (() => { const ot = typeof reviewOnTrack === "function" ? reviewOnTrack() : null;
       return ot ? `<p class="on-track">${icon(ot.left ? "review" : "check", 16)}<span>${escapeHtml(ot.text)}</span></p>${ot.warn ? `<p class="notice warn small behind">${escapeHtml(ot.warn)}</p>` : ""}` : ""; })()}
     ${focus ? "" : (() => { const m = memoryProof(); const bits = [m.pts ? plural(m.pts, "A-level point") : "", m.words ? `${m.words} Arabic words` : ""].filter(Boolean);
@@ -108,9 +109,10 @@ function todayCard() {
   </section>`;
 }
 function initToday() {
-  // A* Coach opened from the daily reminder (…/#go): skip the menu and start the
-  // first unfinished A-level step straight away (exam dates can wait for later).
+  // A* Coach opened from the daily reminder (…/#go): skip the menu and open one question
+  // straight away (js/week.js), or the first unfinished step if there's nothing to recall yet.
   if (location.hash === "#go") setTimeout(() => {
+    if (startGo()) return;
     const card = $("tab-" + currentTab)?.querySelector(".today-card");
     const btn = [...(card?.querySelectorAll("[data-today]") || [])].find(x => x.dataset.today !== "dates");
     btn?.click();
@@ -122,18 +124,22 @@ function initToday() {
     if (k === "dates") return showTab("plan");
     if (k === "paper") return openMockView();
     if (k === "lesson" || k === "fix") {
-      const fk = focusPlan()?.subject, id = b.dataset.todayKey; if (fk && fk !== scope()) setScope(fk);
+      const id = b.dataset.todayKey, fk = pointInfo(id)?.subjectKey; if (fk && scope() && fk !== scope()) setScope(fk);
       if (typeof hasQuiz === "function" && hasQuiz(id) && typeof quizOpen !== "undefined") quizOpen[id] = true;
       else if (hasTeach(id)) lessonMode[id] = "learn";
       openLesson(id); return;
     }
-    if (k === "written") { const fk = focusPlan()?.subject; if (fk && fk !== scope()) setScope(fk); return startQuiz({ mode: "smart", items: [{ type: "slot", pointId: b.dataset.todayKey, written: true }], subjectKey: fk }); }
+    if (k === "written") { const fk = pointInfo(b.dataset.todayKey)?.subjectKey; if (fk && scope() && fk !== scope()) setScope(fk); return startQuiz({ mode: "smart", items: [{ type: "slot", pointId: b.dataset.todayKey, written: true }], subjectKey: fk }); }
     if (k === "timedpt") { if (subj && subj !== scope()) setScope(subj); return startQuiz({ mode: "timed", items: [{ type: "slot", pointId: b.dataset.todayKey, mode: "timed", timed: true }], subjectKey: subj }); }
     if (k === "booster") return startQuiz({ mode: "due", items: reviewItems(boosterIds()), subjectKey: scope() });
+    if (k === "place") return startPlacement();
+    if (k === "small") return startQuiz({ mode: "due", items: reviewItems(smallDayIds()), subjectKey: scope(), go: 3 });
+    if (k === "before") return startBeforeAfter(b.dataset.todayKey);
+    if (k === "real") return openLadder(b.dataset.todayKey);
     if (k === "mixup") return startMixup(b.dataset.todayKey);
     if (k === "review") {
       if (subj && subj !== scope()) setScope(subj);
-      const ids = reviewPlan().bySubject[subj] || [];
+      const ids = focusActive() ? focusReviewIds(daySize() === 2 ? 5 : Infinity) : reviewPlan().bySubject[subj] || [];
       return startQuiz({ mode: "due", items: reviewItems(ids), subjectKey: subj });
     }
     if (k === "starter") return startStarter(subj || Object.keys(board().subjects)[0]);

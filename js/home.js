@@ -29,7 +29,7 @@ function newSubjectCard(k) {
       <div><p class="eyebrow">${escapeHtml(sub.code)} · Edexcel IAL</p><h3>${escapeHtml(sub.name)}</h3></div>
       <span class="sc-badge">Not started</span>
     </header>
-    <p class="sc-new-lead">${ids.length} specification points, each with a lesson. Answer three questions and the first ones light up; a predicted grade follows from your answers.</p>
+    <p class="sc-new-lead">${ids.length} specification points, each with a lesson. Answer three questions and the first ones light up.</p>
     ${sub.coverage ? `<p class="muted small sc-note">${escapeHtml(sub.coverage)}</p>` : ""}
     <ul class="sc-facts">
       <li>${icon("calendar", 16)}${next ? `${next.code} exam ${relDays(daysBetween(todayStr(), next.date))}` : "No exam date yet"}</li>
@@ -51,7 +51,7 @@ function subjectCard(k) {
     <div class="sc-split">
       <div class="sc-block predicted">
         <span class="evi evi-predicted">Predicted</span>
-        ${subjectEarly(k) ? `<p class="sc-grade"><span class="grade grade-none" aria-hidden="true">?</span><strong>First estimate soon</strong></p>${estimateBlock(k)}`
+        ${subjectEarly(k) ? `<p class="sc-grade"><span class="grade grade-none" aria-hidden="true">?</span><strong>No grade yet</strong></p>${estimateBlock(k)}`
           : x.s.noEvidence ? `<p class="sc-grade"><span class="grade grade-none" aria-hidden="true">?</span><strong>No grade yet</strong></p><p class="muted">Answer a few questions to see one.</p>`
           : `<p class="sc-grade">${gradeBadge(x.s.grade)}<span>${range}</span></p><p class="muted">Chance of A*: ${x.chance}%</p>`}
       </div>
@@ -72,20 +72,20 @@ function subjectCard(k) {
 }
 
 function renderHome() {
-  logReadiness(); applyRestDays(); save();
-  const h = new Date().getHours(), fresh = isNewUser();
+  logReadiness(); markDay(); save();
+  const h = new Date().getHours(), fresh = isNewUser() && !state.focusPlan?.mine;
   const next = upcomingExams()[0];
   $("home").innerHTML = `
     <div class="welcome">
       <div><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
         <p class="coach-title">${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}</p></div>
       <div class="welcome-chips">
-        ${streakChips()}
+        ${weekChips()}
         ${next ? `<span class="w-chip">${icon("calendar", 16)}${next.code} ${relDays(daysBetween(todayStr(), next.date))}</span>` : ""}
       </div>
     </div>
     ${lateNote()}
-    ${fresh ? starterCard(true) : todayCard()}
+    ${fresh ? setupCard() : setupNudge() + todayCard()}
     ${fresh || typeof memoryMapCard !== "function" ? "" : memoryMapCard()}
     ${fresh ? "" : weekOneCard()}
     <p class="home-lead">${fresh ? "Or open a subject to look around first." : "Choose a subject to work on. Everything inside it, from the Coach to the plan, is just that subject."}</p>

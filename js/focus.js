@@ -1,5 +1,8 @@
 /* =======================================================================
-   FOCUS PLAN (v6.23): one subject at a time, one lesson a day.
+   FOCUS PLAN (v6.23; v6.43: each student's own). The plan that started it was
+   Chemistry first, one lesson a day, and it stays exactly as it was for
+   whoever is using it. New students build theirs in js/setup.js, from their
+   own subjects, units and exam dates, so it can cover more than one subject.
 
    Why: the 24 December backup showed about 36 minutes logged in five days
    against a 2-hour daily goal, with the Today list spread over every
@@ -12,7 +15,7 @@
      list goes back to every subject), start, off }
    state.studyLog  = [{ d, min, what, k }]  study done away from the app
      (handwritten notes, a voice lesson, a textbook). It counts towards the
-     day's study time and keeps the streak, but never as evidence of
+     day's study time and the week, but never as evidence of
      mastery: only answers do that.
    "Secure" (exam-ready recall): a point counts as secure only once it has
      been answered well (67%+) on 3 separate days, at least one of them
@@ -23,33 +26,57 @@ const FOCUS_DEFAULT = { subject: "chemistry", perDay: 1, target: "2027-03-30", u
 const STUDY_WHAT = { notes: "Handwritten notes", voice: "Talked a lesson through (voice)", book: "Textbook or revision guide", paper: "Past paper on paper", other: "Other study" };
 const SECURE_DAYS = 3;
 
-function focusPlan() {
-  if (!state.focusPlan && board().subjects[FOCUS_DEFAULT.subject]) state.focusPlan = { ...FOCUS_DEFAULT };
-  return state.focusPlan || null;
-}
-const focusActive = (t = todayStr()) => { const f = focusPlan(); return !!f && !f.off && board().subjects[f.subject] && t < f.until; };
+// The plan in use, or null: a default plan left over for someone who doesn't take its subject isn't theirs (js/setup.js).
+const focusPlan = () => state.focusPlan && (state.focusPlan.mine || defaultPlanFits()) ? state.focusPlan : null;
+const focusSubjects = (f = focusPlan()) => (f ? f.subjects?.length ? f.subjects : [f.subject] : []).filter(k => board().subjects[k]);
+const focusActive = (t = todayStr()) => { const f = focusPlan(); return !!f && !f.off && focusSubjects(f).length > 0 && t < f.until; };
+const focusName = () => { const n = focusSubjects().map(k => board().subjects[k].name); return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0] || ""; };
 
-// Every lesson in the subject, in specification order (Unit 1 first).
-const focusLessonIds = (k = focusPlan()?.subject) => lessonIds().filter(id => pointInfo(id).subjectKey === k);
+// Every lesson in the plan, in the order they're taught: specification order (Unit 1 first); in a plan
+// of your own, by exam date, AS units before A2, and the subjects lesson by lesson if they run side by side.
+// Most examined first (a choice when time is short) moves the least examined points to the end.
+let focusOrder = { key: "", ids: [] };
+function focusLessonIds(k = null) {
+  const f = focusPlan();
+  if (k || !f) return k ? lessonIds().filter(id => pointInfo(id).subjectKey === k && (!f?.units || f.units.includes(pointInfo(id).unit.code))) : [];
+  if (!f.units && !f.first) return lessonIds().filter(id => pointInfo(id).subjectKey === f.subject);
+  const all = lessonIds(), units = f.units || allUnits().filter(u => u.subjectKey === f.subject).map(u => u.code);
+  const key = [all.length, units, f.order, f.first, units.map(c => state.examDates[c])].join("|");
+  if (focusOrder.key === key) return focusOrder.ids.slice();
+  const codes = units.slice().sort((a, b) => (f.units ? (state.examDates[a] || "9").localeCompare(state.examDates[b] || "9") : 0) || isA2(a) - isA2(b) || a.localeCompare(b));
+  const rows = focusSubjects(f).map(s => {
+    const ids = codes.filter(c => unitByCode(c)?.subjectKey === s).flatMap(c => all.filter(id => pointInfo(id).unit.code === c));
+    if (!f.first) return ids;
+    const w = ids.map(examWeight).sort((a, b) => a - b), cut = w[Math.floor(w.length * 0.35)] || 0;
+    return [...ids.filter(id => examWeight(id) > cut), ...ids.filter(id => examWeight(id) <= cut)];
+  });
+  const ids = [];
+  if (f.order === "one" || rows.length < 2) ids.push(...rows.flat());
+  else for (let i = 0; i < Math.max(...rows.map(r => r.length)); i++) rows.forEach(r => { if (r[i]) ids.push(r[i]); });
+  focusOrder = { key, ids };
+  return ids.slice();
+}
 // v6.39: a lesson is learnt once its teaching (or quiz) is finished and at least one written
 // exam question on it has been answered, or all its core questions are marked. Picking the
 // right multiple-choice option isn't enough: a backup showed 11 right in a row next to
 // written answers of 33, 25, 75 and 0%, so explaining is the check that it's understood.
-const WRITTEN_SRC = ["lesson", "quiz", "timed", "review"];
+const WRITTEN_SRC = ["lesson", "quiz", "timed", "review", "mock", "place", "real"];
 const writtenAnswers = (id) => (state.history[id] || []).filter(e => e.q !== undefined && WRITTEN_SRC.includes(e.s));
 const taughtDone = (id) => !!(state.teach?.[id]?.done || state.qz?.[id]?.done);
 // A real attempt: some marks, or a typed answer of more than a few characters. A 0 with an
 // answer like "g" is a lesson skimmed, not learnt (lesson 4 in the 28 December backup).
 const realWritten = (id) => writtenAnswers(id).some(e => e.p > 0) ||
-  Object.entries(state.answers || {}).some(([qid, a]) => qid.startsWith(id + "#") && String(a).trim().length >= 15);
+  Object.entries(state.answers || {}).some(([qid, a]) => qid.startsWith(id + "#") && String(a).trim().length >= 15 && !isNoAnswer(a));
 // Minutes of app sessions that touched this lesson (sessions are split evenly between their lessons).
 const lessonMinutes = (id) => Math.max((state.adapt?.sessions || []).filter(x => x.ids?.includes(id)).reduce((a, x) => a + (x.min || 0) / x.ids.length, 0),
   Object.values(state.timeLog || {}).reduce((a, d) => a + (d.L?.[id] || 0), 0) / 60);
-const lessonLearnt = (id) => !!lessonResult(id) || (taughtDone(id) && realWritten(id));
+// Skipped by the placement check (js/setup.js): shown to be known already, and checked again a week later.
+const lessonSkipped = (id) => !!state.skip?.[id]?.on;
+const lessonLearnt = (id) => lessonSkipped(id) || !!lessonResult(id) || (taughtDone(id) && realWritten(id));
 const lessonIsDone = lessonLearnt;
 // The day a lesson was learnt: when the last thing it needed first happened.
 function lessonDoneOn(id) {
-  if (!lessonLearnt(id)) return null;
+  if (!lessonLearnt(id) || (lessonSkipped(id) && !taughtDone(id))) return null;
   const firstOn = (pred) => (state.history[id] || []).filter(pred).map(e => e.d).sort()[0];
   const viaScores = lessonResult(id) ? coreQuestions(id).map(({ qi }) => firstOn(e => e.s === "lesson" && e.q === qi)) : null;
   if (viaScores && viaScores.every(Boolean)) return viaScores.sort().pop();
@@ -98,8 +125,12 @@ function focusPace(t = todayStr()) {
   const slack = daysLeft * f.perDay - left;
   let text, cls;
   if (!left) { text = `All ${total} lessons done. Now it's past papers and reviews.`; cls = "good"; }
-  else if (slack >= 0) { text = slack ? `On track for ${niceDate(f.target)}, with ${plural(slack, "spare day")}.` : `On track for ${niceDate(f.target)}, with no spare days: one lesson every day from here.`; cls = "good"; }
-  else { const behind = -slack; text = `${plural(behind, "lesson")} behind ${niceDate(f.target)}. Two lessons on ${plural(behind, "day")} catches up; no need to do it all at once.`; cls = "warn"; }
+  else if (!daysLeft) { text = `${plural(left, "lesson")} left and ${niceDate(f.target)} has passed. Move the finish date, or choose what to cover first.`; cls = "warn"; }
+  else {
+    // Missed lessons are spread over the time left: nobody is ever "behind", the weekly number just moves.
+    const need = f.units ? neededPace(planUnits(f), t, { start: f.start, target: f.target }) : null, per = need?.per || left / (daysLeft / 7), w = paceWords(per);
+    text = `${plural(need?.left || left, "lesson")} left by ${niceDate(need?.by || f.target)}${need && need.left < left ? ", before your first exams" : ""}: ${Math.ceil(per)} a week. ${w.text}`; cls = w.ok ? "good" : "warn";
+  }
   return { total, done, left, daysLeft, today, slack, text, cls };
 }
 
@@ -229,14 +260,27 @@ function logStudy(d, min, what, k) {
 }
 
 /* ---------- Today's list while the focus plan runs ---------- */
+// Due reviews in the plan's subjects, most at risk first, within today's budget.
+function focusReviewIds(cap = Infinity) {
+  const subs = focusSubjects(), by = reviewPlan().today.filter(id => subs.includes(pointInfo(id).subjectKey));
+  return by.slice(0, cap);
+}
+const reviewedFocus = () => focusSubjects().reduce((n, k) => n + reviewedToday(k), 0);
 function focusSteps() {
-  const f = focusPlan(), k = f.subject, sub = board().subjects[k], t = todayStr(), steps = [];
-  if (typeof reviewPlan === "function") {
-    const ids = reviewPlan().bySubject[k] || [], did = reviewedToday(k);
-    if (ids.length) steps.push({ k: "review", s: k, done: false, label: `Recall: ${areaNames(ids)}`,
-      why: `${plural(ids.length, "point")} at the point where memory starts to slip. Recalling them from memory, without notes, is how a method becomes automatic. About ${ids.length * REVIEW.minutesPer} minutes.` });
-    else if (did) steps.push({ k: "review", s: k, done: true, label: `${plural(did, "review")} done`, why: "" });
+  const f = focusPlan(), subs = focusSubjects(), one = subs.length === 1 ? subs[0] : undefined, t = todayStr(), steps = [], size = daySize(t);
+  if (typeof placeOpen === "function" && placeOpen()) steps.push({ k: "place", done: false, label: state.place?.log?.length ? "Carry on the placement check" : "Placement check: what do you already know?",
+    why: `About ${Math.max(2, Math.round(placeLimit() - placeMinutes()))} minutes, and you can stop any time. Two right answers on a point and you skip its lesson. Not knowing is fine: that's what the lessons are for.` });
+  // The 5-minute day: three recall questions and nothing else. It keeps memory and the habit going.
+  if (size === 1) {
+    const ids = smallDayIds(), did = state.activity[t]?.questions || 0;
+    if (ids.length) steps.push({ k: "small", done: did >= 3, label: "3 recall questions", why: "From the lessons you're closest to forgetting. That's the whole list today." });
+    else if (nextFocusLesson()) steps.push({ k: "lesson", key: nextFocusLesson(), part: true, done: lessonMinutesOn(nextFocusLesson(), t) >= 5, label: `Start: ${LESSONS[nextFocusLesson()].title}`, why: "Five minutes of it. Your place is saved." });
+    return steps;
   }
+  const ids = focusReviewIds(size === 2 ? 5 : Infinity), did = reviewedFocus();
+  if (ids.length && !(size === 2 && did >= 5)) steps.push({ k: "review", s: one, done: false, label: `Recall: ${areaNames(ids)}`,
+    why: `${plural(ids.length, "point")} at the point where memory starts to slip. Recalling them from memory, without notes, is how a method becomes automatic. About ${ids.length * REVIEW.minutesPer} minutes.` });
+  else if (did) steps.push({ k: "review", s: one, done: true, label: `${plural(did, "review")} done`, why: "" });
   const doneToday = focusLessonIds().filter(id => lessonDoneOn(id) === t);
   // 1. A lesson that hasn't gone in is re-taught first, before anything new.
   const fix = fixFirstLesson(t);
@@ -245,50 +289,68 @@ function focusSteps() {
   // 2. Today's lesson: learn it, then one written question that shows you understand it.
   const next = nextFocusLesson();
   // Re-teaching replaces new work that day, it doesn't add to it.
-  if (next && doneToday.length < f.perDay && !fix) {
+  if (next && doneToday.length < (f.perDay || 1) && !fix) {
     const taught = taughtDone(next);
-    steps.push(taught
-      ? { k: "written", key: next, s: k, done: false, label: `Explain it: 1 written question on ${LESSONS[next].title}`,
+    if (size === 2 && !taught) {
+      const min = lessonMinutesOn(next, t);
+      steps.push({ k: "lesson", key: next, part: true, done: min >= 8, label: `Part of a lesson: ${LESSONS[next].title}`, why: "About 10 minutes, then stop wherever you are. Your place is saved, so tomorrow carries on from there." });
+    } else steps.push(taught
+      ? { k: "written", key: next, s: pointInfo(next).subjectKey, done: false, label: `Explain it: 1 written question on ${LESSONS[next].title}`,
           why: "You've learnt it. Writing one answer, with working, against the mark scheme is what shows it's understood. Then this lesson is done." }
       : { k: "lesson", key: next, done: false, label: `Today's lesson: ${LESSONS[next].title}`,
-          why: `${typeof hasQuiz === "function" && hasQuiz(next) ? "Learn it by quiz, one step at a time" : hasTeach(next) ? "Taught step by step" : "Read the notes"}, then one written question. That's the whole day.` });
+          why: `${typeof hasQuiz === "function" && hasQuiz(next) ? "Learn it by quiz, one step at a time" : hasTeach(next) ? "Taught step by step" : "Read the notes"}, then one written question.${steps.length ? "" : " That's the whole day."}` });
   } else if (doneToday.length) steps.push({ k: "lesson", done: true, label: `Today's lesson learnt: ${LESSONS[doneToday[0]].title}`, why: "" });
-  const boost = typeof boosterIds === "function" ? boosterIds().filter(id => pointInfo(id)?.subjectKey === k) : [];
+  const boost = typeof boosterIds === "function" ? boosterIds().filter(id => subs.includes(pointInfo(id)?.subjectKey)) : [];
   if (boost.length) steps.push({ k: "booster", done: false, label: `Retest today's misses: ${areaNames(boost)}`,
     why: "Recalled again after a gap, the same day, so it's there tomorrow." });
+  if (size === 3) steps.push(...focusExtraSteps(t));
   return steps;
 }
+// The rest of a full day, one at most of each: a real exam question when one is due (js/ladder.js), something
+// missed before in a new version (js/week.js), and two similar things told apart.
+function focusExtraSteps(t) {
+  const out = [], subs = focusSubjects();
+  const real = typeof ladderStep === "function" ? ladderStep(t) : null; if (real) out.push(real);
+  const ba = typeof beforeAfterStep === "function" ? beforeAfterStep(t) : null; if (ba) out.push(ba);
+  // Never on the day you met one of the two: it has to have settled first.
+  const mx = dueMixups().find(m => subs.includes(pointInfo(m[0]).subjectKey) && [m[0], m[1]].every(id => state.srs[id].last < t)), doneMx = Object.entries(state.mix || {}).find(([, s]) => s.last === t);
+  if (doneMx && mixById(doneMx[0])) out.push({ k: "mixup", done: true, label: `Mix-up drill done: ${mixById(doneMx[0])[2]}`, why: "" });
+  else if (mx) out.push({ k: "mixup", key: mixKey(mx), done: false, label: `Tell them apart: ${mx[2]}`, why: MIX_WHY });
+  return out;
+}
 
-// Kept short on purpose: one goal line and one progress line above the list; the
+// Kept short on purpose: one goal line and the week above the list; the
 // rest sits below it, so the first thing on screen is the next step.
 function focusPanelHtml() {
-  const f = focusPlan(), sub = board().subjects[f.subject];
-  return `<div class="focus-panel">
-    <p class="focus-goal"><strong>Today: one ${escapeHtml(sub.name)} lesson, understood.</strong> That's the daily minimum; more is optional once it's done.</p>
-  </div>`;
+  const size = daySize(), n = focusSubjects().length;
+  const goal = size === 1 ? "<strong>Today: 5 minutes.</strong> Three questions, and today counts." : size === 2 ? "<strong>Today: 20 minutes.</strong> Recall, then part of a lesson."
+    : `<strong>Today: one ${n > 1 ? "" : escapeHtml(focusName()) + " "}lesson, understood.</strong> That's the minimum for a full day; more is optional once it's done.`;
+  return `<div class="focus-panel"><p class="focus-goal">${goal}</p>${sizePickHtml()}${weekLineHtml()}</div>`;
 }
 // Optional extra, kept off the main list so a one-lesson day still shows as complete. Offered once
 // today's lesson (or re-teach) is done: the next lesson if the one just done has a right written
 // answer, otherwise another go at it.
 function focusExtra(t = todayStr()) {
-  const k = focusPlan().subject, steps = focusSteps().filter(x => x.k === "lesson" || x.k === "fix" || x.k === "written");
+  const steps = focusSteps().filter(x => x.k === "lesson" || x.k === "fix" || x.k === "written");
   if (!steps.length || steps.some(x => !x.done)) return null;
-  const just = focusLessonIds(k).filter(id => lessonDoneOn(id) === t || (state.history[id] || []).some(e => e.d === t && e.p >= 67 && e.s !== "mcq")).pop();
+  const just = focusLessonIds().filter(id => lessonDoneOn(id) === t || (state.history[id] || []).some(e => e.d === t && e.p >= 67 && e.s !== "mcq")).pop();
   if (!just) return null;
   const solid = writtenAnswers(just).some(e => e.p >= 67);
-  const next = nextFocusLesson();
-  if (solid && next) return { id: next, label: `Keep going: ${LESSONS[next].title}`, why: "Optional. Today's minimum is done." };
+  const next = nextFocusLesson(), w = weekState();
+  if (solid && next) return { id: next, label: `Keep going: ${LESSONS[next].title}`, why: w.lessonsLeft > 0 && w.lessonsLeft / Math.max(1, w.studyLeft) > 1 ? `Optional today, and it helps: ${plural(w.lessonsLeft, "lesson")} to go this week.` : "Optional. Today's minimum is done." };
   return { id: just, label: `Another go at ${LESSONS[just].title}`, why: "Optional. One right written answer here first, then the next lesson opens up." };
 }
 function focusFooterHtml() {
-  const f = focusPlan(), k = f.subject, t = todayStr(), app = appMinutesOn(t), away = loggedMinutesOn(t), sec = secureCount(k), total = focusLessonIds(k).length;
-  const ex = focusExtra(t);
+  const f = focusPlan(), t = todayStr(), app = appMinutesOn(t), away = loggedMinutesOn(t), ids = focusLessonIds(), sec = ids.filter(pointSecure).length;
+  const ex = focusExtra(t), pace = focusPace(t), m = memoryProof();
+  const later = [...new Set((state.form?.units || []).map(c => unitByCode(c)?.subjectKey).filter(k => k && !focusSubjects().includes(k)))].map(k => board().subjects[k].name);
   return `${ex ? `<div class="focus-extra"><button class="btn" data-today="lesson" data-today-key="${ex.id}">${escapeHtml(ex.label)}</button><span class="muted small">${escapeHtml(ex.why)}</span></div>` : ""}
+    ${m.pts ? `<p class="today-proof">${icon("check", 16)}<span><strong>Your memory is working.</strong> ${plural(m.pts, "point")} remembered on a later day.</span></p>` : ""}
     <p class="small focus-time">Study today: <strong>${app + away} min</strong>${away ? ` (${app} in the app, ${away} logged)` : ""}. <button class="btn small-btn" data-focus="log">Log study away from the app</button></p>
+    <p class="small pace-line ${pace.cls}"><strong>${pace.done} of ${pace.total} lessons.</strong> ${escapeHtml(pace.text)} ${pace.cls === "warn" || f.first ? `<button class="link small" data-focus="pace">See your choices</button>` : ""}</p>
     <details class="focus-more"><summary>Bad day? And more</summary>
-      <div class="row focus-low"><button class="chip-btn" data-focus="low">Low-energy round (5 easy questions, read aloud)</button><button class="chip-btn" data-focus="rest">Rest today</button></div>
-      <p class="muted small">${(p => `${p.done} of ${p.total} lessons learnt. ${escapeHtml(p.text)}`)(focusPace())}</p>
-      <p class="muted small">Exam-ready: ${sec} of ${total} points secure, meaning answered well on ${SECURE_DAYS} separate days, at least once without the lesson open. That's the test for "I could still do this with a headache". ${escapeHtml(board().subjects[k].name)} only until ${niceDate(f.until)}, then Biology.</p>
+      <div class="row focus-low"><button class="chip-btn" data-focus="low">Low-energy round (5 easy questions, read aloud)</button><button class="chip-btn" data-focus="pace">Change the pace</button></div>
+      <p class="muted small">Exam-ready: ${sec} of ${ids.length} points secure, meaning answered well on ${SECURE_DAYS} separate days, at least once without the lesson open. That's the test for "I could still do this with a headache". ${later.length ? `${escapeHtml(focusName())} only until ${niceDate(f.until)}, then ${escapeHtml(later.join(" and "))}.` : ""}</p>
       <button class="link small" data-focus="all">Show every subject instead</button>
     </details>`;
 }
@@ -299,7 +361,7 @@ function openStudyLog() {
   el.id = "study-log"; el.className = "sheet-backdrop";
   el.innerHTML = `<div class="sheet card" role="dialog" aria-modal="true" aria-labelledby="sl-h">
     <h3 id="sl-h">Log study away from the app</h3>
-    <p class="muted small">Handwritten notes, a lesson talked through by voice, a textbook. It counts towards your study time and streak. Mastery still only moves with answers, so do the lesson's questions in the app too.</p>
+    <p class="muted small">Handwritten notes, a lesson talked through by voice, a textbook. It counts towards your study time and your week. Mastery still only moves with answers, so do the lesson's questions in the app too.</p>
     <label for="sl-what">What</label><select id="sl-what">${Object.entries(STUDY_WHAT).map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
     <label for="sl-k">Subject</label><select id="sl-k">${Object.entries(board().subjects).map(([v, s]) => `<option value="${v}" ${v === k ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}</select>
     <label for="sl-min">Minutes</label><input id="sl-min" type="number" inputmode="numeric" min="1" max="600" value="30" class="num">
@@ -359,15 +421,11 @@ function initFocus() {
     const b = e.target.closest("[data-focus]"); if (!b) return;
     const a = b.dataset.focus;
     if (a === "log") return openStudyLog();
-    if (a === "all") { focusPlan().off = true; save(); toast("Showing every subject. Turn the Chemistry-first plan back on in Settings."); return refreshToday(); }
-    if (a === "rest") {
-      const h = habit(); h.rest[todayStr()] = true; save();
-      toast("Rest day saved. Your streak carries on, and the pace line spreads today's lesson over the spare days.");
-      return refreshToday();
-    }
+    if (a === "all") { focusPlan().off = true; save(); toast("Showing every subject. Turn your plan back on in Settings."); return refreshToday(); }
+    if (a === "pace") return openPace();
     if (a === "low") {
       // A short, easy session: 5 recall questions on lessons you've done, best known first, by voice.
-      const k = focusPlan().subject, ids = focusLessonIds(k).filter(id => lessonStudied(id))
+      const ids = focusLessonIds().filter(id => lessonStudied(id))
         .sort((x, y) => pointMastery(y).m - pointMastery(x).m).slice(0, 5);
       if (!ids.length) return toast("Nothing to review yet. On a low-energy day, just listen: open today's lesson and press Talk me through it.");
       return startTalk({ review: ids });

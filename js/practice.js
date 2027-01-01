@@ -142,7 +142,12 @@ function resolveSlot(it, shift, used = []) {
   // A retry uses a different question from the one just missed.
   if (it.mode === "recall") {
     const cards = makeCards(it.pointId);
-    if (cards.length && Math.random() < (it.retry ? 0.6 : 0.35)) return { ...cards[Math.floor(Math.random() * cards.length)], level, why, review: it.review, retry: it.retry };
+    if (cards.length && Math.random() < (it.retry ? 0.5 : 0.15)) return { ...cards[Math.floor(Math.random() * cards.length)], level, why, review: it.review, retry: it.retry };
+    // A question you haven't met, if there is one (js/variants.js); otherwise the one from longest ago.
+    const keep = { level, why, review: it.review, retry: it.retry, name: it.name };
+    const unseen = pickUnseen(it.pointId, { avoid: it.avoidQ, used });
+    if (unseen !== null) return { type: "exam", pointId: it.pointId, qi: unseen, ...keep };
+    if (!it.retry && !used.length) return { type: "exam", pointId: it.pointId, qi: oldestQuestion(it.pointId, it.avoidQ), ...keep };
     let idx = open.filter(i => i !== it.avoidQ);
     if (!idx.length) idx = open;
     return { type: "exam", pointId: it.pointId, qi: idx[weightedIndex(idx.map(i => difficultyWeight(qs[i].marks, level) * (fresh(i) || 0.001)))], level, why, review: it.review, retry: it.retry };
@@ -179,7 +184,7 @@ function startQuiz(options) {
   }
   adaptBegin(quizMethod(options.pointIds || options.kind ? "mistakes" : options.mode));
   quiz = { items, i: 0, shown: false, results: [], ticks: new Set(), explain: null, readinessBefore: readiness(), actionKey: options.actionKey || null, mixup: options.mixup || null,
-    starter: options.starter || null, dayWasActive: activeDay(state.activity[todayStr()]), planned: items.length, t: logStart() };
+    starter: options.starter || null, place: !!options.place, go: options.go || 0, before: options.before || null, dayWasActive: activeDay(state.activity[todayStr()]), planned: items.length, t: logStart() };
   logEvent("pq", { m: options.mode || "smart", n: items.length });
   $("quiz-setup").classList.add("collapsed");
   renderQuizItem();
@@ -196,7 +201,7 @@ function startTimer(seconds) {
     const left = Math.max(0, Math.round((end - Date.now()) / 1000));
     el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     el.classList.toggle("low", left <= 30);
-    if (left === 0) { stopTimer(); el.textContent = "Time's up"; if (quiz && !quiz.shown) { quiz.shown = true; quiz.overtime = true; renderQuizItem(); } }
+    if (left === 0) { stopTimer(); el.textContent = "Time's up"; if (quiz && !quiz.shown) { quiz.overtime = true; lockQuizAnswer(); } }
   };
   tick(); quizTimer = setInterval(tick, 1000);
 }
@@ -205,13 +210,13 @@ function startTimer(seconds) {
 function aiMarkBlock(it) {
   if (!aiOn()) return "";
   const a = quiz.ai;
-  if (!a) return (quiz.draft || "").trim().length >= 3 ? `<div class="row"><button class="btn" id="quiz-ai">Mark my answer with AI</button><span class="muted">or tick the points yourself</span></div>` : "";
+  if (!a) return !isNoAnswer(quiz.draft) ? `<div class="row"><button class="btn" id="quiz-ai">Mark my answer with AI</button><span class="muted">or mark it yourself below</span></div>` : "";
   if (a.busy) return `<p class="muted" role="status">Marking your answer…</p>`;
   if (a.err) return `<p class="form-error" role="alert">${escapeHtml(a.err)}</p>`;
   const r = a.result;
   return `<div class="box tip ai-result" role="status"><strong>AI examiner: ${r.marks}/${LESSONS[it.pointId].questions[it.qi].marks}</strong> <span class="pill">AI</span>
     <p>${escapeHtml(r.feedback)}</p>${r.misconception ? `<p><strong>Misconception:</strong> ${escapeHtml(r.misconception)}</p>` : ""}
-    <p class="muted">The points it credited are ticked below. Check them, change anything you disagree with, then choose your mark.</p></div>`;
+    <p class="muted">The points it credited are ticked below. Check them, change anything you disagree with, then save.</p></div>`;
 }
 
 // "How sure are you?" before the answer is shown. Optional: skipping it is fine.
@@ -245,24 +250,30 @@ function renderQuizItem() {
   const it = quiz.items[quiz.i], p = pointInfo(it.pointId), L = LESSONS[it.pointId];
   if (!quiz.shownAt) { quiz.shownAt = Date.now(); quiz.qt = logStart(); }
   const head = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.items.length}" aria-valuenow="${quiz.i}"><span style="width:${quiz.i / quiz.items.length * 100}%"></span></div>
-    <div class="quiz-meta"><p class="eyebrow">${it.warm ? "Warm-up · " : it.retry ? "Second try · " : it.review ? "Review · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)} · ${escapeHtml(L.title)}</p>
+    <div class="quiz-meta"><p class="eyebrow">${quiz.place ? `Placement check · about ${Math.max(1, Math.round(placeLimit() - placeMinutes()))} min left · ${escapeHtml(p.unit.code)}` : `${quiz.before ? "Before and after · " : ""}${it.warm ? "Warm-up · " : it.retry ? "Second try · " : it.review ? "Review · " : ""}Question ${quiz.i + 1} of ${quiz.items.length} · ${shortSubject(p.subjectKey)} · ${escapeHtml(p.unit.code)}${it.name && it.named === undefined ? "" : ` · ${escapeHtml(L.title)}`}`}</p>
     <span class="row tight">${questionMeta(it, L)}${it.level ? `<span class="pill level-${it.level}" data-tip="Difficulty: ${escapeHtml(it.why)}">${LEVEL_LABEL[it.level]}</span>` : ""}
     ${it.timed ? `<span class="timer" id="quiz-timer" aria-live="off"></span>` : ""}</span></div>`;
   let body;
-  if (it.type === "exam") {
+  if (it.type === "exam" && it.name && it.named === undefined) {
+    // Name the method first: choosing what a question is about is half of answering it.
+    body = `<div class="q">${questionHtml(L.questions[it.qi])} <span class="marks">[${L.questions[it.qi].marks}]</span></div>
+      <p><strong>Before you answer: which idea does this need?</strong></p>
+      <div class="mcq-options" role="group" aria-label="Which idea?">${it.name.map(id => `<button class="mcq-opt" data-name="${id}"><span>${escapeHtml(LESSONS[id].title)}</span></button>`).join("")}</div>`;
+  } else if (it.type === "exam") {
     const q = L.questions[it.qi];
     const lead = followsOn(L, it.qi);
     body = `${lead !== null ? `<div class="box follows-on"><p class="muted small">This question follows on from:</p><div class="q">${questionHtml(L.questions[lead])}</div></div>` : ""}
       <div class="q">${questionHtml(q)} <span class="marks">[${q.marks}]</span></div>
+      ${it.named !== undefined && !quiz.shown && !quiz.explain ? `<p class="${it.named === it.pointId ? "good-note" : "named-miss"}">${it.named === it.pointId ? `${icon("check", 16)} Yes: ${escapeHtml(L.title)}.` : `This one is about <strong>${escapeHtml(L.title)}</strong>, not ${escapeHtml(LESSONS[it.named].title)}. Spotting that is exactly what this practises.`}</p>` : ""}
       <label class="sr-only" for="quiz-answer">Your answer</label>
-      <textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working, then check the mark scheme" : "Write your answer, then check the mark scheme"}">${escapeHtml(quiz.draft || "")}</textarea>
-      ${quiz.explain ? "" : answerCheckHtml(it.pointId + "#" + it.qi, q)}
-      ${quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong><p class="muted small">${missLine()}</p></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}
+      ${quiz.shown || quiz.explain ? "" : `<div class="prelock"><textarea id="quiz-answer" placeholder="${q.check || q.worked ? "Write your working. On paper? Type your main steps and final answer here" : "Write your answer. On paper? Type your main points here"}">${escapeHtml(quiz.draft || "")}</textarea>
+      ${answerCheckHtml(it.pointId + "#" + it.qi, q)}</div>`}
+      ${quiz.place && !quiz.shown && !quiz.explain ? `<p class="muted small">Write what you can. If it's new to you, say so: that's useful too.</p>` : ""}
+      ${quiz.explain && quiz.zero ? `${noAnswerHtml(q)}${fixHtml(quiz.tryKey)}<div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
+       : quiz.explain ? `<div class="ms"><strong>You scored ${quiz.explain.got}/${q.marks}</strong><p class="muted small">${missLine()}</p></div>${explainHtml(it.pointId, it.qi, quiz.explain.got, quiz.explain.missed)}${fixHtml(quiz.tryKey)}
          <div class="row"><button class="btn primary" id="quiz-next">${quiz.i + 1 < quiz.items.length ? "Next question" : "See results"}</button><button class="chip-btn" data-learn="${it.pointId}">Open the lesson</button></div>`
-       : quiz.shown ? `<div class="ms">${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}<strong>Mark scheme</strong> <span class="muted">Tick each point you made.</span>${msLegend(q)}
-         <ul class="ms-ticks">${q.ms.map((m, i) => `<li><label><input type="checkbox" data-tick="${i}" ${quiz.ticks?.has(i) ? "checked" : ""}> <span>${escapeHtml(m)}</span></label></li>`).join("")}</ul>${solutionHtml(q)}
-         <div class="score" role="group" aria-label="Marks you got">Marks you got: ${Array.from({ length: q.marks + 1 }, (_, m) => `<button class="score-btn ${m === Math.min(q.marks, quiz.ticks?.size || 0) && quiz.ticks?.size ? "suggest" : ""}" data-qm="${m}" aria-label="${m} mark${m === 1 ? "" : "s"}">${m}</button>`).join("")}</div></div>`
-       : `${confidenceRow()}<button class="btn primary" id="quiz-reveal">Check the mark scheme</button>`}`;
+       : quiz.shown ? `${quiz.overtime ? '<p class="warn-text">Time\'s up. Mark what you wrote in time.</p>' : ""}${aiMarkBlock(it)}${markBoxHtml("quiz")}`
+       : `${quiz.place ? "" : confidenceRow()}<div class="row"><button class="btn primary" id="quiz-reveal">Lock in my answer and check</button>${quiz.place ? `<button class="btn ghost" id="quiz-dontknow">I don't know this yet</button>` : ""}</div>`}`;
   } else if (it.type === "mcq") {
     const picked = quiz.mcqPick;
     body = `<p class="q">${escapeHtml(it.q)} <span class="marks">[1]</span></p>
@@ -283,11 +294,12 @@ function renderQuizItem() {
          <div class="score"><button class="btn" data-card="0">Not yet</button><button class="btn primary" data-card="1">Got it</button></div></div>`
        : `${confidenceRow()}<button class="btn primary" id="quiz-reveal">Show answer</button>`}`;
   }
-  $("quiz-area").innerHTML = `<div class="card quiz-card fade-in">${head}${body}
-    <div class="row spread"><span class="muted">Each answer updates this point's mastery and its next review.</span><button class="btn ghost" id="quiz-stop">End quiz</button></div></div>`;
+  const mixLine = quiz.i === 0 && quiz.items.some(x => x.mixed) && !quiz.place ? `<p class="muted small mix-why">Topics are mixed on purpose. ${MIX_WHY.slice(MIX_WHY.indexOf("It feels"))}</p>` : "";
+  $("quiz-area").innerHTML = `<div class="card quiz-card fade-in">${head}${mixLine}${body}
+    <div class="row spread"><span class="muted">${quiz.place ? "Your place is saved after every question." : "Each answer updates this point's mastery and its next review."}</span><button class="btn ghost" id="quiz-stop">${quiz.place ? "Stop for now" : "End quiz"}</button></div></div>`;
   if (it.timed && !quiz.shown && !quizTimer) startTimer(L.questions[it.qi].marks * SECONDS_PER_MARK);
   if (quiz.explain || quiz.mcqPick !== undefined) $("quiz-next")?.focus();
-  else if (quiz.shown) $("quiz-area").querySelector("[data-tick],[data-qm],[data-card]")?.focus();
+  else if (quiz.shown) $("quiz-area").querySelector(".mb-pt,[data-card]")?.focus({ preventScroll: true });
 }
 
 // What a miss means, said plainly: it's part of how memory works, not a verdict.
@@ -298,11 +310,28 @@ const MISS_LINES = [
   "This is the useful kind of wrong: you've just found exactly what to fix."
 ];
 function missLine() { return MISS_LINES[(quiz?.i || 0) % MISS_LINES.length]; }
+// Lock the written answer: an empty one or "I don't know" is 0, anything else goes to the mark box.
+function lockQuizAnswer() {
+  const it = quiz.items[quiz.i];
+  stopTimer();
+  if (it.type !== "exam") { quiz.shown = true; return renderQuizItem(); }
+  const q = LESSONS[it.pointId].questions[it.qi], qid = it.pointId + "#" + it.qi;
+  quiz.draft = $("quiz-answer")?.value ?? quiz.draft ?? "";
+  const fin = finalAnswerOf(qid, q), text = withFinal(quiz.draft, fin.text);
+  quiz.draft = text; quiz.shown = true; quiz.wasNew = unseenQuestion(it.pointId, it.qi);
+  quiz.tryKey = lockTry(qid, text, it.place ? "place" : it.timed ? "timed" : it.review ? "review" : "quiz");
+  if (isNoAnswer(text)) { zeroTry(quiz.tryKey, q.marks); quiz.zero = true; return answerQuiz(0, q.marks); }
+  delete markBox.quiz;
+  startMarkBox("quiz", { qid, q, text, tryKey: quiz.tryKey, done: (got, info) => { quiz.ticks = new Set(info.ticks); quiz.doubt = info.u; answerQuiz(got, q.marks); } }).right = numberRight(q, text, fin.right);
+  save(); renderQuizItem();
+}
 function answerQuiz(got, max) {
   stopTimer();
   const it = quiz.items[quiz.i];
   const before = pointMastery(it.pointId).m, boxBefore = leitnerBox(it.pointId), firstEvidence = !state.history[it.pointId]?.length;
   const extra = it.type === "exam" ? { q: it.qi } : {};
+  if (quiz.doubt) extra.u = 1;
+  if (it.type === "exam" && quiz.wasNew) extra.un = 1;
   if (quiz.cf) extra.cf = quiz.cf;
   if (quiz.shownAt) extra.t = Math.min(1800, Math.round((Date.now() - quiz.shownAt) / 1000));
   const how = { w: "practice", n: it.type === "mcq" ? it.n : null, a: logText(it.type === "mcq" ? it.options[quiz.mcqPick] : quiz.draft), rt: it.retry ? 1 : null, ...logTook(quiz.qt) };
@@ -314,7 +343,14 @@ function answerQuiz(got, max) {
     if (it.type === "exam" && got < max) { quiz.explain = { got, missed: null }; renderQuizItem(); return; }
     return nextQuizItem();
   }
-  recordAnswer(it.pointId, got, max, it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : it.review ? "review" : "quiz", extra, how);
+  recordAnswer(it.pointId, got, max, it.place ? "place" : it.type === "card" ? "card" : it.type === "mcq" ? "mcq" : it.timed ? "timed" : it.review ? "review" : "quiz", extra, how);
+  if (it.place) {
+    placeRecord(it, got, max, extra.u); save();
+    const more = placeNext();
+    if (more) { quiz.items.push(more); return nextQuizItem(); }
+    state.place.done = todayStr(); save();
+    return nextQuizItem();
+  }
   // A clear miss comes back once, a few questions later, as a different recall question.
   if (got / max < 0.5 && !it.warm && !it.timed && !quiz.starter && !(quiz.retried ||= new Set()).has(it.pointId)) {
     quiz.retried.add(it.pointId);
@@ -323,6 +359,7 @@ function answerQuiz(got, max) {
   }
   quiz.results.push({ pointId: it.pointId, got, max, before, after: pointMastery(it.pointId).m, cf: quiz.cf || null, boxBefore, firstEvidence });
   checkMilestones();
+  if (typeof markDay === "function") markDay();
   // Multiple choice: show the answer and why, then move on with Next.
   if (it.type === "mcq") { renderQuizItem(); return; }
   save();
@@ -337,6 +374,7 @@ function answerQuiz(got, max) {
 }
 function nextQuizItem() {
   quiz.i++; quiz.shown = false; quiz.overtime = false; quiz.draft = ""; quiz.explain = null; quiz.ticks = new Set();
+  quiz.zero = false; quiz.doubt = 0; quiz.wasNew = false; quiz.tryKey = null; delete markBox.quiz;
   quiz.cf = null; quiz.shownAt = null; quiz.ai = null; delete quiz.mcqPick;
   renderQuizItem();
 }
@@ -346,7 +384,11 @@ function renderQuizSummary() {
   adaptEnd();
   logEvent("pqe", { n: quiz.results.length, of: quiz.stopped ? quiz.planned : quiz.results.length, ...logTook(quiz.t) }); save();
   $("quiz-setup").classList.remove("collapsed");
+  if (quiz.place) { $("quiz-setup").classList.add("collapsed"); $("quiz-area").innerHTML = placeSummaryHtml(!!state.place?.done); quiz = null; window.scrollTo(0, 0); return; }
   if (!quiz.results.length) { quiz = null; $("quiz-area").innerHTML = ""; return; }
+  // One question from the reminder link: a short end, not a full report.
+  if (quiz.go) { const q = quiz; quiz = null; $("quiz-setup").classList.add("collapsed"); $("quiz-area").innerHTML = goMoreHtml(q); window.scrollTo(0, 0); return; }
+  const before = quiz.before ? { id: tryPoint(quiz.before), x: saveBeforeAfter(quiz.before, tryPoint(quiz.before)) } : null;
   const got = quiz.results.reduce((s, r) => s + r.got, 0), max = quiz.results.reduce((s, r) => s + r.max, 0);
   const score = max ? Math.round(got / max * 100) : 0;
   const after = readiness(), change = after - quiz.readinessBefore;
@@ -366,16 +408,17 @@ function renderQuizSummary() {
     return;
   }
   const rw = sessionRewards(quiz.results, { dayWasActive: quiz.dayWasActive });
-  // Subjects in this quiz still short of a first estimate: say how close, not "readiness 0 → 0".
+  // Subjects with no real paper yet: no "readiness 0 → 0".
   const quizSubjects = [...new Set(quiz.results.map(r => pointInfo(r.pointId).subjectKey))];
-  const answersBefore = (k) => subjectAnswers(k) - quiz.results.filter(r => pointInfo(r.pointId).subjectKey === k).length;
-  const earlyKeys = quizSubjects.every(k => answersBefore(k) < ESTIMATE_AT) ? quizSubjects : [];
+  const earlyKeys = quizSubjects.every(subjectEarly);
   $("quiz-area").innerHTML = `<div class="card fade-in">
     <div class="summary-head">${ring(score / 100, score + "%", `${got}/${max}`, { size: 96 })}
       <div><h3>Quiz complete</h3>
-        ${earlyKeys.length ? `<p>${earlyKeys.map(k => `${escapeHtml(board().subjects[k].name)}: ${ESTIMATE_AT - subjectAnswers(k) > 0 ? `${plural(ESTIMATE_AT - subjectAnswers(k), "more answer")} to your first estimate` : "first estimate ready"}`).join(" · ")}.</p>`
+        ${earlyKeys ? `<p>${plural(up, "point")} gained mastery.</p>`
           : `<p>${plural(up, "point")} gained mastery. ${change ? `A* readiness ${quiz.readinessBefore} → <strong>${after}</strong> (${change > 0 ? "+" : ""}${change}).` : `A* readiness holds at <strong>${after}</strong>.`}</p>`}
         <p class="muted">Priorities have been updated: weak answers come back tomorrow, strong ones later.</p></div></div>
+    ${before?.x ? beforeAfterHtml(before.id, before.x) : ""}
+    ${quiz.named ? `<p class="${quiz.named.ok === quiz.named.n ? "good-note" : "muted"}">You named the right method first on ${quiz.named.ok} of ${quiz.named.n}.</p>` : ""}
     ${retries.length ? `<p class="${retryOk ? "good-note" : "muted"}">${icon("redo", 16)} Second tries: ${retryOk} of ${retries.length} right after a gap. ${retryOk === retries.length ? "Missed, then recalled: that's how memories get stronger." : "The rest come back later today and tomorrow."}</p>` : ""}
     ${quiz.mixup ? `<div class="row"><button class="btn" data-mix-side="${escapeHtml(quiz.mixup)}">See the pair side by side</button></div>` : ""}
     ${remembered ? `<p class="good-note">${icon("check", 16)} You remembered ${plural(remembered, "thing")} from an earlier day. That's memory doing its job.</p>` : ""}
@@ -407,14 +450,6 @@ function initQuiz() {
     unitCode: $("quiz-unit").value || null, length: $("quiz-mode").value === "timed" ? 1 : Number($("quiz-length").value)
   }));
   $("quiz-area").addEventListener("input", (e) => { if (quiz && e.target.id === "quiz-answer") quiz.draft = e.target.value; });
-  $("quiz-area").addEventListener("change", (e) => {
-    if (!quiz || e.target.dataset.tick === undefined) return;
-    const i = Number(e.target.dataset.tick);
-    e.target.checked ? quiz.ticks.add(i) : quiz.ticks.delete(i);
-    // Suggest a score from the ticks (you can still pick another).
-    const max = LESSONS[quiz.items[quiz.i].pointId].questions[quiz.items[quiz.i].qi].marks;
-    $("quiz-area").querySelectorAll("[data-qm]").forEach(b => b.classList.toggle("suggest", quiz.ticks.size > 0 && Number(b.dataset.qm) === Math.min(max, quiz.ticks.size)));
-  });
   $("quiz-area").addEventListener("click", (e) => {
     const t = e.target.closest("button");
     if (!t) return;
@@ -422,6 +457,7 @@ function initQuiz() {
     if (t.dataset.go) return showTab(t.dataset.go);
     if (t.dataset.again) return startQuiz({ mode: "smart", length: 10, subjectKey: scope() });
     if (!quiz) return;
+    if (t.dataset.name) { const it = quiz.items[quiz.i]; it.named = t.dataset.name; const n = quiz.named ||= { ok: 0, n: 0 }; n.n++; if (it.named === it.pointId) n.ok++; renderQuizItem(); $("quiz-answer")?.focus(); return; }
     if (t.dataset.cf) { const k = Number(t.dataset.cf); quiz.cf = quiz.cf === k ? null : k; const draft = $("quiz-answer")?.value; if (draft !== undefined) quiz.draft = draft; renderQuizItem(); $("quiz-area").querySelector(`[data-cf="${k}"]`)?.focus(); return; }
     if (t.dataset.mcq !== undefined) { const it = quiz.items[quiz.i]; if (quiz.mcqPick !== undefined) return; quiz.mcqPick = Number(t.dataset.mcq); answerQuiz(quiz.mcqPick === it.correct ? 1 : 0, 1); return; }
     if (t.id === "quiz-ai") {
@@ -429,14 +465,14 @@ function initQuiz() {
       quiz.ai = { busy: true }; renderQuizItem();
       aiMark(it.pointId, it.qi, quiz.draft || "").then(result => {
         if (!quiz || quiz.i !== at) return;
-        quiz.ai = { result }; quiz.ticks = new Set(result.credited); renderQuizItem();
+        quiz.ai = { result }; creditMarks("quiz", result.credited); renderQuizItem();
       }).catch(err => { if (quiz && quiz.i === at) { quiz.ai = { err: err.message }; renderQuizItem(); } });
       return;
     }
-    if (t.id === "quiz-reveal") { quiz.shown = true; stopTimer(); renderQuizItem(); }
+    if (t.id === "quiz-dontknow") { const a = $("quiz-answer"); if (a) a.value = ""; quiz.draft = ""; lockQuizAnswer(); }
+    else if (t.id === "quiz-reveal") lockQuizAnswer();
     else if (t.id === "quiz-next") nextQuizItem();
     else if (t.id === "quiz-stop") { stopTimer(); quiz.stopped = quiz.i < quiz.items.length; quiz.items = quiz.items.slice(0, quiz.i); renderQuizItem(); }
-    else if (t.dataset.qm !== undefined) { const it = quiz.items[quiz.i]; answerQuiz(Number(t.dataset.qm), LESSONS[it.pointId].questions[it.qi].marks); }
     else if (t.dataset.card !== undefined) answerQuiz(Number(t.dataset.card), 1);
   });
 }
@@ -445,14 +481,22 @@ function initQuiz() {
 function renderPaperForm() {
   $("papers-source").innerHTML = "Papers, mark schemes, grade boundaries and examiner reports are free from Pearson: " +
     Object.values(board().subjects).map(s => `<a href="${s.papersUrl}" target="_blank" rel="noopener">${escapeHtml(s.name)}</a>`).join(" · ") +
-    ". Save them on your phone to work offline. Enter the raw A boundary from the grade boundaries document for an accurate UMS conversion.";
+    ". Save them on your phone to work offline. The grade boundaries are already built in for June 2022, June and October 2023, and every series from 2024 to June 2026.";
   const current = $("pp-unit").value;
   $("pp-unit").innerHTML = allUnits().filter(u => unitInScope(u.code)).map(u => `<option value="${u.code}" ${u.code === current ? "selected" : ""}>${u.code} · ${escapeHtml(u.subject)}</option>`).join("");
   if (!$("pp-date").value) $("pp-date").value = todayStr();
   renderPaperTopics();
 }
 
+// The boundaries the app will use for this paper, shown as you pick the unit and session.
+function renderPaperBounds() {
+  const unit = $("pp-unit").value, bd = boundsFor(unit, $("pp-session").value), el = $("pp-bounds");
+  if (!el) return;
+  el.textContent = bd ? `${bd.typical ? "Typical boundaries for" : "Pearson's own boundaries for"} ${unit}${bd.typical ? "" : " " + $("pp-session").value.trim()}, out of ${bd.max}: A ${bd.b[1]}${bd.b[0] ? `, A* ${bd.b[0]}` : " (Pearson sets no A* for AS units)"}. Only fill in the boxes above to use different ones.` : "";
+  $("pp-a").placeholder = bd ? bd.b[1] : "raw"; $("pp-star").placeholder = bd?.b[0] || "–";
+}
 function renderPaperTopics() {
+  renderPaperBounds();
   const unit = allUnits().find(u => u.code === $("pp-unit").value);
   $("pp-topics").innerHTML = `<div class="tm-row tm-head" aria-hidden="true"><span>Topic</span><span>Got</span><span>Of</span><span>Lost marks</span></div>` +
     unit.topics.map(t => `<div class="tm-row" data-topic="${t.id}">
@@ -466,10 +510,11 @@ function savePaper() {
   const err = (msg) => { $("pp-error").textContent = msg; return false; };
   err("");
   const session = $("pp-session").value.trim(), score = Number($("pp-score").value), max = Number($("pp-max").value);
-  const a = $("pp-a").value === "" ? null : Number($("pp-a").value);
+  const a = $("pp-a").value === "" ? null : Number($("pp-a").value), star = $("pp-star").value === "" ? null : Number($("pp-star").value);
   if (!session) return err("Add the session, for example Jan 2024.");
   if ($("pp-score").value === "" || !(max > 0) || score < 0 || score > max) return err("Your mark must be between 0 and the total.");
   if (a !== null && !(a > 0 && a <= max)) return err("The A boundary must be between 1 and the total.");
+  if (star !== null && !(a !== null && star > a && star <= max)) return err("The A* boundary must be above the A boundary, so fill in both or neither.");
   const topicMarks = {}, weakTopics = [];
   for (const row of document.querySelectorAll("#pp-topics .tm-row[data-topic]")) {
     const got = row.querySelector(".tm-got").value, of = row.querySelector(".tm-of").value, id = row.dataset.topic;
@@ -480,7 +525,7 @@ function savePaper() {
       if (Number(got) < Number(of)) weakTopics.push(id);
     } else if (row.querySelector(".tm-flag").checked) weakTopics.push(id);
   }
-  state.papers.push({ unit: $("pp-unit").value, session, score, max, aBoundary: a, topicMarks, weakTopics, date: $("pp-date").value || todayStr() });
+  state.papers.push({ unit: $("pp-unit").value, session, score, max, aBoundary: a, ...(star ? { aStar: star } : {}), topicMarks, weakTopics, date: $("pp-date").value || todayStr() });
   logEvent("paper", { u: $("pp-unit").value, s: session, got: score, max, on: $("pp-date").value || todayStr() });
   logActivity({ papers: 1, subjectKey: allUnits().find(u => u.code === $("pp-unit").value).subjectKey });
   logReadiness(); save();
@@ -488,13 +533,13 @@ function savePaper() {
   const ums = Math.round(paperUms(state.papers[state.papers.length - 1]));
   toast(`Saved: ${Math.round(score / max * 100)}% raw, about ${ums}% UMS (grade ${gradeOf(ums)}).`);
   if (typeof paperSaved === "function") paperSaved($("pp-unit").value, session);
-  ["pp-session", "pp-score", "pp-a"].forEach(id => $(id).value = "");
+  ["pp-session", "pp-score", "pp-a", "pp-star"].forEach(id => $(id).value = "");
   renderPaperTopics(); renderPaperLog();
   return true;
 }
 
 function renderPaperLog() {
-  if (!state.papers.length) { $("pp-log").innerHTML = '<p class="muted">No papers logged yet. Your first paper makes the prediction much more reliable.</p>'; return; }
+  if (!state.papers.length) { $("pp-log").innerHTML = '<p class="muted">No papers logged yet. Your first one gives you a predicted grade.</p>'; return; }
   const titleOf = Object.fromEntries(allUnits().flatMap(u => u.topics.map(t => [t.id, t.title])));
   const byUnit = {};
   state.papers.forEach((p, i) => (byUnit[p.unit] ||= []).push({ ...p, i }));
@@ -504,7 +549,7 @@ function renderPaperLog() {
     return `<h4>${unit} <span class="muted">average ${avg}% UMS</span></h4><ul class="list">` + papers.map(p => {
       const ums = Math.round(paperUms(p)), g = gradeOf(ums);
       const tm = Object.entries(p.topicMarks || {});
-      return `<li><div class="grow-1">${gradeBadge(g)} <strong>${escapeHtml(p.session)}</strong> <span class="muted">${p.score}/${p.max} raw · ${ums}% UMS${p.aBoundary ? "" : " (typical boundary)"}${p.date ? " · " + niceDate(p.date) : ""}</span>` +
+      return `<li><div class="grow-1">${gradeBadge(g)} <strong>${escapeHtml(p.session)}</strong> <span class="muted">${p.score}/${p.max} raw · ${ums}% UMS${p.aBoundary || !boundsFor(p.unit, p.session)?.typical ? "" : " (typical boundaries)"}${p.date ? " · " + niceDate(p.date) : ""}</span>` +
         (tm.length ? `<br><span class="muted">${tm.map(([id, m]) => `${escapeHtml(titleOf[id] || id)} ${m.got}/${m.of}`).join(" · ")}</span>`
           : p.weakTopics?.length ? `<br><span class="muted">Lost marks on: ${p.weakTopics.map(id => escapeHtml(titleOf[id] || id)).join(", ")}</span>` : "") +
         `</div><button class="chip-btn" data-del="${p.i}" aria-label="Remove ${escapeHtml(p.session)} ${unit}">Remove</button></li>`;
@@ -518,7 +563,8 @@ function renderResultsForm() {
 }
 
 function initPapers() {
-  $("pp-unit").addEventListener("change", renderPaperTopics);
+  $("pp-unit").addEventListener("change", () => { const g = GRADE_BOUNDS[$("pp-unit").value]; if (g) $("pp-max").value = g.max; renderPaperTopics(); });
+  $("pp-session").addEventListener("input", renderPaperBounds);
   $("pp-add").addEventListener("click", savePaper);
   $("pp-log").addEventListener("click", (e) => {
     const i = e.target.closest("[data-del]")?.dataset.del;
